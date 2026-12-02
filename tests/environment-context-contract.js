@@ -55,6 +55,28 @@
             assert(getSunVisualState(s).discReveal===reveal,'Horizon reveal '+time);
         }
         results.horizonPresentation=true;
+        const skyAt = instant => {
+            const context = environmentContext.create(beach, null, Date.parse(instant));
+            const state = getCelestialState(context.celestialWeather, context.clock);
+            return {state, svg:renderCelestialGraphic(state, context.celestialWeather, 600, 300)};
+        };
+        const peakY = svg => {
+            const path = svg.match(/<path\s+d="([^"]+)"/)[1];
+            return Math.min(...Array.from(path.matchAll(/[ML] \S+ (\S+)/g), point => Number(point[1])));
+        };
+        const summer = peakY(skyAt("2026-06-21T12:00Z").svg);
+        const winter = peakY(skyAt("2026-12-21T12:00Z").svg);
+        assert(summer >= 20 && summer < 26 && winter > summer + 100, "Solstice scale fills the plot and preserves the seasonal difference");
+        const beforeMidnight = skyAt("2026-06-29T22:59Z");
+        const afterMidnight = skyAt("2026-06-29T23:01Z");
+        const moonPath = svg => svg.match(/class="moon-trajectory" d="([^"]+)"/)[1];
+        assert(beforeMidnight.state.moon.isVisible && afterMidnight.state.moon.isVisible &&
+            beforeMidnight.svg.includes("<image href=\"assets/moon/") &&
+            moonPath(beforeMidnight.svg) === moonPath(afterMidnight.svg), "Continuous visible lunar pass across Lisbon midnight");
+        const lunarPass = getMoonTrajectory(beforeMidnight.state.moon.instantMs, beach.latitude, beach.longitude);
+        assert(lunarPass[0].altitude === 0 && lunarPass.at(-1).altitude === 0 &&
+            lunarPass.slice(1, -1).every(point => point.altitude > 0), "Lunar path meets the shared horizon at both ends");
+        results.solsticeScaleAndLunarPass=true;
         window.environmentContractResult={ok:true,results,fingerprints};
     }catch(error){window.environmentContractResult={ok:false,results,error:error.stack||String(error)};}
 })();

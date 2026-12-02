@@ -82,7 +82,7 @@
         0;
 
     top:
-        55px;
+        30px;
 
     bottom:
         48px;
@@ -291,60 +291,6 @@
 
 
 
-/* ----------------------------------------------------------
-   Feels Like
-   ---------------------------------------------------------- */
-
-#dashboardAirFeelsLike {
-
-    position:
-        absolute;
-
-    top:
-        52px;
-
-    left:
-        4%;
-
-    width:
-        22%;
-
-    text-align:
-        center;
-
-    font-size:
-        var(--font-secondary-metric);
-
-}
-
-
-/* ----------------------------------------------------------
-   Relative Humidity
-   ---------------------------------------------------------- */
-
-#dashboardAirHumidity {
-
-    position:
-        absolute;
-
-    top:
-        75px;
-
-    left:
-        4%;
-
-    width:
-        22%;
-
-    text-align:
-        center;
-
-    font-size:
-        var(--font-secondary-metric);
-
-}
-
-
 /* ==========================================================
    UV — UPPER RIGHT
    ========================================================== */
@@ -427,11 +373,7 @@
         -12px;
 
     left:
-        clamp(
-            16px,
-            var(--uv-maximum-position, 50%),
-            calc(100% - 16px)
-        );
+        50%;
 
     transform:
         translateX(-50%);
@@ -526,6 +468,11 @@
     background:
         #a9c9e8;
 
+}
+
+#dashboardUVTrack .uv-above-clear-sky {
+    background: #ffbc72;
+    width: 4px;
 }
 
 #dashboardUV {
@@ -931,83 +878,6 @@
         1;
 
 }
-
-
-/* ----------------------------------------------------------
-   Feels Like + Relative Humidity
-   ---------------------------------------------------------- */
-
-
-#temperatureSecondaryRow {
-
-    position:
-        absolute;
-
-    top:
-        58px;
-
-    left:
-        12%;
-
-    width:
-        76%;
-
-    display:
-        flex;
-
-    justify-content:
-    flex-start;
-
-    align-items:
-        center;
-
-    gap:
-        8px;
-
-    white-space:
-        nowrap;
-
-}
-
-#dashboardAirFeelsLike {
-
-    position:
-        static;
-
-    min-width:
-        max-content;
-
-    text-align:
-        right;
-
-    padding-right:
-        4px;
-
-    white-space:
-        nowrap;
-
-}
-
-
-#dashboardAirHumidity {
-
-    position:
-        static;
-
-    min-width:
-        max-content;
-
-    text-align:
-        left;
-
-    padding-left:
-        0;
-
-    white-space:
-        nowrap;
-
-}
-
 
 
 /* ==========================================================

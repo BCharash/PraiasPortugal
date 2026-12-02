@@ -14,7 +14,7 @@ const WEATHER_HOURLY_FIELDS = [
     "cloud_cover_low", "wind_speed_10m", "weather_code"
 ];
 const WEATHER_DAILY_FIELDS = [
-    "temperature_2m_max", "temperature_2m_min", "uv_index_max", "precipitation_probability_max",
+    "temperature_2m_max", "temperature_2m_min", "uv_index_max", "uv_index_clear_sky_max", "precipitation_probability_max",
     "sunrise", "sunset", "moon_phase", "moonrise", "moonset"
 ];
 
@@ -58,6 +58,12 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
     const cover = value => Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : null;
     const first = field => Array.isArray(daily[field]) ? daily[field][0] : null;
     const civil = value => weatherTime.parseConditionTime(value, 0) !== null ? value : null;
+    const dailyUvForecasts = Array.isArray(daily.time)
+        ? Object.fromEntries(daily.time.flatMap((date, index) => civil(`${date}T00:00`) ? [[date, {
+            peak: number(daily.uv_index_max?.[index]),
+            clearSkyPeak: number(daily.uv_index_clear_sky_max?.[index])
+        }]] : []))
+        : null;
     const code = Number.isInteger(current.weather_code) ? current.weather_code : null;
     const isDay = current.is_day === 1 ? true : current.is_day === 0 ? false : null;
     const offset = Number.isInteger(data.utc_offset_seconds) && Math.abs(data.utc_offset_seconds) <= 14 * 3600
@@ -95,6 +101,7 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         icon: isDay === null && [0,1,2].includes(code) ? "unknown" : getWeatherIcon(code, isDay),
         hourly,
         uvIndex: number(current.uv_index), uvIndexMax: number(first("uv_index_max")),
+        uvIndexClearSkyMax: number(first("uv_index_clear_sky_max")), dailyUvForecasts,
         sunrise: civil(first("sunrise")), sunset: civil(first("sunset")),
         moonPhase: number(first("moon_phase")), moonrise: civil(first("moonrise")), moonset: civil(first("moonset")),
         isDay

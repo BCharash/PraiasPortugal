@@ -198,21 +198,8 @@ function getCelestialState(weather, clock = null) {
     // Moon
     //--------------------------------------------------
 
-    const moonrise =
-        parseCelestialTime(weather.moonrise);
-
-    const moonset =
-        parseCelestialTime(weather.moonset);
-
-    const moonIsVisible =
-        moonrise !== null &&
-        moonset !== null &&
-        now !== null &&
-        isCelestialTimeBetween(
-            now,
-            moonrise,
-            moonset
-        );
+    const moonInstant = now ? now.getTime() - currentOffset * 1000 : null;
+    const moonPosition = calculateMoonPosition(moonInstant, weather.latitude, weather.longitude);
 
 
     const moonPhase =
@@ -233,14 +220,111 @@ function getCelestialState(weather, clock = null) {
         },
 
         moon: {
-            isVisible: moonIsVisible,
+            isVisible: moonPosition !== null && moonPosition.altitude >= 0,
             phase: moonPhase,
             illumination: moonIllumination,
             phaseName: getMoonPhaseName(moonPhase),
-            position: null
+            position: moonPosition,
+            instantMs: moonInstant
         }
     };
 
+}
+
+// Low-precision lunar ephemeris for the Sky view. Orbital elements and major
+// perturbations follow Paul Schlyter, https://stjarnhimlen.se/comp/ppcomp.html.
+function calculateMoonPosition(instantMs, latitude, longitude) {
+    if (![instantMs, latitude, longitude].every(Number.isFinite)) return null;
+
+    const radians = Math.PI / 180;
+    const days = (instantMs - Date.UTC(1999, 11, 31)) / 86400000;
+    const solarAnomaly = (356.047 + .9856002585 * days) * radians;
+    const solarMeanLongitude = (282.9404 + .0000470935 * days) * radians + solarAnomaly;
+    const node = (125.1228 - .0529538083 * days) * radians;
+    const perigee = (318.0634 + .1643573223 * days) * radians;
+    const anomaly = (115.3654 + 13.0649929509 * days) * radians;
+    const eccentricity = .0549;
+    const eccentricAnomaly = anomaly + eccentricity * Math.sin(anomaly) *
+        (1 + eccentricity * Math.cos(anomaly));
+    const orbitX = Math.cos(eccentricAnomaly) - eccentricity;
+    const orbitY = Math.sqrt(1 - eccentricity ** 2) * Math.sin(eccentricAnomaly);
+    const orbitLongitude = Math.atan2(orbitY, orbitX) + perigee;
+    const inclination = 5.1454 * radians;
+    const elongation = anomaly + perigee + node - solarMeanLongitude;
+    const argumentOfLatitude = anomaly + perigee;
+
+    const eclipticLongitude = node + Math.atan2(Math.sin(orbitLongitude) *
+        Math.cos(inclination), Math.cos(orbitLongitude)) + radians * (
+        -1.274 * Math.sin(anomaly - 2 * elongation) +
+        .658 * Math.sin(2 * elongation) - .186 * Math.sin(solarAnomaly));
+    const eclipticLatitude = Math.asin(Math.sin(orbitLongitude) * Math.sin(inclination)) -
+        .173 * radians * Math.sin(argumentOfLatitude - 2 * elongation);
+    const distance = 60.2666 * Math.hypot(orbitX, orbitY) -
+        .58 * Math.cos(anomaly - 2 * elongation) - .46 * Math.cos(2 * elongation);
+
+    const obliquity = (23.4393 - .0000003563 * days) * radians;
+    const eclipticX = Math.cos(eclipticLongitude) * Math.cos(eclipticLatitude);
+    const eclipticY = Math.sin(eclipticLongitude) * Math.cos(eclipticLatitude);
+    const eclipticZ = Math.sin(eclipticLatitude);
+    const equatorialY = eclipticY * Math.cos(obliquity) - eclipticZ * Math.sin(obliquity);
+    const equatorialZ = eclipticY * Math.sin(obliquity) + eclipticZ * Math.cos(obliquity);
+    const rightAscension = Math.atan2(equatorialY, eclipticX);
+    const declination = Math.asin(equatorialZ);
+
+    const siderealAngle = (280.46061837 + 360.98564736629 * (days - 1.5) + longitude) * radians;
+    const hourAngle = siderealAngle - rightAscension;
+    const observerLatitude = latitude * radians;
+    const meridianComponent = Math.cos(declination) * Math.cos(hourAngle);
+    const east = -Math.cos(declination) * Math.sin(hourAngle);
+    const north = Math.sin(declination) * Math.cos(observerLatitude) -
+        meridianComponent * Math.sin(observerLatitude);
+    // Subtract the observer's Earth radius along the local vertical for parallax.
+    const up = Math.sin(declination) * Math.sin(observerLatitude) +
+        meridianComponent * Math.cos(observerLatitude) - 1 / distance;
+    const solarLongitude = solarMeanLongitude + 1.915 * radians * Math.sin(solarAnomaly);
+    const phase = ((eclipticLongitude - solarLongitude) / (2 * Math.PI) % 1 + 1) % 1;
+    return {
+        altitude: Math.atan2(up, Math.hypot(east, north)) / radians,
+        azimuth: (Math.atan2(east, north) / radians + 360) % 360,
+        phase
+    };
+}
+
+function getMoonTrajectory(instantMs, latitude, longitude) {
+    const current = calculateMoonPosition(instantMs, latitude, longitude);
+    if (!current) return [];
+
+    const step = 10 * 60000;
+    const windowMs = 30 * 3600000;
+    const positionAt = time => calculateMoonPosition(time, latitude, longitude);
+    const horizonPoint = (inside, outside) => {
+        for (let i = 0; i < 8; i++) {
+            const middle = (inside + outside) / 2;
+            if (positionAt(middle).altitude >= 0) inside = middle;
+            else outside = middle;
+        }
+        return {...positionAt(inside), altitude: 0};
+    };
+
+    // The sample grid is based on UTC instants, so civil midnight and DST
+    // changes never split a pass. Use the ongoing pass or the next rise.
+    let first = Math.floor(instantMs / step) * step;
+    if (current.altitude < 0 && first < instantMs) first += step;
+    while (first < instantMs + windowMs && positionAt(first).altitude < 0) first += step;
+    if (positionAt(first).altitude < 0) return [];
+    while (first > instantMs - windowMs && positionAt(first - step).altitude >= 0) first -= step;
+
+    const points = [];
+    if (positionAt(first - step).altitude < 0) points.push(horizonPoint(first, first - step));
+    for (let time = first; time <= first + windowMs; time += step) {
+        const position = positionAt(time);
+        if (position.altitude < 0) {
+            points.push(horizonPoint(time - step, time));
+            break;
+        }
+        points.push(position);
+    }
+    return points;
 }
 
 
@@ -312,34 +396,6 @@ function getCelestialSimulationTime(defaultTime, sunriseTime) {
 function parseCelestialTime(value) {
 
     return environmentContext.parseCivil(value);
-
-}
-
-
-//--------------------------------------------------
-// Time Range
-//--------------------------------------------------
-
-function isCelestialTimeBetween(
-    now,
-    start,
-    end
-) {
-
-    if (end >= start) {
-
-        return (
-            now >= start &&
-            now <= end
-        );
-
-    }
-
-
-    return (
-        now >= start ||
-        now <= end
-    );
 
 }
 

@@ -8,8 +8,6 @@
 //--------------------------------------------------
 
 let airTempElement;
-let airHumidityElement;
-let airFeelsLikeElement;
 
 let weatherIconElement;
 let coastalConditionElement;
@@ -27,30 +25,6 @@ let uvMaximumElement;
 // The timer redraws the graphic only; it does not request new API data.
 let latestCelestialWeather = null;
 let celestialAutoUpdateTimer = null;
-
-const UV_SCALE_MAX = 11;
-
-//--------------------------------------------------
-// Moon phase image
-//--------------------------------------------------
-
-function getMoonPhaseImageUrl(phase) {
-
-    let normalizedPhase = Number(phase);
-
-    if (!Number.isFinite(normalizedPhase)) {
-        normalizedPhase = 0;
-    }
-
-    normalizedPhase =
-        ((normalizedPhase % 1) + 1) % 1;
-
-    const imageNumber =
-    Math.round(normalizedPhase * 30) % 30 + 1;
-
-    return `assets/moon/moon-${String(imageNumber).padStart(2, "0")}.png`;
-}
-
 
 //--------------------------------------------------
 // Celestial Development Simulator
@@ -421,12 +395,6 @@ function initializeConditions() {
     airTempElement =
         document.getElementById("dashboardAirTemp");
 
-    airHumidityElement =
-        document.getElementById("dashboardAirHumidity");
-
-    airFeelsLikeElement =
-        document.getElementById("dashboardAirFeelsLike");
-
     weatherIconElement =
         document.getElementById("dashboardWeatherIcon");
 
@@ -468,12 +436,6 @@ function initializeConditions() {
     //--------------------------------------------------
 
     airTempElement.textContent =
-        "--";
-
-    airHumidityElement.textContent =
-        "--";
-
-    airFeelsLikeElement.textContent =
         "--";
 
     weatherIconElement.innerHTML =
@@ -535,6 +497,7 @@ function updateCelestialGraphicOnly() {
         return;
 
     renderConditionsCelestial(currentDashboardData);
+    if (appState.currentPage === "dashboard") updateUvGauge(currentDashboardData?.weather);
 
 }
 
@@ -626,6 +589,37 @@ function updateCurrentConditionsSummary(summary, forecastText, refreshMessage) {
     trigger.hidden = !hasForecast;
 }
 
+function updateUvGauge(weather) {
+    const today = environmentContext.clock()?.civilTime.slice(0, 10);
+    const daily = weather?.dailyUvForecasts?.[today] ??
+        (!weather?.dailyUvForecasts && weather?.currentTime?.slice(0, 10) === today
+            ? {peak: weather.uvIndexMax, clearSkyPeak: weather.uvIndexClearSkyMax}
+            : null);
+    const peak = daily?.peak;
+    const clearSkyPeak = daily?.clearSkyPeak;
+    const valid = value => Number.isFinite(value) && value >= 0;
+    const hasScale = valid(clearSkyPeak) && clearSkyPeak > 0;
+    const scaleLabel = document.getElementById("dashboardUVScaleMax");
+    const formatter = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits: 1});
+
+    uvElement.textContent = formatUVValue(weather);
+    uvRiskElement.textContent = formatUVRisk(weather);
+    uvMaximumElement.textContent = valid(peak) ? `${translate("uvMaximum")} ${formatter.format(peak)}` : "--";
+    scaleLabel.textContent = valid(clearSkyPeak) ? `${translate("uvClearSky")} ${formatter.format(clearSkyPeak)}` : "--";
+    if (!uvRangeElement) return;
+
+    for (const [id, value, property] of [
+        ["dashboardUVCurrentMarker", weather?.uvIndex, "--uv-current-position"],
+        ["dashboardUVMaxMarker", peak, "--uv-maximum-position"]
+    ]) {
+        const marker = document.getElementById(id);
+        marker.hidden = !hasScale || !valid(value);
+        marker.classList.toggle("uv-above-clear-sky", !marker.hidden && value > clearSkyPeak);
+        if (marker.hidden) uvRangeElement.style.removeProperty(property);
+        else uvRangeElement.style.setProperty(property, `${Math.min(1, value / clearSkyPeak) * 100}%`);
+    }
+}
+
 function updateConditions(data) {
     const weather = data.weather;
     window.testWeather = weather;
@@ -643,8 +637,6 @@ function updateConditions(data) {
     if (coastalConditionElement) coastalConditionElement.textContent=coastal?.label || "";
 
     airTempElement.textContent = formatAirTemperature(weather);
-    airHumidityElement.textContent = formatHumidity(weather);
-    airFeelsLikeElement.textContent = formatFeelsLike(weather);
     windElement.textContent = formatWind(weather);
     put("dashboardTempMin", finite(weather?.lowTemperature) ? `${Math.round(convertTemperature(weather.lowTemperature))}°` : "--");
     put("dashboardTempMax", finite(weather?.highTemperature) ? `${Math.round(convertTemperature(weather.highTemperature))}°` : "--");
@@ -658,18 +650,7 @@ function updateConditions(data) {
         else range.style.removeProperty("--temperature-position");
     }
 
-    uvElement.textContent = formatUVValue(weather);
-    uvRiskElement.textContent = formatUVRisk(weather);
-    uvMaximumElement.textContent = finite(weather?.uvIndexMax) ? `${translate("uvMaximum")} ${Math.round(weather.uvIndexMax)}` : "--";
-    marker("dashboardUVCurrentMarker",finite(weather?.uvIndex));
-    marker("dashboardUVMaxMarker",finite(weather?.uvIndexMax));
-    if (uvRangeElement) {
-        for (const [field,property] of [["uvIndex","--uv-current-position"],["uvIndexMax","--uv-maximum-position"]]) {
-            if (finite(weather?.[field])) uvRangeElement.style.setProperty(property,`${Math.max(0,Math.min(1,weather[field]/UV_SCALE_MAX))*100}%`);
-            else uvRangeElement.style.removeProperty(property);
-        }
-    }
-
+    updateUvGauge(weather);
     renderConditionsCelestial(data);
     const moon = document.getElementById("dashboardMoonPhase");
     if (moon) {

@@ -160,43 +160,9 @@ function getSunDiscReveal(sun) {
     return getSunVisualState(sun).discReveal;
 }
 
-function getSunGraphicY(
-    sun,
-    graphicHeight,
-    horizonY,
-    pixelsPerDegree
-) {
-
-    //--------------------------------------------------
-    // The Sun remains on its astronomical vertical course.
-    // Horizon crossing is handled visually by the disc reveal;
-    // the Sun's calculated position is not altered.
-    //--------------------------------------------------
-
-    // Fixed vertical scale: use nearly all available daytime height while
-    // retaining a small top margin. 82 degrees covers Portugal's highest
-    // possible midday solar altitude with a little visual headroom.
-    const TOP_MARGIN_RATIO = 0.08;
-    const HORIZON_RATIO = 0.80;
-    const MAX_SOLAR_ALTITUDE = 82;
-    const usableHeight =
-        graphicHeight * (HORIZON_RATIO - TOP_MARGIN_RATIO);
-    const pixelsPerAltitudeDegree =
-        usableHeight / MAX_SOLAR_ALTITUDE;
-
-    const normalY =
-        graphicHeight * HORIZON_RATIO -
-        sun.altitude * pixelsPerAltitudeDegree;
-
-    const SUN_VISUAL_RADIUS_PX = 21;
-
-    const nightY =
-        horizonY + SUN_VISUAL_RADIUS_PX;
-
-    if (getSunVisualState(sun).parkBelowHorizon)
-        return nightY;
-
-    return normalY;
+function getSunGraphicY(sun, horizonY, pixelsPerDegree) {
+    if (getSunVisualState(sun).parkBelowHorizon) return horizonY + 21;
+    return horizonY - sun.altitude * pixelsPerDegree;
 }
 
 function getPathGraphicPosition(position, sunset, nextSunrise, weather) {
@@ -318,6 +284,32 @@ function getBelowHorizonAltitudeRange(weather, sunrise) {
 // Celestial Graphic
 //--------------------------------------------------
 
+function getMoonPhaseImageUrl(phase) {
+    const normalizedPhase = Number.isFinite(phase) ? ((phase % 1) + 1) % 1 : 0;
+    const imageNumber = Math.round(normalizedPhase * 30) % 30 + 1;
+    return `assets/moon/moon-${String(imageNumber).padStart(2, "0")}.png`;
+}
+
+function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
+    if (!moon?.position) return "";
+
+    const projectX = azimuth => width * getAzimuthGraphicPosition(azimuth) / 100;
+    const projectY = altitude => horizonY - altitude * pixelsPerDegree;
+    const track = getMoonTrajectory(moon.instantMs, weather.latitude, weather.longitude);
+    const path = track.map(({azimuth, altitude}, i) =>
+        `${i === 0 ? "M" : "L"} ${projectX(azimuth).toFixed(2)} ${projectY(altitude).toFixed(2)}`
+    ).join(" ");
+
+    const {azimuth, altitude, phase} = moon.position;
+    const x = projectX(azimuth), y = projectY(altitude);
+    return `
+        <path class="moon-trajectory" d="${path}" fill="none" stroke="#cfdef4"
+              stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
+        ${moon.isVisible ? `
+            <circle cx="${x}" cy="${y}" r="8" fill="#141d31" stroke="#cfdef4" stroke-opacity=".65"/>
+            <image href="${getMoonPhaseImageUrl(phase)}" x="${x - 8}" y="${y - 8}" width="16" height="16"/>` : ""}`;
+}
+
 function renderCelestialGraphic(
     celestialState,
     weather,
@@ -347,21 +339,18 @@ function renderCelestialGraphic(
 
 
         //--------------------------------------------------
-        // Fixed vertical coordinate system
-        //
-        // The established daytime mapping is preserved. Only the
-        // deliberately oversized Sun's horizon crossing uses a faster
-        // visual scale. The transition is anchored to the same sunrise
-        // and sunset timestamps displayed to the user.
+        // Keep the horizon and altitude scale stable through the seasons.
+        // Leave room for the Sun's rays and for the Moon above the solar arc.
         //--------------------------------------------------
 
         const horizonY = graphicHeight * 0.80;
 
-        const SUN_DISC_RADIUS_PX = 12;
         const SUN_DISC_RADIUS_DEGREES = 0.27;
-
-        const pixelsPerDegree =
-            SUN_DISC_RADIUS_PX / SUN_DISC_RADIUS_DEGREES;
+        const solsticeAltitude = 90 - Math.abs(weather.latitude - 23.44);
+        const pixelsPerDegree = Math.max(0, Math.min(
+            (horizonY - 22) / solsticeAltitude,
+            (horizonY - 10) / (solsticeAltitude + 5.3)
+        ));
 
         //--------------------------------------------------
         // Current Sun position
@@ -381,13 +370,7 @@ function renderCelestialGraphic(
 
         // Preserve the exact daytime arc away from the horizon while
         // using the visual horizon-transition state around sunrise/sunset.
-        const y =
-            getSunGraphicY(
-                sun,
-                graphicHeight,
-                horizonY,
-                pixelsPerDegree
-            );
+        const y = getSunGraphicY(sun, horizonY, pixelsPerDegree);
 
         const sunsetDiscReveal =
             getSunDiscReveal(sun);
@@ -481,13 +464,7 @@ function renderCelestialGraphic(
             const pathX =
                 graphicWidth * pathXPercent / 100;
 
-            const pathY =
-                getSunGraphicY(
-                    position,
-                    graphicHeight,
-                    horizonY,
-                    pixelsPerDegree
-                );
+            const pathY = getSunGraphicY(position, horizonY, pixelsPerDegree);
 
             pathPoints.push(
                 `${command} ${pathX} ${pathY}`
@@ -628,6 +605,7 @@ function renderCelestialGraphic(
                     opacity="0.65"
                 />
 
+                ${renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree)}
 
                 <defs>
                     <!-- Below-horizon Sun imagery must never cross the horizon. -->

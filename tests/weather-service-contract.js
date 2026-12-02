@@ -16,7 +16,8 @@
             wind_direction_10m:315,wind_gusts_10m:24,weather_code:2,cloud_cover:60,
             cloud_cover_low:20,cloud_cover_mid:60,cloud_cover_high:95,precipitation_probability:30,
             precipitation:0,rain:0,showers:0,snowfall:0,uv_index:3,is_day:1},
-        daily:{temperature_2m_max:[21],temperature_2m_min:[14],uv_index_max:[4],
+        daily:{time:["2026-11-08","2026-11-09"],temperature_2m_max:[21],temperature_2m_min:[14],
+            uv_index_max:[4,3.8],uv_index_clear_sky_max:[5.2,4.7],
             precipitation_probability_max:[40],sunrise:["2026-11-08T07:13"],sunset:["2026-11-08T17:28"],
             moon_phase:[.96],moonrise:["2026-11-08T06:00"],moonset:["2026-11-08T16:00"]},
         hourly:{time:["2026-11-08T12:00","2026-11-08T13:00"],temperature_2m:[18,19],
@@ -56,6 +57,9 @@
         const params = calls[0].url.searchParams;
         assert(params.get('current').split(',').includes('is_day') && !params.has('is_day') && !params.get('current').endsWith(','),"is_day query membership");
         assert(params.get('timezone')==='Europe/Lisbon' && !params.has('timeformat') && calls[0].url.origin==='https://api.open-meteo.com',"Legacy query/time contract");
+        assert(params.get("daily").split(",").includes("uv_index_clear_sky_max"), "Clear-sky UV uses the existing request");
+        assert(full.uvIndexClearSkyMax===5.2 && full.dailyUvForecasts["2026-11-09"].peak===3.8 &&
+            full.dailyUvForecasts["2026-11-09"].clearSkyPeak===4.7, "Clear-sky UV belongs to the correct Lisbon date");
         results.legacyShapeAndMetadata = true;
 
         window.appState = {settings:{temperatureUnit:"celsius",windSpeedUnit:"kmh"}};
