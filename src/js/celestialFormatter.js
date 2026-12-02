@@ -284,6 +284,8 @@ function getBelowHorizonAltitudeRange(weather, sunrise) {
 // Celestial Graphic
 //--------------------------------------------------
 
+const MOON_GRAPHIC_RADIUS = 17;
+
 function getMoonPhaseImageUrl(phase) {
     const normalizedPhase = Number.isFinite(phase) ? ((phase % 1) + 1) % 1 : 0;
     const imageNumber = Math.round(normalizedPhase * 30) % 30 + 1;
@@ -302,12 +304,15 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
 
     const {azimuth, altitude, phase} = moon.position;
     const x = projectX(azimuth), y = projectY(altitude);
+    const radius = MOON_GRAPHIC_RADIUS;
     return `
         <path class="moon-trajectory" d="${path}" fill="none" stroke="#cfdef4"
               stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
         ${moon.isVisible ? `
-            <circle cx="${x}" cy="${y}" r="8" fill="#141d31" stroke="#cfdef4" stroke-opacity=".65"/>
-            <image href="${getMoonPhaseImageUrl(phase)}" x="${x - 8}" y="${y - 8}" width="16" height="16"/>` : ""}`;
+            <circle cx="${x}" cy="${y}" r="${radius}" fill="#141d31" stroke="#cfdef4" stroke-opacity=".65"/>
+            <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
+                <title>${getMoonPhaseName(phase)}</title>
+            </image>` : ""}`;
 }
 
 function renderCelestialGraphic(
@@ -349,7 +354,7 @@ function renderCelestialGraphic(
         const solsticeAltitude = 90 - Math.abs(weather.latitude - 23.44);
         const pixelsPerDegree = Math.max(0, Math.min(
             (horizonY - 22) / solsticeAltitude,
-            (horizonY - 10) / (solsticeAltitude + 5.3)
+            (horizonY - MOON_GRAPHIC_RADIUS - 1) / (solsticeAltitude + 5.3)
         ));
 
         //--------------------------------------------------

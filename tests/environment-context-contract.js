@@ -66,12 +66,12 @@
         };
         const summer = peakY(skyAt("2026-06-21T12:00Z").svg);
         const winter = peakY(skyAt("2026-12-21T12:00Z").svg);
-        assert(summer >= 20 && summer < 26 && winter > summer + 100, "Solstice scale fills the plot and preserves the seasonal difference");
+        assert(summer >= 20 && summer < 34 && winter > summer + 100, "Solstice scale fills the plot and preserves the seasonal difference");
         const beforeMidnight = skyAt("2026-06-29T22:59Z");
         const afterMidnight = skyAt("2026-06-29T23:01Z");
         const moonPath = svg => svg.match(/class="moon-trajectory" d="([^"]+)"/)[1];
         assert(beforeMidnight.state.moon.isVisible && afterMidnight.state.moon.isVisible &&
-            beforeMidnight.svg.includes("<image href=\"assets/moon/") &&
+            /<image href="assets\/moon\/moon-\d+\.png"[^>]*width="34" height="34">\s*<title>Full Moon<\/title>/.test(beforeMidnight.svg) &&
             moonPath(beforeMidnight.svg) === moonPath(afterMidnight.svg), "Continuous visible lunar pass across Lisbon midnight");
         const lunarPass = getMoonTrajectory(beforeMidnight.state.moon.instantMs, beach.latitude, beach.longitude);
         assert(lunarPass[0].altitude === 0 && lunarPass.at(-1).altitude === 0 &&

@@ -645,53 +645,11 @@
     bottom:
         4px;
 
-    height:
-        52px;
-
     text-align:
         center;
 
 }
 
-
-/* ----------------------------------------------------------
-   Moon Phase
-   ---------------------------------------------------------- */
-
-#dashboardMoonPhase {
-
-    width:
-        34px;
-
-    height:
-        34px;
-
-    margin:
-        0 auto;
-
-    display:
-        flex;
-
-    align-items:
-        center;
-
-    justify-content:
-        center;
-
-}
-
-.dashboard-moon-image {
-
-    display:
-        block;
-
-    width:
-        34px;
-
-    height:
-        34px;
-
-}
 
 /* ----------------------------------------------------------
    Moon Illumination

@@ -605,7 +605,7 @@ function updateUvGauge(weather) {
     uvElement.textContent = formatUVValue(weather);
     uvRiskElement.textContent = formatUVRisk(weather);
     uvMaximumElement.textContent = valid(peak) ? `${translate("uvMaximum")} ${formatter.format(peak)}` : "--";
-    scaleLabel.textContent = valid(clearSkyPeak) ? `${translate("uvClearSky")} ${formatter.format(clearSkyPeak)}` : "--";
+    scaleLabel.textContent = valid(clearSkyPeak) ? formatter.format(clearSkyPeak) : "--";
     if (!uvRangeElement) return;
 
     for (const [id, value, property] of [
@@ -652,12 +652,6 @@ function updateConditions(data) {
 
     updateUvGauge(weather);
     renderConditionsCelestial(data);
-    const moon = document.getElementById("dashboardMoonPhase");
-    if (moon) {
-        if (finite(weather?.moonPhase)) {
-            moon.innerHTML = `<img class="dashboard-moon-image" src="${getMoonPhaseImageUrl(weather.moonPhase)}" alt="${formatMoonPhase(weather.moonPhase)}">`;
-        } else moon.textContent = "--";
-    }
     put("dashboardMoonIllumination", finite(weather?.moonPhase) ? formatMoonIllumination(weather.moonPhase) : "--");
     seaTempElement.textContent = formatSeaTemperature(data.marine);
     surfElement.textContent = formatSurf(data.marine);
@@ -763,40 +757,6 @@ function formatSunTime(value) {
         return "--";
 
     return time.substring(0, 5);
-
-}
-
-
-function formatMoonPhase(phase) {
-
-    if (phase == null)
-        return "--";
-
-    if (phase < 0.0625)
-        return "New Moon";
-
-    if (phase < 0.1875)
-        return "Waxing Crescent";
-
-    if (phase < 0.3125)
-        return "First Quarter";
-
-    if (phase < 0.4375)
-        return "Waxing Gibbous";
-
-    if (phase < 0.5625)
-        return "Full Moon";
-
-    if (phase < 0.6875)
-        return "Waning Gibbous";
-
-    if (phase < 0.8125)
-        return "Last Quarter";
-
-    if (phase < 0.9375)
-        return "Waning Crescent";
-
-    return "New Moon";
 
 }
 

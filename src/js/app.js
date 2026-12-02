@@ -386,7 +386,6 @@ const translations = {
         uvVeryHigh: "Very High",
         uvExtreme: "Extreme",
         uvMaximum: "Max",
-        uvClearSky: "Clear sky",
 
         weatherClearSky: "Clear sky",
         weatherMainlyClear: "Mainly clear",
@@ -548,7 +547,6 @@ const translations = {
         uvVeryHigh: "Muito alto",
         uvExtreme: "Extremo",
         uvMaximum: "Máx.",
-        uvClearSky: "Céu limpo",
 
         weatherClearSky: "Céu limpo",
         weatherMainlyClear:
