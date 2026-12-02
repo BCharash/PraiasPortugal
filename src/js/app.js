@@ -68,7 +68,7 @@ function normalizeSkySettings() {
     const settings=appState.settings;
     settings.skyEnabled=settings.skyEnabled === true;
     settings.skyAnimation=typeof settings.skyAnimation === "boolean" ? settings.skyAnimation : true;
-    settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(1,settings.skyAnimationSpeed)) : .2;
+    settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(1.5,settings.skyAnimationSpeed)) : .2;
     settings.skyPanelOpacity=Number.isFinite(settings.skyPanelOpacity) ? Math.max(0,Math.min(100,settings.skyPanelOpacity)) : 45;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
 }
@@ -270,7 +270,7 @@ const translations = {
         skySun: "Sun elevation",
         skyFreshness: "Data status",
         skyAnimation: "Animate clouds",
-        skySpeed: "Animation speed (0–1)",
+        skySpeed: "Animation speed (0–1.5)",
         skyOpacity: "Panel opacity",
         skyStyle: "Cloud style",
         skyComposite: "Composite",
@@ -420,7 +420,7 @@ const translations = {
         skySun: "Elevação solar",
         skyFreshness: "Estado dos dados",
         skyAnimation: "Animar nuvens",
-        skySpeed: "Velocidade da animação (0–1)",
+        skySpeed: "Velocidade da animação (0–1,5)",
         skyOpacity: "Opacidade dos painéis",
         skyStyle: "Estilo das nuvens",
         skyComposite: "Composto",

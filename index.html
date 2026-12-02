@@ -143,6 +143,7 @@
             </div>
             <details id="liveSkyDetails" hidden>
                 <summary data-i18n="skyConditions">Sky conditions</summary>
+                <div id="liveSkyScene" hidden></div>
                 <dl>
                     <dt data-i18n="skyCloudTotal">Total cloud</dt><dd id="liveSkyTotal">--</dd>
                     <dt data-i18n="skyCloudLayers">Low / mid / high</dt><dd id="liveSkyLayers">--</dd>
@@ -451,6 +452,9 @@
             
         </div>          <!-- dashboard -->
 
+        <footer class="app-build">
+            <p>Praias de Portugal build 2026-12-02.1</p>
+        </footer>
 
     </main>             <!-- dashboardPage -->
 
@@ -764,8 +768,8 @@
             <h3 data-i18n="liveSky">Live sky</h3>
             <div><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
                 <input id="skyAnimationToggle" type="checkbox" checked></div>
-            <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–1)</label>
-                <input id="skySpeedSlider" type="range" min="0" max="1" step="0.05" value="0.2">
+            <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–1.5)</label>
+                <input id="skySpeedSlider" type="range" min="0" max="1.5" step="0.05" value="0.2">
                 <output id="skySpeedValue" for="skySpeedSlider">0.2</output></div>
             <div><label for="skyOpacitySlider" data-i18n="skyOpacity">Panel opacity</label>
                 <input id="skyOpacitySlider" type="range" min="0" max="100" step="5" value="45">

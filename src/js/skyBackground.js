@@ -123,7 +123,7 @@ function setCloudDrift(node,index,seed,originX,sceneWidth) {
     node.style.setProperty("--cloud-phase",`${-duration*(originX+margin)/travel}s`);
 }
 
-function renderSkyClouds(group,tier,cover,opacity,id){
+function renderSkyClouds(group,tier,cover,opacity,id,inPane){
   if(!group) return;
   const count=24;
   const widths={high:1400,mid:1200,low:1300};
@@ -136,7 +136,8 @@ function renderSkyClouds(group,tier,cover,opacity,id){
       const x=(i%8+0.5)*widths[tier]/8+((i*17+layout.seed*11)%23-11)*2;
       // Spread patches through the full scene instead of repeating three rows.
       // A fixed low-discrepancy sequence keeps each tier stable and distinct.
-      const y=50+((i*0.61803398875+layout.seed*0.137)%1)*800;
+      const verticalPosition=(i*0.61803398875+layout.seed*0.137)%1;
+      const y=inPane ? 340+verticalPosition*220 : 50+verticalPosition*800;
       outer.setAttribute("transform",`translate(${x} ${y})`);
       const patch=document.createElementNS(ns,"g");
       patch.classList.add("sky-cloud-patch");
@@ -173,19 +174,27 @@ function renderSkyClouds(group,tier,cover,opacity,id){
       const baseline=document.createElementNS(ns,"g");
       baseline.classList.add("sky-shape-baseline");
       while(patch.firstChild) baseline.append(patch.firstChild);
+      if (inPane) {
+        baseline.setAttribute("transform","scale(.62)");
+        for (const shape of baseline.querySelectorAll(`[fill="var(--cloud-${tier}-fill)"]`)) {
+          shape.setAttribute("fill",`url(#${id}-${tier}-light)`);
+        }
+      }
       const revised=baseline.cloneNode(true);
       revised.setAttribute("class","sky-shape-revised");
       let seed=layout.seed*997+i*131;
       const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
       const outlines=new Map();
+      const variation=inPane ? .34 : .7;
       for(const path of revised.querySelectorAll("path")) {
         const original=path.getAttribute("d");
-        if(!outlines.has(original)) outlines.set(original,original.replace(/-?\d+(?:\.\d+)?/g,value=>(Number(value)*(.65+random()*.7)).toFixed(2)));
+        if(!outlines.has(original)) outlines.set(original,original.replace(/-?\d+(?:\.\d+)?/g,value=>(Number(value)*(1-variation/2+random()*variation)).toFixed(2)));
         path.setAttribute("d",outlines.get(original));
       }
       const breadth=tier === "high" ? .55+random()*1.5 : .6+random()*1.15;
       const depth=tier === "high" ? .3+random()*1.1 : .55+random()*1.05;
-      revised.setAttribute("transform",`rotate(${-6+random()*12}) scale(${breadth} ${depth})`);
+      const scale=inPane ? .62 : 1;
+      revised.setAttribute("transform",`rotate(${-6+random()*12}) scale(${breadth*scale} ${depth*scale})`);
       revised.setAttribute("opacity",String(.72+random()*.28));
       motion.append(baseline,revised);patch.append(motion);
       outer.appendChild(patch);group.appendChild(outer);
@@ -249,7 +258,7 @@ function createCloudDeck(svg,tier,id,width) {
 // Phone clouds are painted once into image tiles. Only the HTML image layers
 // move, avoiding per-frame SVG blur/mask work and desktop-scene cropping.
 function cloudTile(svg,fill,mode) {
-    const tile=svg.cloneNode(true), width=svg.viewBox.baseVal.width, height=900;
+    const tile=svg.cloneNode(true), {width,height}=svg.viewBox.baseVal;
     tile.setAttribute("xmlns","http://www.w3.org/2000/svg");
     tile.setAttribute("width",width);tile.setAttribute("height",height);
     tile.setAttribute("preserveAspectRatio","xMidYMid meet");
@@ -275,7 +284,10 @@ function cloudTile(svg,fill,mode) {
     return `url("data:image/svg+xml,${encodeURIComponent(xml)}")`;
 }
 
-    window.createSkyBackground = function ({creditLabel = "Illustrative sky · Weather data:"} = {}) {
+    window.createSkyBackground = function ({creditLabel = "Illustrative sky · Weather data:", mount = null} = {}) {
+        const inPane = mount !== null;
+        const viewBoxHeight = inPane ? 300 : 900;
+        const viewBoxTop = (900-viewBoxHeight)/2;
         const id = `preview-sky-${++nextInstance}`;
         const root = document.createElement("div");
         root.className = "preview-sky";
@@ -287,11 +299,18 @@ function cloudTile(svg,fill,mode) {
                 ${Array.from({length: 48}, (_, i) => `<circle cx="${(i * 317 + 73) % 1400}" cy="${(i * 173 + 29) % 900}" r="${i % 3 === 0 ? 1.5 : 1}" fill="white" opacity=".6"/>`).join("")}
             </svg>
             ${["high", "mid", "low"].map((tier, index) => `
-                <svg class="preview-sky-clouds" data-tier="${tier}" viewBox="0 0 ${[1400,1200,1300][index]} 900" preserveAspectRatio="xMidYMid slice" fill="none">
+                <svg class="preview-sky-clouds" data-tier="${tier}" viewBox="0 ${viewBoxTop} ${[1400,1200,1300][index]} ${viewBoxHeight}" preserveAspectRatio="xMidYMid slice" fill="none">
                     <defs>
                         <filter id="${id}-${tier}-blur" x="-20%" y="-100%" width="140%" height="300%">
-                            <feGaussianBlur stdDeviation="${[8,7,5][index]}"/>
+                            ${inPane ? `<feTurbulence type="fractalNoise" baseFrequency=".025 .055" numOctaves="3" seed="${19+index*11}" result="noise"/>
+                            <feDisplacementMap in="SourceGraphic" in2="noise" scale="${[14,17,20][index]}" xChannelSelector="R" yChannelSelector="G"/>` : ""}
+                            <feGaussianBlur stdDeviation="${(inPane ? [3.5,2.4,1.8] : [8,7,5])[index]}"/>
                         </filter>
+                        ${inPane ? `<linearGradient id="${id}-${tier}-light" x1="0%" y1="0%" x2="15%" y2="100%">
+                            <stop offset="0%" stop-color="var(--cloud-${tier}-fill)"/>
+                            <stop offset="54%" stop-color="var(--cloud-${tier}-fill)" stop-opacity=".93"/>
+                            <stop offset="100%" stop-color="var(--cloud-${tier}-fill)" stop-opacity=".45"/>
+                        </linearGradient>` : ""}
                         ${tier === "low" ? `<linearGradient id="${id}-low-volume" x1="0%" y1="0%" x2="0%" y2="100%">
                             <stop offset="0%" stop-color="#172b4d" stop-opacity="0"/>
                             <stop offset="45%" stop-color="#172b4d" stop-opacity="0"/>
@@ -339,7 +358,7 @@ function cloudTile(svg,fill,mode) {
         credits.textContent = creditLabel + " ";
         credits.insertAdjacentHTML("beforeend", `<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
             (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)`);
-        document.body.prepend(root);
+        (mount ?? document.body).prepend(root);
         document.body.append(credits);
         let destroyed = false, inputs = null, lastUpdate = null, animationSpeed = 1;
         const mobileClouds=document.createElement("div");
@@ -352,8 +371,9 @@ function cloudTile(svg,fill,mode) {
         let mobileKey="";
         function refreshPhoneClouds() {
             if (destroyed) return;
-            const width=root.clientWidth || document.documentElement.clientWidth;
-            const phone=width>0 && (width<=600 || (width<=1100 && window.matchMedia("(pointer: coarse)").matches));
+            const width=root.clientWidth || (inPane ? 0 : document.documentElement.clientWidth);
+            if (!width) return;
+            const phone=width<=600 || (width<=1100 && window.matchMedia("(pointer: coarse)").matches);
             root.dataset.skyLayout=phone ? "phone" : "wide";
             if (!phone || !inputs) return;
             mobileClouds.hidden=!inputs.hasWeather || ![inputs.low,inputs.mid,inputs.high].some(value=>Number.isFinite(value) && value>0);
@@ -368,7 +388,8 @@ function cloudTile(svg,fill,mode) {
             for (const {tier,layer} of mobileLayers) {
                 const svg=root.querySelector(`svg.preview-sky-clouds[data-tier="${tier}"]`);
                 layer.style.backgroundImage=cloudTile(svg,fill,inputs.rendering);
-                layer.style.backgroundSize=`${tileWidth}px ${tileWidth*900/svg.viewBox.baseVal.width}px`;
+                const {width,height}=svg.viewBox.baseVal;
+                layer.style.backgroundSize=`${tileWidth}px ${tileWidth*height/width}px`;
             }
         }
         const sizeObserver=new ResizeObserver(()=>{refreshPhoneClouds();applyAnimationSpeed();});
@@ -376,7 +397,10 @@ function cloudTile(svg,fill,mode) {
         function applyAnimationSpeed() {
             for (const animation of root.getAnimations({subtree:true})) {
                 // Keep weather transitions at five seconds regardless of drift speed.
-                if (animation instanceof CSSAnimation) animation.updatePlaybackRate(animationSpeed);
+                if (animation instanceof CSSAnimation &&
+                    (!inPane || ["individualCloudDrift","mobileCloudDrift"].includes(animation.animationName))) {
+                    animation.updatePlaybackRate(animationSpeed);
+                }
             }
         }
 
@@ -411,7 +435,7 @@ function cloudTile(svg,fill,mode) {
                     const cover = normalized[tier] ?? 0;
                     const progress = Math.max(0,Math.min(1,(cover-60)/30));
                     const blend = root.dataset.rendering === "revised" && decks[tier] ? progress*progress*(3-2*progress) : 0;
-                    renderSkyClouds(groups[tier], tier, normalized[tier], palette[`${tier}Opacity`]*(1-.95*blend), id);
+                    renderSkyClouds(groups[tier], tier, normalized[tier], palette[`${tier}Opacity`]*(1-.95*blend), id, inPane);
                     if (decks[tier]) {
                         decks[tier].deck.style.opacity=String(blend*.96);
                         for (const hole of decks[tier].openings.querySelectorAll(".sky-deck-hole")) {
@@ -440,7 +464,7 @@ function cloudTile(svg,fill,mode) {
             },
             setAnimationSpeed(value) {
                 if (destroyed || !Number.isFinite(value)) return;
-                animationSpeed = Math.max(0,Math.min(1,value));
+                animationSpeed = Math.max(0,Math.min(inPane ? 1.5 : 1,value));
                 applyAnimationSpeed();
             },
             setRendering(value) {

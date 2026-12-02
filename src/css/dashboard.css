@@ -3,6 +3,17 @@
    Dashboard
    ========================================================== */
 
+.app-build {
+    color: #c4d0e3;
+    font-size: 12px;
+    text-align: center;
+    padding: 8px 20px 16px;
+}
+
+.app-build p {
+    margin: 0;
+}
+
 
 /* ==========================================================
    Legacy Metric Styling
