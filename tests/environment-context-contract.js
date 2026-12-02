@@ -76,6 +76,19 @@
         const lunarPass = getMoonTrajectory(beforeMidnight.state.moon.instantMs, beach.latitude, beach.longitude);
         assert(lunarPass[0].altitude === 0 && lunarPass.at(-1).altitude === 0 &&
             lunarPass.slice(1, -1).every(point => point.altitude > 0), "Lunar path meets the shared horizon at both ends");
+        const evening = ["2026-12-02T21:19Z", "2026-12-02T22:19Z"].map(skyAt);
+        const moonXs = evening.map(({state, svg}) => {
+            const marker = svg.match(/class="moon-position" opacity="0.6">\s*<image [^>]+ x="([^"]+)" y="([^"]+)" width="34" height="34"/);
+            const track = svg.match(/class="moon-return-track" x1="([^"]+)" x2="([^"]+)"\s*y1="([^"]+)" y2="([^"]+)"/);
+            assert(!state.moon.isVisible && marker && track, "Below-horizon Moon and return track rendered");
+            const x = Number(marker[1]) + 17;
+            const y = Number(marker[2]) + 17;
+            const [, left, right, y1, y2] = track.map(Number);
+            assert(y === 261 && y === y1 && y === y2 && x >= left && x <= right,
+                "Below-horizon Moon stays on the horizontal line between its arc endpoints");
+            return x;
+        });
+        assert(moonXs[1] < moonXs[0], "Moon moves back toward moonrise on the horizontal track");
         results.solsticeScaleAndLunarPass=true;
         window.environmentContractResult={ok:true,results,fingerprints};
     }catch(error){window.environmentContractResult={ok:false,results,error:error.stack||String(error)};}

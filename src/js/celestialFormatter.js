@@ -160,8 +160,10 @@ function getSunDiscReveal(sun) {
     return getSunVisualState(sun).discReveal;
 }
 
+const BELOW_HORIZON_TRACK_OFFSET = 21;
+
 function getSunGraphicY(sun, horizonY, pixelsPerDegree) {
-    if (getSunVisualState(sun).parkBelowHorizon) return horizonY + 21;
+    if (getSunVisualState(sun).parkBelowHorizon) return horizonY + BELOW_HORIZON_TRACK_OFFSET;
     return horizonY - sun.altitude * pixelsPerDegree;
 }
 
@@ -303,16 +305,27 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     ).join(" ");
 
     const {azimuth, altitude, phase} = moon.position;
-    const x = projectX(azimuth), y = projectY(altitude);
-    const radius = MOON_GRAPHIC_RADIUS;
+    const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
+    const rise = track[0];
+    const set = track.at(-1);
+    const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
+    const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
+    const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
+        : width * getNightProjectedX(azimuth, set.azimuth, rise.azimuth) / 100;
+    const x = Math.max(radius, Math.min(width - radius, projectedX));
+    const y = moon.isVisible ? projectY(altitude) : trackY;
     return `
         <path class="moon-trajectory" d="${path}" fill="none" stroke="#cfdef4"
               stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
-        ${moon.isVisible ? `
-            <circle cx="${x}" cy="${y}" r="${radius}" fill="#141d31" stroke="#cfdef4" stroke-opacity=".65"/>
+        ${hasTrack ? `
+            <line class="moon-return-track" x1="${projectX(rise.azimuth)}" x2="${projectX(set.azimuth)}"
+                  y1="${trackY}" y2="${trackY}" stroke="#cfdef4" stroke-width="1.5"
+                  stroke-dasharray="3 5" opacity=".4"/>` : ""}
+        <g class="moon-position" opacity="${moon.isVisible ? 1 : .6}">
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
                 <title>${getMoonPhaseName(phase)}</title>
-            </image>` : ""}`;
+            </image>
+        </g>`;
 }
 
 function renderCelestialGraphic(

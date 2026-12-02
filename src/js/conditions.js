@@ -559,6 +559,8 @@ function renderConditionsCelestial(data) {
     const weather = context.celestialWeather;
     initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
     const celestial = getCelestialState(weather, context.clock);
+    const moonStatus = document.getElementById("dashboardMoonBelowHorizon");
+    if (moonStatus) moonStatus.hidden = !celestial?.moon.position || celestial.moon.isVisible;
     startCelestialAutoUpdate();
     updateCelestialSimulatorControls(celestial);
     const clockLabel = date => date instanceof Date && !Number.isNaN(date.getTime())

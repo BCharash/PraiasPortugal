@@ -386,6 +386,7 @@ const translations = {
         uvVeryHigh: "Very High",
         uvExtreme: "Extreme",
         uvMaximum: "Max",
+        moonBelowHorizon: "Moon below horizon",
 
         weatherClearSky: "Clear sky",
         weatherMainlyClear: "Mainly clear",
@@ -547,6 +548,7 @@ const translations = {
         uvVeryHigh: "Muito alto",
         uvExtreme: "Extremo",
         uvMaximum: "Máx.",
+        moonBelowHorizon: "Lua abaixo do horizonte",
 
         weatherClearSky: "Céu limpo",
         weatherMainlyClear:
