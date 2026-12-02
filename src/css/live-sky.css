@@ -3,15 +3,24 @@
 .live-sky-toggle label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 #liveSkyDetails { margin: 8px 0; padding: 8px; background: #1b2747; border-radius: 5px; }
 #liveSkyDetails summary { cursor: pointer; }
-#liveSkyScene {
-    position: relative;
-    height: clamp(150px, 23vw, 240px);
-    margin-top: 8px;
-    border-radius: 4px;
-    overflow: hidden;
+body[data-live-sky="enabled"] #celestialSky {
+    isolation: isolate;
+    background: var(--live-sky-gradient);
 }
-#liveSkyScene > .preview-sky { position: absolute; z-index: 0; }
-#liveSkyDetails:not([open]) #liveSkyScene { display: none; }
+#liveSkyScene {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+#liveSkyScene > .preview-sky {
+    position: absolute;
+    z-index: 0;
+    background: none;
+}
+body[data-live-sky="enabled"] #conditionsOverlay {
+    z-index: 2;
+}
 #liveSkyDetails dl { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 5px 12px; }
 #liveSkyDetails dd { margin: 0; overflow-wrap: anywhere; }
 #liveSkySettings input[type="range"] { max-width: 160px; width: 100%; }

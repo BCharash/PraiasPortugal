@@ -12,7 +12,6 @@ let airHumidityElement;
 let airFeelsLikeElement;
 
 let weatherIconElement;
-let weatherConditionElement;
 let coastalConditionElement;
 
 let seaTempElement;
@@ -431,11 +430,13 @@ function initializeConditions() {
     weatherIconElement =
         document.getElementById("dashboardWeatherIcon");
 
-    weatherConditionElement =
-        document.getElementById("dashboardWeatherCondition");
-
     coastalConditionElement =
         document.getElementById("dashboardCoastalCondition");
+
+    document.getElementById("currentConditionsForecast").addEventListener("click", () => {
+        const dialog = document.getElementById("textForecastDialog");
+        if (!dialog.open) dialog.showModal();
+    });
 
     seaTempElement =
         document.getElementById("dashboardSeaTemp");
@@ -477,9 +478,6 @@ function initializeConditions() {
 
     weatherIconElement.innerHTML =
         "";
-
-    weatherConditionElement.textContent =
-        "--";
 
     coastalConditionElement.textContent =
         "";
@@ -612,6 +610,22 @@ function renderConditionsCelestial(data) {
     return celestial;
 }
 
+function updateCurrentConditionsSummary(summary, forecastText, refreshMessage) {
+    const plain = document.getElementById("currentConditionsPlain");
+    const trigger = document.getElementById("currentConditionsForecast");
+    const dialog = document.getElementById("textForecastDialog");
+    const content = document.getElementById("textForecastContent");
+    const hasForecast = Boolean(forecastText);
+
+    document.getElementById("dashboardWeatherCondition").textContent = summary;
+    document.getElementById("currentConditionsForecastSummary").textContent = summary;
+    plain.title = trigger.title = refreshMessage;
+    if (!hasForecast && dialog.open) dialog.close();
+    content.textContent = forecastText ?? "";
+    plain.hidden = hasForecast;
+    trigger.hidden = !hasForecast;
+}
+
 function updateConditions(data) {
     const weather = data.weather;
     window.testWeather = weather;
@@ -619,11 +633,11 @@ function updateConditions(data) {
     const marker = (id, show) => { const node=document.getElementById(id); if(node) node.hidden=!show; };
     const finite = Number.isFinite;
     const freshness = data.weatherStatus?.freshness;
-    weatherConditionElement.textContent = weather
+    const summary = weather
         ? `${formatConditions(weather)}${freshness === "stale" ? ` · ${translate("weatherStale")}` : ""}`
         : translate(data.weatherPending ? "weatherLoading" : freshness === "expired" ? "weatherExpired" : "weatherUnavailable");
-    weatherConditionElement.classList.toggle("weather-status", !weather);
-    weatherConditionElement.title = data.weatherStatus?.refreshStatus === "error" ? translate("weatherRefreshFailed") : "";
+    const refreshMessage = data.weatherStatus?.refreshStatus === "error" ? translate("weatherRefreshFailed") : "";
+    updateCurrentConditionsSummary(summary, weather?.forecastText, refreshMessage);
     if (!weather && weatherIconElement) weatherIconElement.innerHTML="";
     const coastal = weather ? getCurrentCoastalCondition(weather) || getCoastalFogRisk(weather) : null;
     if (coastalConditionElement) coastalConditionElement.textContent=coastal?.label || "";

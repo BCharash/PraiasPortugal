@@ -11,7 +11,7 @@
    Current design:
 
        • Temperature information — upper left
-       • Current condition — upper center
+       • Coastal condition — upper center
        • UV information — upper right
        • Celestial graphic — dominant central area
        • Sunrise — lower left
@@ -248,26 +248,8 @@
 
 
 /* ----------------------------------------------------------
-   Current Condition
-   ---------------------------------------------------------- */
-
-#dashboardWeatherCondition {
-    width: 100%;
-    text-align: center;
-    overflow-wrap: anywhere;
-    font-size: var(--font-condition-value);
-    font-weight: 600;
-    line-height: 1.2;
-}
-
-
-/* ----------------------------------------------------------
    Coastal Condition
    ---------------------------------------------------------- */
-
-#dashboardWeatherCondition.weather-status {
-    font-size: var(--font-secondary-metric);
-}
 
 #dashboardCoastalCondition {
     width: 100%;

@@ -90,7 +90,6 @@ function updateLiveSkyDetails(state,inputs) {
     const percent=value=>Number.isFinite(value) ? `${Math.round(Math.max(0,Math.min(100,value)))}%` : "--";
     put("liveSkyTotal",percent(state?.weather?.cloudCover));
     put("liveSkyLayers",["cloudCoverLow","cloudCoverMid","cloudCoverHigh"].map(key=>percent(state?.weather?.[key])).join(" / "));
-    put("liveSkyWeather",state?.weather ? formatConditions(state.weather) : translate("weatherUnavailable"));
     put("liveSkySun",Number.isFinite(inputs?.solarElevation) ? `${inputs.solarElevation.toFixed(1)}°` : "--");
     const freshness=state?.status?.freshness;
     const label=state?.status?.refreshing && !state.weather ? "weatherLoading" : freshness === "fresh" ? "weatherFresh"
@@ -266,7 +265,9 @@ const translations = {
         skyConditions: "Sky conditions",
         skyCloudTotal: "Total cloud",
         skyCloudLayers: "Low / mid / high",
-        skyWeather: "Conditions",
+        currentConditions: "Current conditions",
+        textForecast: "Text forecast",
+        closeForecast: "Close",
         skySun: "Sun elevation",
         skyFreshness: "Data status",
         skyAnimation: "Animate clouds",
@@ -416,7 +417,9 @@ const translations = {
         skyConditions: "Condições do céu",
         skyCloudTotal: "Nebulosidade total",
         skyCloudLayers: "Baixas / médias / altas",
-        skyWeather: "Condições",
+        currentConditions: "Condições atuais",
+        textForecast: "Previsão descritiva",
+        closeForecast: "Fechar",
         skySun: "Elevação solar",
         skyFreshness: "Estado dos dados",
         skyAnimation: "Animar nuvens",

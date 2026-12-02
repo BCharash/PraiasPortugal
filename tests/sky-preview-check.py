@@ -318,12 +318,12 @@ try:
     assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherPartlyCloudy') && document.getElementById('dashboardAirTemp').textContent==='64°F' && document.getElementById('dashboardWind').textContent.includes('kn')")
     assert client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")==before
     client.call('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':False})
-    assert client.evaluate("document.getElementById('dashboardWeatherCondition').scrollWidth<=document.getElementById('dashboardWeatherCondition').clientWidth"), 'Translated unavailable condition text overflows its column'
+    assert client.evaluate("document.getElementById('dashboardCurrentConditions').scrollWidth<=document.getElementById('dashboardCurrentConditions').clientWidth"), 'Translated unavailable condition text overflows its row'
     client.evaluate("serviceProbe.now+=60*60000;showDashboard()")
     assert client.evaluate("currentDashboardData.weather===null && currentDashboardData.marine && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardWeatherCondition').textContent===translate('weatherExpired')")
     assert client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")==before
-    assert client.evaluate("document.getElementById('dashboardWeatherCondition').scrollWidth<=document.getElementById('dashboardWeatherCondition').clientWidth"), 'Translated expired condition text overflows its column'
-    assert client.evaluate("document.getElementById('dashboardWeatherCondition').getBoundingClientRect().bottom <= document.getElementById('lowerWeatherCelestialPanel').getBoundingClientRect().top"), 'Expired message overlaps celestial panel'
+    assert client.evaluate("document.getElementById('dashboardCurrentConditions').scrollWidth<=document.getElementById('dashboardCurrentConditions').clientWidth"), 'Translated expired condition text overflows its row'
+    assert client.evaluate("document.getElementById('dashboardCurrentConditions').getBoundingClientRect().bottom <= document.getElementById('celestialSky').getBoundingClientRect().top"), 'Expired message overlaps celestial panel'
     if args.screenshot:
         shot=pathlib.Path(args.screenshot);capture=client.call('Page.captureScreenshot',{'format':'png'})
         shot.with_name(shot.stem+'-main-expired-pt.png').write_bytes(base64.b64decode(capture['data']))

@@ -91,6 +91,7 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         precipitation: number(current.precipitation), rain: number(current.rain),
         showers: number(current.showers), snowfall: number(current.snowfall),
         weatherCode: code, description: getWeatherDescription(code),
+        forecastText: typeof data.forecast_text === "string" ? data.forecast_text.trim() || null : null,
         icon: isDay === null && [0,1,2].includes(code) ? "unknown" : getWeatherIcon(code, isDay),
         hourly,
         uvIndex: number(current.uv_index), uvIndexMax: number(first("uv_index_max")),

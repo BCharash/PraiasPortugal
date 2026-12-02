@@ -14,6 +14,51 @@
     margin: 0;
 }
 
+#dashboardCurrentConditions {
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+#currentConditionsForecast {
+    padding: 6px 10px;
+    border: 1px solid #536489;
+    border-radius: 5px;
+    background: #1b2747;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: start;
+}
+
+:is(#dashboardWeatherCondition, #currentConditionsForecastSummary) {
+    margin-inline-start: .4em;
+    font-weight: 700;
+}
+
+#textForecastDialog {
+    box-sizing: border-box;
+    width: min(34rem, calc(100% - 2rem));
+    max-height: 85vh;
+    padding: 1.25rem;
+    border: 1px solid #536489;
+    border-radius: 8px;
+    background: #1b2747;
+    color: #fff;
+}
+
+#textForecastDialog::backdrop {
+    background: rgb(0 0 0 / 65%);
+}
+
+#textForecastTitle {
+    margin: 0;
+}
+
+#textForecastContent {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 
 /* ==========================================================
    Legacy Metric Styling
