@@ -110,6 +110,26 @@ function formatWindGusts(weather) {
 
 }
 
+function hourlyRainProbability(hourly, index) {
+    const probability = hourly?.precipitation_probability?.[index];
+    if (!Number.isFinite(probability) || weatherState.condition(hourly.weather_code?.[index]).precipitation === "snow")
+        return null;
+    return probability;
+}
+
+function peakRainProbabilityNextSixHours(weather, now = Date.now()) {
+    const hourly = weather?.hourly;
+    if (!Array.isArray(hourly?.time) || !Array.isArray(hourly.precipitation_probability)) return 0;
+    const end = now + 6 * 3600000;
+    let peak = 0;
+    for (const [index, time] of hourly.time.entries()) {
+        const instant = weatherTime.parseConditionTime(time, weather.utcOffsetSeconds ?? 0);
+        if (instant > now && instant <= end)
+            peak = Math.max(peak, hourlyRainProbability(hourly, index) ?? 0);
+    }
+    return peak;
+}
+
 
 //--------------------------------------------------
 // UV Index

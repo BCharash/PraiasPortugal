@@ -34,11 +34,21 @@ function buildForecastChartSeries(data) {
         })).filter(point => Number.isFinite(point.time)) : [];
         return {id:label, label:translate(label), unit, axis, color, dash, samples};
     };
+    const hourly = weather?.hourly;
+    const rainChance = hourly?.time?.map((_, i) => hourlyRainProbability(hourly, i));
+    const rainfall = hourly?.time?.map((_, i) => {
+        const amounts = [hourly.rain?.[i], hourly.showers?.[i]].filter(Number.isFinite);
+        return amounts.length ? amounts.reduce((total, amount) => total + amount, 0) : null;
+    });
     return [
         [
             series("airTemperature", temperature, 0, "#ffda83", "", weather, weather?.hourly?.temperature_2m, convertTemperature),
             series("windLabel", speed, 1, "#82ddf4", "", weather, weather?.hourly?.wind_speed_10m, convertWindSpeed),
             series("chartGusts", speed, 1, "#d5b9ff", "5 4", weather, weather?.hourly?.wind_gusts_10m, convertWindSpeed)
+        ],
+        [
+            {...series("chartRainChance", "%", 0, "#83ddf4", "", weather, rainChance, value => value), domain:[0, 100]},
+            {...series("chartRainfall", "mm", 1, "#b8a5ff", "", weather, rainfall, value => value), bars:true}
         ],
         [
             series("waterTemperature", temperature, 0, "#ffda83", "", marine, marine?.hourly?.seaTemperature, convertTemperature),
@@ -75,7 +85,7 @@ function initializeDashboardCharts() {
         renderDashboardCharts();
     });
     controls.days.addEventListener("change", renderDashboardCharts);
-    const charts = [controls.air, controls.sea];
+    const charts = [controls.air, controls.rain, controls.sea];
     charts.forEach(initializeForecastChartInteraction);
     document.addEventListener("pointerdown", event => {
         if (dashboardChartSelection === null) return;
@@ -145,7 +155,7 @@ function initializeForecastChartInteraction({plot, legend}) {
 function setDashboardChartSelection(time) {
     if (time === dashboardChartSelection) return;
     dashboardChartSelection = time;
-    for (const id of ["airChartPlot", "seaChartPlot"]) {
+    for (const id of ["airChartPlot", "rainChartPlot", "seaChartPlot"]) {
         const state = forecastChartStates.get(document.getElementById(id));
         if (state) showForecastChartSample(state);
     }
@@ -158,8 +168,10 @@ function showForecastChartSample(state) {
     tooltip.hidden = cursor.hidden = !inWindow;
     if (!inWindow) return;
 
+    const condition = model.conditions.get(selected);
     const heading = document.createElement("strong");
-    heading.textContent = model.timeFormat.format(selected);
+    const timestamp = model.timeFormat.format(selected);
+    heading.textContent = condition?.label ?? timestamp;
     const rows = model.readings.get(selected);
     const items = model.lines.map(line => {
         const item = document.createElement("div");
@@ -167,11 +179,10 @@ function showForecastChartSample(state) {
         item.textContent = `${line.label} · ${Number.isFinite(value) ? `${model.number.format(value)} ${line.unit}` : "—"}`;
         return item;
     });
-    const condition = model.conditions.get(selected);
     if (condition) {
-        const item = document.createElement("div");
-        item.textContent = condition.label;
-        items.push(item);
+        const time = document.createElement("div");
+        time.textContent = timestamp;
+        items.unshift(time);
     }
     tooltip.replaceChildren(heading, ...items);
     const marker = model.x(selected) / model.width * 100;
@@ -188,6 +199,7 @@ function forecastChartElements() {
         days:byId("forecastChartDays"), previous:byId("forecastChartPrevious"), next:byId("forecastChartNext"),
         today:byId("forecastChartToday"), range:byId("forecastChartRange"), now:byId("forecastChartNow"),
         air:{plot:byId("airChartPlot"), legend:byId("airChartLegend"), title:"chartAtmospheric"},
+        rain:{plot:byId("rainChartPlot"), legend:byId("rainChartLegend"), title:"chartRain"},
         sea:{plot:byId("seaChartPlot"), legend:byId("seaChartLegend"), title:"chartMarine"}
     };
 }
@@ -225,7 +237,8 @@ function renderDashboardCharts() {
     const conditions = getForecastChartConditions(dashboardChartData?.weather, start, end);
     const frame = {start, end, range, now, dateFormat, timeFormat:nowFormat};
     renderForecastChart(controls.air, groups[0], frame, conditions);
-    renderForecastChart(controls.sea, groups[1], frame);
+    renderForecastChart(controls.rain, groups[1], frame);
+    renderForecastChart(controls.sea, groups[2], frame);
 }
 
 function getForecastChartConditions(weather, start, end) {
@@ -277,6 +290,7 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
             checkbox.dataset.series = line.id;
             name.style.setProperty("--series-color", line.color);
             name.style.setProperty("--series-style", line.dash ? "dashed" : "solid");
+            if (line.bars) name.className = "forecast-legend-bars";
             label.append(checkbox, name);
             legend.append(label);
             state.labels.set(line.id, name);
@@ -296,18 +310,22 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
     const width = Math.max(220, plot.clientWidth);
     const singleDay = range.end - range.start === 1;
     const diagonalTimeLabels = !singleDay && width < 500;
-    const iconBand = conditions.size ? 28 : 0;
+    const iconBand = Array.from(conditions.values()).some(condition => condition.icon) ? 28 : 0;
     const left = 35, right = width - 35, top = 14 + iconBand, bottom = top + 153;
     const height = bottom + (singleDay ? 23 : diagonalTimeLabels ? 52 : 36);
     const x = time => left + (time - start) / (end - start) * (right - left);
-    const scale = values => {
+    const axisScale = (values, axis) => {
+        const domain = visible.find(line => line.axis === axis && line.domain)?.domain;
+        const bars = visible.some(line => line.axis === axis && line.bars);
+        if (!values.length && !domain) return null;
         const min = Math.min(...values), max = Math.max(...values);
         const step = Math.max(1, Math.ceil((max - min) / 4));
-        const floor = Math.floor(min / step) * step;
-        const ceiling = Math.max(floor + step, Math.ceil(max / step) * step);
+        const floor = domain?.[0] ?? (bars ? 0 : Math.floor(min / step) * step);
+        const ceiling = domain?.[1] ?? (bars ? Math.max(.4, Math.ceil(max * 2.5) * .4)
+            : Math.max(floor + step, Math.ceil(max / step) * step));
         return {floor, ceiling, y:value => bottom - (value - floor) / (ceiling - floor) * (bottom - top)};
     };
-    const axes = [leftValues, rightValues].map(values => values.length ? scale(values) : null);
+    const axes = [leftValues, rightValues].map(axisScale);
     const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
     const ticks = Array.from({length:5}, (_, i) => {
         const y = bottom - (bottom - top) * i / 4;
@@ -340,18 +358,25 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
         }).join("");
     const readings = new Map();
     const lines = visible.filter(line => !state.hidden.has(line.id));
-    const paths = lines.map(line => {
+    const paths = [...lines].sort((a, b) => Number(Boolean(b.bars)) - Number(Boolean(a.bars))).map(line => {
         const axis = axes[line.axis];
         if (!axis) return "";
+        const barWidth = Math.min(20, Math.max(1, (right - left) * 2880000 / (end - start)));
         let last = null;
         const points = line.samples.flatMap(point => {
             if (!Number.isFinite(point.value)) { last = null; return []; }
             if (!readings.has(point.time)) readings.set(point.time, new Map());
             readings.get(point.time).set(line.id, point.value);
+            if (line.bars) {
+                const end = x(point.time), start = Math.max(left, end - barWidth);
+                return point.value > 0 && end > start ? [`<rect x="${start}" y="${axis.y(point.value)}"
+                    width="${end - start}" height="${bottom - axis.y(point.value)}"/>`] : [];
+            }
             const draw = last !== null && point.time - last <= 5400000;
             last = point.time;
             return [`${draw ? "L" : "M"} ${x(point.time).toFixed(1)} ${axis.y(point.value).toFixed(1)}`];
         }).join(" ");
+        if (line.bars) return `<g data-series="${line.id}" fill="${line.color}" opacity=".72">${points}</g>`;
         return `<path data-series="${line.id}" d="${points}" fill="none" stroke="${line.color}" stroke-width="2"
             stroke-dasharray="${line.dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
     }).join("");
@@ -363,7 +388,7 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
     let lastIconX = -Infinity;
     const weatherStrip = Array.from(conditions, ([time, {icon, label}]) => {
         const position = x(time);
-        if (position - lastIconX < 43) return "";
+        if (!icon || position - lastIconX < 43) return "";
         lastIconX = position;
         return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>`;
     }).join("");

@@ -65,15 +65,34 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardSeaTemp", Number.isFinite(marine?.sea?.temperature) ? formatSeaTemperature(marine) : "--");
     put("dashboardWaterCurrent", speed(marine?.current?.velocity, 1));
     updateDashboardDirection("dashboardCurrentDirection", marine?.current?.direction);
-    put("dashboardSurf", Number.isFinite(marine?.waves?.height)
-        ? `${convertWaveHeight(marine.waves.height).toFixed(1)} ${getWaveHeightSymbol()}` : "--");
+    put("dashboardSurf", dashboardWaveHeight(marine?.waves?.height));
+    put("dashboardSurfPeriod", dashboardWavePeriod(marine?.waves?.period));
     updateDashboardDirection("dashboardSurfDirection", marine?.waves?.direction);
+    updateDashboardWaveComponent("Swell", marine?.swell);
+    updateDashboardWaveComponent("WindWave", marine?.windWaves);
     updateDashboardTide(tide);
 
     const status = document.getElementById("dashboardMarineStatus");
     status.hidden = Boolean(marine && marineStatus === "ready");
     status.textContent = status.hidden ? "" : translate(marinePending ? "marineLoading"
         : marine ? "marineRetained" : "marineUnavailable");
+}
+
+function dashboardWaveHeight(height) {
+    return Number.isFinite(height) ? `${convertWaveHeight(height).toFixed(1)} ${getWaveHeightSymbol()}` : "--";
+}
+
+function dashboardWavePeriod(period) {
+    return Number.isFinite(period) ? `${period.toFixed(1)} s` : "--";
+}
+
+function updateDashboardWaveComponent(name, waves) {
+    const base = `dashboard${name}`;
+    const row = document.getElementById(`${base}Row`);
+    row.hidden = !Number.isFinite(waves?.height) || waves.height <= 0;
+    setText(document.getElementById(`${base}Height`), dashboardWaveHeight(waves?.height));
+    setText(document.getElementById(`${base}Period`), dashboardWavePeriod(waves?.period));
+    updateDashboardDirection(`${base}Direction`, waves?.direction);
 }
 
 function updateDashboardDirection(id, degrees) {

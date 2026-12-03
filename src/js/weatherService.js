@@ -13,6 +13,7 @@ const WEATHER_HOURLY_FIELDS = [
     "temperature_2m", "relative_humidity_2m", "dew_point_2m", "visibility",
     "cloud_cover_low", "wind_speed_10m", "weather_code"
 ];
+const WEATHER_OPTIONAL_HOURLY_FIELDS = ["wind_gusts_10m", "is_day", "precipitation_probability", "rain", "showers"];
 const WEATHER_DAILY_FIELDS = [
     "temperature_2m_max", "temperature_2m_min", "uv_index_max", "uv_index_clear_sky_max", "precipitation_probability_max",
     "sunrise", "sunset", "moon_phase", "moonrise", "moonset"
@@ -29,7 +30,7 @@ async function getCurrentWeather(beach, {signal} = {}) {
     const url = new URL("https://api.open-meteo.com/v1/forecast");
     url.search = new URLSearchParams({
         latitude: requested.latitude, longitude: requested.longitude,
-        current: WEATHER_CURRENT_FIELDS.join(","), hourly: [...WEATHER_HOURLY_FIELDS, "wind_gusts_10m", "is_day"].join(","),
+        current: WEATHER_CURRENT_FIELDS.join(","), hourly: [...WEATHER_HOURLY_FIELDS, ...WEATHER_OPTIONAL_HOURLY_FIELDS].join(","),
         past_days: 5,
         daily: WEATHER_DAILY_FIELDS.join(","), timezone: "Europe/Lisbon"
     });
@@ -80,10 +81,16 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         for (const field of WEATHER_HOURLY_FIELDS) {
             hourly[field] = data.hourly[field].map(field === "cloud_cover_low" ? cover : number);
         }
-        if (Array.isArray(data.hourly.wind_gusts_10m) && data.hourly.wind_gusts_10m.length === hourly.time.length)
-            hourly.wind_gusts_10m = data.hourly.wind_gusts_10m.map(number);
-        if (Array.isArray(data.hourly.is_day) && data.hourly.is_day.length === hourly.time.length)
-            hourly.is_day = data.hourly.is_day.map(value => value === 0 || value === 1 ? value : null);
+        for (const field of WEATHER_OPTIONAL_HOURLY_FIELDS) {
+            const values = data.hourly[field];
+            if (!Array.isArray(values) || values.length !== hourly.time.length) {
+                delete hourly[field];
+                continue;
+            }
+            if (field === "is_day") hourly[field] = values.map(value => value === 0 || value === 1 ? value : null);
+            else if (field === "precipitation_probability") hourly[field] = values.map(cover);
+            else hourly[field] = values.map(value => Number.isFinite(value) && value >= 0 ? value : null);
+        }
     }
 
     return {

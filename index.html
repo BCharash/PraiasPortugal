@@ -197,6 +197,8 @@
                     <span id="currentConditionsForecastSummary"></span>
                 </button>
                 <span id="dashboardCoastalCondition" class="metric-secondary" hidden></span>
+                <span class="current-conditions-reading"><span data-i18n="visibilityLabel">Visibility</span> <b id="dashboardVisibility">--</b></span>
+                <span id="dashboardRainChance" class="current-conditions-reading" hidden></span>
             </div>
 
         <!-- ==================================================
@@ -335,7 +337,18 @@
                         <section id="surfCard" class="dashboard-data-card" aria-labelledby="surfHeading">
                             <h3 id="surfHeading" data-i18n="surfHeight">Surf height</h3>
                             <div class="environment-line"><strong id="dashboardSurf">--</strong>
+                                <span><span data-i18n="surfPeriod">Period</span> <b id="dashboardSurfPeriod">--</b></span>
                                 <span><span data-i18n="directionFrom">From</span> <b id="dashboardSurfDirection">--</b></span></div>
+                            <div id="dashboardSwellRow" class="environment-line surf-component" hidden>
+                                <span data-i18n="primarySwell">Primary swell</span>
+                                <b id="dashboardSwellHeight">--</b><span id="dashboardSwellPeriod">--</span>
+                                <span id="dashboardSwellDirection">--</span>
+                            </div>
+                            <div id="dashboardWindWaveRow" class="environment-line surf-component" hidden>
+                                <span data-i18n="windWaves">Wind waves</span>
+                                <b id="dashboardWindWaveHeight">--</b><span id="dashboardWindWavePeriod">--</span>
+                                <span id="dashboardWindWaveDirection">--</span>
+                            </div>
                         </section>
                         <section id="tideCard" class="dashboard-data-card" aria-labelledby="tideHeading">
                             <h3 id="tideHeading" data-i18n="tideLabel">Tide</h3>
@@ -382,6 +395,15 @@
                     </div>
                 </div>
                 <div class="forecast-chart-card">
+                    <h3 id="rainChartHeading" data-i18n="chartRain">Rain</h3>
+                    <div id="rainChartLegend" class="forecast-chart-legend"></div>
+                    <div id="rainChartPlot" class="forecast-chart-plot" tabindex="0" aria-labelledby="rainChartHeading">
+                        <div class="forecast-chart-surface"></div>
+                        <span class="forecast-chart-cursor" aria-hidden="true" hidden></span>
+                        <div class="forecast-chart-tooltip" role="status" hidden></div>
+                    </div>
+                </div>
+                <div class="forecast-chart-card">
                     <h3 id="seaChartHeading" data-i18n="chartMarine">Marine &amp; Surf</h3>
                     <div id="seaChartLegend" class="forecast-chart-legend"></div>
                     <div id="seaChartPlot" class="forecast-chart-plot" tabindex="0" aria-labelledby="seaChartHeading">
@@ -395,7 +417,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-03.11</p>
+            <p>Praias de Portugal build 2026-12-03.14</p>
             <span id="liveSkyAttribution"></span>
         </footer>
 

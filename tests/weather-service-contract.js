@@ -58,7 +58,7 @@
         assert(params.get('current').split(',').includes('is_day') && !params.has('is_day') && !params.get('current').endsWith(','),"is_day query membership");
         assert(params.get('timezone')==='Europe/Lisbon' && !params.has('timeformat') && calls[0].url.origin==='https://api.open-meteo.com',"Legacy query/time contract");
         assert(params.get("daily").split(",").includes("uv_index_clear_sky_max"), "Clear-sky UV uses the existing request");
-        assert(params.get("past_days")==="5" && ["wind_gusts_10m", "is_day"].every(
+        assert(params.get("past_days")==="5" && ["wind_gusts_10m", "is_day", "precipitation_probability", "rain", "showers"].every(
             field => params.get("hourly").split(",").includes(field)),
             "The same weather request fetches historical chart data, gusts and day/night flags");
         assert(full.uvIndexClearSkyMax===5.2 && full.dailyUvForecasts["2026-11-09"].peak===3.8 &&
@@ -73,6 +73,9 @@
         history.daily.uv_index_clear_sky_max.unshift(11);
         history.hourly.wind_gusts_10m = [24, null];
         history.hourly.is_day = [1, 0];
+        history.hourly.precipitation_probability = [20, 45];
+        history.hourly.rain = [.2, null];
+        history.hourly.showers = [.1, 0];
         mock(history);
         const historyWeather = await getCurrentWeather(beach);
         assert(historyWeather.highTemperature===21 && historyWeather.lowTemperature===14 &&
@@ -80,6 +83,10 @@
             historyWeather.hourly.wind_gusts_10m[0]===24 && historyWeather.hourly.wind_gusts_10m[1]===null &&
             historyWeather.hourly.is_day[0]===1 && historyWeather.hourly.is_day[1]===0,
             "Daily values stay on the current date when chart history precedes the forecast");
+        assert(historyWeather.hourly.rain[0]===.2 && historyWeather.hourly.showers[0]===.1 &&
+            peakRainProbabilityNextSixHours(historyWeather, now)===45 &&
+            peakRainProbabilityNextSixHours(historyWeather, now+3600000)===0,
+            "Hourly rain values retain missing samples and the six-hour summary drops elapsed forecasts");
 
         window.appState = {settings:{temperatureUnit:"celsius",windSpeedUnit:"kmh"}};
         window.translate = key=>key;

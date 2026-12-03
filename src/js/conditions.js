@@ -457,6 +457,7 @@ function updateCelestialGraphicOnly() {
     renderConditionsCelestial(currentDashboardData);
     if (appState.currentPage === "dashboard") {
         updateUvGauge(currentDashboardData?.weather);
+        updateDashboardRainChance(currentDashboardData?.weather);
         const tide = getTideInformation(currentDashboardData?.marine);
         if (currentDashboardData) currentDashboardData.tide = tide;
         updateDashboardTide(tide);
@@ -547,6 +548,13 @@ function updateCurrentConditionsSummary(summary, forecastText, refreshMessage) {
     trigger.hidden = !hasForecast;
 }
 
+function updateDashboardRainChance(weather) {
+    const node = document.getElementById("dashboardRainChance");
+    const probability = peakRainProbabilityNextSixHours(weather);
+    node.hidden = probability <= 0;
+    node.textContent = node.hidden ? "" : `${translate("rainChanceSixHours")} ${Math.round(probability)}%`;
+}
+
 function arcGaugeAngle(fraction) {
     return `${-135 + 270 * Math.max(0, Math.min(1, fraction))}deg`;
 }
@@ -596,6 +604,11 @@ function updateConditions(data) {
     const coastal = weather ? getCurrentCoastalCondition(weather) || getCoastalFogRisk(weather) : null;
     coastalConditionElement.textContent = coastal?.label ?? "";
     coastalConditionElement.hidden = !coastal?.label;
+    const visibility = weather?.visibility;
+    const distance = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
+    document.getElementById("dashboardVisibility").textContent = !Number.isFinite(visibility) || visibility < 0
+        ? "--" : visibility >= 1000 ? `${distance.format(visibility / 1000)} km` : `${distance.format(visibility)} m`;
+    updateDashboardRainChance(weather);
 
     airTempElement.textContent = formatAirTemperature(weather);
     put("dashboardTempMin", finite(weather?.lowTemperature) ? `${Math.round(convertTemperature(weather.lowTemperature))}°` : "--");
