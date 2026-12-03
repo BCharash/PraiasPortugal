@@ -1875,3 +1875,47 @@ The implementation is considered stable and accepted for the current version of 
 ## Status**
 
 Accepted
+
+# DJ0015 — Dashboard, Sky View, and Forecasts
+
+**Date:** 2026-12-03
+
+**Dashboard build:** `2026-12-03.20`
+
+## Sky View and dashboard controls
+
+- Temperature and UV moved to compact circular gauges on the left. The UV gauge uses the estimated clear-sky maximum for the location and date as its scale and marks the day's forecast maximum on the gauge. Feels-like temperature and relative humidity moved to the Air section.
+- The horizon sits low in Sky View to leave room for the celestial paths, and live sky rendering ends at the horizon. Sun and Moon rise/set times are positioned near their path endpoints below the nighttime tracks so the labels leave room for the discs. The Moon display uses the phase graphic and omits the illumination percentage and below-horizon caption.
+- Sunrise and sunset are rendered from the current astronomical crossing and solar altitude, including when the dashboard first opens during a crossing. Disc motion follows altitude above the horizon and blends into the nighttime track below it. Rays remain visible during the minute before sunrise and the minute after sunset.
+- The compact Sky conditions disclosure and refresh icon sit above current conditions, which sit immediately above Sky View. Live Sky is enabled from Settings. The controls inherit the sky background, with light or dark-blue text treatments and shadows chosen for legibility through changing sky colours.
+- Coastal fog, mist or risk appears with current conditions when indicated. Visibility is shown by default, and the next six hours' rain chance appears there when any forecast value is above zero. The dashboard build number sits with the illustrative-sky and data attributions in the footer.
+
+## Air and Sea readings
+
+- **Air** groups current temperature, the daily low–high range, feels-like temperature, RH and forecast sunshine duration. The wind pane combines speed, gusts, and the direction wind comes from using an arrow, a 16-point compass abbreviation and degrees.
+- **Air quality** shows the European AQI from Open-Meteo and Copernicus CAMS. A **Details** disclosure contains PM2.5, PM10 and dust concentrations. Source attribution sits in the dashboard footer.
+- **Pressure** shows sea-level pressure in hPa, inHg or mmHg, as selected in Settings. The three-hour tendency uses up, down or steady arrows. The amount is shown for a rise or fall.
+- **Sea** groups water temperature and current speed and direction, with the current explicitly labelled as moving *towards* its bearing. The surf pane includes wave height, period and bearing, plus primary swell and wind-wave readings. Bearings use arrows, compass abbreviations and degrees.
+- The tide pane shows current height, rising or falling tendency, and the preceding and following high or low with local times and heights. It interpolates the current level between hourly marine samples and estimates turning points from that series using an approximate Portuguese Hydrographic Zero offset.
+
+## Forecast charts
+
+- The dashboard gained Atmosphere, Rain and Sea charts. The Rain chart, between the other two, pairs precipitation probability with forecast precipitation amount. Each chart has independently selectable series, two labelled vertical scales and a collapse control that keeps its title visible. Chart values and labels follow the applicable unit settings.
+- A shared selector shows one through seven days, with controls that shift the window in one-day steps as far as the data allows. The date range and current-time reference stay tied to mainland Portugal time. Multi-day views show several local times where space permits, with diagonal labels on narrow screens.
+- Hovering or touching the plot curves synchronizes the timestamp, cursor and tooltip across the open charts. Touching elsewhere dismisses them. The Atmosphere tooltip starts with the predicted conditions and leaves precipitation probability to the Rain chart.
+- Forecast condition icons sit above the Atmosphere plot, beneath the legend, with small wind-direction arrows below them. Nighttime icons indicate conditions without depicting lunar phase.
+
+## Refresh, warnings, and display preferences
+
+- The refresh icon checks weather, marine and air-quality data. The compact status distinguishes a successful check, an unchanged weather-model timestamp, retained data and unavailable data. It reports when the marine refresh recalculates tide estimates.
+- Weather freshness depends on both the age of the fetch and the provider's valid time. The scheduler checks when cached weather reaches its stale boundary and uses a retry delay after failures. An older model timestamp can still produce a stale reading after a successful check.
+- IPMA warnings are checked every ten minutes while the dashboard is visible. The current beach catalogue maps to Lisboa (LSB). The dashboard distinguishes active and upcoming district warnings and links to the official warning page.
+- **Dashboard readings** in Settings offers individual checkboxes and an **All** checkbox for each pane. The group checkbox indicates partial selection. Clearing every reading hides the pane, including Sky View, and enabling a reading restores it. Choices persist in local settings. Sky conditions remains a dashboard disclosure outside this list. Dashboard updates continue when Sky View is hidden.
+
+## Deferred
+
+- The localized classic text forecast remains deferred. Current conditions can open a forecast dialog when text is available, and a beach-area forecast provider is still pending.
+
+## Verification
+
+Today's code changes updated the weather service, weather request, environment-context and sky preview checks. The final settings change was checked for selection state, persistence and pane visibility across all nine categories. Browser layout and live sunrise and sunset observations remain unverified for build `2026-12-03.20`.
