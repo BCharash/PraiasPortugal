@@ -1,13 +1,10 @@
 /* Production controls and readable surfaces, applied only when Live sky is on. */
 #liveSkyDetails {
     position: relative;
-    margin-inline-start: auto;
+    grid-area: sky;
 }
 #liveSkyDetails summary {
     padding: 4px 8px;
-    border: 1px solid #536489;
-    border-radius: 5px;
-    background: #1b2747;
     cursor: pointer;
     white-space: nowrap;
 }
@@ -41,6 +38,8 @@ body[data-live-sky="enabled"] #conditionsOverlay {
     border: 1px solid #536489;
     border-radius: 5px;
     background: #1b2747;
+    color: #f8fbff;
+    text-shadow: none;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 5px 12px;

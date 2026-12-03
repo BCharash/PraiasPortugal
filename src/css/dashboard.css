@@ -24,35 +24,86 @@
     display: none;
 }
 
-.dashboard-refresh {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+#dashboardSkyControls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "refresh report sky";
+    align-items: center;
     gap: 4px 10px;
-    margin: 8px 0;
+    margin: 8px 0 4px;
 }
+
+#dashboardRefresh {
+    grid-area: refresh;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.dashboard-refresh-icon { font-size: 24px; line-height: 1; }
+.dashboard-refresh-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+#dashboardRefresh[aria-busy="true"] .dashboard-refresh-icon {
+    animation: dashboard-refresh-spin 1.2s linear infinite;
+}
+
+@keyframes dashboard-refresh-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+    #dashboardRefresh[aria-busy="true"] .dashboard-refresh-icon { animation: none; }
+}
+
+#dashboardRefresh:disabled { cursor: default; }
 
 #dashboardRefreshStatus {
-    color: #cfdef4;
-    font-size: var(--font-secondary-metric);
+    grid-area: report;
+    overflow-wrap: anywhere;
+    font-size: .75rem;
+    line-height: 1.35;
 }
 
-#dashboardConditionsBar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-    margin: 8px 0;
+#dashboardRefreshStatus:empty { display: none; }
+
+@media (max-width: 520px) {
+    #dashboardSkyControls {
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "refresh sky" "report report";
+    }
 }
 
 #dashboardCurrentConditions {
     min-width: 0;
+    margin: 6px 0;
     overflow-wrap: anywhere;
+}
+
+:is(#dashboardRefresh, #dashboardRefreshStatus, #liveSkyDetails summary, #dashboardCurrentConditions) {
+    color: var(--sky-text, #f8fbff);
+    text-shadow: var(--sky-text-shadow, none);
+}
+
+:is(#dashboardRefresh, #liveSkyDetails summary):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
 }
 
 #dashboardCoastalCondition {
     margin-inline-start: .5em;
-    color: #cfdef4;
+    color: inherit;
 }
 
 #currentConditionsForecast {
@@ -60,7 +111,8 @@
     border: 1px solid #536489;
     border-radius: 5px;
     background: #1b2747;
-    color: inherit;
+    color: #f8fbff;
+    text-shadow: none;
     font: inherit;
     cursor: pointer;
     text-align: start;

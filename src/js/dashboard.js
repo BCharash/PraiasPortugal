@@ -48,6 +48,7 @@ function updateDashboardRefresh(data) {
     const button = document.getElementById("dashboardRefresh");
     const report = document.getElementById("dashboardRefreshStatus");
     button.disabled = data.manualRefreshPending || data.marinePending;
+    button.setAttribute("aria-busy", String(Boolean(data.manualRefreshPending || data.weatherPending || data.marinePending)));
 
     const withTime = (key, ms) => {
         const civil = Number.isFinite(ms) ? environmentContext.clock(ms)?.civilTime : null;
