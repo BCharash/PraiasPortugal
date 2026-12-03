@@ -1,0 +1,341 @@
+/* Shared calendar window for the atmospheric and marine time series. */
+const FORECAST_DAY_MS = 86400000;
+let dashboardChartData = null;
+let dashboardChartStart = null;
+let dashboardChartMinute = null;
+let dashboardChartSelection = null;
+const forecastChartStates = new WeakMap();
+
+function forecastCivilDay(instant) {
+    const civil = environmentContext.clock(instant)?.civilTime;
+    return civil ? Date.parse(civil.slice(0, 10)) / FORECAST_DAY_MS : null;
+}
+
+function forecastDayInstant(day, hour = 0) {
+    const civilTime = day * FORECAST_DAY_MS + hour * 3600000;
+    const offset = environmentContext.clock(civilTime).utcOffsetSeconds;
+    return civilTime - offset * 1000;
+}
+
+function forecastSampleTime(value, offset) {
+    return weatherTime.parseConditionTime(value, offset) ??
+        (typeof value === "string" && /(?:Z|[+-]\d\d:\d\d)$/.test(value) ? Date.parse(value) : NaN);
+}
+
+function buildForecastChartSeries(data) {
+    const temperature = getTemperatureSymbol(), speed = getWindSpeedSymbol(), height = getWaveHeightSymbol();
+    const marine = data?.marine, weather = data?.weather;
+    const series = (label, unit, axis, color, dash, source, values, convert) => {
+        const times = source?.hourly?.time;
+        const offset = source?.utcOffsetSeconds ?? 0;
+        const samples = Array.isArray(times) ? times.map((value, i) => ({
+            time: forecastSampleTime(value, offset),
+            value: Number.isFinite(values?.[i]) ? convert(values[i]) : null
+        })).filter(point => Number.isFinite(point.time)) : [];
+        return {id:label, label:translate(label), unit, axis, color, dash, samples};
+    };
+    return [
+        [
+            series("airTemperature", temperature, 0, "#ffda83", "", weather, weather?.hourly?.temperature_2m, convertTemperature),
+            series("windLabel", speed, 1, "#82ddf4", "", weather, weather?.hourly?.wind_speed_10m, convertWindSpeed),
+            series("chartGusts", speed, 1, "#d5b9ff", "5 4", weather, weather?.hourly?.wind_gusts_10m, convertWindSpeed)
+        ],
+        [
+            series("waterTemperature", temperature, 0, "#ffda83", "", marine, marine?.hourly?.seaTemperature, convertTemperature),
+            series("surfHeight", height, 1, "#82ddf4", "", marine, marine?.hourly?.waves?.height, convertWaveHeight),
+            series("tideLabel", height, 1, "#d5b9ff", "5 4", marine, marine?.hourly?.tide?.seaLevel,
+                value => convertTideHeight(value + HYDROGRAPHIC_ZERO_OFFSET))
+        ]
+    ];
+}
+
+function forecastChartWindow(groups, days, requestedStart, now) {
+    const today = forecastCivilDay(now);
+    const available = groups.flatMap(group => group.flatMap(series => series.samples
+        .filter(point => Number.isFinite(point.value)).map(point => point.time)));
+    const first = available.length ? forecastCivilDay(Math.min(...available)) : today;
+    const last = available.length ? forecastCivilDay(Math.max(...available)) : today;
+    const lastStart = Math.max(first, last - days + 1);
+    const start = Math.max(first, Math.min(lastStart, requestedStart ?? today));
+    return {start, end:start + days, canPrevious:start > first, canNext:start < lastStart};
+}
+
+function initializeDashboardCharts() {
+    const controls = forecastChartElements();
+    const step = increment => {
+        const days = Number(controls.days.value);
+        const chart = forecastChartWindow(buildForecastChartSeries(dashboardChartData), days, dashboardChartStart, Date.now());
+        dashboardChartStart = chart.start + increment;
+        renderDashboardCharts();
+    };
+    controls.previous.addEventListener("click", () => step(-1));
+    controls.next.addEventListener("click", () => step(1));
+    controls.today.addEventListener("click", () => {
+        dashboardChartStart = null;
+        renderDashboardCharts();
+    });
+    controls.days.addEventListener("change", renderDashboardCharts);
+    for (const chart of [controls.air, controls.sea]) initializeForecastChartInteraction(chart);
+    const observer = new ResizeObserver(renderDashboardCharts);
+    document.querySelectorAll(".forecast-chart-plot").forEach(plot => observer.observe(plot.parentElement));
+}
+
+function initializeForecastChartInteraction({plot, legend}) {
+    const state = {
+        hidden: new Set(), labels: new Map(), model: null,
+        surface: plot.querySelector(".forecast-chart-surface"),
+        cursor: plot.querySelector(".forecast-chart-cursor"),
+        tooltip: plot.querySelector(".forecast-chart-tooltip"),
+        plot
+    };
+    forecastChartStates.set(plot, state);
+    legend.addEventListener("change", event => {
+        const {series} = event.target.dataset;
+        if (!series) return;
+        if (event.target.checked) state.hidden.delete(series);
+        else state.hidden.add(series);
+        renderDashboardCharts();
+    });
+
+    const clear = () => setDashboardChartSelection(null);
+    const inspect = event => {
+        const model = state.model;
+        if (!model?.times.length) return;
+        const bounds = state.surface.getBoundingClientRect();
+        if (!bounds.width) return;
+        const x = (event.clientX - bounds.left) / bounds.width * model.width;
+        const fraction = Math.max(0, Math.min(1, (x - model.left) / (model.right - model.left)));
+        const time = model.start + (model.end - model.start) * fraction;
+        const nearest = model.times.reduce((best, sample) => Math.abs(sample - time) < Math.abs(best - time) ? sample : best);
+        setDashboardChartSelection(nearest);
+    };
+    plot.addEventListener("pointerdown", inspect);
+    plot.addEventListener("pointermove", event => {
+        if (event.pointerType === "mouse" || event.buttons === 1) inspect(event);
+    });
+    plot.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") clear(); });
+    plot.addEventListener("blur", clear);
+    plot.addEventListener("keydown", event => {
+        if (event.key === "Escape") { clear(); return; }
+        if (!["ArrowLeft", "ArrowRight"].includes(event.key) || !state.model?.times.length) return;
+        event.preventDefault();
+        const times = state.model.times;
+        const index = times.indexOf(dashboardChartSelection);
+        const next = index < 0 && event.key === "ArrowLeft" ? times.length - 1
+            : Math.max(0, Math.min(times.length - 1, index + (event.key === "ArrowRight" ? 1 : -1)));
+        setDashboardChartSelection(times[next]);
+    });
+}
+
+function setDashboardChartSelection(time) {
+    if (time === dashboardChartSelection) return;
+    dashboardChartSelection = time;
+    for (const id of ["airChartPlot", "seaChartPlot"]) {
+        const state = forecastChartStates.get(document.getElementById(id));
+        if (state) showForecastChartSample(state);
+    }
+}
+
+function showForecastChartSample(state) {
+    const {tooltip, cursor, model} = state;
+    const selected = dashboardChartSelection;
+    const inWindow = model && selected !== null && selected >= model.start && selected <= model.end;
+    tooltip.hidden = cursor.hidden = !inWindow;
+    if (!inWindow) return;
+
+    const heading = document.createElement("strong");
+    heading.textContent = model.timeFormat.format(selected);
+    const rows = model.readings.get(selected);
+    const items = model.lines.map(line => {
+        const item = document.createElement("div");
+        const value = rows?.get(line.id);
+        item.textContent = `${line.label} · ${Number.isFinite(value) ? `${model.number.format(value)} ${line.unit}` : "—"}`;
+        return item;
+    });
+    const condition = model.conditions.get(selected);
+    if (condition) {
+        const item = document.createElement("div");
+        item.textContent = condition.label;
+        items.push(item);
+    }
+    tooltip.replaceChildren(heading, ...items);
+    const marker = model.x(selected) / model.width * 100;
+    cursor.style.left = `${marker}%`;
+    const markerPixels = state.plot.clientWidth * marker / 100;
+    const popupWidth = tooltip.offsetWidth;
+    const fitsOnRight = markerPixels + popupWidth + 6 <= state.plot.clientWidth;
+    tooltip.style.left = `${fitsOnRight ? markerPixels + 6 : Math.max(0, markerPixels - popupWidth - 6)}px`;
+}
+
+function forecastChartElements() {
+    const byId = id => document.getElementById(id);
+    return {
+        days:byId("forecastChartDays"), previous:byId("forecastChartPrevious"), next:byId("forecastChartNext"),
+        today:byId("forecastChartToday"), range:byId("forecastChartRange"), now:byId("forecastChartNow"),
+        air:{plot:byId("airChartPlot"), legend:byId("airChartLegend"), title:"chartAtmospheric"},
+        sea:{plot:byId("seaChartPlot"), legend:byId("seaChartLegend"), title:"chartMarine"}
+    };
+}
+
+function updateDashboardCharts(data) {
+    if (dashboardChartData?.beach.id !== data.beach.id) {
+        dashboardChartStart = null;
+        setDashboardChartSelection(null);
+    }
+    dashboardChartData = data;
+    renderDashboardCharts();
+}
+
+function updateDashboardChartClock() {
+    if (dashboardChartMinute !== Math.floor(Date.now() / 60000)) renderDashboardCharts();
+}
+
+function renderDashboardCharts() {
+    const controls = forecastChartElements();
+    if (!controls.days) return;
+    const now = Date.now(), days = Number(controls.days.value);
+    dashboardChartMinute = Math.floor(now / 60000);
+    const groups = buildForecastChartSeries(dashboardChartData);
+    const range = forecastChartWindow(groups, days, dashboardChartStart, now);
+    const start = forecastDayInstant(range.start), end = forecastDayInstant(range.end);
+    const dateFormat = new Intl.DateTimeFormat(appState.settings.language, {timeZone:"Europe/Lisbon", day:"numeric", month:"short"});
+    const nowFormat = new Intl.DateTimeFormat(appState.settings.language, {
+        timeZone:"Europe/Lisbon", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+    });
+    const rangeText = dateFormat.formatRange(start, forecastDayInstant(range.end - 1));
+    if (controls.range.textContent !== rangeText) controls.range.textContent = rangeText;
+    controls.now.textContent = `${translate("chartNow")} · ${nowFormat.format(now)}`;
+    controls.previous.disabled = !range.canPrevious;
+    controls.next.disabled = !range.canNext;
+    const conditions = getForecastChartConditions(dashboardChartData?.weather, start, end);
+    const frame = {start, end, range, now, dateFormat, timeFormat:nowFormat};
+    renderForecastChart(controls.air, groups[0], frame, conditions);
+    renderForecastChart(controls.sea, groups[1], frame);
+}
+
+function getForecastChartConditions(weather, start, end) {
+    const icons = {
+        clear:"☀", "mainly-clear":"☀", "partly-cloudy":"⛅", cloud:"☁",
+        fog:"≋", rain:"☂", snow:"❄", storm:"ϟ"
+    };
+    return new Map((weather?.hourly?.time ?? []).flatMap((civil, i) => {
+        const time = forecastSampleTime(civil, weather.utcOffsetSeconds ?? 0);
+        if (!(time >= start && time < end)) return [];
+        const condition = weatherState.condition(weather.hourly.weather_code?.[i]);
+        if (!condition.translationKey) return [];
+        const night = weather.hourly.is_day?.[i] === 0;
+        const icon = night && ["clear", "mainly-clear"].includes(condition.icon) ? "✦"
+            : night && condition.icon === "partly-cloudy" ? "☁" : icons[condition.icon];
+        return [[time, {icon, label:translate(condition.translationKey)}]];
+    }));
+}
+
+function renderForecastChart({plot, legend, title}, series, frame, conditions = new Map()) {
+    const {start, end, range, now, dateFormat, timeFormat} = frame;
+    const state = forecastChartStates.get(plot);
+    if (!state) return;
+    const visible = series.map(line => ({
+        ...line, samples:line.samples.filter(point => point.time >= start && point.time <= end)
+    }));
+    for (const line of visible) {
+        if (!state.labels.has(line.id)) {
+            const label = document.createElement("label");
+            const checkbox = document.createElement("input");
+            const name = document.createElement("span");
+            checkbox.type = "checkbox";
+            checkbox.checked = true;
+            checkbox.dataset.series = line.id;
+            name.style.setProperty("--series-color", line.color);
+            name.style.setProperty("--series-style", line.dash ? "dashed" : "solid");
+            label.append(checkbox, name);
+            legend.append(label);
+            state.labels.set(line.id, name);
+        }
+        state.labels.get(line.id).textContent = `${line.label} (${line.unit})`;
+    }
+    const valuesFor = axis => visible.filter(line => line.axis === axis)
+        .flatMap(line => line.samples.map(point => point.value).filter(Number.isFinite));
+    const leftValues = valuesFor(0), rightValues = valuesFor(1);
+    if (!leftValues.length && !rightValues.length && !conditions.size) {
+        state.surface.textContent = translate("chartNoData");
+        state.model = null;
+        showForecastChartSample(state);
+        return;
+    }
+
+    const width = Math.max(220, plot.clientWidth);
+    const singleDay = range.end - range.start === 1;
+    const iconBand = conditions.size ? 28 : 0;
+    const left = 35, right = width - 35, top = 14 + iconBand, bottom = top + 153;
+    const height = bottom + (singleDay ? 23 : 36);
+    const x = time => left + (time - start) / (end - start) * (right - left);
+    const scale = values => {
+        const min = Math.min(...values), max = Math.max(...values);
+        const step = Math.max(1, Math.ceil((max - min) / 4));
+        const floor = Math.floor(min / step) * step;
+        const ceiling = Math.max(floor + step, Math.ceil(max / step) * step);
+        return {floor, ceiling, y:value => bottom - (value - floor) / (ceiling - floor) * (bottom - top)};
+    };
+    const axes = [leftValues, rightValues].map(values => values.length ? scale(values) : null);
+    const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
+    const ticks = Array.from({length:5}, (_, i) => {
+        const y = bottom - (bottom - top) * i / 4;
+        const label = axis => number.format(axis.floor + (axis.ceiling - axis.floor) * i / 4);
+        return `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" class="forecast-grid"/>
+            ${axes[0] ? `<text x="${left - 5}" y="${y + 3}" text-anchor="end">${label(axes[0])}</text>` : ""}
+            ${axes[1] ? `<text x="${right + 5}" y="${y + 3}">${label(axes[1])}</text>` : ""}`;
+    }).join("");
+    const days = range.end - range.start;
+    const dayStride = Math.max(1, Math.ceil(33 * days / (right - left)));
+    const dates = singleDay
+        ? [0, 6, 12, 18].map(hour => {
+            const time = forecastDayInstant(range.start, hour);
+            return `<text x="${x(time)}" y="${bottom + 15}" text-anchor="${hour ? "middle" : "start"}">${String(hour).padStart(2, "0")}:00</text>`;
+        }).join("")
+        : Array.from({length: days}, (_, i) => {
+            const midnight = x(forecastDayInstant(range.start + i));
+            const noon = x(forecastDayInstant(range.start + i, 12));
+            const date = dateFormat.format(forecastDayInstant(range.start + i));
+            return `<line x1="${midnight}" y1="${top}" x2="${midnight}" y2="${bottom}" class="forecast-grid"/>
+                ${i % dayStride === 0 ? `
+                    <line x1="${noon}" y1="${bottom}" x2="${noon}" y2="${bottom + 4}" class="forecast-axis"/>
+                    <text x="${noon}" y="${bottom + 15}" text-anchor="middle">${date}</text>
+                    <text x="${noon}" y="${bottom + 27}" text-anchor="middle">12:00</text>` : ""}`;
+        }).join("");
+    const readings = new Map();
+    const lines = visible.filter(line => !state.hidden.has(line.id));
+    const paths = lines.map(line => {
+        const axis = axes[line.axis];
+        if (!axis) return "";
+        let last = null;
+        const points = line.samples.flatMap(point => {
+            if (!Number.isFinite(point.value)) { last = null; return []; }
+            if (!readings.has(point.time)) readings.set(point.time, new Map());
+            readings.get(point.time).set(line.id, point.value);
+            const draw = last !== null && point.time - last <= 5400000;
+            last = point.time;
+            return [`${draw ? "L" : "M"} ${x(point.time).toFixed(1)} ${axis.y(point.value).toFixed(1)}`];
+        }).join(" ");
+        return `<path data-series="${line.id}" d="${points}" fill="none" stroke="${line.color}" stroke-width="2"
+            stroke-dasharray="${line.dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }).join("");
+    const nowLine = now >= start && now < end ? `<line x1="${x(now)}" y1="${top - 5}" x2="${x(now)}" y2="${bottom}"
+        class="forecast-now-line"/><text x="${Math.min(right - 25, x(now) + 4)}" y="${top - 4}">${translate("chartNow")}</text>` : "";
+    const units = [left, right].map((edge, axis) => `
+        <line x1="${edge}" y1="${top}" x2="${edge}" y2="${bottom}" class="forecast-axis"/>
+        <text x="${edge + (axis === 0 ? -5 : 5)}" y="${top - 6}" text-anchor="${axis === 0 ? "end" : "start"}">${visible.find(line => line.axis === axis).unit}</text>`).join("");
+    let lastIconX = -Infinity;
+    const weatherStrip = Array.from(conditions, ([time, {icon, label}]) => {
+        const position = x(time);
+        if (position - lastIconX < 43) return "";
+        lastIconX = position;
+        return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>`;
+    }).join("");
+    state.surface.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${translate(title)}">
+        ${weatherStrip}${ticks}${dates}${paths}${nowLine}${units}</svg>`;
+    const times = Array.from(readings.keys()).sort((a, b) => a - b);
+    state.model = {readings, lines, times, width, left, right, start, end, x, timeFormat, number, conditions};
+    plot.style.setProperty("--forecast-plot-top", `${top / height * 100}%`);
+    plot.style.setProperty("--forecast-plot-bottom", `${bottom / height * 100}%`);
+    showForecastChartSample(state);
+}

@@ -58,9 +58,28 @@
         assert(params.get('current').split(',').includes('is_day') && !params.has('is_day') && !params.get('current').endsWith(','),"is_day query membership");
         assert(params.get('timezone')==='Europe/Lisbon' && !params.has('timeformat') && calls[0].url.origin==='https://api.open-meteo.com',"Legacy query/time contract");
         assert(params.get("daily").split(",").includes("uv_index_clear_sky_max"), "Clear-sky UV uses the existing request");
+        assert(params.get("past_days")==="5" && ["wind_gusts_10m", "is_day"].every(
+            field => params.get("hourly").split(",").includes(field)),
+            "The same weather request fetches historical chart data, gusts and day/night flags");
         assert(full.uvIndexClearSkyMax===5.2 && full.dailyUvForecasts["2026-11-09"].peak===3.8 &&
             full.dailyUvForecasts["2026-11-09"].clearSkyPeak===4.7, "Clear-sky UV belongs to the correct Lisbon date");
         results.legacyShapeAndMetadata = true;
+
+        const history = clone(raw);
+        history.daily.time.unshift("2026-11-07");
+        history.daily.temperature_2m_max.unshift(50);
+        history.daily.temperature_2m_min.unshift(40);
+        history.daily.uv_index_max.unshift(10);
+        history.daily.uv_index_clear_sky_max.unshift(11);
+        history.hourly.wind_gusts_10m = [24, null];
+        history.hourly.is_day = [1, 0];
+        mock(history);
+        const historyWeather = await getCurrentWeather(beach);
+        assert(historyWeather.highTemperature===21 && historyWeather.lowTemperature===14 &&
+            historyWeather.uvIndexMax===4 && historyWeather.uvIndexClearSkyMax===5.2 &&
+            historyWeather.hourly.wind_gusts_10m[0]===24 && historyWeather.hourly.wind_gusts_10m[1]===null &&
+            historyWeather.hourly.is_day[0]===1 && historyWeather.hourly.is_day[1]===0,
+            "Daily values stay on the current date when chart history precedes the forecast");
 
         window.appState = {settings:{temperatureUnit:"celsius",windSpeedUnit:"kmh"}};
         window.translate = key=>key;

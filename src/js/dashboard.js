@@ -20,6 +20,7 @@ function initializeDashboard() {
     initializeBeachHeader();
     initializeAlerts();
     initializeConditions();
+    initializeDashboardCharts();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         const beachId = appState.selectedBeachId;
         if (beachId != null && !currentDashboardData?.manualRefreshPending)
@@ -42,6 +43,7 @@ function updateDashboard(dashboardData) {
     updateConditions(dashboardData);
     updateDashboardPanels(dashboardData);
     updateDashboardRefresh(dashboardData);
+    updateDashboardCharts(dashboardData);
 
 }
 
@@ -51,12 +53,13 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     const speed = (value, decimals) => Number.isFinite(value)
         ? `${convertWindSpeed(value).toFixed(decimals)} ${getWindSpeedSymbol()}` : "--";
     put("dashboardAirReading", airTemperature(weather?.airTemperature));
-    put("dashboardAirLow", airTemperature(weather?.lowTemperature));
-    put("dashboardAirHigh", airTemperature(weather?.highTemperature));
+    const low = airTemperature(weather?.lowTemperature), high = airTemperature(weather?.highTemperature);
+    put("dashboardAirRange", low === "--" && high === "--" ? "--" : `${low}–${high}`);
     put("dashboardFeelsLike", airTemperature(weather?.apparentTemperature));
     put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
     put("dashboardWind", speed(weather?.windSpeed, 0));
-    put("dashboardWindGusts", formatWindGusts(weather));
+    const gusts = formatWindGusts(weather);
+    put("dashboardWindGusts", gusts === "--" ? "" : `(${translate("windGustsLabel")} ${gusts})`);
     updateDashboardDirection("dashboardWindDirection", weather?.windDirection);
 
     put("dashboardSeaTemp", Number.isFinite(marine?.sea?.temperature) ? formatSeaTemperature(marine) : "--");

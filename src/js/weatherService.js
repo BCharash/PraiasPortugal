@@ -29,7 +29,8 @@ async function getCurrentWeather(beach, {signal} = {}) {
     const url = new URL("https://api.open-meteo.com/v1/forecast");
     url.search = new URLSearchParams({
         latitude: requested.latitude, longitude: requested.longitude,
-        current: WEATHER_CURRENT_FIELDS.join(","), hourly: WEATHER_HOURLY_FIELDS.join(","),
+        current: WEATHER_CURRENT_FIELDS.join(","), hourly: [...WEATHER_HOURLY_FIELDS, "wind_gusts_10m", "is_day"].join(","),
+        past_days: 5,
         daily: WEATHER_DAILY_FIELDS.join(","), timezone: "Europe/Lisbon"
     });
     const checkAbort = () => {
@@ -56,7 +57,10 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
     const daily = object(data.daily) ? data.daily : {};
     const number = value => Number.isFinite(value) ? value : null;
     const cover = value => Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : null;
-    const first = field => Array.isArray(daily[field]) ? daily[field][0] : null;
+    const currentDay = Array.isArray(daily.time)
+        ? daily.time.indexOf(typeof current.time === "string" ? current.time.slice(0, 10) : null)
+        : 0;
+    const first = field => Array.isArray(daily[field]) ? daily[field][currentDay] : null;
     const civil = value => weatherTime.parseConditionTime(value, 0) !== null ? value : null;
     const dailyUvForecasts = Array.isArray(daily.time)
         ? Object.fromEntries(daily.time.flatMap((date, index) => civil(`${date}T00:00`) ? [[date, {
@@ -76,6 +80,10 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         for (const field of WEATHER_HOURLY_FIELDS) {
             hourly[field] = data.hourly[field].map(field === "cloud_cover_low" ? cover : number);
         }
+        if (Array.isArray(data.hourly.wind_gusts_10m) && data.hourly.wind_gusts_10m.length === hourly.time.length)
+            hourly.wind_gusts_10m = data.hourly.wind_gusts_10m.map(number);
+        if (Array.isArray(data.hourly.is_day) && data.hourly.is_day.length === hourly.time.length)
+            hourly.is_day = data.hourly.is_day.map(value => value === 0 || value === 1 ? value : null);
     }
 
     return {

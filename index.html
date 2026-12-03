@@ -306,21 +306,18 @@
                     <div class="environment-panels">
                         <section class="dashboard-data-card" aria-labelledby="airTemperatureHeading">
                             <h3 id="airTemperatureHeading" data-i18n="airTemperature">Air temperature</h3>
-                            <div id="dashboardAirReading" class="environment-reading">--</div>
-                            <dl class="environment-metrics">
-                                <div><dt data-i18n="dailyLow">Low</dt><dd id="dashboardAirLow">--</dd></div>
-                                <div><dt data-i18n="dailyHigh">High</dt><dd id="dashboardAirHigh">--</dd></div>
-                                <div><dt data-i18n="feelsLikeLabel">Feels like</dt><dd id="dashboardFeelsLike">--</dd></div>
-                                <div><dt data-i18n="relativeHumidityLabel">Relative humidity</dt><dd id="dashboardHumidity">--</dd></div>
-                            </dl>
+                            <div class="environment-line"><strong id="dashboardAirReading">--</strong>
+                                <span id="dashboardAirRange">--</span></div>
+                            <div class="environment-line">
+                                <span><span data-i18n="feelsLikeLabel">Feels like</span> <b id="dashboardFeelsLike">--</b></span>
+                                <span>RH <b id="dashboardHumidity">--</b></span>
+                            </div>
                         </section>
                         <section id="windCard" class="dashboard-data-card" aria-labelledby="windHeading">
                             <h3 id="windHeading" data-i18n="windLabel">Wind</h3>
-                            <div id="dashboardWind" class="environment-reading">--</div>
-                            <dl class="environment-metrics">
-                                <div><dt data-i18n="directionFrom">From</dt><dd id="dashboardWindDirection">--</dd></div>
-                                <div><dt data-i18n="windGustsLabel">Gusts</dt><dd id="dashboardWindGusts">--</dd></div>
-                            </dl>
+                            <div class="environment-line"><strong id="dashboardWind">--</strong>
+                                <span id="dashboardWindGusts"></span>
+                                <span id="dashboardWindDirection">--</span></div>
                         </section>
                     </div>
                 </section>
@@ -331,18 +328,14 @@
                     <div class="environment-panels">
                         <section id="seaCard" class="dashboard-data-card" aria-labelledby="waterHeading">
                             <h3 id="waterHeading" data-i18n="waterTemperature">Water temperature</h3>
-                            <div id="dashboardSeaTemp" class="environment-reading">--</div>
-                            <dl class="environment-metrics">
-                                <div><dt data-i18n="waterCurrent">Current speed</dt><dd id="dashboardWaterCurrent">--</dd></div>
-                                <div><dt data-i18n="directionToward">Toward</dt><dd id="dashboardCurrentDirection">--</dd></div>
-                            </dl>
+                            <div class="environment-line"><strong id="dashboardSeaTemp">--</strong>
+                                <span id="dashboardWaterCurrent">--</span>
+                                <span><span data-i18n="directionToward">Toward</span> <b id="dashboardCurrentDirection">--</b></span></div>
                         </section>
                         <section id="surfCard" class="dashboard-data-card" aria-labelledby="surfHeading">
                             <h3 id="surfHeading" data-i18n="surfHeight">Surf height</h3>
-                            <div id="dashboardSurf" class="environment-reading">--</div>
-                            <dl class="environment-metrics">
-                                <div><dt data-i18n="directionFrom">From</dt><dd id="dashboardSurfDirection">--</dd></div>
-                            </dl>
+                            <div class="environment-line"><strong id="dashboardSurf">--</strong>
+                                <span><span data-i18n="directionFrom">From</span> <b id="dashboardSurfDirection">--</b></span></div>
                         </section>
                         <section id="tideCard" class="dashboard-data-card" aria-labelledby="tideHeading">
                             <h3 id="tideHeading" data-i18n="tideLabel">Tide</h3>
@@ -356,10 +349,51 @@
                 </section>
             </div>
 
+            <section id="dashboardForecastCharts" aria-labelledby="dashboardChartsHeading">
+                <h2 id="dashboardChartsHeading" data-i18n="dashboardCharts">Forecast graphs</h2>
+                <div class="forecast-chart-controls">
+                    <label for="forecastChartDays" data-i18n="chartWindow">Days shown</label>
+                    <select id="forecastChartDays">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="5">5</option>
+                        <option value="7">7</option>
+                    </select>
+                    <button id="forecastChartPrevious" type="button" disabled>
+                        <span aria-hidden="true">‹</span> <span class="forecast-step-label" data-i18n="chartPrevious">Previous day</span>
+                    </button>
+                    <button id="forecastChartToday" type="button" data-i18n="chartToday">Today</button>
+                    <button id="forecastChartNext" type="button" disabled>
+                        <span class="forecast-step-label" data-i18n="chartNext">Next day</span> <span aria-hidden="true">›</span>
+                    </button>
+                </div>
+                <p id="forecastChartRange" class="forecast-chart-range" aria-live="polite"></p>
+                <p id="forecastChartNow" class="forecast-chart-range"></p>
+                <div class="forecast-chart-card">
+                    <h3 id="airChartHeading" data-i18n="chartAtmospheric">Atmospheric &amp; Wind</h3>
+                    <div id="airChartLegend" class="forecast-chart-legend"></div>
+                    <div id="airChartPlot" class="forecast-chart-plot" tabindex="0" aria-labelledby="airChartHeading">
+                        <div class="forecast-chart-surface"></div>
+                        <span class="forecast-chart-cursor" aria-hidden="true" hidden></span>
+                        <div class="forecast-chart-tooltip" role="status" hidden></div>
+                    </div>
+                </div>
+                <div class="forecast-chart-card">
+                    <h3 id="seaChartHeading" data-i18n="chartMarine">Marine &amp; Surf</h3>
+                    <div id="seaChartLegend" class="forecast-chart-legend"></div>
+                    <div id="seaChartPlot" class="forecast-chart-plot" tabindex="0" aria-labelledby="seaChartHeading">
+                        <div class="forecast-chart-surface"></div>
+                        <span class="forecast-chart-cursor" aria-hidden="true" hidden></span>
+                        <div class="forecast-chart-tooltip" role="status" hidden></div>
+                    </div>
+                </div>
+            </section>
+
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-03.6</p>
+            <p>Praias de Portugal build 2026-12-03.9</p>
             <span id="liveSkyAttribution"></span>
         </footer>
 
@@ -854,6 +888,7 @@
 
     <script src="src/js/conditions.js"></script>
 
+    <script src="src/js/dashboardCharts.js"></script>
     <script src="src/js/dashboard.js"></script>
 
 

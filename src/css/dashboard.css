@@ -166,35 +166,42 @@
 
 #dashboardDataCards {
     display: grid;
-    gap: 14px;
-    margin-top: 12px;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 .environment-section {
     min-width: 0;
-    padding: 12px;
+    padding: 7px 9px;
     border-radius: 6px;
     background: #0e1b34;
 }
 
 .environment-section > h2 {
-    margin: 0 0 8px;
+    margin: 0 0 5px;
     color: #f8fbff;
-    font-size: 1.15rem;
+    font-size: 1rem;
 }
 
 .environment-panels {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+#tideCard { grid-column: 1 / -1; }
+
+@media (min-width: 680px) {
+    #dashboardSeaHeading ~ .environment-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #tideCard { grid-column: auto; }
 }
 
 .dashboard-data-card {
     display: grid;
     align-content: start;
-    gap: 7px;
+    gap: 4px;
     min-width: 0;
-    padding: 12px;
+    padding: 6px 8px;
     border: 1px solid #405470;
     border-radius: 6px;
     background: #182942;
@@ -211,22 +218,35 @@
 
 .dashboard-data-card h3 {
     margin: 0;
-    font-size: 1rem;
+    font-size: .85rem;
     font-weight: 600;
 }
 
-.environment-reading {
+.environment-reading,
+.environment-line strong {
     color: var(--reading-color, #f8fbff);
-    font-size: var(--font-primary-metric);
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.15;
 }
 
+.environment-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.environment-line > :empty { display: none; }
+
 .environment-metrics {
     display: grid;
-    gap: 6px;
+    gap: 3px;
     margin: 0;
-    padding-top: 6px;
+    padding-top: 3px;
+    font-size: .85rem;
     border-top: 1px solid #405470;
 }
 
@@ -260,6 +280,132 @@
 }
 
 #dashboardMarineStatus { margin: 0 0 8px; }
+
+#dashboardForecastCharts {
+    margin-top: 12px;
+    color: #f4f8ff;
+    background: #0e1b34;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+#dashboardForecastCharts h2,
+.forecast-chart-card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+}
+
+.forecast-chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: .85rem;
+}
+
+.forecast-chart-controls button,
+.forecast-chart-controls select {
+    padding: 4px 7px;
+    border: 1px solid #536489;
+    border-radius: 4px;
+    background: #182942;
+    color: inherit;
+    font: inherit;
+}
+
+.forecast-chart-controls button:disabled { opacity: .5; }
+.forecast-chart-range { margin: 4px 0; font-size: .8rem; color: #cfdef4; }
+
+@media (max-width: 430px) {
+    :is(#forecastChartPrevious, #forecastChartNext) {
+        position: relative;
+        min-width: 34px;
+        font-size: 1.1rem;
+        line-height: 1;
+    }
+
+    .forecast-step-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.forecast-chart-card {
+    margin-top: 8px;
+    padding: 7px;
+    border: 1px solid #405470;
+    border-radius: 6px;
+    background: #182942;
+}
+
+.forecast-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    margin: 0;
+    font-size: .75rem;
+}
+
+.forecast-chart-legend label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+}
+
+.forecast-chart-legend input {
+    margin: 0;
+    accent-color: #82ddf4;
+}
+
+.forecast-chart-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    margin-inline-end: 4px;
+    border-top: 2px var(--series-style) var(--series-color);
+    vertical-align: middle;
+}
+
+.forecast-chart-plot {
+    position: relative;
+    color: #cfdef4;
+    font-size: .8rem;
+    touch-action: pan-y;
+}
+.forecast-chart-plot:focus-visible { outline: 2px solid #82ddf4; }
+.forecast-chart-plot svg { display: block; width: 100%; }
+.forecast-chart-plot text { fill: currentColor; font-size: 10px; }
+.forecast-grid { stroke: #455875; stroke-width: 1; }
+.forecast-axis { stroke: #98afc9; stroke-width: 1; }
+.forecast-now-line { stroke: #f8fbff; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.forecast-chart-plot .forecast-weather-icon { fill: #f7e0a1; font-size: 20px; }
+
+.forecast-chart-cursor {
+    position: absolute;
+    top: var(--forecast-plot-top);
+    bottom: calc(100% - var(--forecast-plot-bottom));
+    border-left: 1px solid #82ddf4;
+    pointer-events: none;
+}
+
+.forecast-chart-tooltip {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--forecast-plot-top, 15%) + 4px);
+    max-width: calc(100% - 12px);
+    padding: 5px 8px;
+    border: 1px solid #587598;
+    border-radius: 4px;
+    background: #0e1b34;
+    color: #f8fbff;
+    line-height: 1.4;
+    pointer-events: none;
+}
 
 #dashboardUV {
     color: #2f80ed;
