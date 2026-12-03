@@ -223,24 +223,19 @@
 
                             <div id="temperaturePanel">
 
-                                <div id="dashboardTemperatureRange">
+                                <div id="dashboardTemperatureRange" class="arc-gauge">
 
-                                    <div id="dashboardTempMin">
+                                    <div id="dashboardTempTrack" class="arc-gauge-track" aria-hidden="true">
+                                        <div id="dashboardTempMarker" class="arc-gauge-marker" hidden></div>
+                                    </div>
+
+                                    <div id="dashboardAirTemp" class="arc-gauge-value">
                                         --
                                     </div>
 
-                                    <div id="dashboardTempTrack">
-
-                                        <div id="dashboardTempMarker"></div>
-
-                                    </div>
-
-                                    <div id="dashboardTempMax">
-                                        --
-                                    </div>
-
-                                    <div id="dashboardAirTemp">
-                                        --
+                                    <div class="arc-gauge-endpoints">
+                                        <span id="dashboardTempMin">--</span>
+                                        <span id="dashboardTempMax">--</span>
                                     </div>
 
                                 </div>
@@ -264,6 +259,8 @@
                                     class="metric-secondary">
                                     --
                                 </div>
+                                <div id="dashboardMoonBelowHorizon" class="metric-secondary"
+                                     data-i18n="moonBelowHorizon" hidden>Moon below horizon</div>
 
                             </div>
 
@@ -274,26 +271,15 @@
 
                             <div id="uvPanel">
 
-                                <div id="dashboardUVRange">
+                                <div id="dashboardUVRange" class="arc-gauge">
 
-                                    <div id="dashboardUVScaleMin"
+                                    <div id="dashboardUVTrack" class="arc-gauge-track"
                                          aria-hidden="true">
-                                        0
+                                        <div id="dashboardUVMaxMarker" class="arc-gauge-marker" hidden></div>
+                                        <div id="dashboardUVCurrentMarker" class="arc-gauge-marker" hidden></div>
                                     </div>
 
-                                    <div id="dashboardUVScaleMax">--</div>
-
-                                    <div id="dashboardUVMax">
-                                        --
-                                    </div>
-
-                                    <div id="dashboardUVTrack"
-                                         aria-hidden="true">
-                                        <div id="dashboardUVMaxMarker"></div>
-                                        <div id="dashboardUVCurrentMarker"></div>
-                                    </div>
-
-                                    <div id="dashboardUV">
+                                    <div id="dashboardUV" class="arc-gauge-value">
                                         <span id="dashboardUVValue">--</span>
                                         <span id="dashboardUVUnit">UVI</span>
                                     </div>
@@ -303,50 +289,14 @@
                                         --
                                     </div>
 
+                                    <div class="arc-gauge-endpoints">
+                                        <span aria-hidden="true">0</span>
+                                        <span id="dashboardUVScaleMax">--</span>
+                                    </div>
+
+                                    <div id="dashboardUVMax">--</div>
+
                                 </div>
-
-                            </div>
-
-
-                        </div>
-
-
-                        <!-- ==================================================
-                            Lower Weather / Celestial Panel
-                        =================================================== -->
-
-                        <div id="lowerWeatherCelestialPanel">
-
-
-                            <!-- ==================================================
-                                Sun
-                            =================================================== -->
-
-                            <div id="conditionsSun">
-
-                                <div id="dashboardSunrise">
-                                    --
-                                </div>
-
-                                <div id="dashboardSunset">
-                                    --
-                                </div>
-
-                            </div>
-
-
-                            <!-- ==================================================
-                                Moon
-                            =================================================== -->
-
-                            <div id="conditionsMoon">
-
-                                <div id="dashboardMoonIllumination"
-                                    class="metric-secondary">
-                                    --
-                                </div>
-                                <div id="dashboardMoonBelowHorizon" class="metric-secondary"
-                                     data-i18n="moonBelowHorizon" hidden>Moon below horizon</div>
 
                             </div>
 
@@ -448,7 +398,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-02.5</p>
+            <p>Praias de Portugal build 2026-12-03.1</p>
         </footer>
 
     </main>             <!-- dashboardPage -->

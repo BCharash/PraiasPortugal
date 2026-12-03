@@ -14,9 +14,7 @@
        • Coastal condition — upper center
        • UV information — upper right
        • Celestial graphic — dominant central area
-       • Sunrise — lower left
-       • Sunset — lower right
-       • Moon information — lower center
+       • Rise and set times — at the trajectory endpoints
 
    This file controls the Conditions visual subsystem.
 
@@ -85,7 +83,7 @@
         30px;
 
     bottom:
-        48px;
+        0;
 
     width:
         100%;
@@ -150,32 +148,6 @@
 
 }
 
-
-/* ----------------------------------------------------------
-   Lower Weather / Celestial Panel
-   ---------------------------------------------------------- */
-
-#lowerWeatherCelestialPanel {
-
-    position:
-        absolute;
-
-    top:
-        90px;
-
-    left:
-        0;
-
-    right:
-        0;
-
-    bottom:
-        0;
-
-    box-sizing:
-        border-box;
-
-}
 
 /* ----------------------------------------------------------
    Upper Conditions Columns
@@ -291,552 +263,157 @@
 
 
 
-/* ==========================================================
-   UV — UPPER RIGHT
-   ========================================================== */
+/* Rise and set labels share the trajectory's coordinates. */
+.sky-horizon-time {
+    fill: #ffd86e;
+    stroke: #162033;
+    stroke-width: 2px;
+    paint-order: stroke;
+    text-anchor: middle;
+    font-size: min(var(--font-condition-label), 12px);
+    font-weight: 600;
+}
 
+:is(#dashboardMoonrise, #dashboardMoonset) {
+    fill: #cfdef4;
+}
 
-/* ----------------------------------------------------------
-   UV Container
-   ---------------------------------------------------------- */
+#dashboardMoonBelowHorizon {
+    text-align: center;
+}
+/* Temperature and UV share the same 270-degree arc. */
+.arc-gauge {
+    --arc-stroke: 6px;
+    position: absolute;
+    top: 4px;
+    width: min(88px, calc(100% - 8px));
+    aspect-ratio: 1;
+    color: var(--arc-reading);
+}
+
+#dashboardTemperatureRange {
+    --arc-reading: #ffd34d;
+    --arc-start: #ae8b48;
+    --arc-end: #dfb55d;
+    --arc-label: #e8c773;
+    left: 4px;
+}
+
 #dashboardUVRange {
-
-    position:
-        absolute;
-
-    top:
-        10px;
-
-    right:
-        2%;
-
-    width:
-        min(132px, 100%);
-
-    height:
-        74px;
-
-    text-align:
-        center;
-
+    --arc-reading: #d3baff;
+    --arc-start: #63548f;
+    --arc-end: #a28bd9;
+    --arc-label: #d8c8ef;
+    right: 4px;
 }
 
-
-/* ----------------------------------------------------------
-   UV Graphic Track
-   ---------------------------------------------------------- */
-
-#dashboardUVScaleMin,
-#dashboardUVScaleMax {
-
-    position:
-        absolute;
-
-    top:
-        0;
-
-    color:
-        #a9c9e8;
-
-    font-size:
-        var(--font-condition-label);
-
-    line-height:
-        1;
-
+.arc-gauge-track,
+.arc-gauge-marker {
+    position: absolute;
+    inset: 0;
 }
 
-#dashboardUVScaleMin {
-
-    left:
-        0;
-
+.arc-gauge-track::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 225deg, var(--arc-start), var(--arc-end) 270deg, transparent 270deg);
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--arc-stroke)), #000 0);
 }
 
-#dashboardUVScaleMax {
-
-    right:
-        0;
-
+.arc-gauge-marker {
+    transform: rotate(var(--arc-angle, 0deg));
 }
 
-/* ----------------------------------------------------------
-   UV Current Value Marker
-   ---------------------------------------------------------- */
-
-#dashboardUVMax {
-
-    position:
-        absolute;
-
-    top:
-        -12px;
-
-    left:
-        50%;
-
-    transform:
-        translateX(-50%);
-
-    color:
-        #a9c9e8;
-
-    font-size:
-        var(--font-condition-label);
-
-    line-height:
-        1;
-
-    white-space:
-        nowrap;
-
+.arc-gauge-marker::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--arc-stroke) / 2);
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    outline: 1px solid #25203b;
+    transform: translate(-50%, -50%);
 }
 
-/* ----------------------------------------------------------
-   UV Value
-   ---------------------------------------------------------- */
-
-#dashboardUVTrack {
-
-    position:
-        absolute;
-
-    top:
-        14px;
-
-    left:
-        0;
-
-    right:
-        0;
-
-    height:
-        4px;
-
-    border-radius:
-        4px;
-
-    background:
-        #6fa8c9;
-
-}
-
-#dashboardUVCurrentMarker,
-#dashboardUVMaxMarker {
-
-    position:
-        absolute;
-
-    width:
-        2px;
-
-    background:
-        #ffffff;
-
-    transform:
-        translateX(-50%);
-
+#dashboardTempMarker {
+    --arc-angle: var(--temperature-angle);
 }
 
 #dashboardUVCurrentMarker {
-
-    left:
-        var(--uv-current-position, 0%);
-
-    top:
-        0;
-
-    height:
-        10px;
-
-    background:
-        #2f80ed;
-
+    --arc-angle: var(--uv-current-angle);
 }
 
 #dashboardUVMaxMarker {
+    --arc-angle: var(--uv-maximum-angle);
+    color: #f0e2ff;
+}
 
-    left:
-        var(--uv-maximum-position, 0%);
-
-    top:
-        -8px;
-
-    height:
-        12px;
-
-    background:
-        #a9c9e8;
-
+#dashboardUVMaxMarker::before {
+    width: 3px;
+    height: 13px;
+    border-radius: 1px;
 }
 
 #dashboardUVTrack .uv-above-clear-sky {
-    background: #ffbc72;
-    width: 4px;
+    color: #ffbc72;
+}
+
+.arc-gauge-value {
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    width: max-content;
+    transform: translate(-50%, -50%);
+    font-size: min(var(--font-primary-metric), 7vw, 23px);
+    font-weight: 700;
+    line-height: 1;
 }
 
 #dashboardUV {
-
-    position:
-        absolute;
-
-    top:
-        28px;
-
-    left:
-        50%;
-
-    transform:
-        translateX(-50%);
-
-    font-size:
-        var(--font-condition-label);
-
-    font-weight:
-        600;
-
-    color:
-        #2f80ed;
-
-    line-height:
-        1.1;
-
+    top: 42%;
 }
 
 #dashboardUVUnit {
+    font-size: .5em;
+    font-weight: 400;
+}
 
-    font-size:
-        var(--font-secondary-metric);
-
-    font-weight:
-        400;
-
-    color:
-        #2f80ed;
-
+#dashboardUVRisk,
+#dashboardUVMax {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: var(--arc-label);
+    font-size: min(var(--font-condition-label), 11px);
+    line-height: 1;
 }
 
 #dashboardUVRisk {
-
-    position:
-        absolute;
-
-    top:
-        50px;
-
-    left:
-        0;
-
-    right:
-        0;
-
-    margin-top:
-        0;
-
-    text-align:
-        center;
-
+    top: 60%;
 }
 
-
-/* ==========================================================
-   SUN
-   ========================================================== */
-
-
-/* ----------------------------------------------------------
-   Sun Information Container
-   ---------------------------------------------------------- */
-
-#conditionsSun {
-
-    position:
-        absolute;
-
-    left:
-        0;
-
-    right:
-        0;
-
-    bottom:
-        0;
-
-    height:
-        52px;
-
+#dashboardUVMax {
+    top: 99%;
 }
 
-
-/* ----------------------------------------------------------
-   Sunrise
-   ---------------------------------------------------------- */
-
-#dashboardSunrise {
-
-    position:
-        absolute;
-
-    left:
-        3%;
-
-    bottom:
-        8px;
-
-    width:
-        20%;
-
-    text-align:
-        left;
-
-    font-size:
-        var(--font-secondary-metric);
-
+.arc-gauge-endpoints {
+    position: absolute;
+    top: 84%;
+    left: 14%;
+    right: 14%;
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    color: var(--arc-label);
+    font-size: min(var(--font-condition-label), 14px);
+    line-height: 1;
+    white-space: nowrap;
 }
-
-
-/* ----------------------------------------------------------
-   Sunset
-   ---------------------------------------------------------- */
-
-#dashboardSunset {
-
-    position:
-        absolute;
-
-    right:
-        3%;
-
-    bottom:
-        8px;
-
-    width:
-        20%;
-
-    text-align:
-        right;
-
-    font-size:
-        var(--font-secondary-metric);
-
-}
-
-
-/* ==========================================================
-   MOON
-   ========================================================== */
-
-
-/* ----------------------------------------------------------
-   Moon Information Container
-   ---------------------------------------------------------- */
-
-#conditionsMoon {
-
-    position:
-        absolute;
-
-    left:
-        30%;
-
-    right:
-        30%;
-
-    bottom:
-        4px;
-
-    text-align:
-        center;
-
-}
-
-
-/* ----------------------------------------------------------
-   Moon Illumination
-   ---------------------------------------------------------- */
-
-#dashboardMoonIllumination {
-
-    font-size:
-        var(--font-secondary-metric);
-
-    line-height:
-        1.2;
-
-}
-
-
-/* ==========================================================
-   TEMPERATURE RANGE GRAPHIC
-   ========================================================== */
-
-#dashboardTemperatureRange {
-
-    position:
-        absolute;
-
-    top:
-        10px;
-
-    left:
-        12%;
-
-    width:
-        76%;
-
-    height:
-        58px;
-
-}
-
-
-/* ----------------------------------------------------------
-   Temperature Range Endpoints
-   ---------------------------------------------------------- */
-
-#dashboardTempMin,
-#dashboardTempMax {
-
-
-    position:
-        absolute;
-
-    top:
-        0;
-
-    font-size:
-        var(--font-condition-label);
-
-    line-height:
-        1;
-
-}
-
-
-#dashboardTempMin {
-
-    left:
-        0%;
-
-}
-
-
-#dashboardTempMax {
-
-    right:
-        0%;
-
-}
-
-
-/* ----------------------------------------------------------
-   Temperature Track
-   ---------------------------------------------------------- */
-
-#dashboardTempTrack {
-
-    position:
-        absolute;
-
-    left:
-        0;
-
-    right:
-        0;
-
-    top:
-        14px;
-
-    height:
-        4px;
-
-    border-radius:
-        4px;
-
-    background:
-        #6fa8c9;
-
-}
-
-
-/* ----------------------------------------------------------
-   Current Temperature Marker
-   ---------------------------------------------------------- */
-
-#dashboardTempMarker {
-
-    position:
-        absolute;
-
-  
-    left:
-        var(--temperature-position, 50%);
-
-    top:
-        130%;
-
-    width:
-        2px;
-
-    height:
-        10px;
-
-    border:
-        none;
-
-    border-radius:
-        0;
-
-    background:
-        #ffd34d;
-
-    transform:
-        translate(
-            -50%,
-            -50%
-        );
-
-}
-
-
-/* ----------------------------------------------------------
-   Current Temperature
-   ---------------------------------------------------------- */
-
-#dashboardAirTemp {
-
-    position:
-        absolute;
-
-    top:
-        28px;
-
-    left:
-        50%;
-
-    width:
-        max-content;
-
-    text-align:
-        center;
-
-    transform:
-        translateX(-50%);
-
-    font-size:
-        var(--font-primary-metric);
-
-    font-weight:
-        700;
-
-    color:
-        #ffd34d;
-
-    line-height:
-        1;
-
-}
-
 
 /* ==========================================================
    CELESTIAL DEVELOPMENT SIMULATOR

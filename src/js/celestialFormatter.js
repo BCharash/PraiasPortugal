@@ -161,6 +161,8 @@ function getSunDiscReveal(sun) {
 }
 
 const BELOW_HORIZON_TRACK_OFFSET = 21;
+// Space for the return line and the two rows of labels beneath its markers.
+const SKY_HORIZON_INSET = 70;
 
 function getSunGraphicY(sun, horizonY, pixelsPerDegree) {
     if (getSunVisualState(sun).parkBelowHorizon) return horizonY + BELOW_HORIZON_TRACK_OFFSET;
@@ -294,6 +296,14 @@ function getMoonPhaseImageUrl(phase) {
     return `assets/moon/moon-${String(imageNumber).padStart(2, "0")}.png`;
 }
 
+function renderHorizonTime(id, x, y, width, time, label, date = "") {
+    if (!time || !Number.isFinite(x)) return "";
+    const inset = date ? 43 : 20;
+    const center = Math.max(inset, Math.min(width - inset, x));
+    return `<text id="${id}" class="sky-horizon-time" x="${center}" y="${y}"
+        aria-label="${label} ${date} ${time}">${time}${date ? ` · ${date}` : ""}</text>`;
+}
+
 function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     if (!moon?.position) return "";
 
@@ -314,13 +324,21 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         : width * getNightProjectedX(azimuth, set.azimuth, rise.azimuth) / 100;
     const x = Math.max(radius, Math.min(width - radius, projectedX));
     const y = moon.isVisible ? projectY(altitude) : trackY;
+    const currentDate = environmentContext.clock(moon.instantMs).civilTime.slice(0, 10);
+    const moonTime = (id, point, label) => {
+        const civil = environmentContext.clock(Math.round(point.instantMs / 60000) * 60000).civilTime;
+        const date = civil.slice(0, 10) === currentDate ? "" : `${civil.slice(8, 10)}/${civil.slice(5, 7)}`;
+        return renderHorizonTime(id, projectX(point.azimuth), horizonY + 65, width, civil.slice(11, 16), label, date);
+    };
     return `
         <path class="moon-trajectory" d="${path}" fill="none" stroke="#cfdef4"
               stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
         ${hasTrack ? `
             <line class="moon-return-track" x1="${projectX(rise.azimuth)}" x2="${projectX(set.azimuth)}"
                   y1="${trackY}" y2="${trackY}" stroke="#cfdef4" stroke-width="1.5"
-                  stroke-dasharray="3 5" opacity=".4"/>` : ""}
+                  stroke-dasharray="3 5" opacity=".4"/>
+            ${moonTime("dashboardMoonrise", rise, "Moonrise")}
+            ${moonTime("dashboardMoonset", set, "Moonset")}` : ""}
         <g class="moon-position" opacity="${moon.isVisible ? 1 : .6}">
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
                 <title>${getMoonPhaseName(phase)}</title>
@@ -361,7 +379,7 @@ function renderCelestialGraphic(
         // Leave room for the Sun's rays and for the Moon above the solar arc.
         //--------------------------------------------------
 
-        const horizonY = graphicHeight * 0.80;
+        const horizonY = Math.max(0, graphicHeight - SKY_HORIZON_INSET);
 
         const SUN_DISC_RADIUS_DEGREES = 0.27;
         const solsticeAltitude = 90 - Math.abs(weather.latitude - 23.44);
@@ -428,6 +446,7 @@ function renderCelestialGraphic(
 
         const pathPoints = [];
         const pathSegments = 96;
+        let sunriseX, sunsetX;
 
         const addPathPoint = (position, command) => {
 
@@ -487,6 +506,7 @@ function renderCelestialGraphic(
             pathPoints.push(
                 `${command} ${pathX} ${pathY}`
             );
+            return pathX;
         };
 
         // Above-horizon path: sunrise today -> sunset today.
@@ -514,7 +534,9 @@ function renderCelestialGraphic(
                         position.altitude = 0;
 
                     position._pathTime = localTime.getTime();
-                    addPathPoint(position, i === 0 ? "M" : "L");
+                    const pathX = addPathPoint(position, i === 0 ? "M" : "L");
+                    if (i === 0) sunriseX = pathX;
+                    if (i === pathSegments) sunsetX = pathX;
                 }
             }
         }
@@ -588,6 +610,7 @@ function renderCelestialGraphic(
 
         const sunPath =
             pathPoints.join(" ");
+        const timeLabel = date => date?.toISOString().slice(11, 16);
 
 
 
@@ -624,6 +647,8 @@ function renderCelestialGraphic(
                 />
 
                 ${renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree)}
+                ${renderHorizonTime("dashboardSunrise", sunriseX, horizonY + 51, width, timeLabel(sunrise), "Sunrise")}
+                ${renderHorizonTime("dashboardSunset", sunsetX, horizonY + 51, width, timeLabel(sunset), "Sunset")}
 
                 <defs>
                     <!-- Below-horizon Sun imagery must never cross the horizon. -->

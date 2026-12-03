@@ -258,13 +258,14 @@ try:
     assert client.evaluate('previewErrors.length===0')
     print('PASS: actual Conditions clocks and SVG paths identical across three zones; civil simulator midnight and solar tick make no requests',flush=True)
     assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='14°' && document.getElementById('dashboardTempMax').textContent==='21°'")
-    position=client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-position')")
+    position=client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-angle')")
+    assert abs(float(position.removesuffix('deg')) - (-135 + 270 * 4 / 7)) < 0.001
     client.evaluate("temperatureUnitSelect.value='fahrenheit'; temperatureUnitSelect.dispatchEvent(new Event('change'))")
     wait_for(client,"currentDashboardData.weather && getDataStatus('weather').refreshing===false")
     client.evaluate("showDashboard()")
     assert client.evaluate("document.getElementById('dashboardAirTemp').textContent==='64°F' && previewErrors.length===0")
     assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='57°' && document.getElementById('dashboardTempMax').textContent==='70°'")
-    assert client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-position')") == position
+    assert client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-angle')") == position
     client.evaluate("temperatureUnitSelect.value='celsius'; temperatureUnitSelect.dispatchEvent(new Event('change'))")
     wait_for(client,"getDataStatus('weather').refreshing===false")
     client.evaluate("showDashboard()")
@@ -285,7 +286,7 @@ try:
     client.evaluate("serviceProbe.deferMarine=false; serviceProbe.weatherFailure=true; clearWeatherDataset(); saveSelectedBeach('praia-de-santa-rita-norte'); window.caseWork=displayBeach('praia-de-santa-rita-norte'); void 0")
     client.evaluate("caseWork")
     assert client.evaluate("currentDashboardData.weather===null && currentDashboardData.marine.sea.temperature===17 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardSeaTemp').textContent==='17.0°C'")
-    assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherUnavailable') && document.getElementById('celestialGraphic').querySelector('svg') && !document.getElementById('conditionsMoon').querySelector('img') && document.getElementById('dashboardTempMarker').hidden && document.getElementById('dashboardUVCurrentMarker').hidden")
+    assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherUnavailable') && document.getElementById('celestialGraphic').querySelector('svg') && document.getElementById('dashboardTempMarker').hidden && document.getElementById('dashboardUVCurrentMarker').hidden")
     if args.screenshot:
         shot=pathlib.Path(args.screenshot);capture=client.call('Page.captureScreenshot',{'format':'png'})
         shot.with_name(shot.stem+'-main-weather-unavailable.png').write_bytes(base64.b64decode(capture['data']))
@@ -310,7 +311,7 @@ try:
     assert client.evaluate("currentDashboardData===latestView && !currentDashboardData.marinePending")
     client.evaluate("serviceProbe.deferMarine=false;serviceProbe.missingFields=true;clearWeatherDataset();window.caseWork=displayBeach(appState.selectedBeachId);void 0")
     client.evaluate("caseWork")
-    assert client.evaluate("currentDashboardData.weather.airTemperature===null && currentDashboardData.weather.windSpeed===15 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardTempMarker').hidden && document.getElementById('dashboardUVCurrentMarker').hidden && document.getElementById('dashboardUVMaxMarker').hidden && document.getElementById('dashboardUVMax').textContent==='--' && document.getElementById('dashboardMoonIllumination').textContent==='--'")
+    assert client.evaluate("currentDashboardData.weather.airTemperature===null && currentDashboardData.weather.windSpeed===15 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardTempMarker').hidden && document.getElementById('dashboardUVCurrentMarker').hidden && document.getElementById('dashboardUVMaxMarker').hidden && document.getElementById('dashboardUVMax').textContent==='--'")
     client.evaluate("serviceProbe.missingFields=false;clearWeatherDataset();window.caseWork=displayBeach(appState.selectedBeachId);void 0")
     client.evaluate("caseWork")
     before=client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")

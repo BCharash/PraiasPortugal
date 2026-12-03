@@ -563,15 +563,11 @@ function renderConditionsCelestial(data) {
     if (moonStatus) moonStatus.hidden = !celestial?.moon.position || celestial.moon.isVisible;
     startCelestialAutoUpdate();
     updateCelestialSimulatorControls(celestial);
-    const clockLabel = date => date instanceof Date && !Number.isNaN(date.getTime())
-        ? `${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}` : "--";
-    for (const [id,time] of [["dashboardSunrise",celestial?.sun.position?.sunriseTime],
-        ["dashboardSunset",celestial?.sun.position?.sunsetTime]]) {
-        const node = document.getElementById(id);
-        if (node) node.textContent = clockLabel(time);
-    }
     const graphic = document.getElementById("celestialGraphic");
-    if (graphic) graphic.innerHTML = celestial ? renderCelestialGraphic(celestial,weather,graphic.clientWidth,graphic.clientHeight) : "";
+    if (graphic) {
+        graphic.parentElement.style.setProperty("--sky-horizon-inset", `${SKY_HORIZON_INSET}px`);
+        graphic.innerHTML = celestial ? renderCelestialGraphic(celestial,weather,graphic.clientWidth,graphic.clientHeight) : "";
+    }
     return celestial;
 }
 
@@ -589,6 +585,10 @@ function updateCurrentConditionsSummary(summary, forecastText, refreshMessage) {
     content.textContent = forecastText ?? "";
     plain.hidden = hasForecast;
     trigger.hidden = !hasForecast;
+}
+
+function arcGaugeAngle(fraction) {
+    return `${-135 + 270 * Math.max(0, Math.min(1, fraction))}deg`;
 }
 
 function updateUvGauge(weather) {
@@ -611,14 +611,14 @@ function updateUvGauge(weather) {
     if (!uvRangeElement) return;
 
     for (const [id, value, property] of [
-        ["dashboardUVCurrentMarker", weather?.uvIndex, "--uv-current-position"],
-        ["dashboardUVMaxMarker", peak, "--uv-maximum-position"]
+        ["dashboardUVCurrentMarker", weather?.uvIndex, "--uv-current-angle"],
+        ["dashboardUVMaxMarker", peak, "--uv-maximum-angle"]
     ]) {
         const marker = document.getElementById(id);
         marker.hidden = !hasScale || !valid(value);
         marker.classList.toggle("uv-above-clear-sky", !marker.hidden && value > clearSkyPeak);
         if (marker.hidden) uvRangeElement.style.removeProperty(property);
-        else uvRangeElement.style.setProperty(property, `${Math.min(1, value / clearSkyPeak) * 100}%`);
+        else uvRangeElement.style.setProperty(property, arcGaugeAngle(value / clearSkyPeak));
     }
 }
 
@@ -644,17 +644,17 @@ function updateConditions(data) {
     put("dashboardTempMax", finite(weather?.highTemperature) ? `${Math.round(convertTemperature(weather.highTemperature))}°` : "--");
     const range = document.getElementById("dashboardTemperatureRange");
     const validRange = finite(weather?.airTemperature) && finite(weather?.lowTemperature) && finite(weather?.highTemperature) &&
-        weather.highTemperature !== weather.lowTemperature;
+        weather.highTemperature > weather.lowTemperature;
     marker("dashboardTempMarker",validRange);
     if (range) {
-        if (validRange) range.style.setProperty("--temperature-position", `${Math.max(0,Math.min(1,
-            (weather.airTemperature-weather.lowTemperature)/(weather.highTemperature-weather.lowTemperature)))*100}%`);
-        else range.style.removeProperty("--temperature-position");
+        if (validRange) {
+            const fraction = (weather.airTemperature - weather.lowTemperature) / (weather.highTemperature - weather.lowTemperature);
+            range.style.setProperty("--temperature-angle", arcGaugeAngle(fraction));
+        } else range.style.removeProperty("--temperature-angle");
     }
 
     updateUvGauge(weather);
     renderConditionsCelestial(data);
-    put("dashboardMoonIllumination", finite(weather?.moonPhase) ? formatMoonIllumination(weather.moonPhase) : "--");
     seaTempElement.textContent = formatSeaTemperature(data.marine);
     surfElement.textContent = formatSurf(data.marine);
     tideElement.textContent = data.tide ? `${formatCurrentTideHeight(data.tide)} ${formatTideTrend(data.tide)}` : "--";
@@ -759,18 +759,5 @@ function formatSunTime(value) {
         return "--";
 
     return time.substring(0, 5);
-
-}
-
-
-function formatMoonIllumination(phase) {
-
-    if (phase == null)
-        return "--";
-
-    const illumination =
-        (1 - Math.cos(2 * Math.PI * phase)) / 2;
-
-    return `${Math.round(illumination * 100)}% illuminated`;
 
 }

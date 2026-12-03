@@ -5,13 +5,14 @@
 #liveSkyDetails summary { cursor: pointer; }
 body[data-live-sky="enabled"] #celestialSky {
     isolation: isolate;
-    background: var(--live-sky-gradient);
+    background: #10192d var(--live-sky-gradient) top / 100% calc(100% - var(--sky-horizon-inset, 70px)) no-repeat;
 }
 #liveSkyScene {
     position: absolute;
     inset: 0;
     z-index: 1;
     pointer-events: none;
+    clip-path: inset(0 0 var(--sky-horizon-inset, 70px) 0);
 }
 #liveSkyScene > .preview-sky {
     position: absolute;

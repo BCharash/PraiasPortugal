@@ -66,13 +66,16 @@
         };
         const summer = peakY(skyAt("2026-06-21T12:00Z").svg);
         const winter = peakY(skyAt("2026-12-21T12:00Z").svg);
-        assert(summer >= 20 && summer < 34 && winter > summer + 100, "Solstice scale fills the plot and preserves the seasonal difference");
+        assert(summer >= 20 && summer < 37 && winter > summer + 100, "Solstice scale fills the plot and preserves the seasonal difference");
         const beforeMidnight = skyAt("2026-06-29T22:59Z");
         const afterMidnight = skyAt("2026-06-29T23:01Z");
         const moonPath = svg => svg.match(/class="moon-trajectory" d="([^"]+)"/)[1];
         assert(beforeMidnight.state.moon.isVisible && afterMidnight.state.moon.isVisible &&
             /<image href="assets\/moon\/moon-\d+\.png"[^>]*width="34" height="34">\s*<title>Full Moon<\/title>/.test(beforeMidnight.svg) &&
             moonPath(beforeMidnight.svg) === moonPath(afterMidnight.svg), "Continuous visible lunar pass across Lisbon midnight");
+        assert(/id="dashboardMoonrise"[^>]+>\d\d:\d\d · 29\/06<\/text>/.test(afterMidnight.svg) &&
+            /id="dashboardMoonset"[^>]+>\d\d:\d\d<\/text>/.test(afterMidnight.svg),
+            "The same lunar pass retains the previous date on its moonrise label");
         const lunarPass = getMoonTrajectory(beforeMidnight.state.moon.instantMs, beach.latitude, beach.longitude);
         assert(lunarPass[0].altitude === 0 && lunarPass.at(-1).altitude === 0 &&
             lunarPass.slice(1, -1).every(point => point.altitude > 0), "Lunar path meets the shared horizon at both ends");
@@ -84,8 +87,11 @@
             const x = Number(marker[1]) + 17;
             const y = Number(marker[2]) + 17;
             const [, left, right, y1, y2] = track.map(Number);
-            assert(y === 261 && y === y1 && y === y2 && x >= left && x <= right,
+            assert(y === 251 && y === y1 && y === y2 && x >= left && x <= right,
                 "Below-horizon Moon stays on the horizontal line between its arc endpoints");
+            const labels = Array.from(svg.matchAll(/<text id="dashboard(?:Sunrise|Sunset|Moonrise|Moonset)"[^>]+ y="(\d+)"/g));
+            assert(labels.length === 4 && labels.every(label => Number(label[1]) >= y + 29),
+                "Rise and set labels clear the markers on the return tracks");
             return x;
         });
         assert(moonXs[1] < moonXs[0], "Moon moves back toward moonrise on the horizontal track");

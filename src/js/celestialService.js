@@ -303,7 +303,7 @@ function getMoonTrajectory(instantMs, latitude, longitude) {
             if (positionAt(middle).altitude >= 0) inside = middle;
             else outside = middle;
         }
-        return {...positionAt(inside), altitude: 0};
+        return {...positionAt(inside), altitude: 0, instantMs: (inside + outside) / 2};
     };
 
     // The sample grid is based on UTC instants, so civil midnight and DST
