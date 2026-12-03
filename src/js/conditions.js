@@ -458,6 +458,7 @@ function updateCelestialGraphicOnly() {
     if (appState.currentPage === "dashboard") {
         updateUvGauge(currentDashboardData?.weather);
         updateDashboardRainChance(currentDashboardData?.weather);
+        updateDashboardSunshine(currentDashboardData?.weather);
         const tide = getTideInformation(currentDashboardData?.marine);
         if (currentDashboardData) currentDashboardData.tide = tide;
         updateDashboardTide(tide);

@@ -13,10 +13,10 @@ const WEATHER_HOURLY_FIELDS = [
     "temperature_2m", "relative_humidity_2m", "dew_point_2m", "visibility",
     "cloud_cover_low", "wind_speed_10m", "weather_code"
 ];
-const WEATHER_OPTIONAL_HOURLY_FIELDS = ["wind_gusts_10m", "is_day", "precipitation_probability", "rain", "showers"];
+const WEATHER_OPTIONAL_HOURLY_FIELDS = ["wind_gusts_10m", "wind_direction_10m", "is_day", "precipitation_probability", "rain", "showers"];
 const WEATHER_DAILY_FIELDS = [
     "temperature_2m_max", "temperature_2m_min", "uv_index_max", "uv_index_clear_sky_max", "precipitation_probability_max",
-    "sunrise", "sunset", "moon_phase", "moonrise", "moonset"
+    "sunrise", "sunset", "sunshine_duration", "moon_phase", "moonrise", "moonset"
 ];
 
 async function getCurrentWeather(beach, {signal} = {}) {
@@ -69,6 +69,11 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
             clearSkyPeak: number(daily.uv_index_clear_sky_max?.[index])
         }]] : []))
         : null;
+    const sunshineSeconds = value => Number.isFinite(value) && value >= 0 ? value : null;
+    const dailySunshineDurations = Array.isArray(daily.time) && Array.isArray(daily.sunshine_duration)
+        ? Object.fromEntries(daily.time.flatMap((date, index) => civil(`${date}T00:00`)
+            ? [[date, sunshineSeconds(daily.sunshine_duration[index])]] : []))
+        : null;
     const code = Number.isInteger(current.weather_code) ? current.weather_code : null;
     const isDay = current.is_day === 1 ? true : current.is_day === 0 ? false : null;
     const offset = Number.isInteger(data.utc_offset_seconds) && Math.abs(data.utc_offset_seconds) <= 14 * 3600
@@ -117,6 +122,7 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         hourly,
         uvIndex: number(current.uv_index), uvIndexMax: number(first("uv_index_max")),
         uvIndexClearSkyMax: number(first("uv_index_clear_sky_max")), dailyUvForecasts,
+        sunshineDuration: sunshineSeconds(first("sunshine_duration")), dailySunshineDurations,
         sunrise: civil(first("sunrise")), sunset: civil(first("sunset")),
         moonPhase: number(first("moon_phase")), moonrise: civil(first("moonrise")), moonset: civil(first("moonset")),
         isDay

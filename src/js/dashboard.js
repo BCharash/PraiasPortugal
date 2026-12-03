@@ -57,6 +57,7 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardAirRange", low === "--" && high === "--" ? "--" : `${low}–${high}`);
     put("dashboardFeelsLike", airTemperature(weather?.apparentTemperature));
     put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
+    updateDashboardSunshine(weather);
     put("dashboardWind", speed(weather?.windSpeed, 0));
     const gusts = formatWindGusts(weather);
     put("dashboardWindGusts", gusts === "--" ? "" : `(${translate("windGustsLabel")} ${gusts})`);
@@ -76,6 +77,15 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     status.hidden = Boolean(marine && marineStatus === "ready");
     status.textContent = status.hidden ? "" : translate(marinePending ? "marineLoading"
         : marine ? "marineRetained" : "marineUnavailable");
+}
+
+function updateDashboardSunshine(weather) {
+    const today = environmentContext.clock().civilTime.slice(0, 10);
+    const seconds = weather?.dailySunshineDurations?.[today] ??
+        (!weather?.dailySunshineDurations && weather?.currentTime?.slice(0, 10) === today ? weather?.sunshineDuration : null);
+    const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
+    const value = Number.isFinite(seconds) ? `${number.format(seconds / 3600)} h` : "--";
+    setText(document.getElementById("dashboardSunshine"), value);
 }
 
 function dashboardWaveHeight(height) {
