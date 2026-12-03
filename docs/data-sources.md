@@ -71,6 +71,7 @@ Live datasets are obtained from external services.
 | Dataset | Source | Refresh |
 |----------|--------|---------|
 | Weather | TBD | Hourly |
+| Air quality | [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) / Copernicus CAMS | Checked every 30 minutes while the dashboard is visible |
 | Marine Forecast | TBD | Daily |
 | Tide Predictions | TBD | Daily |
 | Sea Temperature | TBD | Daily |

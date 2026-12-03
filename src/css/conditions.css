@@ -153,6 +153,7 @@
    ---------------------------------------------------------- */
 
 #temperaturePanel {
+    grid-column: 1;
 
     position:
         relative;
@@ -163,6 +164,7 @@
 }
 
 #uvPanel {
+    grid-column: 2;
 
     position:
         relative;

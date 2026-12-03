@@ -130,6 +130,49 @@ function peakRainProbabilityNextSixHours(weather, now = Date.now()) {
     return peak;
 }
 
+// hPa per unit, using the conventional mercury conversions from NIST SP 811.
+const PRESSURE_UNIT_SCALES = new Map([
+    ["hPa", 1], ["mbar", 1], ["inHg", 33.86389], ["mmHg", 1.333224]
+]);
+
+function getBarometricPressureUnit(value) {
+    return PRESSURE_UNIT_SCALES.has(value) ? value : "hPa";
+}
+
+function formatBarometricPressure(hpa, settings, isChange = false) {
+    if (!Number.isFinite(hpa)) return "--";
+    const unit = getBarometricPressureUnit(settings.pressureUnit);
+    const number = new Intl.NumberFormat(settings.language, {
+        maximumFractionDigits: unit === "inHg" ? (isChange ? 3 : 2) : 1,
+        useGrouping:false
+    });
+    return `${number.format(hpa / PRESSURE_UNIT_SCALES.get(unit))} ${unit}`;
+}
+
+function getThreeHourPressureChange(weather) {
+    const level = weather?.seaLevelPressure;
+    const times = weather?.hourly?.time;
+    const pressures = weather?.hourly?.pressure_msl;
+    if (!Number.isFinite(level) || !Number.isFinite(weather.conditionTimeMs) ||
+        !Array.isArray(times) || !Array.isArray(pressures)) return null;
+
+    const target = weather.conditionTimeMs - 3 * 3600000;
+    let before = null;
+    for (const [i, civil] of times.entries()) {
+        const time = weatherTime.parseConditionTime(civil, weather.utcOffsetSeconds ?? 0);
+        const value = pressures[i];
+        if (time === null) continue;
+        if (time === target) return Number.isFinite(value) ? level - value : null;
+        if (time > target) {
+            if (!before || time - before.time > 3600000 || !Number.isFinite(value)) return null;
+            const fraction = (target - before.time) / (time - before.time);
+            return level - (before.value + (value - before.value) * fraction);
+        }
+        before = Number.isFinite(value) ? {time, value} : null;
+    }
+    return null;
+}
+
 
 //--------------------------------------------------
 // UV Index

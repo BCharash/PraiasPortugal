@@ -7,13 +7,13 @@ const WEATHER_CURRENT_FIELDS = [
     "temperature_2m", "apparent_temperature", "relative_humidity_2m", "dew_point_2m",
     "visibility", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m",
     "weather_code", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high",
-    "precipitation_probability", "precipitation", "rain", "showers", "snowfall", "uv_index", "is_day"
+    "precipitation_probability", "precipitation", "rain", "showers", "snowfall", "uv_index", "is_day", "pressure_msl"
 ];
 const WEATHER_HOURLY_FIELDS = [
     "temperature_2m", "relative_humidity_2m", "dew_point_2m", "visibility",
     "cloud_cover_low", "wind_speed_10m", "weather_code"
 ];
-const WEATHER_OPTIONAL_HOURLY_FIELDS = ["wind_gusts_10m", "wind_direction_10m", "is_day", "precipitation_probability", "rain", "showers"];
+const WEATHER_OPTIONAL_HOURLY_FIELDS = ["wind_gusts_10m", "wind_direction_10m", "is_day", "precipitation_probability", "rain", "showers", "pressure_msl"];
 const WEATHER_DAILY_FIELDS = [
     "temperature_2m_max", "temperature_2m_min", "uv_index_max", "uv_index_clear_sky_max", "precipitation_probability_max",
     "sunrise", "sunset", "sunshine_duration", "moon_phase", "moonrise", "moonset"
@@ -108,6 +108,7 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         airTemperature: number(current.temperature_2m), apparentTemperature: number(current.apparent_temperature),
         relativeHumidity: number(current.relative_humidity_2m), dewPoint: number(current.dew_point_2m),
         visibility: number(current.visibility),
+        seaLevelPressure: number(current.pressure_msl),
         highTemperature: number(first("temperature_2m_max")), lowTemperature: number(first("temperature_2m_min")),
         windSpeed: number(current.wind_speed_10m), windDirection: number(current.wind_direction_10m), windGusts: number(current.wind_gusts_10m),
         cloudCover: cover(current.cloud_cover), cloudCoverLow: cover(current.cloud_cover_low),

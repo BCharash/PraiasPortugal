@@ -77,22 +77,30 @@
         history.hourly.precipitation_probability = [20, 45];
         history.hourly.rain = [.2, null];
         history.hourly.showers = [.1, 0];
+        history.current.time = "2026-11-08T12:15";
+        history.current.pressure_msl = 1016;
+        history.hourly.time.unshift("2026-11-08T09:00", "2026-11-08T10:00");
+        for (const [field, values] of Object.entries(history.hourly))
+            if (field !== "time") values.unshift(null, null);
+        history.hourly.pressure_msl = [1019, 1018.6, 1016.2, 1015.8];
         history.daily.sunshine_duration = [3600,10800,0];
         mock(history);
         const historyWeather = await getCurrentWeather(beach);
         assert(historyWeather.highTemperature===21 && historyWeather.lowTemperature===14 &&
             historyWeather.uvIndexMax===4 && historyWeather.uvIndexClearSkyMax===5.2 &&
-            historyWeather.hourly.wind_gusts_10m[0]===24 && historyWeather.hourly.wind_gusts_10m[1]===null &&
-            historyWeather.hourly.wind_direction_10m[0]===315 && historyWeather.hourly.wind_direction_10m[1]===null &&
-            historyWeather.hourly.is_day[0]===1 && historyWeather.hourly.is_day[1]===0,
+            historyWeather.hourly.wind_gusts_10m[2]===24 && historyWeather.hourly.wind_gusts_10m[3]===null &&
+            historyWeather.hourly.wind_direction_10m[2]===315 && historyWeather.hourly.wind_direction_10m[3]===null &&
+            historyWeather.hourly.is_day[2]===1 && historyWeather.hourly.is_day[3]===0,
             "Daily values stay on the current date when chart history precedes the forecast");
-        assert(historyWeather.hourly.rain[0]===.2 && historyWeather.hourly.showers[0]===.1 &&
+        assert(historyWeather.hourly.rain[2]===.2 && historyWeather.hourly.showers[2]===.1 &&
             peakRainProbabilityNextSixHours(historyWeather, now)===45 &&
             peakRainProbabilityNextSixHours(historyWeather, now+3600000)===0,
             "Hourly rain values retain missing samples and the six-hour summary drops elapsed forecasts");
         assert(params.get("daily").split(",").includes("sunshine_duration") &&
             historyWeather.sunshineDuration===10800 && historyWeather.dailySunshineDurations["2026-11-09"]===0,
             "Sunshine belongs to the forecast date and preserves valid zero values");
+        assert(historyWeather.seaLevelPressure===1016 && Math.abs(getThreeHourPressureChange(historyWeather)+2.9)<1e-8,
+            "Pressure trend interpolates the hourly sample exactly three hours before the current model time");
 
         window.appState = {settings:{temperatureUnit:"celsius",windSpeedUnit:"kmh"}};
         window.translate = key=>key;

@@ -289,6 +289,67 @@
 
 #dashboardMarineStatus { margin: 0 0 8px; }
 
+.environment-metrics:empty { display: none; }
+#dashboardAirQualityStatus {
+    margin: 0;
+    color: #cfdef4;
+    font-size: .75rem;
+}
+.app-build .air-quality-credit { margin-top: 4px; }
+.air-quality-credit a { color: #9de8f4; }
+.air-quality-elevated { color: #ffcb82; }
+
+.air-quality-details summary {
+    width: max-content;
+    padding: 2px 6px;
+    border: 1px solid #536489;
+    border-radius: 4px;
+    font-size: .75rem;
+    cursor: pointer;
+}
+
+.air-quality-details[open] summary { margin-bottom: 4px; }
+#dashboardPressureTrend { white-space: nowrap; }
+
+#dashboardReadingGroups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    align-items: start;
+    gap: 6px;
+}
+
+#dashboardReadingGroups details {
+    padding: 6px 8px;
+    border: 1px solid #536489;
+    border-radius: 4px;
+}
+
+.dashboard-reading-group { position: relative; }
+
+#dashboardReadingGroups summary {
+    padding-inline-end: 4.5em;
+    cursor: pointer;
+}
+
+#dashboardReadingGroups .dashboard-reading-all {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    cursor: pointer;
+}
+.dashboard-reading-options { display: grid; gap: 3px; margin-top: 6px; }
+#dashboardReadingGroups .dashboard-reading-options label {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    cursor: pointer;
+}
+
 #dashboardForecastCharts {
     margin-top: 12px;
     color: #f4f8ff;

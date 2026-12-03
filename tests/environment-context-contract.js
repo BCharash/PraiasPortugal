@@ -74,7 +74,7 @@
             return {state, svg:renderCelestialGraphic(state, context.celestialWeather, 600, 300)};
         };
         const peakY = svg => {
-            const path = svg.match(/<path\s+d="([^"]+)"/)[1];
+            const path = svg.match(/<path\s+data-dashboard-reading="sunPath"\s+d="([^"]+)"/)[1];
             return Math.min(...Array.from(path.matchAll(/[ML] \S+ (\S+)/g), point => Number(point[1])));
         };
         const summer = peakY(skyAt("2026-06-21T12:00Z").svg);

@@ -38,6 +38,8 @@
     window.fetch = (input, options) => {
         const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
         if (url.href === IPMA_WARNING_FEED) return Promise.resolve(new Response("[]"));
+        if (url.origin === "https://air-quality-api.open-meteo.com")
+            return Promise.resolve(new Response(JSON.stringify({current:{european_aqi:18,pm2_5:4,pm10:10,dust:2}})));
         if (url.origin !== appOrigin) {
             blockedRequests.push(url.href);
             return Promise.reject(new Error("External requests are disabled in the fixture preview"));

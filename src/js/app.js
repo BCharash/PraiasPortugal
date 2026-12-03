@@ -19,6 +19,7 @@ const appState = {
         temperatureUnit: "celsius",
         windSpeedUnit: "kmh",
         waveHeightUnit: "meters",
+        pressureUnit: "hPa",
 
         startupPage: "dashboard",
         startupBeach: "last",
@@ -210,6 +211,8 @@ const waveHeightUnitSelect =
         "waveHeightUnitSelect"
     );
 
+const pressureUnitSelect = document.getElementById("pressureUnitSelect");
+
 const startupPageSelect =
     document.getElementById(
         "startupPageSelect"
@@ -328,6 +331,48 @@ const translations = {
         surfPeriod: "Period",
         visibilityLabel: "Visibility",
         sunshineToday: "Sunshine today",
+        dashboardReadings: "Dashboard readings",
+        dashboardReadingsAll: "All",
+        coastalFogLabel: "Coastal fog and mist",
+        skyView: "Sky view",
+        uvGaugeLabel: "UV gauge",
+        sunTrajectory: "Sun trajectory",
+        moonTrajectory: "Moon trajectory",
+        currentTemperature: "Current temperature",
+        temperatureRangeLabel: "Temperature range",
+        humidityReading: "Relative humidity",
+        windSpeedLabel: "Wind speed",
+        directionLabel: "Direction",
+        airQuality: "Air quality",
+        airQualityDetails: "Details",
+        airQualityData: "Air quality data",
+        europeanAqi: "European AQI",
+        pm25Label: "PM₂.₅",
+        pm10Label: "PM₁₀",
+        saharanDust: "Saharan dust",
+        barometricPressure: "Barometric pressure",
+        pressureUnits: "Barometric pressure",
+        seaLevelPressure: "Sea-level pressure",
+        pressureTrendLabel: "Three-hour trend",
+        pressureSteady: "Steady over 3 h",
+        pressureRising: "Rising",
+        pressureFalling: "Falling",
+        pressureOverThreeHours: "over 3 h",
+        currentSpeedLabel: "Current speed",
+        currentDirectionLabel: "Current direction",
+        tideHeightLabel: "Tide height",
+        tideTrendLabel: "Rising or falling",
+        aqiGood: "Good",
+        aqiFair: "Fair",
+        aqiModerate: "Moderate",
+        aqiPoor: "Poor",
+        aqiVeryPoor: "Very poor",
+        aqiExtremelyPoor: "Extremely poor",
+        airQualityLoading: "Checking air quality…",
+        airQualityUnavailable: "Air quality unavailable",
+        airQualityRetained: "Showing the last successful air quality reading",
+        airQualityRetainedAt: "Air quality check failed, showing data from",
+        airQualityChecked: "Air quality checked at",
         rainChanceSixHours: "Rain next 6 h up to",
         primarySwell: "Primary swell",
         windWaves: "Wind waves",
@@ -540,6 +585,48 @@ const translations = {
         surfPeriod: "Período",
         visibilityLabel: "Visibilidade",
         sunshineToday: "Sol hoje",
+        dashboardReadings: "Dados do painel",
+        dashboardReadingsAll: "Todos",
+        coastalFogLabel: "Nevoeiro e neblina costeiros",
+        skyView: "Vista do céu",
+        uvGaugeLabel: "Indicador UV",
+        sunTrajectory: "Trajetória do Sol",
+        moonTrajectory: "Trajetória da Lua",
+        currentTemperature: "Temperatura atual",
+        temperatureRangeLabel: "Intervalo de temperatura",
+        humidityReading: "Humidade relativa",
+        windSpeedLabel: "Velocidade do vento",
+        directionLabel: "Direção",
+        airQuality: "Qualidade do ar",
+        airQualityDetails: "Detalhes",
+        airQualityData: "Dados de qualidade do ar",
+        europeanAqi: "Índice europeu de qualidade do ar",
+        pm25Label: "PM₂.₅",
+        pm10Label: "PM₁₀",
+        saharanDust: "Poeiras do Saara",
+        barometricPressure: "Pressão atmosférica",
+        pressureUnits: "Pressão atmosférica",
+        seaLevelPressure: "Pressão ao nível do mar",
+        pressureTrendLabel: "Tendência em três horas",
+        pressureSteady: "Estável nas últimas 3 h",
+        pressureRising: "A subir",
+        pressureFalling: "A descer",
+        pressureOverThreeHours: "em 3 h",
+        currentSpeedLabel: "Velocidade da corrente",
+        currentDirectionLabel: "Direção da corrente",
+        tideHeightLabel: "Altura da maré",
+        tideTrendLabel: "A subir ou a descer",
+        aqiGood: "Boa",
+        aqiFair: "Razoável",
+        aqiModerate: "Moderada",
+        aqiPoor: "Fraca",
+        aqiVeryPoor: "Muito fraca",
+        aqiExtremelyPoor: "Extremamente fraca",
+        airQualityLoading: "A consultar a qualidade do ar…",
+        airQualityUnavailable: "Qualidade do ar indisponível",
+        airQualityRetained: "A mostrar os últimos dados de qualidade do ar",
+        airQualityRetainedAt: "Falha na consulta da qualidade do ar, a mostrar dados das",
+        airQualityChecked: "Qualidade do ar consultada às",
         rainChanceSixHours: "Chuva nas próximas 6 h até",
         primarySwell: "Ondulação principal",
         windWaves: "Ondas de vento",
@@ -1727,6 +1814,7 @@ function updateSettingsControls() {
     waveHeightUnitSelect.value =
         appState.settings.waveHeightUnit;
 
+    pressureUnitSelect.value = getBarometricPressureUnit(appState.settings.pressureUnit);
 
     startupPageSelect.value =
         appState.settings.startupPage;
@@ -1777,6 +1865,7 @@ async function handleSettingsChange() {
     appState.settings.waveHeightUnit =
         waveHeightUnitSelect.value;
 
+    appState.settings.pressureUnit = getBarometricPressureUnit(pressureUnitSelect.value);
 
     appState.settings.startupPage =
         startupPageSelect.value;
@@ -2127,6 +2216,8 @@ favoriteBeachSelect.addEventListener(
         "change",
         handleSettingsChange
     );
+
+    pressureUnitSelect.addEventListener("change", handleSettingsChange);
 
 
     startupPageSelect.addEventListener(

@@ -20,6 +20,7 @@ function initializeDashboard() {
     initializeBeachHeader();
     initializeConditions();
     initializeDashboardCharts();
+    initializeDashboardReadingSettings();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         const beachId = appState.selectedBeachId;
         if (beachId != null && !currentDashboardData?.manualRefreshPending)
@@ -46,7 +47,7 @@ function updateDashboard(dashboardData) {
 
 }
 
-function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus}) {
+function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus, airQuality, airQualityPending, airQualityFailed}) {
     const put = (id, value) => setText(document.getElementById(id), value);
     const airTemperature = value => formatAirTemperature({airTemperature:Number.isFinite(value) ? value : null});
     const speed = (value, decimals) => Number.isFinite(value)
@@ -61,6 +62,8 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     const gusts = formatWindGusts(weather);
     put("dashboardWindGusts", gusts === "--" ? "" : `(${translate("windGustsLabel")} ${gusts})`);
     updateDashboardDirection("dashboardWindDirection", weather?.windDirection);
+    updateDashboardAirQuality(airQuality, airQualityPending, airQualityFailed);
+    updateDashboardPressure(weather);
 
     put("dashboardSeaTemp", Number.isFinite(marine?.sea?.temperature) ? formatSeaTemperature(marine) : "--");
     put("dashboardWaterCurrent", speed(marine?.current?.velocity, 1));
@@ -76,6 +79,53 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     status.hidden = Boolean(marine && marineStatus === "ready");
     status.textContent = status.hidden ? "" : translate(marinePending ? "marineLoading"
         : marine ? "marineRetained" : "marineUnavailable");
+}
+
+function updateDashboardPressure(weather) {
+    const settings = appState.settings;
+    setText(document.getElementById("dashboardPressure"), formatBarometricPressure(weather?.seaLevelPressure, settings));
+    const trend = document.getElementById("dashboardPressureTrend");
+    const change = getThreeHourPressureChange(weather);
+    trend.hidden = !Number.isFinite(change);
+    if (trend.hidden) {
+        trend.textContent = "";
+        trend.removeAttribute("aria-label");
+        return;
+    }
+
+    if (Math.abs(change) < .05) {
+        trend.textContent = "↔";
+        trend.setAttribute("aria-label", translate("pressureSteady"));
+        return;
+    }
+    const amount = formatBarometricPressure(Math.abs(change), settings, true);
+    trend.textContent = `${change > 0 ? "↑" : "↓"} ${amount} / 3 h`;
+    trend.setAttribute("aria-label",
+        `${translate(change > 0 ? "pressureRising" : "pressureFalling")} ${amount} ${translate("pressureOverThreeHours")}`);
+}
+
+function updateDashboardAirQuality(quality, pending, failed) {
+    const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
+    const aqi = quality?.aqi;
+    const status = document.getElementById("dashboardAirQualityStatus");
+    const aqiText = document.getElementById("dashboardAqi");
+    const categories = ["aqiGood", "aqiFair", "aqiModerate", "aqiPoor", "aqiVeryPoor", "aqiExtremelyPoor"];
+    const band = Number.isFinite(aqi) ? Math.min(5, Math.max(0, Math.ceil(aqi / 20) - 1)) : 0;
+    aqiText.textContent = Number.isFinite(aqi) ? `${number.format(aqi)} · ${translate(categories[band])}` : "--";
+    aqiText.classList.toggle("air-quality-elevated", band >= 2);
+    for (const [id, value, elevated] of [
+        ["dashboardPm25", quality?.pm25, quality?.pm25 > 15],
+        ["dashboardPm10", quality?.pm10, quality?.pm10 > 45],
+        ["dashboardDust", quality?.dust, false]
+    ]) {
+        const reading = document.getElementById(id);
+        reading.textContent = Number.isFinite(value) ? `${number.format(value)} µg/m³` : "--";
+        reading.classList.toggle("air-quality-elevated", elevated);
+    }
+    const message = pending ? "airQualityLoading" : failed && quality ? "airQualityRetained"
+        : quality ? null : "airQualityUnavailable";
+    status.hidden = !message;
+    status.textContent = message ? translate(message) : "";
 }
 
 function updateDashboardSunshine(weather) {
@@ -122,7 +172,8 @@ function updateDashboardDirection(id, degrees) {
 function updateDashboardTide(tide) {
     const height = formatCurrentTideHeight(tide);
     const trend = formatTideTrend(tide);
-    setText(document.getElementById("dashboardTide"), trend === "--" ? height : `${height} · ${trend}`);
+    setText(document.getElementById("dashboardTide"), height);
+    setText(document.getElementById("dashboardTideTrend"), trend === "--" ? "" : trend);
     setText(document.getElementById("dashboardPreviousTide"), formatTideEvent(tide?.previous, tide?.timezone));
     setText(document.getElementById("dashboardNextTide"), formatTideEvent(tide?.next, tide?.timezone));
 }
@@ -130,8 +181,8 @@ function updateDashboardTide(tide) {
 function updateDashboardRefresh(data) {
     const button = document.getElementById("dashboardRefresh");
     const report = document.getElementById("dashboardRefreshStatus");
-    button.disabled = data.manualRefreshPending || data.marinePending;
-    button.setAttribute("aria-busy", String(Boolean(data.manualRefreshPending || data.weatherPending || data.marinePending)));
+    button.disabled = data.manualRefreshPending || data.marinePending || data.airQualityPending;
+    button.setAttribute("aria-busy", String(Boolean(data.manualRefreshPending || data.weatherPending || data.marinePending || data.airQualityPending)));
 
     const withTime = (key, ms) => {
         const civil = Number.isFinite(ms) ? environmentContext.clock(ms)?.civilTime : null;
@@ -160,6 +211,10 @@ function updateDashboardRefresh(data) {
         marine = withTime("refreshMarineUpdated", Date.parse(data.marine.fetchedAt));
         if (data.tide) marine += ` (${translate("refreshTideRecalculated")})`;
     }
-    const text = `${weather} · ${marine}`;
+    const airQuality = data.airQualityPending ? translate("airQualityLoading")
+        : data.airQualityFailed && data.airQuality ? withTime("airQualityRetainedAt", data.airQuality.fetchedAtMs)
+        : data.airQuality ? withTime("airQualityChecked", data.airQuality.fetchedAtMs)
+        : translate("airQualityUnavailable");
+    const text = `${weather} · ${marine} · ${airQuality}`;
     if (report.textContent !== text) report.textContent = text;
 }

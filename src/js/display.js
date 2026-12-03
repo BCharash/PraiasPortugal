@@ -89,6 +89,8 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     const beforeWeather = getDataStatus("weather",beach);
     const data = {beach, weather:getDatasetData("weather",beach),
         marine:manualRefresh ? previous?.marine ?? null : null, tide:manualRefresh ? previous?.tide ?? null : null,
+        airQuality:previous?.airQuality ?? null, airQualityFailed:previous?.airQualityFailed ?? false,
+        airQualityNextCheck:previous?.airQualityNextCheck ?? 0,
         weatherStatus:beforeWeather, weatherPending:true,
         marineStatus:"loading", marinePending:true, manualRefreshPending:manualRefresh};
     currentDashboardData = data;
@@ -134,9 +136,33 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         data.marinePending = false;
         renderCurrentDashboard();
     })();
-    await Promise.all([weatherWork, marineWork]);
+    await Promise.all([weatherWork, marineWork, refreshDashboardAirQuality(data, manualRefresh)]);
     if (manualRefresh && current()) {
         data.manualRefreshPending = false;
         renderCurrentDashboard();
+    }
+}
+
+async function refreshDashboardAirQuality(data, force = false) {
+    if (!data || document.hidden || data.airQualityPending ||
+        (!force && Date.now() < data.airQualityNextCheck)) return;
+    const isCurrent = () => currentDashboardData === data && appState.selectedBeachId === data.beach.id;
+    if (!isCurrent()) return;
+    data.airQualityPending = true;
+    renderCurrentDashboard();
+    try {
+        const quality = await getCurrentAirQuality(data.beach, {signal:AbortSignal.timeout(10000)});
+        if (!isCurrent()) return;
+        data.airQuality = quality;
+        data.airQualityFailed = false;
+        data.airQualityNextCheck = Date.now() + 30 * 60000;
+    } catch {
+        if (!isCurrent()) return;
+        data.airQualityFailed = true;
+        data.airQualityNextCheck = Date.now() + 5 * 60000;
+        if (data.airQuality && Date.now() - data.airQuality.fetchedAtMs >= 60 * 60000) data.airQuality = null;
+    } finally {
+        data.airQualityPending = false;
+        if (isCurrent()) renderCurrentDashboard();
     }
 }

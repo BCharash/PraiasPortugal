@@ -368,6 +368,7 @@ function renderCelestialGraphic(
             >
 
                 <path
+                    data-dashboard-reading="sunPath"
                     d="${sunPath}"
                     fill="none"
                     stroke="#ffd34d"
@@ -389,9 +390,13 @@ function renderCelestialGraphic(
                     opacity="0.65"
                 />
 
-                ${renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree)}
-                ${renderHorizonTime("dashboardSunrise", sunriseX, horizonY + 51, width, timeLabel(sunrise), "Sunrise")}
-                ${renderHorizonTime("dashboardSunset", sunsetX, horizonY + 51, width, timeLabel(sunset), "Sunset")}
+                <g data-dashboard-reading="moonPath">
+                    ${renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree)}
+                </g>
+                <g data-dashboard-reading="sunPath">
+                    ${renderHorizonTime("dashboardSunrise", sunriseX, horizonY + 51, width, timeLabel(sunrise), "Sunrise")}
+                    ${renderHorizonTime("dashboardSunset", sunsetX, horizonY + 51, width, timeLabel(sunset), "Sunset")}
+                </g>
 
                 <defs>
                     <clipPath id="sunAboveHorizonClip">
@@ -406,6 +411,7 @@ function renderCelestialGraphic(
                 </defs>
 
                 <g
+                    data-dashboard-reading="sunPath"
                     opacity="${night ? .3 : 1}"
                 >
 

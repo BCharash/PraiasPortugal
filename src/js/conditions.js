@@ -442,21 +442,11 @@ function updateCelestialGraphicOnly() {
     const celestialGraphicElement =
         document.getElementById("celestialGraphic");
 
-    if (!celestialGraphicElement)
-        return;
-
-    const graphicWidth =
-        celestialGraphicElement.clientWidth;
-
-    const graphicHeight =
-        celestialGraphicElement.clientHeight;
-
-    if (!graphicWidth || !graphicHeight)
-        return;
-
-    renderConditionsCelestial(currentDashboardData);
+    if (celestialGraphicElement?.clientWidth && celestialGraphicElement.clientHeight)
+        renderConditionsCelestial(currentDashboardData);
     if (appState.currentPage === "dashboard") {
         updateAlerts(currentDashboardData?.beach);
+        void refreshDashboardAirQuality(currentDashboardData);
         updateUvGauge(currentDashboardData?.weather);
         updateDashboardRainChance(currentDashboardData?.weather);
         updateDashboardSunshine(currentDashboardData?.weather);

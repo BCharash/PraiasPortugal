@@ -211,6 +211,9 @@ try:
             if(url.href==='https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json') {
                 return {ok:true,json:async()=>[]};
             }
+            if(url.origin==='https://air-quality-api.open-meteo.com') {
+                return {ok:true,json:async()=>({current:{european_aqi:18,pm2_5:4,pm10:10,dust:2}})};
+            }
             return originalFetch(input,options);
         };
     '''.replace('WEATHER_FIXTURE',json.dumps(weather_fixture)).replace('MARINE_FIXTURE',json.dumps(marine_fixture))
