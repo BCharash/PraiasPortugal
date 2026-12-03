@@ -456,6 +456,7 @@ function updateCelestialGraphicOnly() {
 
     renderConditionsCelestial(currentDashboardData);
     if (appState.currentPage === "dashboard") {
+        updateAlerts(currentDashboardData?.beach);
         updateUvGauge(currentDashboardData?.weather);
         updateDashboardRainChance(currentDashboardData?.weather);
         updateDashboardSunshine(currentDashboardData?.weather);

@@ -208,6 +208,9 @@ try:
                 return response;
             }
             if(url.origin!==new URL(document.baseURI).origin) throw new Error('External request forbidden in service smoke test');
+            if(url.href==='https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json') {
+                return {ok:true,json:async()=>[]};
+            }
             return originalFetch(input,options);
         };
     '''.replace('WEATHER_FIXTURE',json.dumps(weather_fixture)).replace('MARINE_FIXTURE',json.dumps(marine_fixture))

@@ -37,6 +37,7 @@
     const blockedRequests = [];
     window.fetch = (input, options) => {
         const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
+        if (url.href === IPMA_WARNING_FEED) return Promise.resolve(new Response("[]"));
         if (url.origin !== appOrigin) {
             blockedRequests.push(url.href);
             return Promise.reject(new Error("External requests are disabled in the fixture preview"));

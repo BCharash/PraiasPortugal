@@ -28,7 +28,7 @@ Official datasets are maintained by external organizations. Praias de Portugal c
 | Municipality | Official Administrative Divisions | Rare | Planned |
 | District | Official Administrative Divisions | Rare | Planned |
 | Protected Areas | ICNF | Occasional | Future |
-| IPMA Alerts | IPMA | As issued | Planned |
+| IPMA Alerts | IPMA | As issued | Implemented for Lisbon district |
 
 ---
 
@@ -78,7 +78,7 @@ Live datasets are obtained from external services.
 | Wind | TBD | Hourly |
 | UV Index | TBD | Daily |
 | Fog / Mist Conditions | TBD | Hourly |
-| IPMA Alerts | IPMA | As issued |
+| IPMA Alerts | [IPMA warnings feed](https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json) | Checked every 10 minutes while the dashboard is visible |
 
 Live environmental information such as weather, marine conditions, tides, sea temperature, wind, UV, and fog/mist conditions is generally associated with the relevant Area.
 

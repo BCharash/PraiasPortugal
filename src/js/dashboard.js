@@ -18,7 +18,6 @@
 function initializeDashboard() {
 
     initializeBeachHeader();
-    initializeAlerts();
     initializeConditions();
     initializeDashboardCharts();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {

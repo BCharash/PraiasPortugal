@@ -138,6 +138,17 @@
         cadence.scheduler.destroy();assert(cadence.timers.size===0,"Shutdown clears scheduler and request timers");
         results.automaticCadenceRetryAndResume=true;
 
+        const aging=harness();
+        p=aging.scheduler.request(A);aging.calls[0].resolve(aging.weather(A,5*60000));await p;await tick();
+        aging.advance(9*60000);await tick();assert(aging.calls.length===1,"No check before model data becomes stale");
+        aging.advance(60000);await tick();
+        assert(aging.calls.length===2 && aging.manager.getStatus().refreshing,
+            "A fresh response automatically rechecks at its earlier model-age boundary");
+        aging.calls[1].resolve(aging.weather(A,15*60000));await tick();
+        aging.advance(60000);await tick();
+        assert(aging.calls.length===2,"An unchanged stale response does not trigger a repeat loop");
+        aging.scheduler.destroy();
+
         const deadline=harness();
         p=deadline.scheduler.request(A);deadline.advance(10000);assert((await p).outcome==='timeout',"Scheduled request uses existing ten-second deadline");await tick();
         assert(deadline.manager.getStatus().retryAt===deadline.now+60000 && deadline.timers.size===1,"Timeout schedules one retry wake");

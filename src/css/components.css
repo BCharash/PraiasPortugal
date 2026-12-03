@@ -55,6 +55,24 @@
 
 }
 
+#ipmaWarningList {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+}
+
+#ipmaWarningList > li {
+    padding-inline-start: 9px;
+    border-inline-start: 3px solid var(--ipma-level, #f8d36e);
+    overflow-wrap: anywhere;
+}
+
+#ipmaWarningList > li[data-level="orange"] { --ipma-level: #ffad76; }
+#ipmaWarningList > li[data-level="red"] { --ipma-level: #f783a5; }
+#alertsWidget a { color: #b6e9ff; }
+
 
 /* ==========================================================
    Dashboard Widget

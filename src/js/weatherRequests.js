@@ -71,7 +71,10 @@ function createWeatherRequestManager({service, now = () => Date.now(), setTimer 
                 } else {
                     entry.snapshot = snapshot;
                     entry.failureCount = 0; entry.retryAt = null; entry.error = null;
-                    entry.nextUpdate = now() + 15 * 60000;
+                    const staleBoundary = Math.min(snapshot.fetchedAtMs, snapshot.conditionTimeMs) + 15 * 60000;
+                    // A fresh snapshot can age out before the polling interval.
+                    // If the provider already returned stale data, keep the regular cadence.
+                    entry.nextUpdate = staleBoundary > now() ? staleBoundary : now() + 15 * 60000;
                 }
             }
             if (current && ["error", "timeout"].includes(kind)) {

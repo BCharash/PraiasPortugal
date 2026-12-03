@@ -355,8 +355,19 @@ const translations = {
         selectedBeach: "Selected Beach",
         noBeachSelected: "No beach selected",
 
-        alerts: "Alerts",
-        noActiveAlerts: "No active alerts",
+        ipmaWarnings: "IPMA warnings",
+        ipmaOfficialWarnings: "Official IPMA warnings",
+        ipmaWarningsLoading: "Checking IPMA warnings…",
+        ipmaWarningsIssued: "IPMA warnings issued for this district",
+        noIpmaWarnings: "No current or upcoming IPMA warnings",
+        ipmaWarningsUnavailable: "IPMA warnings unavailable",
+        ipmaWarningsRetained: "IPMA check failed. Showing previously fetched warnings.",
+        ipmaWarningsUnmapped: "IPMA warning area unavailable for this beach",
+        ipmaYellow: "Yellow warning",
+        ipmaOrange: "Orange warning",
+        ipmaRed: "Red warning",
+        ipmaUpcoming: "Upcoming",
+        ipmaActive: "Active",
 
         currentConditions: "Current Conditions",
 
@@ -557,9 +568,19 @@ const translations = {
         noBeachSelected:
             "Nenhuma praia selecionada",
 
-        alerts: "Alertas",
-        noActiveAlerts:
-            "Sem alertas ativos",
+        ipmaWarnings: "Avisos do IPMA",
+        ipmaOfficialWarnings: "Avisos oficiais do IPMA",
+        ipmaWarningsLoading: "A consultar os avisos do IPMA…",
+        ipmaWarningsIssued: "Há avisos do IPMA para este distrito",
+        noIpmaWarnings: "Sem avisos atuais ou previstos do IPMA",
+        ipmaWarningsUnavailable: "Avisos do IPMA indisponíveis",
+        ipmaWarningsRetained: "Falha na consulta ao IPMA. A mostrar os avisos obtidos anteriormente.",
+        ipmaWarningsUnmapped: "Área de avisos do IPMA indisponível para esta praia",
+        ipmaYellow: "Aviso amarelo",
+        ipmaOrange: "Aviso laranja",
+        ipmaRed: "Aviso vermelho",
+        ipmaUpcoming: "Previsto",
+        ipmaActive: "Ativo",
 
         currentConditions:
             "Condições atuais",

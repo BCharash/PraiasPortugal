@@ -130,10 +130,7 @@
                     No beach selected
                 </div>
 
-                <div id="dashboardAlerts"
-                     data-i18n="noActiveAlerts">
-                    No active alerts
-                </div>
+                <div id="dashboardAlerts" role="status"></div>
 
             </div>
 
@@ -149,13 +146,10 @@
                  class="dashboard-widget"
                  hidden>
 
-                <h3 data-i18n="alerts">
-                    Alerts
-                </h3>
-
-                <p id="alertMessage">
-                    --
-                </p>
+                <h3><span data-i18n="ipmaWarnings">IPMA warnings</span> · <span id="ipmaWarningArea"></span></h3>
+                <ul id="ipmaWarningList"></ul>
+                <a href="https://www.ipma.pt/pt/otempo/prev-sam/" target="_blank" rel="noopener"
+                   data-i18n="ipmaOfficialWarnings">Official IPMA warnings</a>
 
             </div>
 
@@ -386,39 +380,48 @@
                 </div>
                 <p id="forecastChartRange" class="forecast-chart-range" aria-live="polite"></p>
                 <p id="forecastChartNow" class="forecast-chart-range"></p>
-                <div class="forecast-chart-card">
-                    <h3 id="airChartHeading" data-i18n="chartAtmospheric">Atmospheric &amp; Wind</h3>
+                <details class="forecast-chart-card" open>
+                    <summary>
+                        <h3 id="airChartHeading" data-i18n="chartAtmospheric">Atmospheric &amp; Wind</h3>
+                        <span class="forecast-chart-disclosure" aria-hidden="true"></span>
+                    </summary>
                     <div id="airChartLegend" class="forecast-chart-legend"></div>
                     <div id="airChartPlot" class="forecast-chart-plot" tabindex="0" aria-labelledby="airChartHeading">
                         <div class="forecast-chart-surface"></div>
                         <span class="forecast-chart-cursor" aria-hidden="true" hidden></span>
                         <div class="forecast-chart-tooltip" role="status" hidden></div>
                     </div>
-                </div>
-                <div class="forecast-chart-card">
-                    <h3 id="rainChartHeading" data-i18n="chartRain">Rain</h3>
+                </details>
+                <details class="forecast-chart-card" open>
+                    <summary>
+                        <h3 id="rainChartHeading" data-i18n="chartRain">Rain</h3>
+                        <span class="forecast-chart-disclosure" aria-hidden="true"></span>
+                    </summary>
                     <div id="rainChartLegend" class="forecast-chart-legend"></div>
                     <div id="rainChartPlot" class="forecast-chart-plot" tabindex="0" aria-labelledby="rainChartHeading">
                         <div class="forecast-chart-surface"></div>
                         <span class="forecast-chart-cursor" aria-hidden="true" hidden></span>
                         <div class="forecast-chart-tooltip" role="status" hidden></div>
                     </div>
-                </div>
-                <div class="forecast-chart-card">
-                    <h3 id="seaChartHeading" data-i18n="chartMarine">Marine &amp; Surf</h3>
+                </details>
+                <details class="forecast-chart-card" open>
+                    <summary>
+                        <h3 id="seaChartHeading" data-i18n="chartMarine">Marine &amp; Surf</h3>
+                        <span class="forecast-chart-disclosure" aria-hidden="true"></span>
+                    </summary>
                     <div id="seaChartLegend" class="forecast-chart-legend"></div>
                     <div id="seaChartPlot" class="forecast-chart-plot" tabindex="0" aria-labelledby="seaChartHeading">
                         <div class="forecast-chart-surface"></div>
                         <span class="forecast-chart-cursor" aria-hidden="true" hidden></span>
                         <div class="forecast-chart-tooltip" role="status" hidden></div>
                     </div>
-                </div>
+                </details>
             </section>
 
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-03.15</p>
+            <p>Praias de Portugal build 2026-12-03.17</p>
             <span id="liveSkyAttribution"></span>
         </footer>
 

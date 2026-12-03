@@ -350,6 +350,45 @@
     background: #182942;
 }
 
+.forecast-chart-card summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.forecast-chart-card[open] summary { margin-bottom: 4px; }
+.forecast-chart-card summary::-webkit-details-marker { display: none; }
+.forecast-chart-card summary:focus-visible { outline: 2px solid #82ddf4; }
+.forecast-chart-card summary h3 { margin: 0; }
+
+.forecast-chart-disclosure {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border: 1px solid #536489;
+    border-radius: 4px;
+    color: #b6e9ff;
+}
+
+.forecast-chart-disclosure::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translate(-1px) rotate(-45deg);
+}
+
+.forecast-chart-card[open] .forecast-chart-disclosure::before {
+    transform: translateY(-2px) rotate(45deg);
+}
+
 .forecast-chart-legend {
     display: flex;
     flex-wrap: wrap;
