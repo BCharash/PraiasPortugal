@@ -9,7 +9,7 @@ function skyGradientStops(gradient) {
 }
 
 function skyTextContrast(stops, top, bottom) {
-    if (stops.length < 2) return {color:SKY_CONTROL_INKS[1], halo:false};
+    if (stops.length < 2) return "light";
     const clamp = value => Math.max(0, Math.min(1, value));
     const toLinear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
     const luminance = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;
@@ -38,7 +38,7 @@ function skyTextContrast(stops, top, bottom) {
             (Math.max(ink[i], value) + .05) / (Math.min(ink[i], value) + .05))));
     };
     const dark = contrast(SKY_CONTROL_INKS[0]), light = contrast(SKY_CONTROL_INKS[1]);
-    return {color: SKY_CONTROL_INKS[dark >= light ? 0 : 1], halo: Math.max(dark, light) < 4.5};
+    return dark >= 4.5 && dark >= light ? "dark" : "light";
 }
 
 function createLiveSkyController({subscribe, onState = () => {}}) {
@@ -54,12 +54,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
         const measurements = controls.map(control => [control, control.getBoundingClientRect()]);
         for (const [control, {top, bottom, height:controlHeight}] of measurements) {
             if (!controlHeight) continue;
-            const {color, halo} = skyTextContrast(stops, top / height, bottom / height);
-            const opposite = color === SKY_CONTROL_INKS[0] ? SKY_CONTROL_INKS[1] : SKY_CONTROL_INKS[0];
-            control.style.setProperty("--sky-text", color);
-            control.style.setProperty("--sky-text-shadow", halo
-                ? `1px 0 ${opposite}, -1px 0 ${opposite}, 0 1px ${opposite}, 0 -1px ${opposite}`
-                : "none");
+            control.dataset.skyInk = skyTextContrast(stops, top / height, bottom / height);
         }
     }
     function scheduleContrast() {
@@ -72,10 +67,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
             if (value) document.body.style.setProperty("--live-sky-gradient", value);
             else {
                 document.body.style.removeProperty("--live-sky-gradient");
-                for (const control of controls) {
-                    control.style.removeProperty("--sky-text");
-                    control.style.removeProperty("--sky-text-shadow");
-                }
+                for (const control of controls) delete control.dataset.skyInk;
             }
         }
         scheduleContrast();

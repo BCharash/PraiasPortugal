@@ -48,7 +48,16 @@
     cursor: pointer;
 }
 
-.dashboard-refresh-icon { font-size: 24px; line-height: 1; }
+.dashboard-refresh-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: var(--sky-icon-shadow, drop-shadow(0 1px 2px #071b33));
+}
 .dashboard-refresh-label {
     position: absolute;
     width: 1px;
@@ -72,7 +81,8 @@
 #dashboardRefreshStatus {
     grid-area: report;
     overflow-wrap: anywhere;
-    font-size: .75rem;
+    font-size: .8125rem;
+    font-weight: 500;
     line-height: 1.35;
 }
 
@@ -93,7 +103,13 @@
 
 :is(#dashboardRefresh, #dashboardRefreshStatus, #liveSkyDetails summary, #dashboardCurrentConditions) {
     color: var(--sky-text, #f8fbff);
-    text-shadow: var(--sky-text-shadow, none);
+    text-shadow: var(--sky-text-shadow, 0 1px 2px #071b33, 0 1px 5px #071b33);
+}
+
+[data-sky-ink="dark"] {
+    --sky-text: #071b33;
+    --sky-text-shadow: none;
+    --sky-icon-shadow: none;
 }
 
 :is(#dashboardRefresh, #liveSkyDetails summary):focus-visible {
