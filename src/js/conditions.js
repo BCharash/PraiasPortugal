@@ -9,7 +9,6 @@
 
 let airTempElement;
 
-let weatherIconElement;
 let coastalConditionElement;
 
 let seaTempElement;
@@ -19,7 +18,6 @@ let tideElement;
 let uvElement;
 let uvRiskElement;
 let uvRangeElement;
-let uvMaximumElement;
 
 // Most recently loaded weather data, reused by the celestial auto-update.
 // The timer redraws the graphic only; it does not request new API data.
@@ -395,9 +393,6 @@ function initializeConditions() {
     airTempElement =
         document.getElementById("dashboardAirTemp");
 
-    weatherIconElement =
-        document.getElementById("dashboardWeatherIcon");
-
     coastalConditionElement =
         document.getElementById("dashboardCoastalCondition");
 
@@ -427,9 +422,6 @@ function initializeConditions() {
     uvRangeElement =
         document.getElementById("dashboardUVRange");
 
-    uvMaximumElement =
-        document.getElementById("dashboardUVMax");
-
 
     //--------------------------------------------------
     // Initial Values
@@ -437,9 +429,6 @@ function initializeConditions() {
 
     airTempElement.textContent =
         "--";
-
-    weatherIconElement.innerHTML =
-        "";
 
     coastalConditionElement.textContent =
         "";
@@ -460,9 +449,6 @@ function initializeConditions() {
         "--";
 
     uvRiskElement.textContent =
-        "--";
-
-    uvMaximumElement.textContent =
         "--";
 
 }
@@ -559,8 +545,6 @@ function renderConditionsCelestial(data) {
     const weather = context.celestialWeather;
     initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
     const celestial = getCelestialState(weather, context.clock);
-    const moonStatus = document.getElementById("dashboardMoonBelowHorizon");
-    if (moonStatus) moonStatus.hidden = !celestial?.moon.position || celestial.moon.isVisible;
     startCelestialAutoUpdate();
     updateCelestialSimulatorControls(celestial);
     const graphic = document.getElementById("celestialGraphic");
@@ -606,7 +590,6 @@ function updateUvGauge(weather) {
 
     uvElement.textContent = formatUVValue(weather);
     uvRiskElement.textContent = formatUVRisk(weather);
-    uvMaximumElement.textContent = valid(peak) ? `${translate("uvMaximum")} ${formatter.format(peak)}` : "--";
     scaleLabel.textContent = valid(clearSkyPeak) ? formatter.format(clearSkyPeak) : "--";
     if (!uvRangeElement) return;
 
@@ -634,9 +617,9 @@ function updateConditions(data) {
         : translate(data.weatherPending ? "weatherLoading" : freshness === "expired" ? "weatherExpired" : "weatherUnavailable");
     const refreshMessage = data.weatherStatus?.refreshStatus === "error" ? translate("weatherRefreshFailed") : "";
     updateCurrentConditionsSummary(summary, weather?.forecastText, refreshMessage);
-    if (!weather && weatherIconElement) weatherIconElement.innerHTML="";
     const coastal = weather ? getCurrentCoastalCondition(weather) || getCoastalFogRisk(weather) : null;
-    if (coastalConditionElement) coastalConditionElement.textContent=coastal?.label || "";
+    coastalConditionElement.textContent = coastal?.label ?? "";
+    coastalConditionElement.hidden = !coastal?.label;
 
     airTempElement.textContent = formatAirTemperature(weather);
     windElement.textContent = formatWind(weather);

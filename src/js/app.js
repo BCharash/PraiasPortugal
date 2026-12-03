@@ -262,6 +262,7 @@ const translations = {
 
     en: {
         liveSky: "Live sky",
+        enableLiveSky: "Enable Live sky",
         skyConditions: "Sky conditions",
         skyCloudTotal: "Total cloud",
         skyCloudLayers: "Low / mid / high",
@@ -385,8 +386,6 @@ const translations = {
         uvHigh: "High",
         uvVeryHigh: "Very High",
         uvExtreme: "Extreme",
-        uvMaximum: "Max",
-        moonBelowHorizon: "Moon below horizon",
 
         weatherClearSky: "Clear sky",
         weatherMainlyClear: "Mainly clear",
@@ -415,6 +414,7 @@ const translations = {
 
     pt: {
         liveSky: "Céu em tempo real",
+        enableLiveSky: "Ativar céu em tempo real",
         skyConditions: "Condições do céu",
         skyCloudTotal: "Nebulosidade total",
         skyCloudLayers: "Baixas / médias / altas",
@@ -547,8 +547,6 @@ const translations = {
         uvHigh: "Alto",
         uvVeryHigh: "Muito alto",
         uvExtreme: "Extremo",
-        uvMaximum: "Máx.",
-        moonBelowHorizon: "Lua abaixo do horizonte",
 
         weatherClearSky: "Céu limpo",
         weatherMainlyClear:

@@ -138,16 +138,28 @@
             </div>
 
 
-            <div id="dashboardCurrentConditions">
-                <span id="currentConditionsPlain">
-                    <span data-i18n="currentConditions">Current conditions</span>
-                    <span id="dashboardWeatherCondition">--</span>
-                </span>
-                <button id="currentConditionsForecast" type="button" aria-haspopup="dialog"
-                        aria-controls="textForecastDialog" hidden>
-                    <span data-i18n="currentConditions">Current conditions</span>
-                    <span id="currentConditionsForecastSummary"></span>
-                </button>
+            <div id="dashboardConditionsBar">
+                <div id="dashboardCurrentConditions">
+                    <span id="currentConditionsPlain">
+                        <span data-i18n="currentConditions">Current conditions</span>
+                        <span id="dashboardWeatherCondition">--</span>
+                    </span>
+                    <button id="currentConditionsForecast" type="button" aria-haspopup="dialog"
+                            aria-controls="textForecastDialog" hidden>
+                        <span data-i18n="currentConditions">Current conditions</span>
+                        <span id="currentConditionsForecastSummary"></span>
+                    </button>
+                    <span id="dashboardCoastalCondition" class="metric-secondary" hidden></span>
+                </div>
+                <details id="liveSkyDetails" hidden>
+                    <summary data-i18n="skyConditions">Sky conditions</summary>
+                    <dl>
+                        <dt data-i18n="skyCloudTotal">Total cloud</dt><dd id="liveSkyTotal">--</dd>
+                        <dt data-i18n="skyCloudLayers">Low / mid / high</dt><dd id="liveSkyLayers">--</dd>
+                        <dt data-i18n="skySun">Sun elevation</dt><dd id="liveSkySun">--</dd>
+                        <dt data-i18n="skyFreshness">Data status</dt><dd id="liveSkyFreshness">--</dd>
+                    </dl>
+                </details>
             </div>
             <dialog id="textForecastDialog" aria-labelledby="textForecastTitle">
                 <h2 id="textForecastTitle" data-i18n="textForecast">Text forecast</h2>
@@ -156,19 +168,6 @@
                     <button data-i18n="closeForecast">Close</button>
                 </form>
             </dialog>
-
-            <div id="liveSkyToggleRow" class="live-sky-toggle">
-                <label><input id="liveSkyToggle" type="checkbox"><span data-i18n="liveSky">Live sky</span></label>
-            </div>
-            <details id="liveSkyDetails" hidden>
-                <summary data-i18n="skyConditions">Sky conditions</summary>
-                <dl>
-                    <dt data-i18n="skyCloudTotal">Total cloud</dt><dd id="liveSkyTotal">--</dd>
-                    <dt data-i18n="skyCloudLayers">Low / mid / high</dt><dd id="liveSkyLayers">--</dd>
-                    <dt data-i18n="skySun">Sun elevation</dt><dd id="liveSkySun">--</dd>
-                    <dt data-i18n="skyFreshness">Data status</dt><dd id="liveSkyFreshness">--</dd>
-                </dl>
-            </details>
 
             <!-- ==================================================
                  Alert Widget
@@ -245,27 +244,6 @@
 
 
                             <!-- ==============================================
-                                Coastal Conditions
-                            =============================================== -->
-
-                            <div id="currentConditionsPanel">
-
-                                <div id="dashboardWeatherIcon"
-                                    aria-hidden="true">
-                                    ☁️
-                                </div>
-
-                                <div id="dashboardCoastalCondition"
-                                    class="metric-secondary">
-                                    --
-                                </div>
-                                <div id="dashboardMoonBelowHorizon" class="metric-secondary"
-                                     data-i18n="moonBelowHorizon" hidden>Moon below horizon</div>
-
-                            </div>
-
-
-                            <!-- ==============================================
                                 UV
                             =============================================== -->
 
@@ -293,8 +271,6 @@
                                         <span aria-hidden="true">0</span>
                                         <span id="dashboardUVScaleMax">--</span>
                                     </div>
-
-                                    <div id="dashboardUVMax">--</div>
 
                                 </div>
 
@@ -398,7 +374,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-03.1</p>
+            <p>Praias de Portugal build 2026-12-03.2</p>
         </footer>
 
     </main>             <!-- dashboardPage -->
@@ -711,6 +687,8 @@
 
         <section id="liveSkySettings" class="settings-section">
             <h3 data-i18n="liveSky">Live sky</h3>
+            <div><label for="liveSkyToggle" data-i18n="enableLiveSky">Enable Live sky</label>
+                <input id="liveSkyToggle" type="checkbox"></div>
             <div><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
                 <input id="skyAnimationToggle" type="checkbox" checked></div>
             <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–1.5)</label>

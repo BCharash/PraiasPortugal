@@ -1,8 +1,16 @@
 /* Production controls and readable surfaces, applied only when Live sky is on. */
-.live-sky-toggle { display: flex; justify-content: flex-end; margin: 8px 0; }
-.live-sky-toggle label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-#liveSkyDetails { margin: 8px 0; padding: 8px; background: #1b2747; border-radius: 5px; }
-#liveSkyDetails summary { cursor: pointer; }
+#liveSkyDetails {
+    position: relative;
+    margin-inline-start: auto;
+}
+#liveSkyDetails summary {
+    padding: 4px 8px;
+    border: 1px solid #536489;
+    border-radius: 5px;
+    background: #1b2747;
+    cursor: pointer;
+    white-space: nowrap;
+}
 body[data-live-sky="enabled"] #celestialSky {
     isolation: isolate;
     background: #10192d var(--live-sky-gradient) top / 100% calc(100% - var(--sky-horizon-inset, 70px)) no-repeat;
@@ -22,14 +30,28 @@ body[data-live-sky="enabled"] #celestialSky {
 body[data-live-sky="enabled"] #conditionsOverlay {
     z-index: 2;
 }
-#liveSkyDetails dl { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 5px 12px; }
+#liveSkyDetails dl {
+    position: absolute;
+    z-index: 3;
+    inset-inline-end: 0;
+    top: 100%;
+    width: min(280px, calc(100vw - 42px));
+    margin: 4px 0 0;
+    padding: 8px 12px;
+    border: 1px solid #536489;
+    border-radius: 5px;
+    background: #1b2747;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 5px 12px;
+}
 #liveSkyDetails dd { margin: 0; overflow-wrap: anywhere; }
 #liveSkySettings input[type="range"] { max-width: 160px; width: 100%; }
 #liveSkySettings output { min-width: 3em; display: inline-block; }
 body[data-live-sky="enabled"] {
     background: var(--live-sky-gradient) fixed;
 }
-body[data-live-sky="enabled"] :is(.dashboard-widget,.settings-section,#liveSkyDetails) {
+body[data-live-sky="enabled"] :is(.dashboard-widget,.settings-section) {
     background: rgba(27,39,71,var(--live-sky-panel-opacity,.45));
 }
 body[data-live-sky="enabled"] :is(#applicationHeader,#dashboardPage,#beachesPage,#settingsPage) {

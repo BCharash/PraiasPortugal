@@ -11,7 +11,6 @@
    Current design:
 
        • Temperature information — upper left
-       • Coastal condition — upper center
        • UV information — upper right
        • Celestial graphic — dominant central area
        • Rise and set times — at the trajectory endpoints
@@ -141,7 +140,7 @@
         grid;
 
     grid-template-columns:
-        1fr 1fr 1fr;
+        1fr 1fr;
 
     box-sizing:
         border-box;
@@ -161,16 +160,6 @@
     min-width:
         0;
 
-}
-
-#currentConditionsPanel {
-    position: relative;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 12px;
-    box-sizing: border-box;
 }
 
 #uvPanel {
@@ -219,36 +208,6 @@
 }
 
 
-/* ----------------------------------------------------------
-   Coastal Condition
-   ---------------------------------------------------------- */
-
-#dashboardCoastalCondition {
-    width: 100%;
-    margin-top: 4px;
-    text-align: center;
-    overflow-wrap: anywhere;
-    font-size: var(--font-secondary-metric);
-}
-
-
-
-/* ----------------------------------------------------------
-   Weather Icon
-   ----------------------------------------------------------
-
-   The celestial graphic itself is the visual weather
-   representation, so the separate weather icon is hidden.
-   ---------------------------------------------------------- */
-
-#dashboardWeatherIcon {
-
-    display:
-        none;
-
-}
-
-
 /* ==========================================================
    TEMPERATURE — UPPER LEFT
    ========================================================== */
@@ -278,9 +237,6 @@
     fill: #cfdef4;
 }
 
-#dashboardMoonBelowHorizon {
-    text-align: center;
-}
 /* Temperature and UV share the same 270-degree arc. */
 .arc-gauge {
     --arc-stroke: 6px;
@@ -382,23 +338,15 @@
     font-weight: 400;
 }
 
-#dashboardUVRisk,
-#dashboardUVMax {
+#dashboardUVRisk {
     position: absolute;
+    top: 60%;
     left: 0;
     right: 0;
     text-align: center;
     color: var(--arc-label);
     font-size: min(var(--font-condition-label), 11px);
     line-height: 1;
-}
-
-#dashboardUVRisk {
-    top: 60%;
-}
-
-#dashboardUVMax {
-    top: 99%;
 }
 
 .arc-gauge-endpoints {

@@ -14,9 +14,22 @@
     margin: 0;
 }
 
-#dashboardCurrentConditions {
+#dashboardConditionsBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
     margin: 8px 0;
+}
+
+#dashboardCurrentConditions {
+    min-width: 0;
     overflow-wrap: anywhere;
+}
+
+#dashboardCoastalCondition {
+    margin-inline-start: .5em;
+    color: #cfdef4;
 }
 
 #currentConditionsForecast {
