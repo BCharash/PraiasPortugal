@@ -44,32 +44,7 @@ function getPortugalUtcOffsetSeconds(localDate) {
         localDate.getMilliseconds()
     );
 
-    const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Lisbon",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23"
-    }).formatToParts(new Date(pseudoUtc));
-
-    const values = {};
-    for (const part of parts)
-        values[part.type] = Number(part.value);
-
-    const zonedPseudoUtc = Date.UTC(
-        values.year,
-        values.month - 1,
-        values.day,
-        values.hour,
-        values.minute,
-        values.second,
-        localDate.getMilliseconds()
-    );
-
-    return Math.round((zonedPseudoUtc - pseudoUtc) / 1000);
+    return environmentContext.clock(pseudoUtc).utcOffsetSeconds;
 
 }
 
@@ -329,11 +304,7 @@ function getCelestialSimulationTime(defaultTime, sunriseTime) {
         typeof window.celestialSimulatorTime !== "undefined" &&
         window.celestialSimulatorTime instanceof Date &&
         !Number.isNaN(window.celestialSimulatorTime.getTime())) {
-        const simulated = window.celestialSimulatorTime;
-        const pad = value => String(value).padStart(2, "0");
-
-        return `${simulated.getFullYear()}-${pad(simulated.getMonth() + 1)}-${pad(simulated.getDate())}` +
-            `T${pad(simulated.getHours())}:${pad(simulated.getMinutes())}`;
+        return window.celestialSimulatorTime.toISOString().slice(0, 19);
     }
 
     if (!value)

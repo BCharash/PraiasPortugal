@@ -388,12 +388,20 @@
     display: none;
 }
 
-#celestialSimulatorControls {
+#celestialSimulatorControls,
+.celestialSimulatorEvents {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
     gap: 6px;
 }
+
+.celestialSimulatorEvents {
+    align-items: center;
+    margin-top: 6px;
+}
+
+.celestialSimulatorEvents[hidden] { display: none; }
 
 .celestialSimulatorTitle {
     align-self: center;

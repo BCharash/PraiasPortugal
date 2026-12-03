@@ -19,7 +19,7 @@ let uvRangeElement;
 // The timer redraws the graphic only; it does not request new API data.
 let latestCelestialWeather = null;
 let celestialAutoUpdateTimer = null;
-let solarCrossingDistanceMs = Infinity;
+let horizonTransitionNearby = false;
 
 //--------------------------------------------------
 // Celestial Development Simulator
@@ -46,10 +46,6 @@ function formatSimulatorDate(date) {
 
 function formatSimulatorTime(date) {
     return `${String(date.getHours()).padStart(2, "0")}${String(date.getMinutes()).padStart(2, "0")}`;
-}
-
-function formatSimulatorDateTime(date) {
-    return `${formatSimulatorDate(date)} ${formatSimulatorTime(date)}`;
 }
 
 function parseSimulatorFourDigitTime(value) {
@@ -138,13 +134,10 @@ function setCelestialSimulatorTime(date, updateUrl = true) {
     if (!(date instanceof Date) || Number.isNaN(date.getTime()))
         return;
 
-    const next = environmentContext.civilDate(date.getTime());
-    next.setSeconds(0, 0);
-
-    window.celestialSimulatorTime = next;
+    window.celestialSimulatorTime = environmentContext.civilDate(date.getTime());
 
     if (updateUrl)
-        writeCelestialSimulatorUrl(next);
+        writeCelestialSimulatorUrl(window.celestialSimulatorTime);
 
     updateCelestialSimulatorControls();
     updateCelestialGraphicOnly();
@@ -203,6 +196,74 @@ function startCelestialSimulatorRun() {
         setInterval(() => stepCelestialSimulator(getCelestialSimulatorPlayInterval()), 1000);
 }
 
+function getCelestialSimulatorEventTime(event, date, {latitude, longitude}) {
+    const civilDay = formatSimulatorDate(date);
+    const noon = environmentContext.parseCivil(`${civilDay}T12:00`);
+    if (event === "sunrise" || event === "sunset") {
+        const offset = getPortugalUtcOffsetSeconds(noon);
+        const crossing = getSolarHorizonTimes(noon, latitude, longitude, offset)?.[event];
+        return crossing ? crossing.getTime() - offset * 1000 : null;
+    }
+
+    const midnight = environmentContext.parseCivil(`${civilDay}T00:00`);
+    const start = midnight.getTime() - getPortugalUtcOffsetSeconds(midnight) * 1000;
+    const findCrossing = track => {
+        const point = event === "moonrise" ? track[0] : track.at(-1);
+        return point?.altitude === 0 && environmentContext.clock(point.instantMs).civilTime.startsWith(civilDay)
+            ? point.instantMs : null;
+    };
+    const firstTrack = getMoonTrajectory(start, latitude, longitude);
+    const set = firstTrack.at(-1);
+    return findCrossing(firstTrack) ?? (set?.altitude === 0
+        ? findCrossing(getMoonTrajectory(set.instantMs + 5000, latitude, longitude)) : null);
+}
+
+function playCelestialSimulatorEvent(event, status) {
+    stopCelestialSimulatorRun();
+    const data = currentDashboardData;
+    const date = window.celestialSimulatorTime;
+    if (!data?.beach || !(date instanceof Date)) {
+        status.textContent = "Select a beach and date to play an event.";
+        return;
+    }
+
+    const graphic = document.getElementById("celestialGraphic");
+    if (!graphic?.clientWidth || !graphic.clientHeight) {
+        status.textContent = "Show Sky View to play an event.";
+        return;
+    }
+
+    const crossing = getCelestialSimulatorEventTime(event, date, data.beach);
+    if (crossing === null) {
+        status.textContent = `No ${event} on ${formatSimulatorDate(date)}.`;
+        return;
+    }
+
+    const start = crossing - 120000;
+    const end = crossing + 120000;
+    const eventLabel = `${event[0].toUpperCase()}${event.slice(1)} on ${formatSimulatorDate(date)}`;
+    const started = performance.now();
+    const frame = () => {
+        if (currentDashboardData?.beach?.id !== data.beach.id) {
+            stopCelestialSimulatorRun();
+            status.textContent = "Beach changed. Select an event to play it here.";
+            return;
+        }
+        const instant = Math.min(end, start + (performance.now() - started) * 4);
+        const clock = environmentContext.clock(instant);
+        window.celestialSimulatorTime = environmentContext.parseCivil(clock.civilTime);
+        renderConditionsCelestial(currentDashboardData, clock);
+        if (instant === end) {
+            stopCelestialSimulatorRun();
+            status.textContent = `${eventLabel} complete.`;
+        }
+    };
+    status.textContent = `Playing ${eventLabel.toLowerCase()} at 4× speed.`;
+    celestialSimulatorRunning = true;
+    celestialSimulatorTimer = setInterval(frame, 250);
+    frame();
+}
+
 function updateCelestialSimulatorControls(celestialState = null) {
 
     const root = document.getElementById("celestialSimulator");
@@ -235,7 +296,7 @@ function updateCelestialSimulatorControls(celestialState = null) {
 
         if (diagnostics) {
             diagnostics.innerHTML = `
-                <span>Time: <strong>${window.celestialSimulatorTime instanceof Date ? formatSimulatorDateTime(window.celestialSimulatorTime) : "--"}</strong></span>
+                <span>Time: <strong>${date instanceof Date ? date.toISOString().slice(0, 19).replace("T", " ") : "--"}</strong></span>
                 <span>State: <strong>${sun.presentationState || "--"}</strong></span>
                 <span>Altitude: <strong>${Number.isFinite(sun.altitude) ? sun.altitude.toFixed(2) + "°" : "--"}</strong></span>
                 <span>Azimuth: <strong>${Number.isFinite(sun.azimuth) ? sun.azimuth.toFixed(1) + "°" : "--"}</strong></span>
@@ -315,21 +376,37 @@ function initializeCelestialSimulator(weather = null) {
                 </label>
                 <button type="button" data-sim-run aria-pressed="false">▶ Play</button>
             </div>
+            <div class="celestialSimulatorEvents" ${new URLSearchParams(window.location.search).has("dev") ? "" : "hidden"}>
+                <button type="button" data-sim-event="sunrise">Play sunrise</button>
+                <button type="button" data-sim-event="sunset">Play sunset</button>
+                <button type="button" data-sim-event="moonrise">Play moonrise</button>
+                <button type="button" data-sim-event="moonset">Play moonset</button>
+                <span data-sim-event-status role="status"></span>
+            </div>
             <div id="celestialSimulatorDiagnostics" data-sim-diagnostics aria-live="polite">
                 <span>State: <strong>--</strong></span>
             </div>
         `;
 
-        root.querySelector("[data-sim-back]")
-            .addEventListener("click", () => stepCelestialSimulator(-getCelestialSimulatorStep()));
-        root.querySelector("[data-sim-forward]")
-            .addEventListener("click", () => stepCelestialSimulator(getCelestialSimulatorStep()));
+        const eventStatus = root.querySelector("[data-sim-event-status]");
+        for (const button of root.querySelectorAll("[data-sim-event]")) {
+            button.addEventListener("click", () => playCelestialSimulatorEvent(button.dataset.simEvent, eventStatus));
+        }
+        for (const [direction, sign] of [["back", -1], ["forward", 1]]) {
+            root.querySelector(`[data-sim-${direction}]`).addEventListener("click", () => {
+                stopCelestialSimulatorRun();
+                eventStatus.textContent = "";
+                stepCelestialSimulator(sign * getCelestialSimulatorStep());
+            });
+        }
         root.querySelector("[data-sim-run]")
             .addEventListener("click", () => {
                 if (celestialSimulatorRunning)
                     stopCelestialSimulatorRun();
-                else
+                else {
+                    eventStatus.textContent = "";
                     startCelestialSimulatorRun();
+                }
             });
 
         root.querySelector("[data-sim-time]")
@@ -346,6 +423,8 @@ function initializeCelestialSimulator(weather = null) {
                         : environmentContext.parseCivil(environmentContext.clock().civilTime);
 
                 current.setHours(parsed.hour, parsed.minute, 0, 0);
+                stopCelestialSimulatorRun();
+                eventStatus.textContent = "";
                 setCelestialSimulatorTime(current);
             });
 
@@ -370,6 +449,8 @@ function initializeCelestialSimulator(weather = null) {
                 const parts = value.split("-").map(Number);
 
                 current.setFullYear(parts[0], parts[1] - 1, parts[2]);
+                stopCelestialSimulatorRun();
+                eventStatus.textContent = "";
                 setCelestialSimulatorTime(current);
             });
 
@@ -468,7 +549,7 @@ function scheduleCelestialAutoUpdate() {
         clearTimeout(celestialAutoUpdateTimer);
 
     const now = new Date();
-    const interval = solarCrossingDistanceMs <= 6 * 60000 ? 5000 : 60000;
+    const interval = horizonTransitionNearby ? 5000 : 60000;
     const delay = interval - now.getTime() % interval;
 
     celestialAutoUpdateTimer =
@@ -505,15 +586,17 @@ if (typeof document !== "undefined") {
 //--------------------------------------------------
 
 // Build the same selected-location/clock context used by the future sky consumer.
-function renderConditionsCelestial(data) {
-    const context = environmentContext.create(data?.beach, data?.weather);
+function renderConditionsCelestial(data, simulationClock = null) {
+    const context = environmentContext.create(data?.beach, data?.weather, simulationClock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
     if (!context) return null;
     const weather = context.celestialWeather;
     initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
-    const celestial = getCelestialState(weather, context.clock);
-    solarCrossingDistanceMs = celestial?.sun.position
-        ? Math.abs(getSunCrossing(celestial.sun.position).daylightMs) : Infinity;
+    const celestial = getCelestialState(weather, simulationClock ?? context.clock);
+    const sun = celestial?.sun.position;
+    const moon = celestial?.moon.position;
+    horizonTransitionNearby = (sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
+        (moon && Math.abs(moon.altitude) <= 0.5);
     startCelestialAutoUpdate();
     updateCelestialSimulatorControls(celestial);
     const graphic = document.getElementById("celestialGraphic");

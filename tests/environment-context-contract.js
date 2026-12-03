@@ -63,9 +63,9 @@
             const night = at(-61000), grace = at(-59000), contact = at(0), partway = at(60000), daylight = at(240000);
             assert(night.marker.night && !night.svg.includes('class="sun-rays"') &&
                 !grace.marker.night && grace.svg.includes('class="sun-rays"'), "Rays persist for one minute at " + field);
-            assert(grace.marker.y > 242 && Math.abs(contact.marker.y - 242) < .05 &&
+            assert(grace.marker.y > 230 && Math.abs(contact.marker.y - 218) < .05 &&
                 partway.marker.y < contact.marker.y && daylight.marker.y < partway.marker.y &&
-                daylight.svg.includes('clip-path="url(#sunAboveHorizonClip)"'), "Disc moves through the fixed horizon at " + field);
+                daylight.svg.includes('clip-path="url(#celestialAboveHorizonClip)"'), "Disc moves through the fixed horizon at " + field);
         }
         results.horizonPresentation=true;
         const skyAt = instant => {
@@ -83,6 +83,13 @@
         const beforeMidnight = skyAt("2026-06-29T22:59Z");
         const afterMidnight = skyAt("2026-06-29T23:01Z");
         const moonPath = svg => svg.match(/class="moon-trajectory" d="([^"]+)"/)[1];
+        const pathHeights = path => Array.from(path.matchAll(/[ML] \S+ (\S+)/g), point => Number(point[1]));
+        const lunarHeights = pathHeights(moonPath(beforeMidnight.svg));
+        const solarPath = beforeMidnight.svg.match(/<path\s+data-dashboard-reading="sunPath"\s+d="([^"]+)"/)[1];
+        const solarHeights = pathHeights(solarPath.split(" M ")[0]);
+        assert(solarHeights[0] === 218 && solarHeights.at(-1) === 218 &&
+            [lunarHeights[0], lunarHeights.at(-1)].every(y => Math.abs(y - (230 - 17 * 95 / 128)) < .01),
+            "Daytime arcs end one visible disc radius above the horizon");
         assert(beforeMidnight.state.moon.isVisible && afterMidnight.state.moon.isVisible &&
             /<image href="assets\/moon\/moon-\d+\.png"[^>]*width="34" height="34">\s*<title>Full Moon<\/title>/.test(beforeMidnight.svg) &&
             moonPath(beforeMidnight.svg) === moonPath(afterMidnight.svg), "Continuous visible lunar pass across Lisbon midnight");

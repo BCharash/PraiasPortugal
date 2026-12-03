@@ -89,25 +89,18 @@ const SUN_RAY_GRACE_MS = 60000;
 function getSunGraphicState(sun, horizonY, pixelsPerDegree) {
     const crossing = getSunCrossing(sun);
     const night = crossing.daylightMs < -SUN_RAY_GRACE_MS;
-    if (crossing.daylightMs < 0) {
-        const progress = Math.min(1, -crossing.daylightMs / SUN_RAY_GRACE_MS);
-        const eased = progress * progress * (3 - 2 * progress);
-        return {
-            y:horizonY + SUN_DISC_RADIUS + eased * (BELOW_HORIZON_TRACK_OFFSET - SUN_DISC_RADIUS),
-            night
-        };
-    }
-
-    // Use altitude to move the enlarged disc quickly across the horizon,
-    // smoothly returning it to the ordinary plot scale higher in the sky.
-    const altitudeGain = Math.max(0, sun.altitude - crossing.altitude);
-    const contact = Math.exp(-altitudeGain / .28);
-    const lift = SUN_DISC_RADIUS * 1.65 * (1 - contact) * Math.exp(-altitudeGain / 14);
     return {
-        y:horizonY - sun.altitude * pixelsPerDegree +
-            contact * (SUN_DISC_RADIUS + crossing.altitude * pixelsPerDegree) - lift,
+        y:crossing.daylightMs < 0
+            ? getBelowHorizonDiscY(horizonY, SUN_DISC_RADIUS, -crossing.daylightMs)
+            : horizonY - SUN_DISC_RADIUS - Math.max(0, sun.altitude - crossing.altitude) * pixelsPerDegree,
         night
     };
+}
+
+function getBelowHorizonDiscY(horizonY, radius, elapsedMs) {
+    const progress = Math.min(1, elapsedMs / SUN_RAY_GRACE_MS);
+    const eased = progress * progress * (3 - 2 * progress);
+    return horizonY - radius + eased * (BELOW_HORIZON_TRACK_OFFSET + radius);
 }
 
 function getBelowHorizonAltitudeRange(weather, sunrise) {
@@ -185,6 +178,8 @@ function getBelowHorizonAltitudeRange(weather, sunrise) {
 //--------------------------------------------------
 
 const MOON_GRAPHIC_RADIUS = 17;
+// The lunar phase PNGs have a 95 px disc inside a transparent 128 px canvas.
+const MOON_VISIBLE_RADIUS_RATIO = 95 / 128;
 
 function getMoonPhaseImageUrl(phase) {
     const normalizedPhase = Number.isFinite(phase) ? ((phase % 1) + 1) % 1 : 0;
@@ -203,23 +198,35 @@ function renderHorizonTime(id, x, y, width, time, label, date = "") {
 function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     if (!moon?.position) return "";
 
+    const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
+    const visibleRadius = radius * MOON_VISIBLE_RADIUS_RATIO;
     const projectX = azimuth => width * getAzimuthGraphicPosition(azimuth) / 100;
-    const projectY = altitude => horizonY - altitude * pixelsPerDegree;
+    const projectY = altitude => horizonY - visibleRadius - altitude * pixelsPerDegree;
     const track = getMoonTrajectory(moon.instantMs, weather.latitude, weather.longitude);
     const path = track.map(({azimuth, altitude}, i) =>
         `${i === 0 ? "M" : "L"} ${projectX(azimuth).toFixed(2)} ${projectY(altitude).toFixed(2)}`
     ).join(" ");
 
     const {azimuth, altitude, phase} = moon.position;
-    const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
     const rise = track[0];
     const set = track.at(-1);
     const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
     const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
-    const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
+    const parkedX = moon.isVisible || !hasTrack ? projectX(azimuth)
         : width * getNightProjectedX(azimuth, set.azimuth, rise.azimuth) / 100;
+    let crossingDistance = Infinity;
+    if (!moon.isVisible) {
+        const previousSet = getMoonTrajectory(moon.instantMs - SUN_RAY_GRACE_MS,
+            weather.latitude, weather.longitude).at(-1);
+        if (previousSet?.altitude === 0 && previousSet.instantMs <= moon.instantMs)
+            crossingDistance = moon.instantMs - previousSet.instantMs;
+        if (rise?.altitude === 0 && rise.instantMs >= moon.instantMs)
+            crossingDistance = Math.min(crossingDistance, rise.instantMs - moon.instantMs);
+    }
+    const transitionProgress = Math.min(1, crossingDistance / SUN_RAY_GRACE_MS);
+    const projectedX = projectX(azimuth) + transitionProgress * (parkedX - projectX(azimuth));
     const x = Math.max(radius, Math.min(width - radius, projectedX));
-    const y = moon.isVisible ? projectY(altitude) : trackY;
+    const y = moon.isVisible ? projectY(altitude) : getBelowHorizonDiscY(horizonY, visibleRadius, crossingDistance);
     const currentDate = environmentContext.clock(moon.instantMs).civilTime.slice(0, 10);
     const moonTime = (id, point, label) => {
         const civil = environmentContext.clock(Math.round(point.instantMs / 60000) * 60000).civilTime;
@@ -235,7 +242,8 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
                   stroke-dasharray="3 5" opacity=".4"/>
             ${moonTime("dashboardMoonrise", rise, "Moonrise")}
             ${moonTime("dashboardMoonset", set, "Moonset")}` : ""}
-        <g class="moon-position" opacity="${moon.isVisible ? 1 : .6}">
+        <g class="moon-position" opacity="${1 - .4 * (moon.isVisible ? 0 : transitionProgress)}"${transitionProgress < 1
+            ? ' clip-path="url(#celestialAboveHorizonClip)"' : ''}>
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
                 <title>${getMoonPhaseName(phase)}</title>
             </image>
@@ -279,8 +287,8 @@ function renderCelestialGraphic(
 
         const solsticeAltitude = 90 - Math.abs(weather.latitude - 23.44);
         const pixelsPerDegree = Math.max(0, Math.min(
-            (horizonY - 22) / solsticeAltitude,
-            (horizonY - MOON_GRAPHIC_RADIUS - 1) / (solsticeAltitude + 5.3)
+            (horizonY - SUN_DISC_RADIUS - 22) / solsticeAltitude,
+            (horizonY - MOON_GRAPHIC_RADIUS * (1 + MOON_VISIBLE_RADIUS_RATIO) - 1) / (solsticeAltitude + 5.3)
         ));
 
         //--------------------------------------------------
@@ -309,8 +317,7 @@ function renderCelestialGraphic(
         // Use the same solar-position calculation as the current Sun.
         // The path is sampled between the supplied civil sunrise and
         // sunset times.  The first and last points are explicitly the
-        // geometric horizon (altitude = 0).  No baseline correction is
-        // applied to the interior of the curve.
+        // disc centres at horizon contact, one radius above the horizon.
         //--------------------------------------------------
 
         // Use the date-aware horizon times carried by the celestial state.
@@ -337,7 +344,9 @@ function renderCelestialGraphic(
                     getPortugalUtcOffsetSeconds(time));
                 const pathX = width * getAzimuthGraphicPosition(position.azimuth) / 100;
                 const atEndpoint = i === 0 || i === pathSegments;
-                const pathY = atEndpoint ? horizonY : horizonY - Math.max(0, position.altitude) * pixelsPerDegree;
+                const endpointAltitude = i < pathSegments / 2 ? sun.sunriseAltitude : sun.sunsetAltitude;
+                const altitude = atEndpoint ? 0 : Math.max(0, position.altitude - endpointAltitude);
+                const pathY = horizonY - SUN_DISC_RADIUS - altitude * pixelsPerDegree;
                 if (i === 0) sunriseX = pathX;
                 if (i === pathSegments) sunsetX = pathX;
                 pathPoints.push(`${i === 0 ? "M" : "L"} ${pathX} ${pathY}`);
@@ -399,7 +408,7 @@ function renderCelestialGraphic(
                 </g>
 
                 <defs>
-                    <clipPath id="sunAboveHorizonClip">
+                    <clipPath id="celestialAboveHorizonClip">
                         <rect
                             x="0"
                             y="0"
@@ -428,9 +437,9 @@ function renderCelestialGraphic(
                     <circle
                         cx="${x}"
                         cy="${y}"
-                        r="12"
+                        r="${SUN_DISC_RADIUS}"
                         fill="#ffd34d"
-                        clip-path="${night ? 'none' : 'url(#sunAboveHorizonClip)'}"
+                        clip-path="${night ? 'none' : 'url(#celestialAboveHorizonClip)'}"
                     />
 
                     <!-- Sun rays -->
