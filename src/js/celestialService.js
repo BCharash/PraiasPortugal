@@ -21,6 +21,7 @@ const CELESTIAL_AZIMUTH_HALF_RANGE = 125;
 
 // Apparent solar-disc radius used only for the visual horizon transition.
 const SOLAR_DISC_RADIUS_DEGREES = 0.27;
+const CELESTIAL_DISC_CROSSING_MS = 180000;
 
 
 //--------------------------------------------------
@@ -607,7 +608,8 @@ function getSunDisplayPosition(
 
     const crossing = getSunCrossing(position);
     position.isBelowHorizon = crossing.daylightMs < 0;
-    position.presentationState = crossing.daylightMs < -60000 ? "NIGHT PARKED"
+    position.isNightParked = crossing.daylightMs < -CELESTIAL_DISC_CROSSING_MS;
+    position.presentationState = position.isNightParked ? "NIGHT PARKED"
         : crossing.daylightMs <= 5 * 60000 ? (crossing.rising ? "SUNRISE TRANSITION" : "SUNSET TRANSITION")
         : "DAY";
     return position;

@@ -239,8 +239,10 @@ function playCelestialSimulatorEvent(event, status) {
         return;
     }
 
-    const start = crossing - 120000;
-    const end = crossing + 120000;
+    const isRise = event.endsWith("rise");
+    const previewLead = CELESTIAL_DISC_CROSSING_MS + 60000;
+    const start = crossing - (isRise ? previewLead : 120000);
+    const end = crossing + (isRise ? 120000 : previewLead);
     const eventLabel = `${event[0].toUpperCase()}${event.slice(1)} on ${formatSimulatorDate(date)}`;
     const started = performance.now();
     const frame = () => {
@@ -596,7 +598,7 @@ function renderConditionsCelestial(data, simulationClock = null) {
     const sun = celestial?.sun.position;
     const moon = celestial?.moon.position;
     horizonTransitionNearby = (sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
-        (moon && Math.abs(moon.altitude) <= 0.5);
+        (moon && Math.abs(moon.altitude) <= 0.75);
     startCelestialAutoUpdate();
     updateCelestialSimulatorControls(celestial);
     const graphic = document.getElementById("celestialGraphic");

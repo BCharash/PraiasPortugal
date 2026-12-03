@@ -61,11 +61,15 @@
                     svg:renderCelestialGraphic(state, c.celestialWeather, 600, 300)};
             };
             const night = at(-61000), grace = at(-59000), contact = at(0), partway = at(60000), daylight = at(240000);
-            assert(night.marker.night && !night.svg.includes('class="sun-rays"') &&
+            assert(!night.marker.showRays && !night.svg.includes('class="sun-rays"') &&
                 !grace.marker.night && grace.svg.includes('class="sun-rays"'), "Rays persist for one minute at " + field);
-            assert(grace.marker.y > 230 && Math.abs(contact.marker.y - 218) < .05 &&
+            assert(grace.marker.y > 218 && Math.abs(contact.marker.y - 218) < .15 &&
                 partway.marker.y < contact.marker.y && daylight.marker.y < partway.marker.y &&
                 daylight.svg.includes('clip-path="url(#celestialAboveHorizonClip)"'), "Disc moves through the fixed horizon at " + field);
+            assert(!night.marker.night && Math.abs(at(-90000).marker.y - 230) < .15 &&
+                Math.abs(at(-179000).marker.y - 242) < .28 && at(-181000).marker.night &&
+                getBelowHorizonDiscY(230, 12, 180000) === 242,
+                "Solar disc crosses in three minutes independently of the ray grace period at " + field);
         }
         results.horizonPresentation=true;
         const skyAt = instant => {
@@ -99,6 +103,17 @@
         const lunarPass = getMoonTrajectory(beforeMidnight.state.moon.instantMs, beach.latitude, beach.longitude);
         assert(lunarPass[0].altitude === 0 && lunarPass.at(-1).altitude === 0 &&
             lunarPass.slice(1, -1).every(point => point.altitude > 0), "Lunar path meets the shared horizon at both ends");
+        for (const [event, nightDirection] of [[lunarPass[0], -1], [lunarPass.at(-1), 1]]) {
+            const lunarMarker = elapsed => {
+                const instant = new Date(event.instantMs + elapsed * nightDirection).toISOString();
+                return skyAt(instant).svg.match(/<g class="moon-position"([^>]*)>\s*<image [^>]+ y="([^"]+)"/);
+            };
+            const halfway = lunarMarker(90000);
+            const parked = lunarMarker(185000);
+            assert(halfway[1].includes("celestialAboveHorizonClip") && Math.abs(Number(halfway[2]) + 17 - 230) < .15 &&
+                !parked[1].includes("clip-path") && Number(parked[2]) + 17 === 251,
+                "Lunar disc crosses in three minutes, then uses the nighttime track");
+        }
         const evening = ["2026-12-02T21:19Z", "2026-12-02T22:19Z"].map(skyAt);
         const moonXs = evening.map(({state, svg}) => {
             const marker = svg.match(/class="moon-position" opacity="0.6">\s*<image [^>]+ x="([^"]+)" y="([^"]+)" width="34" height="34"/);

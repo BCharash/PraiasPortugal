@@ -1880,13 +1880,14 @@ Accepted
 
 **Date:** 2026-12-03
 
-**Dashboard build:** `2026-12-03.20`
+**Dashboard build:** `2026-12-03.25`
 
 ## Sky View and dashboard controls
 
 - Temperature and UV moved to compact circular gauges on the left. The UV gauge uses the estimated clear-sky maximum for the location and date as its scale and marks the day's forecast maximum on the gauge. Feels-like temperature and relative humidity moved to the Air section.
 - The horizon sits low in Sky View to leave room for the celestial paths, and live sky rendering ends at the horizon. Sun and Moon rise/set times are positioned near their path endpoints below the nighttime tracks so the labels leave room for the discs. The Moon display uses the phase graphic and omits the illumination percentage and below-horizon caption.
-- Sunrise and sunset are rendered from the current astronomical crossing and solar altitude, including when the dashboard first opens during a crossing. Disc motion follows altitude above the horizon and blends into the nighttime track below it. Rays remain visible during the minute before sunrise and the minute after sunset.
+- Each daytime arc ends one visible disc radius above the horizon, so the bottom edge of the disc touches the line at the endpoint. The Sun's solid disc has a 12 px radius, with the glow and rays drawn separately. The Moon retains its 34 px phase image and uses about 12.6 px of clearance based on the visible disc inside the transparent image.
+- The renderer calculates rise and set from the current astronomical state, including when the dashboard first opens during a crossing. Both discs take three minutes to cross. At rise, the lower edge clears the horizon at the listed time. At set, the lower edge touches the horizon at the listed time and the disc descends over the following three minutes. The Sun's rays remain visible during the minute before sunrise and the minute after sunset. Sky View redraws more often near both solar and lunar crossings.
 - The compact Sky conditions disclosure and refresh icon sit above current conditions, which sit immediately above Sky View. Live Sky is enabled from Settings. The controls inherit the sky background, with light or dark-blue text treatments and shadows chosen for legibility through changing sky colours.
 - Coastal fog, mist or risk appears with current conditions when indicated. Visibility is shown by default, and the next six hours' rain chance appears there when any forecast value is above zero. The dashboard build number sits with the illustrative-sky and data attributions in the footer.
 
@@ -1912,10 +1913,15 @@ Accepted
 - IPMA warnings are checked every ten minutes while the dashboard is visible. The current beach catalogue maps to Lisboa (LSB). The dashboard distinguishes active and upcoming district warnings and links to the official warning page.
 - **Dashboard readings** in Settings offers individual checkboxes and an **All** checkbox for each pane. The group checkbox indicates partial selection. Clearing every reading hides the pane, including Sky View, and enabling a reading restores it. Choices persist in local settings. Sky conditions remains a dashboard disclosure outside this list. Dashboard updates continue when Sky View is hidden.
 
+## Celestial simulator
+
+- Open `/?dev`, select a beach and date, and choose **Play sunrise**, **Play sunset**, **Play moonrise**, or **Play moonset** beneath Sky View. Each sequence runs at 4× speed and shows the full crossing. Rise previews run from four simulated minutes before the event until two minutes after it. Set previews run from two minutes before until four minutes after. Use **Pause** to inspect a frame or select the event again to replay it.
+- Playback feeds the simulated instant directly into the same renderer used by the dashboard. The simulator reports when a sequence starts or finishes, when Sky View is unavailable, or when the date has no matching event.
+
 ## Deferred
 
 - The localized classic text forecast remains deferred. Current conditions can open a forecast dialog when text is available, and a beach-area forecast provider is still pending.
 
 ## Verification
 
-Today's code changes updated the weather service, weather request, environment-context and sky preview checks. The final settings change was checked for selection state, persistence and pane visibility across all nine categories. Browser layout and live sunrise and sunset observations remain unverified for build `2026-12-03.20`.
+Today's code changes updated the weather service, weather request, environment-context and sky preview checks. Settings checks covered selection state, persistence and pane visibility across all nine categories. Celestial checks verified the raised arc endpoints, all four playback sequences, sunset rays and Pause. The reported sunset playback failure could not be reproduced in the automated checks. Browser playback and live horizon transitions remain unverified for build `2026-12-03.23`.

@@ -88,19 +88,19 @@ const SUN_RAY_GRACE_MS = 60000;
 
 function getSunGraphicState(sun, horizonY, pixelsPerDegree) {
     const crossing = getSunCrossing(sun);
-    const night = crossing.daylightMs < -SUN_RAY_GRACE_MS;
+    const showRays = crossing.daylightMs >= -SUN_RAY_GRACE_MS;
     return {
         y:crossing.daylightMs < 0
             ? getBelowHorizonDiscY(horizonY, SUN_DISC_RADIUS, -crossing.daylightMs)
             : horizonY - SUN_DISC_RADIUS - Math.max(0, sun.altitude - crossing.altitude) * pixelsPerDegree,
-        night
+        night:crossing.daylightMs < -CELESTIAL_DISC_CROSSING_MS,
+        showRays
     };
 }
 
 function getBelowHorizonDiscY(horizonY, radius, elapsedMs) {
-    const progress = Math.min(1, elapsedMs / SUN_RAY_GRACE_MS);
-    const eased = progress * progress * (3 - 2 * progress);
-    return horizonY - radius + eased * (BELOW_HORIZON_TRACK_OFFSET + radius);
+    if (elapsedMs > CELESTIAL_DISC_CROSSING_MS) return horizonY + BELOW_HORIZON_TRACK_OFFSET;
+    return horizonY - radius + 2 * radius * (elapsedMs / CELESTIAL_DISC_CROSSING_MS);
 }
 
 function getBelowHorizonAltitudeRange(weather, sunrise) {
@@ -216,14 +216,14 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         : width * getNightProjectedX(azimuth, set.azimuth, rise.azimuth) / 100;
     let crossingDistance = Infinity;
     if (!moon.isVisible) {
-        const previousSet = getMoonTrajectory(moon.instantMs - SUN_RAY_GRACE_MS,
+        const previousSet = getMoonTrajectory(moon.instantMs - CELESTIAL_DISC_CROSSING_MS,
             weather.latitude, weather.longitude).at(-1);
         if (previousSet?.altitude === 0 && previousSet.instantMs <= moon.instantMs)
             crossingDistance = moon.instantMs - previousSet.instantMs;
         if (rise?.altitude === 0 && rise.instantMs >= moon.instantMs)
             crossingDistance = Math.min(crossingDistance, rise.instantMs - moon.instantMs);
     }
-    const transitionProgress = Math.min(1, crossingDistance / SUN_RAY_GRACE_MS);
+    const transitionProgress = Math.min(1, crossingDistance / CELESTIAL_DISC_CROSSING_MS);
     const projectedX = projectX(azimuth) + transitionProgress * (parkedX - projectX(azimuth));
     const x = Math.max(radius, Math.min(width - radius, projectedX));
     const y = moon.isVisible ? projectY(altitude) : getBelowHorizonDiscY(horizonY, visibleRadius, crossingDistance);
@@ -242,7 +242,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
                   stroke-dasharray="3 5" opacity=".4"/>
             ${moonTime("dashboardMoonrise", rise, "Moonrise")}
             ${moonTime("dashboardMoonset", set, "Moonset")}` : ""}
-        <g class="moon-position" opacity="${1 - .4 * (moon.isVisible ? 0 : transitionProgress)}"${transitionProgress < 1
+        <g class="moon-position" opacity="${1 - .4 * (moon.isVisible ? 0 : transitionProgress)}"${crossingDistance <= CELESTIAL_DISC_CROSSING_MS
             ? ' clip-path="url(#celestialAboveHorizonClip)"' : ''}>
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
                 <title>${getMoonPhaseName(phase)}</title>
@@ -309,7 +309,7 @@ function renderCelestialGraphic(
 
         // Preserve the exact daytime arc away from the horizon while
         // using the visual horizon-transition state around sunrise/sunset.
-        const {y, night} = getSunGraphicState(sun, horizonY, pixelsPerDegree);
+        const {y, night, showRays} = getSunGraphicState(sun, horizonY, pixelsPerDegree);
 
         //--------------------------------------------------
         // Sun path
@@ -443,7 +443,7 @@ function renderCelestialGraphic(
                     />
 
                     <!-- Sun rays -->
-                    ${night ? "" : `
+                    ${showRays ? `
                     <g
                         class="sun-rays"
                         stroke="#ffd34d"
@@ -461,7 +461,7 @@ function renderCelestialGraphic(
                         <line x1="${x - 10.6}" y1="${y + 10.6}" x2="${x - 14.2}" y2="${y + 14.2}" />
                         <line x1="${x - 10.6}" y1="${y - 10.6}" x2="${x - 14.2}" y2="${y - 14.2}" />
 
-                    </g>`}
+                    </g>` : ""}
 
                 </g>
 
