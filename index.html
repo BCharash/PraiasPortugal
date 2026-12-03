@@ -301,88 +301,65 @@
             =================================================== -->
 
             <div id="dashboardDataCards">
-
-
-                <!-- ==================================================
-                     Wind
-                =================================================== -->
-
-                <div id="windCard"
-                     class="dashboard-data-card">
-
-                    <div class="dashboard-card-label">
-                        WIND
+                <section class="environment-section" aria-labelledby="dashboardAirHeading">
+                    <h2 id="dashboardAirHeading" data-i18n="dashboardAir">Air</h2>
+                    <div class="environment-panels">
+                        <section class="dashboard-data-card" aria-labelledby="airTemperatureHeading">
+                            <h3 id="airTemperatureHeading" data-i18n="airTemperature">Air temperature</h3>
+                            <div id="dashboardAirReading" class="environment-reading">--</div>
+                            <dl class="environment-metrics">
+                                <div><dt data-i18n="dailyLow">Low</dt><dd id="dashboardAirLow">--</dd></div>
+                                <div><dt data-i18n="dailyHigh">High</dt><dd id="dashboardAirHigh">--</dd></div>
+                                <div><dt data-i18n="feelsLikeLabel">Feels like</dt><dd id="dashboardFeelsLike">--</dd></div>
+                                <div><dt data-i18n="relativeHumidityLabel">Relative humidity</dt><dd id="dashboardHumidity">--</dd></div>
+                            </dl>
+                        </section>
+                        <section id="windCard" class="dashboard-data-card" aria-labelledby="windHeading">
+                            <h3 id="windHeading" data-i18n="windLabel">Wind</h3>
+                            <div id="dashboardWind" class="environment-reading">--</div>
+                            <dl class="environment-metrics">
+                                <div><dt data-i18n="directionFrom">From</dt><dd id="dashboardWindDirection">--</dd></div>
+                                <div><dt data-i18n="windGustsLabel">Gusts</dt><dd id="dashboardWindGusts">--</dd></div>
+                            </dl>
+                        </section>
                     </div>
+                </section>
 
-                    <div id="dashboardWind">
-                        --
+                <section class="environment-section" aria-labelledby="dashboardSeaHeading">
+                    <h2 id="dashboardSeaHeading" data-i18n="dashboardSea">Sea</h2>
+                    <p id="dashboardMarineStatus" class="metric-secondary" role="status" hidden></p>
+                    <div class="environment-panels">
+                        <section id="seaCard" class="dashboard-data-card" aria-labelledby="waterHeading">
+                            <h3 id="waterHeading" data-i18n="waterTemperature">Water temperature</h3>
+                            <div id="dashboardSeaTemp" class="environment-reading">--</div>
+                            <dl class="environment-metrics">
+                                <div><dt data-i18n="waterCurrent">Current speed</dt><dd id="dashboardWaterCurrent">--</dd></div>
+                                <div><dt data-i18n="directionToward">Toward</dt><dd id="dashboardCurrentDirection">--</dd></div>
+                            </dl>
+                        </section>
+                        <section id="surfCard" class="dashboard-data-card" aria-labelledby="surfHeading">
+                            <h3 id="surfHeading" data-i18n="surfHeight">Surf height</h3>
+                            <div id="dashboardSurf" class="environment-reading">--</div>
+                            <dl class="environment-metrics">
+                                <div><dt data-i18n="directionFrom">From</dt><dd id="dashboardSurfDirection">--</dd></div>
+                            </dl>
+                        </section>
+                        <section id="tideCard" class="dashboard-data-card" aria-labelledby="tideHeading">
+                            <h3 id="tideHeading" data-i18n="tideLabel">Tide</h3>
+                            <div id="dashboardTide" class="environment-reading">--</div>
+                            <dl class="environment-metrics">
+                                <div><dt data-i18n="previousTide">Previous</dt><dd id="dashboardPreviousTide">--</dd></div>
+                                <div><dt data-i18n="nextTide">Next</dt><dd id="dashboardNextTide">--</dd></div>
+                            </dl>
+                        </section>
                     </div>
+                </section>
+            </div>
 
-                </div>
-
-
-                <!-- ==================================================
-                     Sea
-                =================================================== -->
-
-                <div id="seaCard"
-                     class="dashboard-data-card">
-
-                    <div class="dashboard-card-label">
-                        SEA
-                    </div>
-
-                    <div id="dashboardSeaTemp">
-                        --
-                    </div>
-
-                    <div id="dashboardMarineStatus" class="metric-secondary" role="status" hidden></div>
-
-                </div>
-
-
-                <!-- ==================================================
-                     Surf
-                =================================================== -->
-
-                <div id="surfCard"
-                     class="dashboard-data-card">
-
-                    <div class="dashboard-card-label">
-                        SURF
-                    </div>
-
-                    <div id="dashboardSurf">
-                        --
-                    </div>
-
-                </div>
-
-
-                <!-- ==================================================
-                     Tide
-                =================================================== -->
-
-                <div id="tideCard"
-                     class="dashboard-data-card">
-
-                    <div class="dashboard-card-label">
-                        TIDE
-                    </div>
-
-                    <div id="dashboardTide">
-                        --
-                    </div>
-
-                </div>
-
-
-            </div>   
-            
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-03.5</p>
+            <p>Praias de Portugal build 2026-12-03.6</p>
             <span id="liveSkyAttribution"></span>
         </footer>
 

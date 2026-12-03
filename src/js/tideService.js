@@ -1,156 +1,60 @@
-/*
- * --------------------------------------------------
- * tideService.js
- * --------------------------------------------------
- *
- * Purpose:
- *     Derive tide information from marine data.
- *
- * Responsibilities:
- *     - Convert sea level to Hydrographic Zero.
- *     - Determine whether the tide is rising.
- *     - Find the next high tide.
- *     - Find the next low tide.
- *
- * Notes:
- *     - Open-Meteo provides sea level relative to
- *       Mean Sea Level.
- *     - The application converts this to an
- *       approximate Portuguese Hydrographic Zero.
- */
-
-//--------------------------------------------------
-// Constants
-//--------------------------------------------------
-
+// Tide estimates from hourly marine sea levels, relative to approximate
+// Portuguese Hydrographic Zero.
 const HYDROGRAPHIC_ZERO_OFFSET = 2.08;
 
+function getTideInformation(marine, now = Date.now()) {
+    const times = marine?.hourly?.time;
+    const seaLevels = marine?.hourly?.tide?.seaLevel;
+    if (!Array.isArray(times) || !Array.isArray(seaLevels) || !Number.isFinite(now)) return null;
 
-//--------------------------------------------------
-// Tide Information
-//--------------------------------------------------
-
-/*
- * Derive tide information from hourly marine data.
- *
- * Parameters:
- *     marine - Marine data object.
- *
- * Returns:
- *     Tide information, or null if hourly tide data
- *     are unavailable.
- */
-function getTideInformation(marine) {
-
-    if (!marine ||
-        !marine.hourly ||
-        !marine.hourly.tide ||
-        !marine.hourly.tide.seaLevel)
-        return null;
-
-    const hourly = marine.hourly;
-
-    //--------------------------------------------------
-    // Sea Level
-    //--------------------------------------------------
-
-    const heights = hourly.tide.seaLevel.map(level =>
-        level + HYDROGRAPHIC_ZERO_OFFSET
-    );
-
-    //--------------------------------------------------
-    // Current Time
-    //--------------------------------------------------
-
-    const now = new Date();
-
-    //--------------------------------------------------
-    // Current Index
-    //--------------------------------------------------
-
-    let currentIndex = 0;
-
-    for (let i = 0; i < hourly.time.length; i++) {
-
-        if (new Date(hourly.time[i]) > now)
-            break;
-
-        currentIndex = i;
-
+    const heights = times.map((_, i) => Number.isFinite(seaLevels[i])
+        ? seaLevels[i] + HYDROGRAPHIC_ZERO_OFFSET : null);
+    const offsetSeconds = Number.isInteger(marine.utcOffsetSeconds) ? marine.utcOffsetSeconds : 0;
+    const instants = times.map(time => weatherTime.parseConditionTime(time, offsetSeconds) ??
+        (typeof time === "string" && /(?:Z|[+-]\d\d:\d\d)$/.test(time) ? Date.parse(time) : NaN));
+    const valid = i => Number.isFinite(instants[i]) && Number.isFinite(heights[i]);
+    const nextIndex = instants.findIndex(instant => instant > now);
+    const before = nextIndex === -1 ? instants.length - 1 : nextIndex - 1;
+    let currentHeight = null;
+    let isRising = null;
+    if (valid(before) && valid(nextIndex) && instants[before] <= now) {
+        const change = heights[nextIndex] - heights[before];
+        const fraction = (now - instants[before]) / (instants[nextIndex] - instants[before]);
+        currentHeight = heights[before] + change * fraction;
+        if (change !== 0) isRising = change > 0;
+    } else if (valid(before) && instants[before] === now) {
+        currentHeight = heights[before];
     }
 
-    //--------------------------------------------------
-    // Rising / Falling
-    //--------------------------------------------------
-
-    const isRising =
-        currentIndex < heights.length - 1 &&
-        heights[currentIndex + 1] > heights[currentIndex];
-
-    //--------------------------------------------------
-    // Next High
-    //--------------------------------------------------
-
+    let previous = null;
+    let next = null;
     let nextHigh = null;
-
-    for (let i = currentIndex + 1; i < heights.length - 1; i++) {
-
-        if (heights[i] >= heights[i - 1] &&
-            heights[i] >= heights[i + 1]) {
-
-            nextHigh = {
-
-                time: hourly.time[i],
-                height: heights[i]
-
-            };
-
-            break;
-
-        }
-
-    }
-
-    //--------------------------------------------------
-    // Next Low
-    //--------------------------------------------------
-
     let nextLow = null;
-
-    for (let i = currentIndex + 1; i < heights.length - 1; i++) {
-
-        if (heights[i] <= heights[i - 1] &&
-            heights[i] <= heights[i + 1]) {
-
-            nextLow = {
-
-                time: hourly.time[i],
-                height: heights[i]
-
-            };
-
-            break;
-
+    for (let first = 1; first < heights.length - 1;) {
+        // Treat consecutive equal samples as one turning point when the
+        // samples on both sides are lower or both higher.
+        let last = first;
+        while (last + 1 < heights.length && heights[last + 1] === heights[first]) last++;
+        if (valid(first - 1) && valid(first) && valid(last) && valid(last + 1)) {
+            const height = heights[first];
+            const high = height > heights[first - 1] && height > heights[last + 1];
+            const low = height < heights[first - 1] && height < heights[last + 1];
+            if (high || low) {
+                const instantMs = (instants[first] + instants[last]) / 2;
+                const event = {instantMs, time:times[first], height, kind:high ? "high" : "low"};
+                if (instantMs <= now) previous = event;
+                else {
+                    next ??= event;
+                    if (high) nextHigh ??= event;
+                    else nextLow ??= event;
+                }
+            }
         }
-
+        first = last + 1;
     }
 
-    //--------------------------------------------------
-    // Return Tide Information
-    //--------------------------------------------------
-
-    return {
-
-        currentHeight: heights[currentIndex],
-
-        isRising,
-
-        nextHigh,
-        nextLow,
-
-        heights,
-        times: hourly.time
-
+    return currentHeight === null && !previous && !next ? null : {
+        currentHeight, isRising, previous, next, nextHigh, nextLow, heights, times,
+        timezone: marine.timezone ?? "Europe/Lisbon"
     };
-
 }

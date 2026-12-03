@@ -11,10 +11,6 @@ let airTempElement;
 
 let coastalConditionElement;
 
-let seaTempElement;
-let windElement;
-let surfElement;
-let tideElement;
 let uvElement;
 let uvRiskElement;
 let uvRangeElement;
@@ -401,18 +397,6 @@ function initializeConditions() {
         if (!dialog.open) dialog.showModal();
     });
 
-    seaTempElement =
-        document.getElementById("dashboardSeaTemp");
-
-    windElement =
-        document.getElementById("dashboardWind");
-
-    surfElement =
-        document.getElementById("dashboardSurf");
-
-    tideElement =
-        document.getElementById("dashboardTide");
-
     uvElement =
         document.getElementById("dashboardUVValue");
 
@@ -432,18 +416,6 @@ function initializeConditions() {
 
     coastalConditionElement.textContent =
         "";
-
-    seaTempElement.textContent =
-        "--";
-
-    windElement.textContent =
-        "--";
-
-    surfElement.textContent =
-        "--";
-
-    tideElement.textContent =
-        "--";
 
     uvElement.textContent =
         "--";
@@ -483,7 +455,12 @@ function updateCelestialGraphicOnly() {
         return;
 
     renderConditionsCelestial(currentDashboardData);
-    if (appState.currentPage === "dashboard") updateUvGauge(currentDashboardData?.weather);
+    if (appState.currentPage === "dashboard") {
+        updateUvGauge(currentDashboardData?.weather);
+        const tide = getTideInformation(currentDashboardData?.marine);
+        if (currentDashboardData) currentDashboardData.tide = tide;
+        updateDashboardTide(tide);
+    }
 
 }
 
@@ -620,7 +597,6 @@ function updateConditions(data) {
     coastalConditionElement.hidden = !coastal?.label;
 
     airTempElement.textContent = formatAirTemperature(weather);
-    windElement.textContent = formatWind(weather);
     put("dashboardTempMin", finite(weather?.lowTemperature) ? `${Math.round(convertTemperature(weather.lowTemperature))}°` : "--");
     put("dashboardTempMax", finite(weather?.highTemperature) ? `${Math.round(convertTemperature(weather.highTemperature))}°` : "--");
     const range = document.getElementById("dashboardTemperatureRange");
@@ -636,14 +612,6 @@ function updateConditions(data) {
 
     updateUvGauge(weather);
     renderConditionsCelestial(data);
-    seaTempElement.textContent = formatSeaTemperature(data.marine);
-    surfElement.textContent = formatSurf(data.marine);
-    tideElement.textContent = data.tide ? `${formatCurrentTideHeight(data.tide)} ${formatTideTrend(data.tide)}` : "--";
-    const marineStatus = document.getElementById("dashboardMarineStatus");
-    if (marineStatus) {
-        marineStatus.hidden = !!data.marine && data.marineStatus === "ready";
-        marineStatus.textContent = marineStatus.hidden ? "" : translate(data.marinePending ? "marineLoading" : "marineUnavailable");
-    }
 }
 
 

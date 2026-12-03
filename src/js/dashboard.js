@@ -40,8 +40,60 @@ function updateDashboard(dashboardData) {
     updateAlerts(dashboardData.beach);
 
     updateConditions(dashboardData);
+    updateDashboardPanels(dashboardData);
     updateDashboardRefresh(dashboardData);
 
+}
+
+function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus}) {
+    const put = (id, value) => setText(document.getElementById(id), value);
+    const airTemperature = value => formatAirTemperature({airTemperature:Number.isFinite(value) ? value : null});
+    const speed = (value, decimals) => Number.isFinite(value)
+        ? `${convertWindSpeed(value).toFixed(decimals)} ${getWindSpeedSymbol()}` : "--";
+    put("dashboardAirReading", airTemperature(weather?.airTemperature));
+    put("dashboardAirLow", airTemperature(weather?.lowTemperature));
+    put("dashboardAirHigh", airTemperature(weather?.highTemperature));
+    put("dashboardFeelsLike", airTemperature(weather?.apparentTemperature));
+    put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
+    put("dashboardWind", speed(weather?.windSpeed, 0));
+    put("dashboardWindGusts", formatWindGusts(weather));
+    updateDashboardDirection("dashboardWindDirection", weather?.windDirection);
+
+    put("dashboardSeaTemp", Number.isFinite(marine?.sea?.temperature) ? formatSeaTemperature(marine) : "--");
+    put("dashboardWaterCurrent", speed(marine?.current?.velocity, 1));
+    updateDashboardDirection("dashboardCurrentDirection", marine?.current?.direction);
+    put("dashboardSurf", Number.isFinite(marine?.waves?.height)
+        ? `${convertWaveHeight(marine.waves.height).toFixed(1)} ${getWaveHeightSymbol()}` : "--");
+    updateDashboardDirection("dashboardSurfDirection", marine?.waves?.direction);
+    updateDashboardTide(tide);
+
+    const status = document.getElementById("dashboardMarineStatus");
+    status.hidden = Boolean(marine && marineStatus === "ready");
+    status.textContent = status.hidden ? "" : translate(marinePending ? "marineLoading"
+        : marine ? "marineRetained" : "marineUnavailable");
+}
+
+function updateDashboardDirection(id, degrees) {
+    const node = document.getElementById(id);
+    if (!Number.isFinite(degrees)) {
+        node.textContent = "--";
+        return;
+    }
+    const bearing = ((degrees % 360) + 360) % 360;
+    const arrow = document.createElement("span");
+    arrow.className = "environment-compass";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.style.setProperty("--bearing", `${Math.round(bearing / 22.5) * 22.5}deg`);
+    arrow.textContent = "↑";
+    node.replaceChildren(arrow, `${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`);
+}
+
+function updateDashboardTide(tide) {
+    const height = formatCurrentTideHeight(tide);
+    const trend = formatTideTrend(tide);
+    setText(document.getElementById("dashboardTide"), trend === "--" ? height : `${height} · ${trend}`);
+    setText(document.getElementById("dashboardPreviousTide"), formatTideEvent(tide?.previous, tide?.timezone));
+    setText(document.getElementById("dashboardNextTide"), formatTideEvent(tide?.next, tide?.timezone));
 }
 
 function updateDashboardRefresh(data) {

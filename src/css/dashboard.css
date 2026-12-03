@@ -164,80 +164,106 @@
 }
 
 
-/* ==========================================================
-   Legacy Metric Styling
-   ==========================================================
+#dashboardDataCards {
+    display: grid;
+    gap: 14px;
+    margin-top: 12px;
+}
 
-   These remain available while the dashboard cards
-   are being rebuilt.
-   ========================================================== */
+.environment-section {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 6px;
+    background: #0e1b34;
+}
 
-#dashboardSeaTemp,
-#dashboardSurf,
-#dashboardSwell,
-#dashboardWind,
-#dashboardTide,
+.environment-section > h2 {
+    margin: 0 0 8px;
+    color: #f8fbff;
+    font-size: 1.15rem;
+}
+
+.environment-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 10px;
+}
+
+.dashboard-data-card {
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #405470;
+    border-radius: 6px;
+    background: #182942;
+    color: #f4f8ff;
+}
+
+#dashboardAirHeading + .environment-panels .dashboard-data-card {
+    --reading-color: #ffda83;
+}
+
+#dashboardSeaHeading ~ .environment-panels .dashboard-data-card {
+    --reading-color: #94e5f1;
+}
+
+.dashboard-data-card h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.environment-reading {
+    color: var(--reading-color, #f8fbff);
+    font-size: var(--font-primary-metric);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.environment-metrics {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-top: 6px;
+    border-top: 1px solid #405470;
+}
+
+.environment-metrics > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+}
+
+.environment-metrics dt { color: #c4d5e9; }
+.environment-metrics dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.environment-compass {
+    display: inline-grid;
+    place-items: center;
+    width: 1.35em;
+    height: 1.35em;
+    margin-inline-end: .3em;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--reading-color, #f8fbff);
+    line-height: 1;
+    vertical-align: middle;
+    transform: rotate(var(--bearing));
+}
+
+#dashboardMarineStatus { margin: 0 0 8px; }
+
 #dashboardUV {
-
-    color:
-        #45c9e8;
-
-    font-size:
-        var(--font-primary-metric);
-
-    font-weight:
-        700;
-
+    color: #2f80ed;
 }
-
-
-#dashboardSeaTemp {
-
-    color:
-        #4ac9e8;
-
-}
-
-
-#dashboardWind {
-
-    color:
-        #13c4df;
-
-}
-
-
-#dashboardSurf {
-
-    color:
-        #ff2389;
-
-}
-
-
-#dashboardSwell {
-
-    color:
-        #ff2389;
-
-}
-
-
-#dashboardTide {
-
-    color:
-        #4ac9e8;
-
-}
-
-
-#dashboardUV {
-
-    color:
-        #2f80ed;
-
-}
-
 
 .metric-secondary {
 

@@ -26,7 +26,7 @@
  */
 function formatCurrentTideHeight(tide) {
 
-    if (!tide || tide.currentHeight == null)
+    if (!Number.isFinite(tide?.currentHeight))
         return "--";
 
     const height =
@@ -42,13 +42,23 @@ function formatCurrentTideHeight(tide) {
  */
 function formatTideTrend(tide) {
 
-    if (!tide)
+    if (tide?.isRising == null)
         return "--";
 
     return tide.isRising
-        ? "↑ Rising"
-        : "↓ Falling";
+        ? translate("tideRising")
+        : translate("tideFalling");
 
+}
+
+function formatTideEvent(event, timezone) {
+    if (!event) return "--";
+    const time = new Intl.DateTimeFormat(appState.settings.language, {
+        timeZone: timezone, day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+    }).format(event.instantMs);
+    const height = convertTideHeight(event.height).toFixed(1);
+    const label = translate(event.kind === "high" ? "highTide" : "lowTide");
+    return `${label} · ${time} · ${height} ${getTideHeightSymbol()}`;
 }
 
 

@@ -49,6 +49,7 @@ async function getCurrentMarineConditions(beach, {signal} = {}) {
         `&longitude=${beach.longitude}` +
         `&timezone=auto` +
         `&forecast_days=7` +
+        `&past_days=1` +
         `&current=` +
         `sea_surface_temperature,` +
         `wave_height,` +
@@ -146,6 +147,8 @@ async function getCurrentMarineConditions(beach, {signal} = {}) {
         source: "Open-Meteo Marine API",
 
         fetchedAt,
+        timezone: data.timezone,
+        utcOffsetSeconds: data.utc_offset_seconds,
 
         //--------------------------------------------------
         // Sea
