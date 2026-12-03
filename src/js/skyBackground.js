@@ -284,7 +284,7 @@ function cloudTile(svg,fill,mode) {
     return `url("data:image/svg+xml,${encodeURIComponent(xml)}")`;
 }
 
-    window.createSkyBackground = function ({creditLabel = "Illustrative sky · Weather data:", mount = null} = {}) {
+    window.createSkyBackground = function ({creditLabel = "Illustrative sky · Weather data:", mount = null, creditMount = document.body} = {}) {
         const inPane = mount !== null;
         const viewBoxHeight = inPane ? 300 : 900;
         const viewBoxTop = (900-viewBoxHeight)/2;
@@ -353,13 +353,13 @@ function cloudTile(svg,fill,mode) {
             field.style.setProperty("--snow-sway-duration", `${[11,8,13][depth]}s`);
             snow.append(field);
         }
-        const credits = document.createElement("footer");
+        const credits = document.createElement(creditMount === document.body ? "footer" : "span");
         credits.className = "preview-sky-credits";
         credits.textContent = creditLabel + " ";
         credits.insertAdjacentHTML("beforeend", `<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
             (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)`);
         (mount ?? document.body).prepend(root);
-        document.body.append(credits);
+        creditMount.append(credits);
         let destroyed = false, inputs = null, lastUpdate = null, animationSpeed = 1;
         const mobileClouds=document.createElement("div");
         mobileClouds.className="sky-mobile-clouds";

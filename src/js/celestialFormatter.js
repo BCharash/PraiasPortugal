@@ -81,137 +81,33 @@ function getNightProjectedX(azimuth, sunsetAzimuth, sunriseAzimuth) {
     return sunsetX + progress * (sunriseX - sunsetX);
 }
 
-function smoothstep(value) {
-    const t = Math.max(0, Math.min(1, value));
-    return t * t * (3 - 2 * t);
-}
-
-function getSunVisualState(sun) {
-
-    if (!sun || !sun.localTime)
-        return {
-            discReveal: 1,
-            graphicOpacity: 1,
-            parkBelowHorizon: false
-        };
-
-    const now = environmentContext.civilDate(sun.localTime.getTime());
-    now.setSeconds(0, 0);
-
-    const sunrise = sun.sunriseTime instanceof Date
-        ? environmentContext.civilDate(sun.sunriseTime.getTime())
-        : null;
-
-    const sunset = sun.sunsetTime instanceof Date
-        ? environmentContext.civilDate(sun.sunsetTime.getTime())
-        : null;
-
-    if (!sunrise || !sunset)
-        return {
-            discReveal: 1,
-            graphicOpacity: 1,
-            parkBelowHorizon: false
-        };
-
-    sunrise.setSeconds(0, 0);
-    sunset.setSeconds(0, 0);
-
-    const minute = 60000;
-    const sunriseOffset = Math.round((now.getTime() - sunrise.getTime()) / minute);
-    const sunsetOffset = Math.round((now.getTime() - sunset.getTime()) / minute);
-
-    // Sunset sequence.
-    if (sunsetOffset === -3)
-        return { discReveal: 0.90, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunsetOffset === -2)
-        return { discReveal: 0.67, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunsetOffset === -1)
-        return { discReveal: 0.34, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunsetOffset === 0)
-        return { discReveal: 0.10, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunsetOffset === 1)
-        return { discReveal: 0, graphicOpacity: 1, parkBelowHorizon: false };
-
-    // From sunset+2 through sunrise-2 the complete graphic is dimmed
-    // and vertically parked below the horizon.
-    if (sunsetOffset >= 2 || sunriseOffset <= -2)
-        return { discReveal: 1, graphicOpacity: 0.30, parkBelowHorizon: true };
-
-    // Sunrise sequence.
-    if (sunriseOffset === -1)
-        return { discReveal: 0, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunriseOffset === 0)
-        return { discReveal: 0.10, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunriseOffset === 1)
-        return { discReveal: 0.34, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunriseOffset === 2)
-        return { discReveal: 0.67, graphicOpacity: 1, parkBelowHorizon: false };
-    if (sunriseOffset === 3)
-        return { discReveal: 0.90, graphicOpacity: 1, parkBelowHorizon: false };
-
-    return {
-        discReveal: 1,
-        graphicOpacity: 1,
-        parkBelowHorizon: false
-    };
-}
-
-function getSunDiscReveal(sun) {
-    return getSunVisualState(sun).discReveal;
-}
-
 const BELOW_HORIZON_TRACK_OFFSET = 21;
-// Space for the return line and the two rows of labels beneath its markers.
 const SKY_HORIZON_INSET = 70;
+const SUN_DISC_RADIUS = 12;
+const SUN_RAY_GRACE_MS = 60000;
 
-function getSunGraphicY(sun, horizonY, pixelsPerDegree) {
-    if (getSunVisualState(sun).parkBelowHorizon) return horizonY + BELOW_HORIZON_TRACK_OFFSET;
-    return horizonY - sun.altitude * pixelsPerDegree;
-}
-
-function getPathGraphicPosition(position, sunset, nextSunrise, weather) {
-
-    const isNightTime =
-        position?.localTime instanceof Date &&
-        sunset instanceof Date &&
-        nextSunrise instanceof Date &&
-        position.localTime > sunset &&
-        position.localTime < nextSunrise;
-
-    if ((position?.isBelowHorizon || position?.isNightParked || isNightTime) &&
-        Number.isFinite(position.azimuth)) {
-
-        const sunsetAzimuth =
-            Number.isFinite(position.sunsetAzimuth)
-                ? position.sunsetAzimuth
-                : calculateSolarPosition(
-                    sunset,
-                    weather.latitude,
-                    weather.longitude,
-                    getPortugalUtcOffsetSeconds(sunset)
-                )?.azimuth;
-
-        const sunriseAzimuth =
-            Number.isFinite(position.sunriseAzimuth)
-                ? position.sunriseAzimuth
-                : calculateSolarPosition(
-                    nextSunrise,
-                    weather.latitude,
-                    weather.longitude,
-                    getPortugalUtcOffsetSeconds(nextSunrise)
-                )?.azimuth;
-
-        if (Number.isFinite(sunsetAzimuth) &&
-            Number.isFinite(sunriseAzimuth)) {
-            return getNightProjectedX(
-                position.azimuth,
-                sunsetAzimuth,
-                sunriseAzimuth
-            );
-        }
+function getSunGraphicState(sun, horizonY, pixelsPerDegree) {
+    const crossing = getSunCrossing(sun);
+    const night = crossing.daylightMs < -SUN_RAY_GRACE_MS;
+    if (crossing.daylightMs < 0) {
+        const progress = Math.min(1, -crossing.daylightMs / SUN_RAY_GRACE_MS);
+        const eased = progress * progress * (3 - 2 * progress);
+        return {
+            y:horizonY + SUN_DISC_RADIUS + eased * (BELOW_HORIZON_TRACK_OFFSET - SUN_DISC_RADIUS),
+            night
+        };
     }
 
-    return getAzimuthGraphicPosition(position.azimuth);
+    // Use altitude to move the enlarged disc quickly across the horizon,
+    // smoothly returning it to the ordinary plot scale higher in the sky.
+    const altitudeGain = Math.max(0, sun.altitude - crossing.altitude);
+    const contact = Math.exp(-altitudeGain / .28);
+    const lift = SUN_DISC_RADIUS * 1.65 * (1 - contact) * Math.exp(-altitudeGain / 14);
+    return {
+        y:horizonY - sun.altitude * pixelsPerDegree +
+            contact * (SUN_DISC_RADIUS + crossing.altitude * pixelsPerDegree) - lift,
+        night
+    };
 }
 
 function getBelowHorizonAltitudeRange(weather, sunrise) {
@@ -381,7 +277,6 @@ function renderCelestialGraphic(
 
         const horizonY = Math.max(0, graphicHeight - SKY_HORIZON_INSET);
 
-        const SUN_DISC_RADIUS_DEGREES = 0.27;
         const solsticeAltitude = 90 - Math.abs(weather.latitude - 23.44);
         const pixelsPerDegree = Math.max(0, Math.min(
             (horizonY - 22) / solsticeAltitude,
@@ -406,21 +301,7 @@ function renderCelestialGraphic(
 
         // Preserve the exact daytime arc away from the horizon while
         // using the visual horizon-transition state around sunrise/sunset.
-        const y = getSunGraphicY(sun, horizonY, pixelsPerDegree);
-
-        const sunsetDiscReveal =
-            getSunDiscReveal(sun);
-
-        // Use the same reveal value for the disk opacity. At the exact
-        // sunrise/sunset minute this is 0, leaving only glow and rays.
-        const sunDiscReveal = sunsetDiscReveal;
-
-        const sunDiscTop =
-            y - 12;
-
-        const sunDiscRevealHeight =
-            24 * sunsetDiscReveal;
-
+        const {y, night} = getSunGraphicState(sun, horizonY, pixelsPerDegree);
 
         //--------------------------------------------------
         // Sun path
@@ -448,169 +329,31 @@ function renderCelestialGraphic(
         const pathSegments = 96;
         let sunriseX, sunsetX;
 
-        const addPathPoint = (position, command) => {
-
-            if (!position)
-                return;
-
-            position.localTime =
-                environmentContext.civilDate(position._pathTime);
-            position.sunriseTime =
-                position._pathTime > sunset.getTime()
-                    ? nextSunrise
-                    : sunrise;
-            position.sunsetTime =
-                sunset;
-            position.sunriseAltitude =
-                calculateSolarPosition(
-                    position.sunriseTime,
-                    weather.latitude,
-                    weather.longitude,
-                    getPortugalUtcOffsetSeconds(position.sunriseTime)
-                )?.altitude ?? 0;
-            position.sunsetAltitude =
-                calculateSolarPosition(
-                    sunset,
-                    weather.latitude,
-                    weather.longitude,
-                    getPortugalUtcOffsetSeconds(sunset)
-                )?.altitude ?? 0;
-            position.latitude = weather.latitude;
-            position.longitude = weather.longitude;
-            position.utcOffsetSeconds = getPortugalUtcOffsetSeconds(position.localTime);
-
-            if (
-                position._pathTime >= sunset.getTime() + 2 * 60000 &&
-                position._pathTime <= nextSunrise.getTime() - 2 * 60000
-            ) {
-                position.isNightParked = true;
-                position.isBelowHorizon = true;
-            } else {
-                position.isNightParked = false;
-                position.isBelowHorizon = false;
-            }
-
-            const pathXPercent =
-                getPathGraphicPosition(
-                    position,
-                    sunset,
-                    nextSunrise,
-                    weather
-                );
-
-            const pathX =
-                graphicWidth * pathXPercent / 100;
-
-            const pathY = getSunGraphicY(position, horizonY, pixelsPerDegree);
-
-            pathPoints.push(
-                `${command} ${pathX} ${pathY}`
-            );
-            return pathX;
-        };
-
-        // Above-horizon path: sunrise today -> sunset today.
         if (sunrise && sunset && sunset > sunrise) {
-
             for (let i = 0; i <= pathSegments; i++) {
-
-                const progress = i / pathSegments;
-                const localTime =
-                    environmentContext.civilDate(
-                        sunrise.getTime() +
-                        progress * (sunset.getTime() - sunrise.getTime())
-                    );
-
-                const position =
-                    calculateSolarPosition(
-                        localTime,
-                        weather.latitude,
-                        weather.longitude,
-                        getPortugalUtcOffsetSeconds(localTime)
-                    );
-
-                if (position) {
-                    if (i === 0 || i === pathSegments)
-                        position.altitude = 0;
-
-                    position._pathTime = localTime.getTime();
-                    const pathX = addPathPoint(position, i === 0 ? "M" : "L");
-                    if (i === 0) sunriseX = pathX;
-                    if (i === pathSegments) sunsetX = pathX;
-                }
+                const time = environmentContext.civilDate(sunrise.getTime() +
+                    i / pathSegments * (sunset.getTime() - sunrise.getTime()));
+                const position = calculateSolarPosition(time, weather.latitude, weather.longitude,
+                    getPortugalUtcOffsetSeconds(time));
+                const pathX = width * getAzimuthGraphicPosition(position.azimuth) / 100;
+                const atEndpoint = i === 0 || i === pathSegments;
+                const pathY = atEndpoint ? horizonY : horizonY - Math.max(0, position.altitude) * pixelsPerDegree;
+                if (i === 0) sunriseX = pathX;
+                if (i === pathSegments) sunsetX = pathX;
+                pathPoints.push(`${i === 0 ? "M" : "L"} ${pathX} ${pathY}`);
             }
-        }
-
-        // Below-horizon path: sunset today -> sunrise tomorrow.
-        // The exact sunset minute remains on the astronomical arc for the
-        // visual transition. Beginning one minute after sunset, the Sun
-        // drops to the controlled horizontal nighttime track. The same
-        // behavior reverses one minute before the following sunrise.
-        if (sunset && nextSunrise && nextSunrise > sunset) {
-
-            const sunsetPosition =
-                calculateSolarPosition(
-                    sunset,
-                    weather.latitude,
-                    weather.longitude,
-                    getPortugalUtcOffsetSeconds(sunset)
-                );
-
-            const sunrisePosition =
-                calculateSolarPosition(
-                    nextSunrise,
-                    weather.latitude,
-                    weather.longitude,
-                    getPortugalUtcOffsetSeconds(nextSunrise)
-                );
-
-            let nightPathStarted = false;
-
-            for (let i = 1; i <= pathSegments; i++) {
-
-                const progress = i / pathSegments;
-                const localTime =
-                    environmentContext.civilDate(
-                        sunset.getTime() +
-                        progress * (nextSunrise.getTime() - sunset.getTime())
-                    );
-
-                const position =
-                    calculateSolarPosition(
-                        localTime,
-                        weather.latitude,
-                        weather.longitude,
-                        getPortugalUtcOffsetSeconds(localTime)
-                    );
-
-                if (position) {
-                    position.isBelowHorizon =
-                        position.altitude < -SOLAR_DISC_RADIUS_DEGREES;
-
-                    position._pathTime = localTime.getTime();
-
-                    // Start the below-horizon track as a new subpath at
-                    // sunset+2. This deliberately removes the diagonal
-                    // connector from the sunset horizon to the nighttime
-                    // horizontal azimuth track.
-                    const parkStart = sunset.getTime() + 2 * 60000;
-                    const command =
-                        !nightPathStarted &&
-                        localTime.getTime() >= parkStart
-                            ? "M"
-                            : "L";
-
-                    if (command === "M")
-                        nightPathStarted = true;
-
-                    addPathPoint(position, command);
-                }
+            if (nextSunrise) {
+                const nextRise = calculateSolarPosition(nextSunrise, weather.latitude, weather.longitude,
+                    getPortugalUtcOffsetSeconds(nextSunrise));
+                const nextRiseX = width * getAzimuthGraphicPosition(nextRise.azimuth) / 100;
+                const returnY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
+                pathPoints.push(`M ${sunsetX} ${returnY} L ${nextRiseX} ${returnY}`);
             }
         }
 
         const sunPath =
             pathPoints.join(" ");
-        const timeLabel = date => date?.toISOString().slice(11, 16);
+        const timeLabel = date => date && new Date(Math.round(date.getTime() / 60000) * 60000).toISOString().slice(11, 16);
 
 
 
@@ -651,18 +394,6 @@ function renderCelestialGraphic(
                 ${renderHorizonTime("dashboardSunset", sunsetX, horizonY + 51, width, timeLabel(sunset), "Sunset")}
 
                 <defs>
-                    <!-- Below-horizon Sun imagery must never cross the horizon. -->
-                    <clipPath id="sunBelowHorizonClip">
-                        <rect
-                            x="0"
-                            y="${horizonY}"
-                            width="${width}"
-                            height="${Math.max(0, height - horizonY)}"
-                        />
-                    </clipPath>
-
-                    <!-- During sunrise, reveal only the portion of the
-                         Sun graphic that has emerged above the horizon. -->
                     <clipPath id="sunAboveHorizonClip">
                         <rect
                             x="0"
@@ -672,31 +403,10 @@ function renderCelestialGraphic(
                         />
                     </clipPath>
 
-                    <!-- Sunrise disc reveal: the bright disc appears
-                         evenly over the five minutes beginning at sunrise. -->
-                    <clipPath id="sunriseDiscRevealClip">
-                        <rect
-                            x="${x - 12}"
-                            y="${y - 12}"
-                            width="24"
-                            height="${24 * getSunDiscReveal(sun)}"
-                        />
-                    </clipPath>
-
-                    <!-- Sunset disc reveal: the bright disc disappears
-                         evenly over the five minutes leading to sunset. -->
-                    <clipPath id="sunsetDiscRevealClip">
-                        <rect
-                            x="${x - 12}"
-                            y="${sunDiscTop}"
-                            width="24"
-                            height="${sunDiscRevealHeight}"
-                        />
-                    </clipPath>
                 </defs>
 
                 <g
-                    opacity="${getSunVisualState(sun).graphicOpacity}"
+                    opacity="${night ? .3 : 1}"
                 >
 
                     <!-- Soft glow -->
@@ -714,12 +424,13 @@ function renderCelestialGraphic(
                         cy="${y}"
                         r="12"
                         fill="#ffd34d"
-                        opacity="${sunDiscReveal <= 0 ? 0 : 1}"
-                        clip-path="${sun.sunsetTransition ? 'url(#sunsetDiscRevealClip)' : (sun.sunriseTransition ? 'url(#sunriseDiscRevealClip)' : 'none')}"
+                        clip-path="${night ? 'none' : 'url(#sunAboveHorizonClip)'}"
                     />
 
                     <!-- Sun rays -->
+                    ${night ? "" : `
                     <g
+                        class="sun-rays"
                         stroke="#ffd34d"
                         stroke-width="2"
                         stroke-linecap="round"
@@ -735,7 +446,7 @@ function renderCelestialGraphic(
                         <line x1="${x - 10.6}" y1="${y + 10.6}" x2="${x - 14.2}" y2="${y + 14.2}" />
                         <line x1="${x - 10.6}" y1="${y - 10.6}" x2="${x - 14.2}" y2="${y - 14.2}" />
 
-                    </g>
+                    </g>`}
 
                 </g>
 

@@ -286,6 +286,18 @@ const translations = {
 
         dashboard: "Dashboard",
         weatherLoading: "Loading weather…",
+        refreshDataButton: "Refresh data",
+        refreshWeatherUnavailable: "Weather unavailable",
+        refreshWeatherFailed: "Weather check failed",
+        refreshWeatherRetained: "Weather check failed, showing data fetched at",
+        refreshWeatherChecked: "Weather checked at",
+        refreshModelUnchanged: "model time unchanged",
+        refreshMarineUnavailable: "Marine data unavailable",
+        refreshMarineLoading: "Checking marine data…",
+        refreshMarineFailed: "Marine check failed",
+        refreshMarineRetained: "Marine check failed, showing data fetched at",
+        refreshMarineUpdated: "Marine refreshed at",
+        refreshTideRecalculated: "tide recalculated",
         weatherUnavailable: "Weather unavailable",
         weatherExpired: "Weather expired",
         weatherStale: "stale",
@@ -438,6 +450,18 @@ const translations = {
 
         dashboard: "Painel",
         weatherLoading: "A carregar…",
+        refreshDataButton: "Atualizar dados",
+        refreshWeatherUnavailable: "Sem dados meteorológicos",
+        refreshWeatherFailed: "Falha na consulta meteorológica",
+        refreshWeatherRetained: "Falha na consulta meteorológica, a mostrar dados obtidos às",
+        refreshWeatherChecked: "Meteorologia consultada às",
+        refreshModelUnchanged: "hora do modelo inalterada",
+        refreshMarineUnavailable: "Sem dados marítimos",
+        refreshMarineLoading: "A consultar dados marítimos…",
+        refreshMarineFailed: "Falha na consulta marítima",
+        refreshMarineRetained: "Falha na consulta marítima, a mostrar dados obtidos às",
+        refreshMarineUpdated: "Dados marítimos atualizados às",
+        refreshTideRecalculated: "maré recalculada",
         weatherUnavailable: "Sem dados meteorológicos",
         weatherExpired: "Dados expirados",
         weatherStale: "desatualizado",
@@ -1808,6 +1832,9 @@ subscribeWeatherUpdates(({beach, weather, status}) => {
     const data = currentDashboardData;
     if (!data || appState.selectedBeachId !== beach.id || data.beach.id !== beach.id ||
         data.beach.latitude !== beach.latitude || data.beach.longitude !== beach.longitude) return;
+    if (weather && status.lastUpdated !== data.weatherStatus?.lastUpdated &&
+        status.conditionTimeMs === data.weatherStatus?.conditionTimeMs)
+        data.weatherModelUnchanged = status.lastUpdated;
     data.weather = weather;
     data.weatherStatus = status;
     data.weatherPending = status.refreshing;

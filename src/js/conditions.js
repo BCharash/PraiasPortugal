@@ -23,6 +23,7 @@ let uvRangeElement;
 // The timer redraws the graphic only; it does not request new API data.
 let latestCelestialWeather = null;
 let celestialAutoUpdateTimer = null;
+let solarCrossingDistanceMs = Infinity;
 
 //--------------------------------------------------
 // Celestial Development Simulator
@@ -243,7 +244,6 @@ function updateCelestialSimulatorControls(celestialState = null) {
                 <span>Altitude: <strong>${Number.isFinite(sun.altitude) ? sun.altitude.toFixed(2) + "°" : "--"}</strong></span>
                 <span>Azimuth: <strong>${Number.isFinite(sun.azimuth) ? sun.azimuth.toFixed(1) + "°" : "--"}</strong></span>
                 <span>Above horizon: <strong>${sun.isBelowHorizon ? "NO" : "YES"}</strong></span>
-                <span>Reveal: <strong>${Math.round(getSunDiscReveal(sun) * 100)}%</strong></span>
                 <span>Sunrise: <strong>${sun.sunriseTime ? formatSimulatorTime(sun.sunriseTime) : "--"}</strong></span>
                 <span>Sunset: <strong>${sun.sunsetTime ? formatSimulatorTime(sun.sunsetTime) : "--"}</strong></span>
                 <span>Night parked: <strong>${sun.isNightParked ? "YES" : "NO"}</strong></span>
@@ -497,12 +497,8 @@ function scheduleCelestialAutoUpdate() {
         clearTimeout(celestialAutoUpdateTimer);
 
     const now = new Date();
-    const millisecondsIntoMinute =
-        now.getSeconds() * 1000 +
-        now.getMilliseconds();
-
-    const delayToNextMinute =
-        60000 - millisecondsIntoMinute;
+    const interval = solarCrossingDistanceMs <= 6 * 60000 ? 5000 : 60000;
+    const delay = interval - now.getTime() % interval;
 
     celestialAutoUpdateTimer =
         setTimeout(() => {
@@ -510,7 +506,7 @@ function scheduleCelestialAutoUpdate() {
             updateCelestialGraphicOnly();
             scheduleCelestialAutoUpdate();
 
-        }, delayToNextMinute);
+        }, delay);
 }
 
 
@@ -545,6 +541,8 @@ function renderConditionsCelestial(data) {
     const weather = context.celestialWeather;
     initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
     const celestial = getCelestialState(weather, context.clock);
+    solarCrossingDistanceMs = celestial?.sun.position
+        ? Math.abs(getSunCrossing(celestial.sun.position).daylightMs) : Infinity;
     startCelestialAutoUpdate();
     updateCelestialSimulatorControls(celestial);
     const graphic = document.getElementById("celestialGraphic");

@@ -33,7 +33,11 @@
         const loaded=environmentContext.create(beach,weather,Date.parse('2026-07-08T11:00:00Z'));
         const state=getCelestialState(loaded.celestialWeather,loaded.clock);
         assert(loaded.celestialWeather.latitude===beach.latitude && loaded.celestialWeather.longitude===beach.longitude,'Selected location rather than provider grid');
-        assert(state.sun.position.sunriseTime.getHours()===6 && state.sun.position.sunriseTime.getMinutes()===13,'Same-day provider sunrise retained');
+        const beforeWeather = environmentContext.create(beach, null, loaded.clock.instantMs);
+        const beforeWeatherSun = getCelestialState(beforeWeather.celestialWeather, beforeWeather.clock).sun.position;
+        assert(state.sun.position.sunriseTime.getTime() === beforeWeatherSun.sunriseTime.getTime() &&
+            state.sun.position.sunsetTime.getTime() === beforeWeatherSun.sunsetTime.getTime(),
+            "Weather arrival does not replace the solar crossing times");
         const midnight=environmentContext.create(beach,weather,Date.parse('2026-07-08T23:30:00Z'));
         const next=getCelestialState(midnight.celestialWeather,midnight.clock).sun.position;
         assert(next.sunriseTime.getDate()===9 && next.sunsetTime.getDate()===9,'Midnight changes horizon calendar');
@@ -48,11 +52,20 @@
         });
         assert(repeat[0]!==repeat[1],'Repeated civil hour retains different physical solar positions');
         results.selectedLocationMidnightAndImmutableModel=true;
-        // Preserve the existing horizon path and disc-reveal sequence.
-        for(const [time,reveal] of [['21:00',.34],['21:01',.1],['21:02',0],['06:13',.1],['06:14',.34]]){
-            const c=environmentContext.create(beach,weather,Date.parse('2026-07-08T'+time+':00Z')-3600000);
-            const s=getCelestialState(c.celestialWeather,c.clock).sun.position;
-            assert(getSunVisualState(s).discReveal===reveal,'Horizon reveal '+time);
+        for (const [field, direction] of [["sunriseTime", 1], ["sunsetTime", -1]]) {
+            const event = state.sun.position[field].getTime() - loaded.clock.utcOffsetSeconds * 1000;
+            const at = delta => {
+                const c = environmentContext.create(beach, null, event + delta * direction);
+                const state = getCelestialState(c.celestialWeather, c.clock);
+                return {marker:getSunGraphicState(state.sun.position, 230, 3),
+                    svg:renderCelestialGraphic(state, c.celestialWeather, 600, 300)};
+            };
+            const night = at(-61000), grace = at(-59000), contact = at(0), partway = at(60000), daylight = at(240000);
+            assert(night.marker.night && !night.svg.includes('class="sun-rays"') &&
+                !grace.marker.night && grace.svg.includes('class="sun-rays"'), "Rays persist for one minute at " + field);
+            assert(grace.marker.y > 242 && Math.abs(contact.marker.y - 242) < .05 &&
+                partway.marker.y < contact.marker.y && daylight.marker.y < partway.marker.y &&
+                daylight.svg.includes('clip-path="url(#sunAboveHorizonClip)"'), "Disc moves through the fixed horizon at " + field);
         }
         results.horizonPresentation=true;
         const skyAt = instant => {

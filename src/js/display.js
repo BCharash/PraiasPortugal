@@ -76,16 +76,21 @@ function renderCurrentDashboard() {
     if (appState.currentPage === "dashboard") updateDashboard(data);
 }
 
-async function displayBeach(beachId, {forceWeather = false} = {}) {
+async function displayBeach(beachId, {forceWeather = false, manualRefresh = false} = {}) {
     const found = findBeach(beachId);
     if (!found || appState.selectedBeachId !== found.id) return;
     const beach = {...found};
     const generation = ++beachDisplayGeneration;
     const current = () => generation === beachDisplayGeneration && appState.selectedBeachId === beach.id &&
         findBeach(beach.id)?.latitude === beach.latitude && findBeach(beach.id)?.longitude === beach.longitude;
-    const data = {beach, weather:getDatasetData("weather",beach), marine:null, tide:null,
-        weatherStatus:getDataStatus("weather",beach), weatherPending:true,
-        marineStatus:"loading", marinePending:true};
+    const previous = currentDashboardData?.beach.id === beach.id &&
+        currentDashboardData.beach.latitude === beach.latitude && currentDashboardData.beach.longitude === beach.longitude
+        ? currentDashboardData : null;
+    const beforeWeather = getDataStatus("weather",beach);
+    const data = {beach, weather:getDatasetData("weather",beach),
+        marine:manualRefresh ? previous?.marine ?? null : null, tide:manualRefresh ? previous?.tide ?? null : null,
+        weatherStatus:beforeWeather, weatherPending:true,
+        marineStatus:"loading", marinePending:true, manualRefreshPending:manualRefresh};
     currentDashboardData = data;
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);
@@ -97,10 +102,12 @@ async function displayBeach(beachId, {forceWeather = false} = {}) {
     updateFavoriteButton();
     renderCurrentDashboard();
 
-    const weatherWork = refreshWeatherDataset(beach, {force:forceWeather}).then(result => {
+    const weatherWork = refreshWeatherDataset(beach, {force:forceWeather || manualRefresh}).then(result => {
         if (!current() || !isWeatherResultActive(result)) return;
         data.weather = isWeatherResultCurrent(result) ? result.data : null;
         data.weatherStatus = getDataStatus("weather",beach);
+        if (result.outcome === "success" && result.data?.conditionTimeMs === beforeWeather?.conditionTimeMs)
+            data.weatherModelUnchanged = data.weatherStatus.lastUpdated;
         data.weatherPending = false;
         renderCurrentDashboard();
     }, error => {
@@ -112,18 +119,24 @@ async function displayBeach(beachId, {forceWeather = false} = {}) {
     });
     const marineWork = (async () => {
         try {
-            const marine = await getCurrentMarineConditions(beach);
+            const marine = await getCurrentMarineConditions(beach, {signal:manualRefresh ? AbortSignal.timeout(10000) : undefined});
             if (!current()) return;
-            data.tide = getTideInformation(marine);
-            data.marine = marine;
-            data.marineStatus = marine ? "ready" : "unavailable";
+            if (marine) {
+                data.tide = getTideInformation(marine);
+                data.marine = marine;
+                data.marineStatus = "ready";
+            } else data.marineStatus = data.marine ? "error" : "unavailable";
         } catch (error) {
             if (!current()) return;
-            data.marine = null; data.tide = null; data.marineStatus = "error";
+            data.marineStatus = "error";
         }
         if (!current()) return;
         data.marinePending = false;
         renderCurrentDashboard();
     })();
     await Promise.all([weatherWork, marineWork]);
+    if (manualRefresh && current()) {
+        data.manualRefreshPending = false;
+        renderCurrentDashboard();
+    }
 }

@@ -28,7 +28,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
         setOptions(next) {
             options = next;
             if (!options.skyEnabled) {stop();onState(null);return;}
-            if (!renderer) renderer = createSkyBackground({mount:scene});
+            if (!renderer) renderer = createSkyBackground({mount:scene, creditMount:document.getElementById("liveSkyAttribution")});
             renderer.setRendering(options.skyRendering);
             renderer.setMotionEnabled(options.skyAnimation);
             renderer.setAnimationSpeed(options.skyAnimationSpeed);

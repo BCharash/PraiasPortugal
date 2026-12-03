@@ -39,7 +39,7 @@
  * Returns:
  *     Marine conditions.
  */
-async function getCurrentMarineConditions(beach) {
+async function getCurrentMarineConditions(beach, {signal} = {}) {
 
     const fetchedAt = new Date().toISOString();
 
@@ -108,7 +108,7 @@ async function getCurrentMarineConditions(beach) {
         `swell_wave_period_max,` +
         `swell_wave_peak_period_max`;
 
-    const response = await fetch(url);
+    const response = await fetch(url, {signal});
 
     if (!response.ok)
         throw new Error("Unable to retrieve marine conditions.");

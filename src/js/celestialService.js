@@ -112,29 +112,9 @@ function getCelestialState(weather, clock = null) {
         const tomorrow = environmentContext.civilDate(today.getTime());
         tomorrow.setDate(tomorrow.getDate() + 1);
 
-        // For the forecast's loaded date, preserve the exact Open-Meteo
-        // civil sunrise/sunset shown elsewhere in the app. For any other
-        // simulated date, calculate the corresponding horizon times locally.
-        const sameCalendarDate = date => date &&
-            date.getFullYear() === today.getFullYear() &&
-            date.getMonth() === today.getMonth() && date.getDate() === today.getDate();
-
-        const forecastSunrise = parseCelestialTime(weather.sunrise);
-        const forecastSunset = parseCelestialTime(weather.sunset);
-
-        const todayHorizon =
-            sameCalendarDate(forecastSunrise) && sameCalendarDate(forecastSunset)
-                ? {
-                    sunrise: forecastSunrise,
-                    sunset: forecastSunset
-                }
-                : getSolarHorizonTimes(
-                    today,
-                    weather.latitude,
-                    weather.longitude,
-                    getPortugalUtcOffsetSeconds(today)
-                );
-
+        const todayHorizon = getSolarHorizonTimes(
+            today, weather.latitude, weather.longitude, getPortugalUtcOffsetSeconds(today)
+        );
         const yesterdayHorizon =
             getSolarHorizonTimes(
                 yesterday,
@@ -442,7 +422,7 @@ function calculateSolarPosition(
         localDate.getMinutes();
 
     const second =
-        localDate.getSeconds();
+        localDate.getSeconds() + localDate.getMilliseconds() / 1000;
 
 
     const decimalHour =
@@ -612,17 +592,19 @@ function getSunDisplayPosition(
     // for reconciling that position with the deliberately oversized Sun
     // graphic at the horizon.
     position.displayAzimuth = position.azimuth;
+    const nightSunset = now < todaySunrise ? previousSunset : todaySunset;
+    const nightSunrise = now < todaySunrise ? todaySunrise : nextSunrise;
     position.sunsetAzimuth = calculateSolarPosition(
-        todaySunset,
+        nightSunset,
         latitude,
         longitude,
-        getPortugalUtcOffsetSeconds(todaySunset)
+        getPortugalUtcOffsetSeconds(nightSunset)
     )?.azimuth ?? null;
     position.sunriseAzimuth = calculateSolarPosition(
-        nextSunrise,
+        nightSunrise,
         latitude,
         longitude,
-        getPortugalUtcOffsetSeconds(nextSunrise)
+        getPortugalUtcOffsetSeconds(nightSunrise)
     )?.azimuth ?? null;
     position.localTime = environmentContext.civilDate(now.getTime());
     position.previousSunsetTime = previousSunset;
@@ -652,195 +634,45 @@ function getSunDisplayPosition(
     if (!todaySunrise || !todaySunset || !nextSunrise)
         return position;
 
-    const sunriseTransitionStart =
-        environmentContext.civilDate(todaySunrise.getTime() - 4 * 60000);
-
-    const sunriseTransitionEnd =
-        environmentContext.civilDate(todaySunrise.getTime() + 5 * 60000);
-
-    const sunsetTransitionStart =
-        environmentContext.civilDate(todaySunset.getTime() - 5 * 60000);
-
-    const sunsetTransitionEnd =
-        environmentContext.civilDate(todaySunset.getTime() + 4 * 60000);
-
-    //--------------------------------------------------
-    // Sunrise / sunset state information.
-    //
-    // These timestamps are deliberately based on the same civil times
-    // shown to the user by Open-Meteo. This prevents the graphic horizon
-    // event from drifting away from the displayed sunrise/sunset time.
-    //--------------------------------------------------
-
-    position.sunriseTransition =
-        now >= sunriseTransitionStart &&
-        now <= sunriseTransitionEnd;
-
-    position.sunsetTransition =
-        now >= sunsetTransitionStart &&
-        now <= sunsetTransitionEnd;
-
-    //--------------------------------------------------
-    // Night azimuth.
-    //
-    // During the visual horizon transition we retain the astronomical
-    // azimuth. Once the Sun's entire visual graphic has cleared the
-    // horizon, it follows the fixed eastward night track.
-    //--------------------------------------------------
-
-    const isBeforeSunrise =
-        now < todaySunrise;
-
-    const isAfterSunset =
-        now > todaySunset;
-
-    const isNight =
-        (isBeforeSunrise && now > previousSunset) ||
-        (isAfterSunset && now < nextSunrise);
-
-    const nightParkStart =
-        isBeforeSunrise
-            ? environmentContext.civilDate(previousSunset.getTime() + 2 * 60000)
-            : environmentContext.civilDate(todaySunset.getTime() + 2 * 60000);
-
-    const nightParkEnd =
-        isBeforeSunrise
-            ? environmentContext.civilDate(todaySunrise.getTime() - 2 * 60000)
-            : environmentContext.civilDate(nextSunrise.getTime() - 2 * 60000);
-
-    if (isNight &&
-        now >= nightParkStart &&
-        now <= nightParkEnd) {
-
-        // From sunset+2 through sunrise-2 the complete dimmed Sun is
-        // parked on the fixed below-horizon track. Its horizontal
-        // coordinate remains its true astronomical azimuth.
-        position.isNightParked = true;
-        position.isBelowHorizon = true;
-        position.displayAzimuth = position.azimuth;
-
-    } else if (isNight) {
-
-        // Sunset+1 and sunrise-1 remain at the astronomical position.
-        // Only the vertical presentation/opacity changes.
-        position.isBelowHorizon = true;
-        position.displayAzimuth = position.azimuth;
-    }
-
-
-    if (
-        now >= sunriseTransitionStart &&
-        now <= sunriseTransitionEnd
-    ) {
-        position.presentationState =
-            "SUNRISE TRANSITION";
-    } else if (
-        now >= sunsetTransitionStart &&
-        now <= sunsetTransitionEnd
-    ) {
-        position.presentationState =
-            "SUNSET TRANSITION";
-    } else if (
-        now > sunriseTransitionEnd &&
-        now < sunsetTransitionStart
-    ) {
-        position.presentationState =
-            "DAY";
-    } else {
-        position.presentationState =
-            "NIGHT PARKED";
-    }
-
+    const crossing = getSunCrossing(position);
+    position.isBelowHorizon = crossing.daylightMs < 0;
+    position.presentationState = crossing.daylightMs < -60000 ? "NIGHT PARKED"
+        : crossing.daylightMs <= 5 * 60000 ? (crossing.rising ? "SUNRISE TRANSITION" : "SUNSET TRANSITION")
+        : "DAY";
     return position;
 
 }
 
 //--------------------------------------------------
-// Solar Horizon Times
-//
-// Calculate the geometric sunrise and sunset for the
-// same solar-position model used by the graphic. This
-// keeps both ends of the path exactly on altitude = 0.
-//--------------------------------------------------
+function getSunCrossing(sun) {
+    const sinceRise = sun.localTime - sun.sunriseTime;
+    const untilSet = sun.sunsetTime - sun.localTime;
+    return sinceRise <= untilSet
+        ? {rising:true, daylightMs:sinceRise, altitude:sun.sunriseAltitude}
+        : {rising:false, daylightMs:untilSet, altitude:sun.sunsetAltitude};
+}
 
+// Solve both crossings with the same solar position model as the graphics.
+// The apparent upper limb touches a sea-level horizon near −50 arcminutes.
 function getSolarHorizonTimes(localDate, latitude, longitude, utcOffsetSeconds = 0) {
-
-    if (localDate == null || latitude == null || longitude == null)
-        return null;
-
-    const year = localDate.getFullYear();
-    const month = localDate.getMonth();
-    const day = localDate.getDate();
-
-    const dateAtHour = hour =>
-        environmentContext.civilDate(year, month, day, hour, 0, 0, 0);
-
-    const getSolarTerms = date => {
-        const y = date.getFullYear();
-        const m = date.getMonth() + 1;
-        const d = date.getDate();
-        const h = date.getHours();
-        const min = date.getMinutes();
-        const sec = date.getSeconds();
-
-        const decimalHour = h + min / 60 + sec / 3600;
-        const dayOfYear = Math.floor(
-            (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000
-        );
-
-        const gamma = 2 * Math.PI / 365 *
-            (dayOfYear - 1 + (decimalHour - 12) / 24);
-
-        const equationOfTime = 229.18 * (
-            0.000075 +
-            0.001868 * Math.cos(gamma) -
-            0.032077 * Math.sin(gamma) -
-            0.014615 * Math.cos(2 * gamma) -
-            0.040849 * Math.sin(2 * gamma)
-        );
-
-        const declination =
-            0.006918 -
-            0.399912 * Math.cos(gamma) +
-            0.070257 * Math.sin(gamma) -
-            0.006758 * Math.cos(2 * gamma) +
-            0.000907 * Math.sin(2 * gamma) -
-            0.002697 * Math.cos(3 * gamma) +
-            0.00148 * Math.sin(3 * gamma);
-
-        return { equationOfTime, declination };
+    if (!localDate || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+    const day = environmentContext.civilDate(localDate.getTime());
+    day.setHours(0, 0, 0, 0);
+    const start = day.getTime(), halfDay = 12 * 3600000;
+    const above = time => calculateSolarPosition(environmentContext.civilDate(time),
+        latitude, longitude, utcOffsetSeconds).altitude >= -50 / 60;
+    const crossing = (left, right) => {
+        const firstAbove = above(left);
+        if (firstAbove === above(right)) return null;
+        while (right - left > 100) {
+            const middle = Math.floor((left + right) / 2);
+            if (above(middle) === firstAbove) left = middle;
+            else right = middle;
+        }
+        return environmentContext.civilDate(Math.round((left + right) / 2));
     };
 
-    // Iterate once or twice because declination/EoT vary slightly
-    // across the day. The horizon crossing is geometric altitude 0°.
-    let estimate = dateAtHour(12);
-
-    for (let iteration = 0; iteration < 3; iteration++) {
-        const terms = getSolarTerms(estimate);
-        const lat = latitude * Math.PI / 180;
-        const dec = terms.declination;
-
-        const cosH = -Math.tan(lat) * Math.tan(dec);
-
-        if (cosH < -1 || cosH > 1)
-            return null;
-
-        const hourAngle = Math.acos(cosH) * 180 / Math.PI;
-        const solarNoonMinutes =
-            720 - 4 * longitude - terms.equationOfTime + utcOffsetSeconds / 60;
-
-        const sunriseMinutes = solarNoonMinutes - hourAngle * 4;
-        const sunsetMinutes = solarNoonMinutes + hourAngle * 4;
-
-        estimate = environmentContext.civilDate(year, month, day, 0, 0, 0, 0);
-
-        return {
-            sunrise: environmentContext.civilDate(estimate.getTime() + sunriseMinutes * 60000),
-            sunset: environmentContext.civilDate(estimate.getTime() + sunsetMinutes * 60000)
-        };
-    }
-
-    return null;
+    return {sunrise:crossing(start, start + halfDay), sunset:crossing(start + halfDay, start + 2 * halfDay)};
 }
 
 

@@ -168,6 +168,10 @@
                     <button data-i18n="closeForecast">Close</button>
                 </form>
             </dialog>
+            <div class="dashboard-refresh">
+                <button id="dashboardRefresh" type="button" data-i18n="refreshDataButton" disabled>Refresh data</button>
+                <span id="dashboardRefreshStatus" role="status"></span>
+            </div>
 
             <!-- ==================================================
                  Alert Widget
@@ -374,7 +378,8 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-03.2</p>
+            <p>Praias de Portugal build 2026-12-03.3</p>
+            <span id="liveSkyAttribution"></span>
         </footer>
 
     </main>             <!-- dashboardPage -->
