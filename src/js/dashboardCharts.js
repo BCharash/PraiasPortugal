@@ -75,9 +75,25 @@ function initializeDashboardCharts() {
         renderDashboardCharts();
     });
     controls.days.addEventListener("change", renderDashboardCharts);
-    for (const chart of [controls.air, controls.sea]) initializeForecastChartInteraction(chart);
+    const charts = [controls.air, controls.sea];
+    charts.forEach(initializeForecastChartInteraction);
+    document.addEventListener("pointerdown", event => {
+        if (dashboardChartSelection === null) return;
+        const chart = charts.find(({plot}) => plot.contains(event.target));
+        if (!chart || forecastPlotPointerX(forecastChartStates.get(chart.plot), event) === null)
+            setDashboardChartSelection(null);
+    }, {capture:true});
     const observer = new ResizeObserver(renderDashboardCharts);
     document.querySelectorAll(".forecast-chart-plot").forEach(plot => observer.observe(plot.parentElement));
+}
+
+function forecastPlotPointerX({model, surface}, event) {
+    if (!model) return null;
+    const bounds = surface.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return null;
+    const x = (event.clientX - bounds.left) / bounds.width * model.width;
+    const y = (event.clientY - bounds.top) / bounds.height * model.height;
+    return x >= model.left && x <= model.right && y >= model.top && y <= model.bottom ? x : null;
 }
 
 function initializeForecastChartInteraction({plot, legend}) {
@@ -99,12 +115,11 @@ function initializeForecastChartInteraction({plot, legend}) {
 
     const clear = () => setDashboardChartSelection(null);
     const inspect = event => {
+        const x = forecastPlotPointerX(state, event);
+        if (x === null) { clear(); return; }
         const model = state.model;
         if (!model?.times.length) return;
-        const bounds = state.surface.getBoundingClientRect();
-        if (!bounds.width) return;
-        const x = (event.clientX - bounds.left) / bounds.width * model.width;
-        const fraction = Math.max(0, Math.min(1, (x - model.left) / (model.right - model.left)));
+        const fraction = (x - model.left) / (model.right - model.left);
         const time = model.start + (model.end - model.start) * fraction;
         const nearest = model.times.reduce((best, sample) => Math.abs(sample - time) < Math.abs(best - time) ? sample : best);
         setDashboardChartSelection(nearest);
@@ -230,6 +245,21 @@ function getForecastChartConditions(weather, start, end) {
     }));
 }
 
+function getForecastTimeTicks(range, x, plotWidth, diagonal) {
+    const hours = (range.end - range.start) * 24;
+    const minimumGap = diagonal ? 25 : 39;
+    // Intervals longer than a day still rotate through different local times.
+    const interval = [3, 6, 9, 12, 18, 30, 36, 54].find(step => step * plotWidth / hours >= minimumGap) ?? 54;
+    const ticks = [];
+    for (let elapsed = 0; elapsed < hours; elapsed += interval) {
+        const hour = elapsed % 24;
+        const position = x(forecastDayInstant(range.start + Math.floor(elapsed / 24), hour));
+        if (ticks.length && position - ticks.at(-1).position < minimumGap) continue;
+        ticks.push({position, label:`${String(hour).padStart(2, "0")}:00`});
+    }
+    return ticks;
+}
+
 function renderForecastChart({plot, legend, title}, series, frame, conditions = new Map()) {
     const {start, end, range, now, dateFormat, timeFormat} = frame;
     const state = forecastChartStates.get(plot);
@@ -265,9 +295,10 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
 
     const width = Math.max(220, plot.clientWidth);
     const singleDay = range.end - range.start === 1;
+    const diagonalTimeLabels = !singleDay && width < 500;
     const iconBand = conditions.size ? 28 : 0;
     const left = 35, right = width - 35, top = 14 + iconBand, bottom = top + 153;
-    const height = bottom + (singleDay ? 23 : 36);
+    const height = bottom + (singleDay ? 23 : diagonalTimeLabels ? 52 : 36);
     const x = time => left + (time - start) / (end - start) * (right - left);
     const scale = values => {
         const min = Math.min(...values), max = Math.max(...values);
@@ -297,10 +328,15 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
             const noon = x(forecastDayInstant(range.start + i, 12));
             const date = dateFormat.format(forecastDayInstant(range.start + i));
             return `<line x1="${midnight}" y1="${top}" x2="${midnight}" y2="${bottom}" class="forecast-grid"/>
-                ${i % dayStride === 0 ? `
-                    <line x1="${noon}" y1="${bottom}" x2="${noon}" y2="${bottom + 4}" class="forecast-axis"/>
-                    <text x="${noon}" y="${bottom + 15}" text-anchor="middle">${date}</text>
-                    <text x="${noon}" y="${bottom + 27}" text-anchor="middle">12:00</text>` : ""}`;
+                ${i % dayStride === 0 ? `<text x="${noon}" y="${bottom + 15}" text-anchor="middle">${date}</text>` : ""}`;
+        }).join("");
+    const timeLabels = singleDay ? "" : getForecastTimeTicks(range, x, right - left, diagonalTimeLabels)
+        .map(({position, label}) => {
+            const textY = bottom + 29;
+            const textX = diagonalTimeLabels ? position + 3 : position;
+            const rotation = diagonalTimeLabels ? ` transform="rotate(-45 ${textX} ${textY})"` : "";
+            return `<line x1="${position}" y1="${bottom}" x2="${position}" y2="${bottom + 4}" class="forecast-axis"/>
+                <text class="forecast-time-tick" x="${textX}" y="${textY}" text-anchor="${diagonalTimeLabels ? "end" : "middle"}"${rotation}>${label}</text>`;
         }).join("");
     const readings = new Map();
     const lines = visible.filter(line => !state.hidden.has(line.id));
@@ -332,9 +368,9 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
         return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>`;
     }).join("");
     state.surface.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${translate(title)}">
-        ${weatherStrip}${ticks}${dates}${paths}${nowLine}${units}</svg>`;
+        ${weatherStrip}${ticks}${dates}${timeLabels}${paths}${nowLine}${units}</svg>`;
     const times = Array.from(readings.keys()).sort((a, b) => a - b);
-    state.model = {readings, lines, times, width, left, right, start, end, x, timeFormat, number, conditions};
+    state.model = {readings, lines, times, width, height, left, right, top, bottom, start, end, x, timeFormat, number, conditions};
     plot.style.setProperty("--forecast-plot-top", `${top / height * 100}%`);
     plot.style.setProperty("--forecast-plot-bottom", `${bottom / height * 100}%`);
     showForecastChartSample(state);
