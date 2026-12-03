@@ -254,7 +254,9 @@ function getForecastChartConditions(weather, start, end) {
         const night = weather.hourly.is_day?.[i] === 0;
         const icon = night && ["clear", "mainly-clear"].includes(condition.icon) ? "✦"
             : night && condition.icon === "partly-cloudy" ? "☁" : icons[condition.icon];
-        return [[time, {icon, label:translate(condition.translationKey)}]];
+        const wind = weather.hourly.wind_direction_10m?.[i];
+        const windBearing = Number.isFinite(wind) && wind >= 0 && wind <= 360 ? wind % 360 : null;
+        return [[time, {icon, label:translate(condition.translationKey), windBearing}]];
     }));
 }
 
@@ -310,7 +312,9 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
     const width = Math.max(220, plot.clientWidth);
     const singleDay = range.end - range.start === 1;
     const diagonalTimeLabels = !singleDay && width < 500;
-    const iconBand = Array.from(conditions.values()).some(condition => condition.icon) ? 28 : 0;
+    const forecastConditions = Array.from(conditions.values());
+    const hasWindArrows = forecastConditions.some(({windBearing}) => Number.isFinite(windBearing));
+    const iconBand = !forecastConditions.length ? 0 : hasWindArrows ? 44 : 28;
     const left = 35, right = width - 35, top = 14 + iconBand, bottom = top + 153;
     const height = bottom + (singleDay ? 23 : diagonalTimeLabels ? 52 : 36);
     const x = time => left + (time - start) / (end - start) * (right - left);
@@ -386,11 +390,15 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
         <line x1="${edge}" y1="${top}" x2="${edge}" y2="${bottom}" class="forecast-axis"/>
         <text x="${edge + (axis === 0 ? -5 : 5)}" y="${top - 6}" text-anchor="${axis === 0 ? "end" : "start"}">${visible.find(line => line.axis === axis).unit}</text>`).join("");
     let lastIconX = -Infinity;
-    const weatherStrip = Array.from(conditions, ([time, {icon, label}]) => {
+    const weatherStrip = Array.from(conditions, ([time, {icon, label, windBearing}]) => {
         const position = x(time);
         if (!icon || position - lastIconX < 43) return "";
         lastIconX = position;
-        return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>`;
+        const arrow = Number.isFinite(windBearing) ? `
+            <path class="forecast-wind-arrow" d="M 0 5 V -5 M -3 -2 L 0 -5 3 -2"
+                transform="translate(${position} 34) rotate(${windBearing})"
+                role="img" aria-label="${translate("windLabel")} ${translate("directionFrom").toLocaleLowerCase()} ${getCompassDirection(windBearing)} ${Math.round(windBearing) % 360}°"/>` : "";
+        return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>${arrow}`;
     }).join("");
     state.surface.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${translate(title)}">
         ${weatherStrip}${ticks}${dates}${timeLabels}${paths}${nowLine}${units}</svg>`;

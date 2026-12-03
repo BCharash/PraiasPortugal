@@ -399,6 +399,13 @@
 .forecast-axis { stroke: #98afc9; stroke-width: 1; }
 .forecast-now-line { stroke: #f8fbff; stroke-width: 1.2; stroke-dasharray: 3 3; }
 .forecast-chart-plot .forecast-weather-icon { fill: #f7e0a1; font-size: 20px; }
+.forecast-wind-arrow {
+    fill: none;
+    stroke: #82ddf4;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
 .forecast-chart-cursor {
     position: absolute;
