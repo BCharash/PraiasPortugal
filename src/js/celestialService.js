@@ -22,6 +22,7 @@ const CELESTIAL_AZIMUTH_HALF_RANGE = 125;
 // Apparent solar-disc radius used only for the visual horizon transition.
 const SOLAR_DISC_RADIUS_DEGREES = 0.27;
 const CELESTIAL_DISC_CROSSING_MS = 180000;
+const SUN_RAY_GRACE_MS = 60000;
 
 
 //--------------------------------------------------
@@ -65,8 +66,11 @@ function getCelestialState(weather, clock = null) {
 
     const displayTime = getCelestialSimulationTime(clock?.civilTime ?? weather.currentTime, weather.sunrise);
     const now = parseCelestialTime(displayTime);
-    const currentOffset = clock && displayTime === clock.civilTime
+    const usesClock = clock && displayTime === clock.civilTime;
+    const currentOffset = usesClock
         ? clock.utcOffsetSeconds : getPortugalUtcOffsetSeconds(now);
+    if (usesClock && now)
+        now.setMilliseconds(new Date(clock.instantMs).getUTCMilliseconds());
 
     let sunrise = null;
     let sunset = null;
@@ -627,7 +631,8 @@ function getSunDisplayPosition(
 
     const crossing = getSunCrossing(position);
     position.isBelowHorizon = crossing.daylightMs < 0;
-    position.isNightParked = crossing.daylightMs < -CELESTIAL_DISC_CROSSING_MS;
+    position.isNightParked = crossing.daylightMs < -CELESTIAL_DISC_CROSSING_MS &&
+        (crossing.rising || now >= getSunRayWindow(position).end);
     position.presentationState = position.isNightParked ? "NIGHT PARKED"
         : crossing.daylightMs <= 5 * 60000 ? (crossing.rising ? "SUNRISE TRANSITION" : "SUNSET TRANSITION")
         : "DAY";
@@ -642,6 +647,11 @@ function getSunCrossing(sun) {
     return sinceRise <= untilSet
         ? {rising:true, daylightMs:sinceRise, altitude:sun.sunriseAltitude}
         : {rising:false, daylightMs:untilSet, altitude:sun.sunsetAltitude};
+}
+
+function getSunRayWindow(sun) {
+    return {start:sun.sunriseTime.getTime() - SUN_RAY_GRACE_MS,
+        end:sun.sunsetTime.getTime() + CELESTIAL_DISC_CROSSING_MS + SUN_RAY_GRACE_MS};
 }
 
 // Solve both crossings with the same solar position model as the graphics.

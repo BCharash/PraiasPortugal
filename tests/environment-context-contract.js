@@ -60,16 +60,37 @@
                 return {marker:getSunGraphicState(state.sun.position, 230, 3),
                     svg:renderCelestialGraphic(state, c.celestialWeather, 600, 300)};
             };
-            const night = at(-61000), grace = at(-59000), contact = at(0), partway = at(60000), daylight = at(240000);
+            const rayBoundary = direction === 1 ? 60000 : 240000;
+            const night = at(-rayBoundary - 1000), grace = at(-59000), contact = at(0), partway = at(60000), daylight = at(240000);
+            const exactRayBoundary = at(-rayBoundary);
+            assert(at(-rayBoundary + 1).marker.showRays && !at(-rayBoundary - 1).marker.showRays &&
+                exactRayBoundary.marker.showRays === (direction === 1),
+                "Ray timing follows the exact astronomical instant at " + field);
+            assert(contact.marker.y === 218 && at(-1).marker.y > 218,
+                "Disc contact follows the calculated event instead of the rounded label at " + field);
             assert(!night.marker.showRays && !night.svg.includes('class="sun-rays"') &&
-                !grace.marker.night && grace.svg.includes('class="sun-rays"'), "Rays persist for one minute at " + field);
+                !grace.marker.night && grace.svg.includes('class="sun-rays"'), "Rays respect the separate rise and set windows at " + field);
             assert(grace.marker.y > 218 && Math.abs(contact.marker.y - 218) < .15 &&
                 partway.marker.y < contact.marker.y && daylight.marker.y < partway.marker.y &&
                 daylight.svg.includes('clip-path="url(#celestialAboveHorizonClip)"'), "Disc moves through the fixed horizon at " + field);
-            assert(!night.marker.night && Math.abs(at(-90000).marker.y - 230) < .15 &&
-                Math.abs(at(-179000).marker.y - 242) < .28 && at(-181000).marker.night &&
+            assert(!at(-90000).marker.night && Math.abs(at(-90000).marker.y - 230) < .15 &&
+                Math.abs(at(-179000).marker.y - 242) < .28 &&
                 getBelowHorizonDiscY(230, 12, 180000) === 242,
                 "Solar disc crosses in three minutes independently of the ray grace period at " + field);
+            if (direction === -1) {
+                for (const elapsed of [90000, 179999, 180000, 210000, 239999]) {
+                    const frame = at(-elapsed);
+                    assert(frame.marker.showRays && !frame.marker.night &&
+                        frame.svg.includes('clip-path="url(#celestialAboveHorizonClip)"'),
+                        "Sunset rays stay visible throughout the crossing and the additional minute");
+                    if (elapsed >= 180000)
+                        assert(frame.marker.y === 242, "Solid Sun stays fully clipped during the extra minute");
+                }
+                assert(exactRayBoundary.marker.night && exactRayBoundary.marker.y === 251,
+                    "Sun switches to the dim nighttime marker once the sunset rays end");
+            } else {
+                assert(at(-181000).marker.night, "Sunrise uses the nighttime marker before the three-minute crossing");
+            }
         }
         results.horizonPresentation=true;
         const skyAt = instant => {
@@ -133,9 +154,12 @@
         results.solsticeScaleAndLunarPass=true;
         const label = (svg, id) => svg.match(new RegExp('<text id="' + id + '"[^>]*>([^<]*)'))?.[1];
         const expectedEvent = (time, asOf) => {
-            const civil = environmentContext.clock(Math.round(time / 60000) * 60000).civilTime;
+            const civil = environmentContext.clock(time).civilTime;
+            const rounded = environmentContext.clock(Math.round(time / 60000) * 60000).civilTime;
             const today = environmentContext.clock(asOf).civilTime.slice(0,10);
-            return civil.slice(11,16) + (civil.slice(0,10) === today ? "" : ` · ${civil.slice(8,10)}/${civil.slice(5,7)}`);
+            const day = civil.slice(0,10);
+            return (rounded.startsWith(day) ? rounded : civil).slice(11,16) +
+                (day === today ? "" : ` · ${day.slice(8,10)}/${day.slice(5,7)}`);
         };
         const at = ms => skyAt(new Date(ms).toISOString());
         for (const seed of ['2026-12-04T00:00Z','2026-03-28T00:00Z','2026-10-24T00:00Z']) {
@@ -146,6 +170,8 @@
             const nextRise = nextPass[0].instantMs;
             const previous = at(completedSet.instantMs - 60000);
             assert(label(previous.svg,'dashboardMoonset') === expectedEvent(completedSet.instantMs, completedSet.instantMs-60000), 'Upcoming moonset belongs to the active pass');
+            assert(label(previous.svg,'dashboardMoonrise') === expectedEvent(pass[0].instantMs, completedSet.instantMs-60000), 'Moonrise remains on the active pass until moonset');
+            assert(!previous.svg.match(/<g class="moon-position"[^>]*>([\s\S]*?)<\/g>/)[1].includes("sun-rays"), "Moon marker uses only the lunar phase image");
             // Deliberately clear the cache before each render: cold loads/simulator jumps
             // must select the completed event without relying on earlier renders.
             const nightSamples = [afterSet, (afterSet+nextRise)/2, nextRise-60000];
@@ -158,6 +184,7 @@
                 moonSetLabelCache.clear();
                 const view = at(time);
                 assert(!view.state.moon.isVisible && label(view.svg,'dashboardMoonset') === expectedEvent(completedSet.instantMs,time), 'Moonset retained until the next moonrise');
+                assert(label(view.svg,'dashboardMoonrise') === expectedEvent(nextRise,time), 'Moonrise advances at moonset and follows the Lisbon date');
                 assert(moonPath(view.svg) === moonPath(at(afterSet).svg), 'Overnight label selection does not replace the next lunar path');
                 fingerprints.push([seed,environmentContext.clock(time).civilTime,label(view.svg,'dashboardMoonset')]);
             }
@@ -169,9 +196,12 @@
             const afternoon = skyAt(day+'T12:00Z');
             const sun = afternoon.state.sun.position;
             const completedSet = physical(sun.sunsetTime), nextRise = physical(sun.nextSunriseTime);
-            for (const time of [completedSet-60000,completedSet+60000,nextRise-60000]) {
+            const midnight = physical(environmentContext.parseCivil(sun.nextSunriseTime.toISOString().slice(0,10) + "T00:00"));
+            for (const time of [completedSet-60000,completedSet+60000,midnight-60000,midnight+60000,nextRise-60000]) {
                 const view = at(time);
                 assert(label(view.svg,'dashboardSunset') === expectedEvent(completedSet,time), 'Sunset retained across midnight until sunrise');
+                const rise = time < completedSet ? physical(sun.sunriseTime) : nextRise;
+                assert(label(view.svg,'dashboardSunrise') === expectedEvent(rise,time), 'Sunrise advances at sunset and follows the Lisbon date');
                 fingerprints.push([day,environmentContext.clock(time).civilTime,label(view.svg,'dashboardSunset')]);
             }
             const risen = at(nextRise+60000);

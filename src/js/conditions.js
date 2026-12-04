@@ -20,6 +20,7 @@ let uvRangeElement;
 let latestCelestialWeather = null;
 let celestialAutoUpdateTimer = null;
 let horizonTransitionNearby = false;
+let nextSolarBoundaryMs = Infinity;
 
 //--------------------------------------------------
 // Celestial Development Simulator
@@ -242,7 +243,7 @@ function playCelestialSimulatorEvent(event, status) {
     const isRise = event.endsWith("rise");
     const previewLead = CELESTIAL_DISC_CROSSING_MS + 60000;
     const start = crossing - (isRise ? previewLead : 120000);
-    const end = crossing + (isRise ? 120000 : previewLead);
+    const end = crossing + (isRise ? 120000 : previewLead + (event === "sunset" ? SUN_RAY_GRACE_MS : 0));
     const eventLabel = `${event[0].toUpperCase()}${event.slice(1)} on ${formatSimulatorDate(date)}`;
     const started = performance.now();
     const frame = () => {
@@ -552,7 +553,8 @@ function scheduleCelestialAutoUpdate() {
 
     const now = new Date();
     const interval = horizonTransitionNearby ? 5000 : 60000;
-    const delay = interval - now.getTime() % interval;
+    const delay = Math.min(interval - now.getTime() % interval,
+        nextSolarBoundaryMs > now.getTime() ? nextSolarBoundaryMs - now.getTime() : Infinity);
 
     celestialAutoUpdateTimer =
         setTimeout(() => {
@@ -599,6 +601,14 @@ function renderConditionsCelestial(data, simulationClock = null) {
     const moon = celestial?.moon.position;
     horizonTransitionNearby = (sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
         (moon && Math.abs(moon.altitude) <= 0.75);
+    nextSolarBoundaryMs = Infinity;
+    if (sun && !hasCelestialSimulatorParameter()) {
+        const rays = getSunRayWindow(sun);
+        const next = [rays.start, sun.sunriseTime.getTime(), sun.sunsetTime.getTime(), rays.end]
+            .find(instant => instant > sun.localTime);
+        if (next !== undefined)
+            nextSolarBoundaryMs = context.clock.instantMs + next - sun.localTime.getTime();
+    }
     startCelestialAutoUpdate();
     updateCelestialSimulatorControls(celestial);
     const graphic = document.getElementById("celestialGraphic");

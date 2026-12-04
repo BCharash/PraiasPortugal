@@ -84,16 +84,19 @@ function getNightProjectedX(azimuth, sunsetAzimuth, sunriseAzimuth) {
 const BELOW_HORIZON_TRACK_OFFSET = 21;
 const SKY_HORIZON_INSET = 70;
 const SUN_DISC_RADIUS = 12;
-const SUN_RAY_GRACE_MS = 60000;
-
 function getSunGraphicState(sun, horizonY, pixelsPerDegree) {
     const crossing = getSunCrossing(sun);
-    const showRays = crossing.daylightMs >= -SUN_RAY_GRACE_MS;
+    const rays = getSunRayWindow(sun);
+    const showRays = sun.localTime >= rays.start && sun.localTime < rays.end;
+    const belowMs = -crossing.daylightMs;
+    // Hold the glow and rays at the last contact point after the solid
+    // disc is completely clipped, until the sunset ray window ends.
+    const discElapsedMs = !crossing.rising && showRays ? Math.min(belowMs, CELESTIAL_DISC_CROSSING_MS) : belowMs;
     return {
-        y:crossing.daylightMs < 0
-            ? getBelowHorizonDiscY(horizonY, SUN_DISC_RADIUS, -crossing.daylightMs)
+        y:belowMs > 0
+            ? getBelowHorizonDiscY(horizonY, SUN_DISC_RADIUS, discElapsedMs)
             : horizonY - SUN_DISC_RADIUS - Math.max(0, sun.altitude - crossing.altitude) * pixelsPerDegree,
-        night:crossing.daylightMs < -CELESTIAL_DISC_CROSSING_MS,
+        night:sun.isNightParked,
         showRays
     };
 }
@@ -195,6 +198,14 @@ function renderHorizonTime(id, x, y, width, time, label, date = "") {
         aria-label="${label} ${date} ${time}">${time}${date ? ` · ${date}` : ""}</text>`;
 }
 
+function getHorizonTimeLabel(civil, roundedCivil, currentDate) {
+    const day = civil.slice(0, 10);
+    return {
+        time:(roundedCivil.startsWith(day) ? roundedCivil : civil).slice(11, 16),
+        date:day === currentDate ? "" : `${day.slice(8, 10)}/${day.slice(5, 7)}`
+    };
+}
+
 function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     if (!moon?.position) return "";
 
@@ -232,9 +243,10 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         ? getPreviousMoonSet(moon.instantMs, weather.latitude, weather.longitude, rise.instantMs) : null;
     const moonTime = (id, point, label, event = point) => {
         if (!event || !Number.isFinite(event.instantMs)) return "";
-        const civil = environmentContext.clock(Math.round(event.instantMs / 60000) * 60000).civilTime;
-        const date = civil.slice(0, 10) === currentDate ? "" : `${civil.slice(8, 10)}/${civil.slice(5, 7)}`;
-        return renderHorizonTime(id, projectX(point.azimuth), horizonY + 65, width, civil.slice(11, 16), label, date);
+        const civil = environmentContext.clock(event.instantMs).civilTime;
+        const rounded = environmentContext.clock(Math.round(event.instantMs / 60000) * 60000).civilTime;
+        const {time, date} = getHorizonTimeLabel(civil, rounded, currentDate);
+        return renderHorizonTime(id, projectX(point.azimuth), horizonY + 65, width, time, label, date);
     };
     return `
         <path class="moon-trajectory" d="${path}" fill="none" stroke="#cfdef4"
@@ -367,13 +379,17 @@ function renderCelestialGraphic(
             pathPoints.join(" ");
         const transit = getCelestialTransits(weather, celestialState.moon.instantMs);
         const transitTime = time => Number.isFinite(time) ? environmentContext.clock(Math.round(time / 60000) * 60000).civilTime.slice(11,16) : "";
-        // Sunset labels follow sunrise boundaries; the path still follows the
-        // current calendar day's geometry, including the overnight return track.
+        // Labels advance at the opposite crossing while the path retains
+        // the current calendar day's geometry.
+        const displayedSunrise = sun.localTime >= sunset ? nextSunrise : sunrise;
         const displayedSunset = sun.localTime < sunrise ? sun.previousSunsetTime : sunset;
-        const sunsetCivilDate = displayedSunset?.toISOString().slice(0, 10);
-        const sunsetDate = sunsetCivilDate && sunsetCivilDate !== sun.localTime.toISOString().slice(0, 10)
-            ? `${sunsetCivilDate.slice(8, 10)}/${sunsetCivilDate.slice(5, 7)}` : "";
-        const timeLabel = date => date && new Date(Math.round(date.getTime() / 60000) * 60000).toISOString().slice(11, 16);
+        const currentDate = sun.localTime.toISOString().slice(0, 10);
+        const sunTime = (id, x, event, label) => {
+            if (!event) return "";
+            const rounded = new Date(Math.round(event.getTime() / 60000) * 60000).toISOString();
+            const {time, date} = getHorizonTimeLabel(event.toISOString(), rounded, currentDate);
+            return renderHorizonTime(id, x, horizonY + 51, width, time, label, date);
+        };
 
 
 
@@ -415,8 +431,8 @@ function renderCelestialGraphic(
                     ${renderHorizonTime("dashboardMoonTransit", width / 2, horizonY + 65, width, transitTime(transit?.moon), "Moon transit")}
                 </g>
                 <g data-dashboard-reading="sunPath">
-                    ${renderHorizonTime("dashboardSunrise", sunriseX, horizonY + 51, width, timeLabel(sunrise), "Sunrise")}
-                    ${renderHorizonTime("dashboardSunset", sunsetX, horizonY + 51, width, timeLabel(displayedSunset), "Sunset", sunsetDate)}
+                    ${sunTime("dashboardSunrise", sunriseX, displayedSunrise, "Sunrise")}
+                    ${sunTime("dashboardSunset", sunsetX, displayedSunset, "Sunset")}
                     ${renderHorizonTime("dashboardSunTransit", width / 2, horizonY + 51, width, transitTime(transit?.sun), "Sun transit")}
                 </g>
 
