@@ -2012,6 +2012,7 @@ function showDashboard() {
     //--------------------------------------------------
 
     renderCurrentDashboard();
+    void refreshLightning();
 
 }
 

@@ -105,6 +105,12 @@ Start Live Server and open its localhost address with `/?dev`. In a PowerShell t
 
 Open **Refresh → Details** and look for the IPMA lightning update time. The dashboard reads the collector's ignored local JSON file every 30 seconds while visible. A fresh empty snapshot keeps the panel hidden. Qualifying actual detections show automatically, and the sample controls remain available for testing. The local test treats snapshots older than six minutes as stale. Only localhost dev mode reads this file. Keep the generated data out of Git and exclude `**/lightning-local-current.json` from Live Server's reload watcher.
 
+## Luso Meteo browser connection in build 2026-12-04.37
+
+The normal dashboard reads [Luso Meteo's public JSON endpoint](https://lusometeo.com/wp-json/luso-meteo/v1/descargas) directly. It checks on dashboard entry, every two minutes while the dashboard is visible, and on manual refresh. The selected beach and radius are applied locally. Refresh Details shows the IPMA snapshot time and identifies Luso Meteo. A failed check is reported as unavailable. When either source or collector timestamp is older than six minutes, the dashboard reports stale data and hides the panel until fresh data returns. An empty result carries no safety implication.
+
+The localhost `/?dev` dashboard continues to read the local IPMA collector and supports explicit samples. The Luso Meteo endpoint was reachable from the GitHub Pages origin without credentials. At 17:05 UTC on 4 December it returned an empty snapshot with an IPMA timestamp of 16:10 UTC, which the app treats as stale. Automated checks used sample detections to verify the panel. Luso Meteo's published terms discuss sharing with attribution, but no specific polling terms were found.
+
 ## 1. Data-source investigation (blocking prerequisite)
 IPMA operates atmospheric electrical discharge (DEA) observations. Investigate these candidate pages:
 - https://www.ipma.pt/en/otempo/obs.dea/
