@@ -167,9 +167,21 @@
                 </button>
                 <time id="dashboardRefreshTime"></time>
                 <details id="refreshDetails"><summary data-i18n="airQualityDetails" aria-controls="refreshReport">Details</summary></details>
-                <div id="refreshReport"><p id="dashboardRefreshStatus" role="status"></p><p id="warningCheckStatus"></p></div>
+                <div id="refreshReport"><p id="dashboardRefreshStatus" role="status"></p><p id="warningCheckStatus"></p><p id="lightningRefreshStatus" data-i18n="lightningUnavailable">Lightning data unavailable</p></div>
 
             </div>
+
+            <div id="lightningSampleControls" hidden>
+                <button id="lightningLoadSample" type="button" data-i18n="lightningLoadSample">Load lightning sample</button>
+                <button id="lightningClearSample" type="button" data-i18n="lightningClearSample" hidden>Clear sample</button>
+            </div>
+            <details id="dashboardLightning" hidden>
+                <summary><strong data-i18n="lightning">Lightning</strong> <span id="lightningSummary"></span> <span class="lightning-sample-label" data-i18n="lightningSample">Sample data</span></summary>
+                <div id="lightningObservations">
+                    <p id="lightningNearest"></p>
+                    <p id="lightningLatest"></p>
+                </div>
+            </details>
 
             <dialog id="textForecastDialog" aria-labelledby="textForecastTitle">
                 <h2 id="textForecastTitle" data-i18n="textForecast">Text forecast</h2>
@@ -466,7 +478,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-04.34</p>
+            <p>Praias de Portugal build 2026-12-04.35</p>
             <span id="liveSkyAttribution"></span>
             <p class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
                 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·
@@ -814,6 +826,17 @@
             <h3 data-i18n="dashboardReadings">Dashboard readings</h3>
             <div id="dashboardReadingGroups"></div>
         </section>
+        <section class="settings-section" aria-labelledby="lightningSettingsHeading">
+            <h3 id="lightningSettingsHeading" data-i18n="lightning">Lightning</h3>
+            <div>
+                <label for="lightningRadius" data-i18n="lightningRadius">Radius from selected beach</label>
+                <select id="lightningRadius"></select>
+            </div>
+            <div>
+                <label for="lightningWindow" data-i18n="lightningWindow">Lookback period</label>
+                <select id="lightningWindow"></select>
+            </div>
+        </section>
 
 
         <!-- ======================================================
@@ -981,6 +1004,7 @@
 
     <script src="src/js/dashboardCharts.js"></script>
     <script src="src/js/dashboardPreferences.js"></script>
+    <script src="src/js/lightning.js"></script>
     <script src="src/js/dashboard.js"></script>
 
 

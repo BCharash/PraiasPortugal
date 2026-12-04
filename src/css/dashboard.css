@@ -552,8 +552,22 @@
 #refreshDetails > summary { cursor: pointer; }
 #refreshReport { grid-column: 1 / -1; display: none; font-size: .72rem; line-height: 1.4; }
 #dashboardSkyControls:has(> #refreshDetails[open]) > #refreshReport { display: block; }
-#dashboardRefreshStatus, #warningCheckStatus { margin: 2px 0; }
+#dashboardRefreshStatus, #warningCheckStatus, #lightningRefreshStatus { margin: 2px 0; }
 #warningCheckStatus:empty { display: none; }
+#dashboardLightning {
+    margin: 6px 0;
+    padding: 6px 8px;
+    border: 1px solid #7188a6;
+    border-radius: 6px;
+    background: #10233d;
+    color: #fff;
+    font-size: .85rem;
+}
+#dashboardLightning > summary { cursor: pointer; }
+.lightning-sample-label { font-size: .9em; color: #ffdf97; }
+#lightningObservations p { margin: 4px 0 0; }
+#lightningSampleControls:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+#lightningSampleControls button { font: inherit; }
 #dashboardCurrentConditions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 6px; font-size: .85rem; }
 #dashboardCurrentConditions .current-summary { text-align: center; min-width: 0; }
 #dashboardCurrentConditions > [data-dashboard-reading="visibility"] { text-align: right; }

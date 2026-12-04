@@ -23,6 +23,7 @@ function initializeDashboard() {
     initializeDashboardReadingSettings();
     initializeReadingDisclosures();
     initializeCloudSummaryLayout();
+    initializeLightning();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         const beachId = appState.selectedBeachId;
         if (beachId != null && !currentDashboardData?.manualRefreshPending)
@@ -45,6 +46,7 @@ function updateDashboard(dashboardData) {
     updateConditions(dashboardData);
     updateDashboardPanels(dashboardData);
     updateDashboardRefresh(dashboardData);
+    updateDashboardLightning(dashboardData.beach);
     updateDashboardCharts(dashboardData);
     syncReadingDisclosures();
 

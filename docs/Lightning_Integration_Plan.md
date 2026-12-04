@@ -93,6 +93,12 @@ Run one observation from the repository root with `powershell -NoProfile -File l
 
 An empty snapshot is different from a failed request, but the probe does not establish coverage for a beach. The first snapshot is a baseline. Later first-seen event ages include the time until the next sample, so they bound the lag observed by this probe. Offline replay does not estimate publication latency. Deduplication uses time, coordinates and amplitude as a provisional key. The diagnostic does not establish permission to reuse the data or browser access for the published app.
 
+## Dashboard sample in build 2026-12-04.35
+
+The conditional panel now sits below Refresh and Details and above Current Conditions. The Lightning settings persist a radius of 10, 20, 30, 50 or 100 km and a lookback of 15, 30 or 60 minutes. The defaults are 20 km and 30 minutes. The radius is inclusive. A detection stops counting once its age reaches the selected lookback, even without a refresh.
+
+Open `/?dev`, choose a beach and select **Load lightning sample**. The four sample detections stay at their original coordinates when switching beaches, so the count changes relative to the newly selected beach. The panel shows the count and window, with the nearest and most recent detections in its disclosure. **Clear sample** removes the sample. Live data remains unavailable and Refresh Details reports that independently of the sample. No provider polling or Atmora overlay is part of this build.
+
 ## 1. Data-source investigation (blocking prerequisite)
 IPMA operates atmospheric electrical discharge (DEA) observations. Investigate these candidate pages:
 - https://www.ipma.pt/en/otempo/obs.dea/
