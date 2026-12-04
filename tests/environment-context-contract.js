@@ -131,6 +131,53 @@
         });
         assert(moonXs[1] < moonXs[0], "Moon moves back toward moonrise on the horizontal track");
         results.solsticeScaleAndLunarPass=true;
+        const label = (svg, id) => svg.match(new RegExp('<text id="' + id + '"[^>]*>([^<]*)'))?.[1];
+        const expectedEvent = (time, asOf) => {
+            const civil = environmentContext.clock(Math.round(time / 60000) * 60000).civilTime;
+            const today = environmentContext.clock(asOf).civilTime.slice(0,10);
+            return civil.slice(11,16) + (civil.slice(0,10) === today ? "" : ` · ${civil.slice(8,10)}/${civil.slice(5,7)}`);
+        };
+        const at = ms => skyAt(new Date(ms).toISOString());
+        for (const seed of ['2026-12-04T00:00Z','2026-03-28T00:00Z','2026-10-24T00:00Z']) {
+            const pass = getMoonTrajectory(Date.parse(seed), beach.latitude, beach.longitude);
+            const completedSet = pass.at(-1);
+            const afterSet = completedSet.instantMs + 60000;
+            const nextPass = getMoonTrajectory(afterSet, beach.latitude, beach.longitude);
+            const nextRise = nextPass[0].instantMs;
+            const previous = at(completedSet.instantMs - 60000);
+            assert(label(previous.svg,'dashboardMoonset') === expectedEvent(completedSet.instantMs, completedSet.instantMs-60000), 'Upcoming moonset belongs to the active pass');
+            // Deliberately clear the cache before each render: cold loads/simulator jumps
+            // must select the completed event without relying on earlier renders.
+            const nightSamples = [afterSet, (afterSet+nextRise)/2, nextRise-60000];
+            const date = environmentContext.clock(afterSet).civilTime.slice(0,10);
+            const midnightCivil = Date.parse(date) + 86400000;
+            const midnight = midnightCivil - environmentContext.clock(midnightCivil).utcOffsetSeconds*1000;
+            if (midnight-60000 > afterSet && midnight+60000 < nextRise)
+                nightSamples.push(midnight-60000,midnight+60000);
+            for (const time of nightSamples) {
+                moonSetLabelCache.clear();
+                const view = at(time);
+                assert(!view.state.moon.isVisible && label(view.svg,'dashboardMoonset') === expectedEvent(completedSet.instantMs,time), 'Moonset retained until the next moonrise');
+                assert(moonPath(view.svg) === moonPath(at(afterSet).svg), 'Overnight label selection does not replace the next lunar path');
+                fingerprints.push([seed,environmentContext.clock(time).civilTime,label(view.svg,'dashboardMoonset')]);
+            }
+            const risen = at(nextRise + 60000);
+            assert(risen.state.moon.isVisible && label(risen.svg,'dashboardMoonset') === expectedEvent(nextPass.at(-1).instantMs,nextRise+60000), 'Moonset advances at the next moonrise');
+        }
+        const physical = civil => civil.getTime() - getPortugalUtcOffsetSeconds(civil)*1000;
+        for (const day of ['2026-12-04','2026-03-28','2026-10-24']) {
+            const afternoon = skyAt(day+'T12:00Z');
+            const sun = afternoon.state.sun.position;
+            const completedSet = physical(sun.sunsetTime), nextRise = physical(sun.nextSunriseTime);
+            for (const time of [completedSet-60000,completedSet+60000,nextRise-60000]) {
+                const view = at(time);
+                assert(label(view.svg,'dashboardSunset') === expectedEvent(completedSet,time), 'Sunset retained across midnight until sunrise');
+                fingerprints.push([day,environmentContext.clock(time).civilTime,label(view.svg,'dashboardSunset')]);
+            }
+            const risen = at(nextRise+60000);
+            assert(label(risen.svg,'dashboardSunset') === expectedEvent(physical(risen.state.sun.position.sunsetTime),nextRise+60000), 'Sunset advances at the next sunrise');
+        }
+        results.setLabelsFollowRiseBoundaries=true;
         window.environmentContractResult={ok:true,results,fingerprints};
     }catch(error){window.environmentContractResult={ok:false,results,error:error.stack||String(error)};}
 })();

@@ -246,7 +246,7 @@ function calculateMoonPosition(instantMs, latitude, longitude) {
     };
 }
 
-function getMoonTrajectory(instantMs, latitude, longitude) {
+function getMoonTrajectory(instantMs, latitude, longitude, {previousIfBelow = false} = {}) {
     const current = calculateMoonPosition(instantMs, latitude, longitude);
     if (!current) return [];
 
@@ -262,11 +262,15 @@ function getMoonTrajectory(instantMs, latitude, longitude) {
         return {...positionAt(inside), altitude: 0, instantMs: (inside + outside) / 2};
     };
 
-    // The sample grid is based on UTC instants, so civil midnight and DST
-    // changes never split a pass. Use the ongoing pass or the next rise.
+    // Geometry keeps the ongoing pass or next rise. Label selection may request
+    // the completed pass while below the horizon, without changing that geometry.
     let first = Math.floor(instantMs / step) * step;
-    if (current.altitude < 0 && first < instantMs) first += step;
-    while (first < instantMs + windowMs && positionAt(first).altitude < 0) first += step;
+    if (previousIfBelow && current.altitude < 0) {
+        while (first > instantMs - windowMs && positionAt(first).altitude < 0) first -= step;
+    } else {
+        if (current.altitude < 0 && first < instantMs) first += step;
+        while (first < instantMs + windowMs && positionAt(first).altitude < 0) first += step;
+    }
     if (positionAt(first).altitude < 0) return [];
     while (first > instantMs - windowMs && positionAt(first - step).altitude >= 0) first -= step;
 
@@ -283,6 +287,21 @@ function getMoonTrajectory(instantMs, latitude, longitude) {
     return points;
 }
 
+
+// Cache the completed set for each below-horizon interval. This also works on
+// a fresh overnight page load and when the simulator jumps backwards in time.
+const moonSetLabelCache = new Map();
+function getPreviousMoonSet(instantMs, latitude, longitude, nextRiseInstant) {
+    const key = `${latitude}:${longitude}:${nextRiseInstant}`;
+    if (moonSetLabelCache.has(key)) return moonSetLabelCache.get(key);
+    const event = getMoonTrajectory(instantMs, latitude, longitude, {previousIfBelow:true}).at(-1);
+    const set = event?.altitude === 0 && event.instantMs <= instantMs ? event : null;
+    if (set) {
+        if (moonSetLabelCache.size >= 24) moonSetLabelCache.clear();
+        moonSetLabelCache.set(key, set);
+    }
+    return set;
+}
 
 //--------------------------------------------------
 // Temporary celestial time simulation
