@@ -133,7 +133,13 @@ function syncReadingDisclosures() {
     document.querySelectorAll(".reading-disclosure").forEach(pane => {
         const summary = pane.querySelector(":scope > summary");
         const extras = [...pane.querySelectorAll(".pane-details [data-dashboard-reading]")];
-        const enabled = extras.some(node => !hidden.has(node.dataset.dashboardReading) && !node.hidden);
+        const available = node => !hidden.has(node.dataset.dashboardReading) && !node.hidden &&
+            !(node.dataset.dashboardReading === "sunshine" && pane.dataset.sunshineFits === "true");
+        pane.querySelectorAll(".cloud-detail-column, .sun-detail-column").forEach(column => {
+            column.hidden = ![...column.querySelectorAll("[data-dashboard-reading]")]
+                .some(available);
+        });
+        const enabled = extras.some(available);
         pane.dataset.expandable = String(enabled);
         summary.setAttribute("aria-disabled", String(!enabled));
         summary.tabIndex = enabled ? 0 : -1;

@@ -608,7 +608,7 @@
 
 /* Each section measures its own width; rem thresholds also respond to the text slider. */
 .environment-section { container-type: inline-size; }
-.environment-panels { align-items: start; }
+.environment-panels { align-items: stretch; }
 #tideCard { grid-column: auto; }
 @container (width < 29rem) {
     .environment-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -638,3 +638,47 @@
 @media (max-width: 679px) {
     #mainNavigation #textSizeControl { margin-inline-start: 0; }
 }
+
+/* Stable white-on-dark refresh controls, independent of sky colors and shadows. */
+#dashboardSkyControls {
+    background: #10213b;
+    border: 1px solid #9eb1c8;
+    border-radius: 6px;
+    padding: 6px 8px;
+}
+#dashboardSkyControls,
+#dashboardSkyControls #dashboardRefresh,
+#dashboardSkyControls #dashboardRefreshTime,
+#dashboardSkyControls #refreshDetails,
+#dashboardSkyControls #refreshDetails * {
+    color: #fff;
+    text-shadow: none;
+}
+#dashboardSkyControls .dashboard-refresh-icon { filter: none; }
+
+#cloudSunCard > summary { position: relative; overflow: hidden; gap: 1em; }
+.cloud-summary-primary, .cloud-summary-sun { white-space: nowrap; flex: 0 0 auto; }
+/* Keep an invisible measurable copy in the summary, without taking a second line. */
+#cloudSunCard .cloud-summary-sun { position: absolute; inset-inline-start: 0; visibility: hidden; }
+#cloudSunCard[data-sunshine-fits="true"] .cloud-summary-sun { position: static; visibility: visible; }
+#cloudSunCard #liveSkyDetails {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+}
+#cloudSunCard #liveSkyDetails .environment-metrics {
+    margin: 0;
+    min-width: 0;
+    font-size: .85rem;
+}
+#cloudSunCard #liveSkyDetails .sun-detail-column { border-inline-start: 1px solid #7186a4; padding-inline-start: 12px; }
+#cloudSunCard #liveSkyDetails dl[hidden] { display: none; }
+#cloudSunCard #liveSkyDetails:has(> dl[hidden]) { grid-template-columns: minmax(0, 1fr); }
+#cloudSunCard #liveSkyDetails:has(> .cloud-detail-column[hidden]) > .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
+@container (width < 16rem) {
+    #cloudSunCard #liveSkyDetails { grid-template-columns: minmax(0, 1fr); }
+    #cloudSunCard #liveSkyDetails .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
+}
+
+/* Sunshine has one visible location: summary when it fits, otherwise the expanded pane. */
+#cloudSunCard[data-sunshine-fits="true"] .sun-detail-column [data-dashboard-reading="sunshine"] { display: none; }

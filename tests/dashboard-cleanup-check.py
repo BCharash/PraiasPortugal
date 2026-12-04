@@ -10,6 +10,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     client.evaluate("document.getElementById('dashboardNavButton').click()")
     client.evaluate('''window.cleanupFixture = currentDashboardData;
         cleanupFixture.weather.solarIrradiance=420;
+        cleanupFixture.weather.dailySunshineDurations={'2026-11-08':29520};
         cleanupFixture.airQuality={aqi:25,pm25:8,pm10:10,dust:2};
         cleanupFixture.airQualityFailed=false; cleanupFixture.airQualityPending=false;
         cleanupFixture.weather.weatherCode=45; cleanupFixture.weather.description='Fog';
@@ -66,6 +67,14 @@ def check_dashboard(client, wait_for, origin, bootstrap):
                 image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True})
                 Path('/tmp/praias-overflow.png').write_bytes(base64.b64decode(image['data']))
             assert row['content']<=width,rows[-1]
+            check_row_heights(client)
+            if width==375 and size==16:
+                check_cloud_layout_and_controls(client)
+            if width==375 and size==24:
+                assert client.evaluate("document.getElementById('cloudSunCard').dataset.sunshineFits==='false'")
+                client.evaluate("document.getElementById('cloudSunCard').open=true")
+                assert client.evaluate("getComputedStyle(document.getElementById('dashboardSunshine').parentElement).display!=='none' && getComputedStyle(document.querySelector('.cloud-summary-sun')).visibility==='hidden'")
+                client.evaluate("document.getElementById('cloudSunCard').open=false")
             if width in [375,390] and size==16: assert row['columns']==2,rows[-1]
             if width==320 and size==15: assert row['columns']==2,rows[-1]
             if width in [320,375,390] and size==24: assert row['columns']==1,rows[-1]
@@ -132,3 +141,38 @@ def check_slider_drag(client):
     client.evaluate("textSizeSlider.dispatchEvent(new Event('change'))")
     assert client.evaluate("dragCalls.save===1 && dragCalls.render===1 && dragCalls.language===0 && dragCalls.sky===0")
     client.evaluate("saveSettings=dragOriginals.save;applyLanguage=dragOriginals.language;applyLiveSkySettings=dragOriginals.sky;renderCurrentDashboard=dragOriginals.render")
+
+
+def check_row_heights(client):
+    assert client.evaluate("""[...document.querySelectorAll('.environment-panels')].every(grid=>{
+        const rows=new Map();
+        for(const card of grid.children) {
+            const r=card.getBoundingClientRect(); if(!r.height)continue;
+            const key=Math.round(r.top);const old=rows.get(key);
+            if(old!==undefined && Math.abs(old-r.height)>1)return false;
+            rows.set(key,r.height);
+        }
+        return true;
+    })"""), 'Tiles in the same row have different heights'
+
+
+def check_cloud_layout_and_controls(client):
+    assert client.evaluate("document.getElementById('tideHeading').getBoundingClientRect().height>0")
+    assert client.evaluate("document.getElementById('dashboardSunshineSummary').textContent==='8.2 h'")
+    assert client.evaluate("document.getElementById('cloudSunCard').dataset.sunshineFits==='true'")
+    assert client.evaluate("Math.abs(document.querySelector('.cloud-summary-primary').getBoundingClientRect().top-document.querySelector('.cloud-summary-sun').getBoundingClientRect().top)<1")
+    client.evaluate("document.getElementById('cloudSunCard').open=true;document.querySelector('[data-dashboard-pane=airQuality]').open=true")
+    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    assert client.evaluate("document.querySelector('.sun-detail-column').getBoundingClientRect().left>document.querySelector('.cloud-detail-column').getBoundingClientRect().right")
+    assert client.evaluate("getComputedStyle(document.getElementById('dashboardSunshine').parentElement).display==='none'")
+    assert client.evaluate("document.getElementById('dashboardCloudUv').textContent===document.getElementById('dashboardUVValue').textContent")
+    assert client.evaluate("document.getElementById('dashboardCloudUvRisk').textContent===document.getElementById('dashboardUVRisk').textContent")
+    assert client.evaluate("document.getElementById('dashboardCloudUvPeak').textContent==='4' && document.getElementById('dashboardCloudUvClearSky').textContent===document.getElementById('dashboardUVScaleMax').textContent")
+    check_row_heights(client)
+    clip=client.evaluate("(()=>{const r=document.getElementById('cloudSunCard').getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()")
+    image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})
+    Path('/tmp/praias-cloud-sun-expanded.png').write_bytes(base64.b64decode(image['data']))
+    client.evaluate("document.getElementById('cloudSunCard').open=false;document.querySelector('[data-dashboard-pane=airQuality]').open=false")
+    client.evaluate("document.getElementById('dashboardRefreshTime').dataset.skyInk='dark';document.querySelector('#refreshDetails > summary').dataset.skyInk='dark'")
+    assert client.evaluate("[document.getElementById('dashboardRefreshTime'),document.querySelector('#refreshDetails > summary')].every(e=>getComputedStyle(e).color==='rgb(255, 255, 255)' && getComputedStyle(e).textShadow==='none')")
+    assert client.evaluate("getComputedStyle(document.getElementById('dashboardSkyControls')).backgroundColor==='rgb(16, 33, 59)'")

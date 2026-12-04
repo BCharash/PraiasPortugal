@@ -22,6 +22,7 @@ function initializeDashboard() {
     initializeDashboardCharts();
     initializeDashboardReadingSettings();
     initializeReadingDisclosures();
+    initializeCloudSummaryLayout();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         const beachId = appState.selectedBeachId;
         if (beachId != null && !currentDashboardData?.manualRefreshPending)
@@ -65,7 +66,13 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
     updateDashboardSunshine(weather);
     put("dashboardCloudCover", Number.isFinite(weather?.cloudCover) ? `${Math.round(weather.cloudCover)}%` : "--");
-    put("dashboardCloudUv", Number.isFinite(weather?.uvIndex) ? weather.uvIndex.toFixed(1) : "--");
+    put("dashboardCloudUv", formatUVValue(weather));
+    put("dashboardCloudUvRisk", formatUVRisk(weather));
+    const uvForecast = getDailyUvForecast(weather);
+    const uvNumber = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
+    const uvPeak = value => Number.isFinite(value) && value >= 0 ? uvNumber.format(value) : "--";
+    put("dashboardCloudUvPeak", uvPeak(uvForecast?.peak));
+    put("dashboardCloudUvClearSky", uvPeak(uvForecast?.clearSkyPeak));
     put("dashboardIrradiance", Number.isFinite(weather?.solarIrradiance) ? `${Math.round(weather.solarIrradiance)} W/m²` : "--");
     const context = environmentContext.create(findBeach(appState.selectedBeachId), weather);
     const celestial = context && getCelestialState(context.celestialWeather, context.clock);
@@ -150,8 +157,10 @@ function updateDashboardSunshine(weather) {
         (!weather?.dailySunshineDurations && weather?.currentTime?.slice(0, 10) === today ? weather?.sunshineDuration : null);
     const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
     const value = Number.isFinite(seconds) ? `${number.format(seconds / 3600)} h` : "--";
-    const node = document.getElementById("dashboardSunshine");
-    if (node) setText(node, value);
+    for (const id of ["dashboardSunshine", "dashboardSunshineSummary"]) {
+        const node = document.getElementById(id);
+        if (node) setText(node, value);
+    }
 }
 
 function dashboardWaveHeight(height) {
@@ -248,4 +257,27 @@ function updateDashboardRefresh(data) {
     stamp.dataset.wasBusy = String(busy);
     const text = `${weather} · ${marine} · ${airQuality}`;
     if (report.textContent !== text) report.textContent = text;
+}
+
+// Keep sunshine beside cloud cover only when both complete readings fit.
+function initializeCloudSummaryLayout() {
+    const pane = document.getElementById("cloudSunCard");
+    const summary = pane?.querySelector(":scope > summary");
+    const cloud = summary?.querySelector(".cloud-summary-primary");
+    const sun = summary?.querySelector(".cloud-summary-sun");
+    if (!summary || !cloud || !sun) return;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+            frame = 0;
+            const gap = parseFloat(getComputedStyle(summary).columnGap) || 0;
+            const fits = summary.clientWidth >= cloud.getBoundingClientRect().width + sun.getBoundingClientRect().width + gap;
+            if (pane.dataset.sunshineFits !== String(fits)) {
+                pane.dataset.sunshineFits = String(fits);
+                syncReadingDisclosures();
+            }
+        });
+    });
+    [summary, cloud, sun].forEach(node => observer.observe(node));
 }

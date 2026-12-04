@@ -636,12 +636,16 @@ function arcGaugeAngle(fraction) {
     return `${-135 + 270 * Math.max(0, Math.min(1, fraction))}deg`;
 }
 
-function updateUvGauge(weather) {
+function getDailyUvForecast(weather) {
     const today = environmentContext.clock()?.civilTime.slice(0, 10);
-    const daily = weather?.dailyUvForecasts?.[today] ??
+    return weather?.dailyUvForecasts?.[today] ??
         (!weather?.dailyUvForecasts && weather?.currentTime?.slice(0, 10) === today
             ? {peak: weather.uvIndexMax, clearSkyPeak: weather.uvIndexClearSkyMax}
             : null);
+}
+
+function updateUvGauge(weather) {
+    const daily = getDailyUvForecast(weather);
     const peak = daily?.peak;
     const clearSkyPeak = daily?.clearSkyPeak;
     const valid = value => Number.isFinite(value) && value >= 0;

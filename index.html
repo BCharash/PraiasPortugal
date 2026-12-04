@@ -297,15 +297,22 @@
             =================================================== -->
 
             <details id="cloudSunCard" class="environment-section reading-disclosure" data-dashboard-pane="cloudSun">
-                <summary><span data-i18n="cloudCoverLabel">Cloud cover</span> <b id="dashboardCloudCover" data-dashboard-reading="cloudCover">--</b></summary>
+                <summary>
+                    <span class="cloud-summary-primary"><span data-i18n="cloudCoverLabel">Cloud cover</span> <b id="dashboardCloudCover" data-dashboard-reading="cloudCover">--</b></span>
+                    <span class="cloud-summary-sun" data-dashboard-reading="sunshine"><span data-i18n="sunshineToday">Sunshine today</span> <b id="dashboardSunshineSummary">--</b></span>
+                </summary>
                 <div id="liveSkyDetails" class="pane-details">
-                    <dl class="environment-metrics">
+                    <dl class="environment-metrics cloud-detail-column">
                         <div data-dashboard-reading="cloudLow"><dt data-i18n="cloudLow">Low cloud</dt><dd id="liveSkyCloudLow">--</dd></div>
                         <div data-dashboard-reading="cloudMid"><dt data-i18n="cloudMid">Mid cloud</dt><dd id="liveSkyCloudMid">--</dd></div>
                         <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
+                    </dl>
+                    <dl class="environment-metrics sun-detail-column">
                         <div data-dashboard-reading="irradiance"><dt data-i18n="solarIrradiance">Solar irradiance</dt><dd id="dashboardIrradiance">--</dd></div>
                         <div data-dashboard-reading="sunshine"><dt data-i18n="sunshineToday">Sunshine today</dt><dd id="dashboardSunshine">--</dd></div>
-                        <div data-dashboard-reading="cloudUv"><dt>UV</dt><dd id="dashboardCloudUv">--</dd></div>
+                        <div data-dashboard-reading="cloudUv"><dt>UV</dt><dd><span id="dashboardCloudUv">--</span> <span id="dashboardCloudUvRisk">--</span></dd></div>
+                        <div data-dashboard-reading="cloudUv"><dt data-i18n="uvDailyPeak">UV daily peak</dt><dd id="dashboardCloudUvPeak">--</dd></div>
+                        <div data-dashboard-reading="cloudUv"><dt data-i18n="uvClearSkyPeak">UV clear-sky peak</dt><dd id="dashboardCloudUvClearSky">--</dd></div>
                     </dl>
                     <span id="liveSkyTotal" hidden></span><span id="liveSkyLayers" hidden></span>
                     <span id="liveSkySun" hidden></span><span id="liveSkyFreshness" hidden></span>
@@ -378,7 +385,7 @@
                             </div>
                         </details>
                         <details id="tideCard" class="dashboard-data-card reading-disclosure" aria-labelledby="tideHeading" data-dashboard-pane="tide">
-                            <summary><span id="tideHeading" data-i18n="tideLabel" hidden>Tide</span>
+                            <summary><span id="tideHeading" data-i18n="tideLabel">Tide</span>
                             <div class="environment-line">
                                 <strong id="dashboardTide" data-dashboard-reading="tideHeight">--</strong>
                                 <span id="dashboardTideTrend" data-dashboard-reading="tideTrend"></span>
@@ -458,7 +465,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-04.27</p>
+            <p>Praias de Portugal build 2026-12-04.29</p>
             <span id="liveSkyAttribution"></span>
             <p class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
                 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·
