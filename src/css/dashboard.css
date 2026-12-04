@@ -273,19 +273,22 @@
     font-variant-numeric: tabular-nums;
 }
 
-.environment-compass {
+.environment-direction-head {
     display: inline-grid;
     place-items: center;
-    width: 1.35em;
-    height: 1.35em;
-    margin-inline-end: .3em;
+    width: 1.2em;
+    height: 1.2em;
+    box-sizing: border-box;
     border: 1px solid currentColor;
     border-radius: 50%;
+    margin-inline-end: .3em;
     color: var(--reading-color, #f8fbff);
     line-height: 1;
     vertical-align: middle;
     transform: rotate(var(--bearing));
 }
+
+.environment-direction-head svg { width: 60%; height: 60%; fill: currentColor; }
 
 #dashboardMarineStatus { margin: 0 0 8px; }
 
@@ -500,8 +503,8 @@
 .forecast-now-line { stroke: #f8fbff; stroke-width: 1.2; stroke-dasharray: 3 3; }
 .forecast-chart-plot .forecast-weather-icon { fill: #f7e0a1; font-size: 20px; }
 .forecast-wind-arrow {
-    fill: none;
-    stroke: #82ddf4;
+    fill: #82ddf4;
+    stroke: none;
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;

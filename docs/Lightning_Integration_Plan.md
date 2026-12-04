@@ -26,7 +26,10 @@ The original phrase “remove and comment” was interpreted as “review and co
 - No active tile is a summary of available observations, **not an all-clear indication**.
 
 ### Repository and application checkpoint
-Verified locally at handoff:
+
+**Follow-up after the initial handoff:** see [all dashboard changes on 4 December](Changes_2026-12-04.md). The current local follow-up build is **2026-12-04.32**, including the selected Swell/Wind waves visibility fix, smaller circled wind/wave arrowheads without shafts, restored wave degrees, 16-point compass checks and rendered-row regression tests. HEAD at the start of that follow-up was `5f99837` (the committed Windows handoff); the fix and daily record have not been committed by Codex. The original build-29 checkpoint below remains historical context, not a reason to downgrade the Windows checkout. Lightning remains planning-only.
+
+Verified locally at the initial handoff (before the build-30 follow-up):
 - Repository: `PraiasPortugal`; branch: `main`.
 - HEAD before this documentation edit: **`ccc896d` — `refinements to dashboard`**. Earlier commits include `ea7d0d0` (expandable panes/adaptive columns/text sizing/PWA status area) and `7312457` (dashboard/cloud-sun/forecast controls).
 - Displayed build: **2026-12-04.29** in `index.html`. Do not increment it for this documentation-only handoff.

@@ -2,6 +2,11 @@
 
 PraiasPortugal is a web application that provides weather, marine conditions, tides, and beach information for beaches throughout Portugal.
 
+## Recent work
+
+See [4 December 2026 dashboard changes](docs/Changes_2026-12-04.md) and the
+[lightning plan / Windows handoff](docs/Lightning_Integration_Plan.md).
+
 ## Live sky (development)
 
 Open `index.html` with Live Server. On Dashboard, check **Live sky** to enable the

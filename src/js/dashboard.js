@@ -174,7 +174,9 @@ function dashboardWavePeriod(period) {
 function updateDashboardWaveComponent(name, waves) {
     const base = `dashboard${name}`;
     const row = document.getElementById(`${base}Row`);
-    row.hidden = !Number.isFinite(waves?.height) || waves.height <= 0;
+    // Settings owns visibility. Calm (zero) and unavailable readings still belong
+    // in the selected disclosure; their values distinguish them without hiding rows.
+    row.hidden = false;
     setText(document.getElementById(`${base}Height`), dashboardWaveHeight(waves?.height));
     setText(document.getElementById(`${base}Period`), dashboardWavePeriod(waves?.period));
     updateDashboardDirection(`${base}Direction`, waves?.direction);
@@ -184,18 +186,21 @@ function updateDashboardDirection(id, degrees) {
     const node = document.getElementById(id);
     if (!Number.isFinite(degrees)) {
         node.textContent = "--";
+        node.removeAttribute("aria-label");
+        node.removeAttribute("title");
         return;
     }
     const bearing = ((degrees % 360) + 360) % 360;
     const arrow = document.createElement("span");
-    arrow.className = id === "dashboardCurrentDirection" ? "environment-flow-arrow" : "environment-compass";
+    const current = id === "dashboardCurrentDirection";
+    arrow.className = current ? "environment-flow-arrow" : "environment-direction-head";
     node.setAttribute("aria-label", `${translate(id === "dashboardCurrentDirection" ? "directionToward" : "directionFrom")} ${getCompassDirection(bearing)} ${Math.round(bearing)}°`);
     arrow.setAttribute("aria-hidden", "true");
-    arrow.style.setProperty("--bearing", `${Math.round(bearing / 22.5) * 22.5}deg`);
-    arrow.textContent = "↑";
-    const wave = ["dashboardSurfDirection", "dashboardSwellDirection", "dashboardWindWaveDirection"].includes(id);
+    arrow.style.setProperty("--bearing", `${bearing}deg`);
+    if (current) arrow.textContent = "↑";
+    else arrow.innerHTML = '<svg viewBox="0 0 12 12" focusable="false"><path d="M6 1 11 11 6 8 1 11Z"/></svg>';
     node.title = `${Math.round(bearing) % 360}°`;
-    node.replaceChildren(arrow, wave ? getCompassDirection(bearing) : `${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`);
+    node.replaceChildren(arrow, `${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`);
 }
 
 function updateDashboardTide(tide) {

@@ -432,7 +432,7 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
         if (!icon || position - lastIconX < 43) return "";
         lastIconX = position;
         const arrow = Number.isFinite(windBearing) ? `
-            <path class="forecast-wind-arrow" d="M 0 5 V -5 M -3 -2 L 0 -5 3 -2"
+            <path class="forecast-wind-arrow" d="M 0 -3.5 L 2.8 2.8 L 0 .7 L -2.8 2.8 Z"
                 transform="translate(${position} 34) rotate(${windBearing})"
                 role="img" aria-label="${translate("windLabel")} ${translate("directionFrom").toLocaleLowerCase()} ${getCompassDirection(windBearing)} ${Math.round(windBearing) % 360}°"/>` : "";
         return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>${arrow}`;

@@ -50,6 +50,8 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     assert client.evaluate("!document.getElementById('forecastChartRange').getClientRects().length")
     assert client.evaluate("(()=>{const a={instantMs:Date.parse('2026-11-08T10:00Z'),height:1,kind:'high'};return !formatTideEvent(a,'Europe/Lisbon',false).includes('Nov') && formatTideEvent(a,'Europe/Lisbon',true).includes('Nov')})()")
     check_disclosures(client)
+    check_surf_readings(client)
+    check_direction_heads(client)
     check_slider_drag(client)
     rows=[]
     for width in [320,375,390,1280]:
@@ -176,3 +178,38 @@ def check_cloud_layout_and_controls(client):
     client.evaluate("document.getElementById('dashboardRefreshTime').dataset.skyInk='dark';document.querySelector('#refreshDetails > summary').dataset.skyInk='dark'")
     assert client.evaluate("[document.getElementById('dashboardRefreshTime'),document.querySelector('#refreshDetails > summary')].every(e=>getComputedStyle(e).color==='rgb(255, 255, 255)' && getComputedStyle(e).textShadow==='none')")
     assert client.evaluate("getComputedStyle(document.getElementById('dashboardSkyControls')).backgroundColor==='rgb(16, 33, 59)'")
+
+
+def check_surf_readings(client):
+    # Check rendered rows, not just the disclosure's open attribute.
+    for value, expected in [(0.8,'0.8 m'),(0,'0.0 m'),(None,'--')]:
+        import json
+        client.evaluate(f"cleanupFixture.marine.swell={{height:{json.dumps(value)},period:9,direction:300}};cleanupFixture.marine.windWaves={{height:{json.dumps(value)},period:4,direction:270}};updateDashboard(cleanupFixture);document.getElementById('surfCard').open=false")
+        client.evaluate("document.querySelector('#surfCard > summary').click()")
+        assert client.evaluate("document.getElementById('surfCard').open"),('Surf cannot open with selected components',value)
+        client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+        for name in ['Swell','WindWave']:
+            assert client.evaluate(f"(()=>{{const r=document.getElementById('dashboard{name}Row');return !r.hidden && getComputedStyle(r).display!=='none' && r.getBoundingClientRect().height>0}})()"),('Selected component is not rendered',name,value)
+            assert client.evaluate(f"document.getElementById('dashboard{name}Height').textContent==={json.dumps(expected)}")
+        # Hide only the selected Settings field; the other component remains visible.
+        client.evaluate("document.querySelector('input[data-reading=primarySwell]').click()")
+        assert client.evaluate("getComputedStyle(document.getElementById('dashboardSwellRow')).display==='none' && getComputedStyle(document.getElementById('dashboardWindWaveRow')).display!=='none'")
+        client.evaluate("document.querySelector('input[data-reading=primarySwell]').click()")
+    client.evaluate("cleanupFixture.marine.swell=null;cleanupFixture.marine.windWaves=null;updateDashboard(cleanupFixture)")
+    assert client.evaluate("document.getElementById('dashboardSwellHeight').textContent==='--' && document.getElementById('dashboardWindWaveHeight').textContent==='--'")
+    assert client.evaluate("['Swell','WindWave'].every(n=>{const row=document.getElementById('dashboard'+n+'Row');const direction=document.getElementById('dashboard'+n+'Direction');return row.getBoundingClientRect().height>0 && !direction.hasAttribute('aria-label') && !direction.hasAttribute('title')})")
+    print('PASS: selected Swell/Wind waves rendered for positive, zero and missing data; independent Settings and unavailable-direction cleanup',flush=True)
+    client.evaluate("document.getElementById('surfCard').open=false;cleanupFixture.marine.swell={height:.8,period:9,direction:300};cleanupFixture.marine.windWaves={height:.3,period:4,direction:270};updateDashboard(cleanupFixture)")
+
+
+def check_direction_heads(client):
+    assert client.evaluate("[0,22.5,45,67.5,90,112.5,135,157.5,180,202.5,225,247.5,270,292.5,315,337.5].map(getCompassDirection).join(',')==='N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW'")
+    for name in ['Wind','Surf','Swell','WindWave']:
+        client.evaluate(f"updateDashboardDirection('dashboard{name}Direction',337.5)")
+        assert client.evaluate(f"(()=>{{const n=document.getElementById('dashboard{name}Direction');return n.textContent==='NNW 338°' && n.querySelector('.environment-direction-head svg')!==null && n.firstElementChild.style.getPropertyValue('--bearing')==='337.5deg'}})()"),name
+        client.evaluate(f"updateDashboardDirection('dashboard{name}Direction',-67.5)")
+        assert client.evaluate(f"document.getElementById('dashboard{name}Direction').textContent==='WNW 293°'"),name
+    client.evaluate("updateDashboardDirection('dashboardCurrentDirection',90)")
+    assert client.evaluate("document.querySelector('#dashboardCurrentDirection .environment-flow-arrow').textContent==='↑'")
+    client.evaluate("updateDashboard(cleanupFixture)")
+    print('PASS: 16 compass points, numerical wind/wave bearings and shaft-free arrowheads',flush=True)
