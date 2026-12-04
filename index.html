@@ -166,7 +166,8 @@
                     <span class="dashboard-refresh-label" data-i18n="refreshDataButton">Refresh data</span>
                 </button>
                 <time id="dashboardRefreshTime"></time>
-                <details id="refreshDetails"><summary data-i18n="airQualityDetails">Details</summary><p id="dashboardRefreshStatus" role="status"></p><p id="warningCheckStatus"></p></details>
+                <details id="refreshDetails"><summary data-i18n="airQualityDetails" aria-controls="refreshReport">Details</summary></details>
+                <div id="refreshReport"><p id="dashboardRefreshStatus" role="status"></p><p id="warningCheckStatus"></p></div>
 
             </div>
 
@@ -465,7 +466,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-04.32</p>
+            <p>Praias de Portugal build 2026-12-04.33</p>
             <span id="liveSkyAttribution"></span>
             <p class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
                 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·

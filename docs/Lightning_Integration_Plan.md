@@ -27,7 +27,7 @@ The original phrase “remove and comment” was interpreted as “review and co
 
 ### Repository and application checkpoint
 
-**Follow-up after the initial handoff:** see [all dashboard changes on 4 December](Changes_2026-12-04.md). The current local follow-up build is **2026-12-04.32**, including the selected Swell/Wind waves visibility fix, smaller circled wind/wave arrowheads without shafts, restored wave degrees, 16-point compass checks and rendered-row regression tests. HEAD at the start of that follow-up was `5f99837` (the committed Windows handoff); the fix and daily record have not been committed by Codex. The original build-29 checkpoint below remains historical context, not a reason to downgrade the Windows checkout. Lightning remains planning-only.
+**Follow-up after the initial handoff:** see [all dashboard changes on 4 December](Changes_2026-12-04.md). The current local follow-up build is **2026-12-04.33**, including the selected Swell/Wind waves visibility fix, smaller circled wind/wave arrowheads without shafts, restored wave degrees, 16-point compass checks, rendered-row regression tests and the unboxed refresh area with stationary Details and smaller report text. HEAD at the start of that follow-up was `5f99837` (the committed Windows handoff); the fix and daily record have not been committed by Codex. The original build-29 checkpoint below remains historical context, not a reason to downgrade the Windows checkout. Lightning remains planning-only.
 
 Verified locally at the initial handoff (before the build-30 follow-up):
 - Repository: `PraiasPortugal`; branch: `main`.

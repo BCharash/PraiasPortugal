@@ -70,6 +70,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
                 Path('/tmp/praias-overflow.png').write_bytes(base64.b64decode(image['data']))
             assert row['content']<=width,rows[-1]
             check_row_heights(client)
+            check_refresh_layout(client)
             if width==375 and size==16:
                 check_cloud_layout_and_controls(client)
             if width==375 and size==24:
@@ -175,9 +176,10 @@ def check_cloud_layout_and_controls(client):
     image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})
     Path('/tmp/praias-cloud-sun-expanded.png').write_bytes(base64.b64decode(image['data']))
     client.evaluate("document.getElementById('cloudSunCard').open=false;document.querySelector('[data-dashboard-pane=airQuality]').open=false")
-    client.evaluate("document.getElementById('dashboardRefreshTime').dataset.skyInk='dark';document.querySelector('#refreshDetails > summary').dataset.skyInk='dark'")
-    assert client.evaluate("[document.getElementById('dashboardRefreshTime'),document.querySelector('#refreshDetails > summary')].every(e=>getComputedStyle(e).color==='rgb(255, 255, 255)' && getComputedStyle(e).textShadow==='none')")
-    assert client.evaluate("getComputedStyle(document.getElementById('dashboardSkyControls')).backgroundColor==='rgb(16, 33, 59)'")
+    client.evaluate("document.getElementById('dashboardSkyControls').dataset.skyInk='dark'")
+    assert client.evaluate("[document.getElementById('dashboardRefreshTime'),document.querySelector('#refreshDetails > summary')].every(e=>getComputedStyle(e).color==='rgb(7, 27, 51)' && getComputedStyle(e).textShadow==='none')")
+    assert client.evaluate("getComputedStyle(document.getElementById('dashboardSkyControls')).backgroundColor==='rgba(0, 0, 0, 0)' && getComputedStyle(document.getElementById('dashboardSkyControls')).borderTopWidth==='0px'")
+    client.evaluate("delete document.getElementById('dashboardSkyControls').dataset.skyInk")
 
 
 def check_surf_readings(client):
@@ -213,3 +215,16 @@ def check_direction_heads(client):
     assert client.evaluate("document.querySelector('#dashboardCurrentDirection .environment-flow-arrow').textContent==='↑'")
     client.evaluate("updateDashboard(cleanupFixture)")
     print('PASS: 16 compass points, numerical wind/wave bearings and shaft-free arrowheads',flush=True)
+
+
+def check_refresh_layout(client):
+    client.evaluate("document.getElementById('refreshDetails').open=false")
+    before=client.evaluate("(()=>{const r=document.querySelector('#refreshDetails > summary').getBoundingClientRect();return {x:r.x,y:r.y}})()")
+    client.evaluate("document.querySelector('#refreshDetails > summary').click()")
+    after=client.evaluate("(()=>{const r=document.querySelector('#refreshDetails > summary').getBoundingClientRect();return {x:r.x,y:r.y}})()")
+    assert abs(before['x']-after['x'])<1 and abs(before['y']-after['y'])<1, (before,after)
+    assert client.evaluate("getComputedStyle(document.getElementById('refreshReport')).display==='block'")
+    assert client.evaluate("parseFloat(getComputedStyle(document.getElementById('dashboardRefreshStatus')).fontSize)<parseFloat(getComputedStyle(document.getElementById('dashboardRefreshTime')).fontSize)")
+    client.evaluate("ipmaWarningsState.warnings=[];ipmaWarningsState.failed=false;renderIpmaWarnings(findBeach(appState.selectedBeachId))")
+    assert client.evaluate("document.getElementById('warningCheckStatus').textContent==='' && document.getElementById('alertsWidget').hidden")
+    client.evaluate("document.getElementById('refreshDetails').open=false")

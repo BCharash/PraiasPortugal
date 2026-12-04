@@ -26,20 +26,20 @@
 
 #dashboardSkyControls {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "refresh report sky";
+    grid-template-columns: 32px max-content max-content minmax(0, 1fr);
     align-items: center;
-    gap: 4px 10px;
-    margin: 8px 0 4px;
+    gap: 4px 8px;
+    margin: 6px 0 4px;
+    font-size: .85rem;
 }
 
 #dashboardRefresh {
-    grid-area: refresh;
+    grid-area: 1 / 1;
     position: relative;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 1px solid currentColor;
     border-radius: 50%;
@@ -79,21 +79,14 @@
 #dashboardRefresh:disabled { cursor: default; }
 
 #dashboardRefreshStatus {
-    grid-area: report;
     overflow-wrap: anywhere;
-    font-size: .8125rem;
+    font-size: .72rem;
     font-weight: 500;
     line-height: 1.35;
 }
 
 #dashboardRefreshStatus:empty { display: none; }
 
-@media (max-width: 520px) {
-    #dashboardSkyControls {
-        grid-template-columns: 1fr auto;
-        grid-template-areas: "refresh sky" "report report";
-    }
-}
 
 #dashboardCurrentConditions {
     min-width: 0;
@@ -554,17 +547,13 @@
 
 
 /* Compact dashboard; larger user-selected text is allowed to wrap. */
-#dashboardSkyControls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 8px;
-}
-#dashboardRefresh { flex: 0 0 36px; }
-#dashboardRefreshTime, #refreshDetails > summary { color: var(--sky-text, #f8fbff); }
-#refreshDetails { min-width: 0; }
-#refreshDetails[open] { flex: 1 1 100%; }
-#dashboardRefreshStatus { margin: 6px 0; }
+#dashboardRefreshTime { grid-area: 1 / 2; }
+#refreshDetails { grid-area: 1 / 3; min-width: 0; }
+#refreshDetails > summary { cursor: pointer; }
+#refreshReport { grid-column: 1 / -1; display: none; font-size: .72rem; line-height: 1.4; }
+#dashboardSkyControls:has(> #refreshDetails[open]) > #refreshReport { display: block; }
+#dashboardRefreshStatus, #warningCheckStatus { margin: 2px 0; }
+#warningCheckStatus:empty { display: none; }
 #dashboardCurrentConditions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 6px; font-size: .85rem; }
 #dashboardCurrentConditions .current-summary { text-align: center; min-width: 0; }
 #dashboardCurrentConditions > [data-dashboard-reading="visibility"] { text-align: right; }
@@ -642,19 +631,15 @@
     #mainNavigation #textSizeControl { margin-inline-start: 0; }
 }
 
-/* Stable white-on-dark refresh controls, independent of sky colors and shadows. */
-#dashboardSkyControls {
-    background: #10213b;
-    border: 1px solid #9eb1c8;
-    border-radius: 6px;
-    padding: 6px 8px;
-}
+/* Plain, shadow-free controls use contrasting ink directly on the live background. */
 #dashboardSkyControls,
 #dashboardSkyControls #dashboardRefresh,
 #dashboardSkyControls #dashboardRefreshTime,
 #dashboardSkyControls #refreshDetails,
-#dashboardSkyControls #refreshDetails * {
-    color: #fff;
+#dashboardSkyControls #refreshDetails *,
+#dashboardSkyControls #refreshReport,
+#dashboardSkyControls #refreshReport * {
+    color: var(--sky-text, #f8fbff);
     text-shadow: none;
 }
 #dashboardSkyControls .dashboard-refresh-icon { filter: none; }
