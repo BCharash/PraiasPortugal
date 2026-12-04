@@ -53,10 +53,13 @@ function initializeDashboardReadingSettings() {
     const hidden = new Set(Array.isArray(saved) ? saved.filter(field => knownReadings.has(field)) : []);
     const sheet = document.createElement("style");
     document.head.append(sheet);
+    const cards = document.querySelectorAll(".environment-panels > [data-dashboard-pane]");
     const groups = [];
     const apply = () => {
         const selectors = dashboardReadingSelectors(hidden);
         sheet.textContent = selectors.length ? `${selectors.join(",\n")} { display: none !important; }` : "";
+        for (const card of cards)
+            card.hidden = selectors.includes(`[data-dashboard-pane="${card.dataset.dashboardPane}"]`);
         syncReadingDisclosures();
         for (const {all, checkboxes} of groups) {
             let selected = 0;

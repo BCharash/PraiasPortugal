@@ -188,11 +188,8 @@
     gap: 6px;
 }
 
-#tideCard { grid-column: 1 / -1; }
-
 @media (min-width: 680px) {
     #dashboardSeaHeading ~ .environment-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #tideCard { grid-column: auto; }
 }
 
 .dashboard-data-card {
@@ -615,7 +612,22 @@
 /* Each section measures its own width; rem thresholds also respond to the text slider. */
 .environment-section { container-type: inline-size; }
 .environment-panels { align-items: stretch; }
-#tideCard { grid-column: auto; }
+
+.environment-panels > :nth-child(odd of .dashboard-data-card:not([hidden])):nth-last-child(1 of .dashboard-data-card:not([hidden])) {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 680px) {
+    @container (width >= 29rem) {
+        #dashboardSeaHeading ~ .environment-panels > :nth-last-child(1 of .dashboard-data-card:not([hidden])) {
+            grid-column: auto;
+        }
+
+        #dashboardSeaHeading ~ .environment-panels > :nth-child(3n + 1 of .dashboard-data-card:not([hidden])):nth-last-child(1 of .dashboard-data-card:not([hidden])) {
+            grid-column: 1 / -1;
+        }
+    }
+}
 @container (width < 29rem) {
     .environment-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #dashboardSeaHeading ~ .environment-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
