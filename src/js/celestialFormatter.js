@@ -362,6 +362,8 @@ function renderCelestialGraphic(
 
         const sunPath =
             pathPoints.join(" ");
+        const transit = getCelestialTransits(weather, celestialState.moon.instantMs);
+        const transitTime = time => Number.isFinite(time) ? environmentContext.clock(Math.round(time / 60000) * 60000).civilTime.slice(11,16) : "";
         const timeLabel = date => date && new Date(Math.round(date.getTime() / 60000) * 60000).toISOString().slice(11, 16);
 
 
@@ -401,10 +403,12 @@ function renderCelestialGraphic(
 
                 <g data-dashboard-reading="moonPath">
                     ${renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree)}
+                    ${renderHorizonTime("dashboardMoonTransit", width / 2, horizonY + 65, width, transitTime(transit?.moon), "Moon transit")}
                 </g>
                 <g data-dashboard-reading="sunPath">
                     ${renderHorizonTime("dashboardSunrise", sunriseX, horizonY + 51, width, timeLabel(sunrise), "Sunrise")}
                     ${renderHorizonTime("dashboardSunset", sunsetX, horizonY + 51, width, timeLabel(sunset), "Sunset")}
+                    ${renderHorizonTime("dashboardSunTransit", width / 2, horizonY + 51, width, transitTime(transit?.sun), "Sun transit")}
                 </g>
 
                 <defs>

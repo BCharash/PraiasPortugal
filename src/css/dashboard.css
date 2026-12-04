@@ -549,3 +549,61 @@
 
 }
 
+
+/* Compact dashboard; larger user-selected text is allowed to wrap. */
+#dashboardSkyControls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+}
+#dashboardRefresh { flex: 0 0 36px; }
+#dashboardRefreshTime, #refreshDetails > summary { color: var(--sky-text, #f8fbff); }
+#refreshDetails { min-width: 0; }
+#refreshDetails[open] { flex: 1 1 100%; }
+#dashboardRefreshStatus { margin: 6px 0; }
+#dashboardCurrentConditions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 6px; font-size: .85rem; }
+#dashboardCurrentConditions .current-summary { text-align: center; min-width: 0; }
+#dashboardCurrentConditions > [data-dashboard-reading="visibility"] { text-align: right; }
+#dashboardCoastalCondition { display: block; }
+#dashboardCoastalCondition[hidden] { display: none; }
+#dashboardRainChance { grid-column: 1 / -1; text-align: center; }
+#currentConditionsForecast { font: inherit; max-width: 100%; }
+#cloudSunCard { margin: 8px 0; }
+.cloud-sun-readings { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: .85rem; }
+#cloudSunCard #liveSkyDetails { color: inherit; }
+#cloudSunCard #liveSkyDetails summary { color: inherit; text-shadow: none; }
+#cloudSunCard #liveSkyDetails dl { font-size: inherit; }
+#ipmaWarningBanner { width: 100%; text-align: left; padding: 8px; border: 1px solid #ffd34d; border-radius: 6px; background: #182942; color: #fff3bd; font: inherit; cursor: pointer; }
+#ipmaWarningDialog { max-width: min(36rem, 90vw); max-height: 80vh; overflow: auto; background: #182942; color: #f4f8ff; border: 1px solid #7186a4; border-radius: 8px; }
+#ipmaWarningDialog::backdrop { background: #071321bb; }
+.metric-symbol { display: inline-flex; width: 1.15em; height: 1.15em; flex: 0 0 1.15em; vertical-align: middle; }
+.metric-symbol svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.environment-flow-arrow { display: inline-block; transform: rotate(var(--bearing)); margin-right: .4em; font-weight: bold; }
+[data-dashboard-pane="pressure"] #dashboardPressureTrend { flex-basis: 100%; }
+.surf-component { display: grid; grid-template-columns: auto 1fr; }
+.surf-component .wave-secondary { grid-column: 1; }
+.forecast-chart-controls select { width: auto; min-width: 3em; flex: 0 0 auto; margin: 0; }
+.forecast-chart-controls label { width: auto; margin: 0; }
+.forecast-chart-controls[data-position="bottom"] { margin-top: 8px; }
+#textSizeValue { font-size: 12px; white-space: nowrap; }
+@media (max-width: 679px) {
+    /* Full-width cards leave room for readings on SE without shrinking text. */
+    .environment-panels { grid-template-columns: minmax(0,1fr); }
+    #windCard .environment-line { column-gap: 5px; }
+    .forecast-chart-controls { gap: 4px; }
+    .forecast-chart-controls button { padding: 5px 7px; }
+    .forecast-chart-controls label { font-size: .8em; }
+}
+
+.surf-component:not([hidden]) { display: grid; }
+@media (max-width: 430px) {
+    :is(#forecastChartPreviousBottom, #forecastChartNextBottom) { min-width: 34px; font-size: 1.1rem; line-height: 1; }
+}
+#mainNavigation { flex-wrap: wrap; }
+#textSizeControl { width: auto; max-width: 100%; }
+#textSizeSlider { min-width: 60px; }
+#cloudSunCard #liveSkyDetails dl { position: static; width: auto; margin: 6px 0 0; }
+#dashboardCurrentConditions .current-conditions-reading { white-space: normal; margin-inline-start: 0; min-width: 0; }
+#dashboardCurrentConditions :is(#dashboardWeatherCondition, #currentConditionsForecastSummary) { margin-inline-start: 0; }
+#mainNavigation #textSizeControl { flex: 0 0 auto; width: auto; gap: 7px; }

@@ -680,7 +680,7 @@ function updateConditions(data) {
     updateCurrentConditionsSummary(summary, weather?.forecastText, refreshMessage);
     const coastal = weather ? getCurrentCoastalCondition(weather) || getCoastalFogRisk(weather) : null;
     coastalConditionElement.textContent = coastal?.label ?? "";
-    coastalConditionElement.hidden = !coastal?.label;
+    coastalConditionElement.hidden = !coastal?.label || (weatherState.condition(weather?.weatherCode).icon === "fog" && coastal?.type === "fog");
     const visibility = weather?.visibility;
     const distance = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
     document.getElementById("dashboardVisibility").textContent = !Number.isFinite(visibility) || visibility < 0

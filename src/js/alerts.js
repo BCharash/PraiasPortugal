@@ -68,7 +68,13 @@ function renderIpmaWarnings(beach) {
     if (key === state.renderKey) return;
     state.renderKey = key;
 
-    document.getElementById("dashboardAlerts").textContent = status;
+    document.getElementById("dashboardAlerts").textContent = "";
+    document.getElementById("dashboardAlerts").hidden = true;
+    document.getElementById("warningCheckStatus").textContent = status;
+    const banner = document.getElementById("ipmaWarningBanner");
+    const dialog = document.getElementById("ipmaWarningDialog");
+    banner.onclick = () => { if (!dialog.open) dialog.showModal(); };
+    banner.textContent = warnings.map(warning => `⚠ ${translate("ipmaWarnings")} · ${warning.hazard} (${translate({yellow:"ipmaYellow", orange:"ipmaOrange", red:"ipmaRed"}[warning.level])})`).join(" · ");
     const widget = document.getElementById("alertsWidget");
     widget.hidden = warnings.length === 0;
     document.getElementById("ipmaWarningArea").textContent = beach?.district ?? "";

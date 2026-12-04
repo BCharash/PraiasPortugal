@@ -48,7 +48,11 @@ function updateDashboard(dashboardData) {
 }
 
 function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus, airQuality, airQualityPending, airQualityFailed}) {
-    const put = (id, value) => setText(document.getElementById(id), value);
+    const put = (id, value) => {
+        const node = document.getElementById(id);
+        // The isolated sky preview omits the cloud disclosure.
+        if (node) setText(node, value);
+    };
     const airTemperature = value => formatAirTemperature({airTemperature:Number.isFinite(value) ? value : null});
     const speed = (value, decimals) => Number.isFinite(value)
         ? `${convertWindSpeed(value).toFixed(decimals)} ${getWindSpeedSymbol()}` : "--";
@@ -58,6 +62,14 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardFeelsLike", airTemperature(weather?.apparentTemperature));
     put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
     updateDashboardSunshine(weather);
+    put("dashboardCloudCover", Number.isFinite(weather?.cloudCover) ? `${Math.round(weather.cloudCover)}%` : "--");
+    put("dashboardIrradiance", Number.isFinite(weather?.solarIrradiance) ? `${Math.round(weather.solarIrradiance)} W/m²` : "--");
+    const context = environmentContext.create(findBeach(appState.selectedBeachId), weather);
+    const celestial = context && getCelestialState(context.celestialWeather, context.clock);
+    const sun = celestial?.sun.position;
+    updateLiveSkyDetails({weather, status:currentDashboardData?.weatherStatus}, {solarElevation:sun?.altitude});
+    const minutes = sun?.sunriseTime && sun?.sunsetTime ? Math.round((sun.sunsetTime - sun.sunriseTime) / 60000) : null;
+    put("dashboardDaylight", `${translate("daylightDuration")} ${minutes === null ? "--" : `${Math.floor(minutes/60)}h ${minutes%60}m`}`);
     put("dashboardWind", speed(weather?.windSpeed, 0));
     const gusts = formatWindGusts(weather);
     put("dashboardWindGusts", gusts === "--" ? "" : `(${translate("windGustsLabel")} ${gusts})`);
@@ -162,7 +174,8 @@ function updateDashboardDirection(id, degrees) {
     }
     const bearing = ((degrees % 360) + 360) % 360;
     const arrow = document.createElement("span");
-    arrow.className = "environment-compass";
+    arrow.className = id === "dashboardCurrentDirection" ? "environment-flow-arrow" : "environment-compass";
+    node.setAttribute("aria-label", `${translate(id === "dashboardCurrentDirection" ? "directionToward" : "directionFrom")} ${getCompassDirection(bearing)} ${Math.round(bearing)}°`);
     arrow.setAttribute("aria-hidden", "true");
     arrow.style.setProperty("--bearing", `${Math.round(bearing / 22.5) * 22.5}deg`);
     arrow.textContent = "↑";
@@ -174,8 +187,10 @@ function updateDashboardTide(tide) {
     const trend = formatTideTrend(tide);
     setText(document.getElementById("dashboardTide"), height);
     setText(document.getElementById("dashboardTideTrend"), trend === "--" ? "" : trend);
-    setText(document.getElementById("dashboardPreviousTide"), formatTideEvent(tide?.previous, tide?.timezone));
-    setText(document.getElementById("dashboardNextTide"), formatTideEvent(tide?.next, tide?.timezone));
+    const day = ms => new Intl.DateTimeFormat("en-CA", {timeZone:tide?.timezone, year:"numeric", month:"2-digit", day:"2-digit"}).format(ms);
+    const showDate = !tide?.previous || !tide?.next || day(tide.previous.instantMs) !== day(tide.next.instantMs);
+    setText(document.getElementById("dashboardPreviousTide"), formatTideEvent(tide?.previous, tide?.timezone, showDate));
+    setText(document.getElementById("dashboardNextTide"), formatTideEvent(tide?.next, tide?.timezone, showDate));
 }
 
 function updateDashboardRefresh(data) {
@@ -215,6 +230,15 @@ function updateDashboardRefresh(data) {
         : data.airQualityFailed && data.airQuality ? withTime("airQualityRetainedAt", data.airQuality.fetchedAtMs)
         : data.airQuality ? withTime("airQualityChecked", data.airQuality.fetchedAtMs)
         : translate("airQualityUnavailable");
+    const busy = button.getAttribute("aria-busy") === "true";
+    const stamp = document.getElementById("dashboardRefreshTime");
+    const key = JSON.stringify([weatherTime, data.marine?.fetchedAt, data.airQuality?.fetchedAtMs, status?.refreshStatus]);
+    if (!busy && (stamp.dataset.key !== key || stamp.dataset.wasBusy === "true")) {
+        stamp.dataset.key = key;
+        stamp.dateTime = new Date(Date.now()).toISOString();
+        stamp.textContent = environmentContext.clock().civilTime.slice(11,16);
+    }
+    stamp.dataset.wasBusy = String(busy);
     const text = `${weather} · ${marine} · ${airQuality}`;
     if (report.textContent !== text) report.textContent = text;
 }

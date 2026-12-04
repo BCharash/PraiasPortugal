@@ -1,15 +1,16 @@
 // Current readouts belong to panes. Chart series are controlled at their legends.
 const DASHBOARD_READING_GROUPS = [
     {pane:"current", title:"currentConditions", readings:[
-        ["conditions", "currentConditions"], ["visibility", "visibilityLabel"], ["fog", "coastalFogLabel"], ["rainChance", "chartRainChance"]
+        ["daylight", "daylightDuration"], ["conditions", "currentConditions"], ["visibility", "visibilityLabel"], ["fog", "coastalFogLabel"], ["rainChance", "chartRainChance"]
     ]},
     {pane:"skyView", title:"skyView", readings:[
         ["temperatureGauge", "airTemperature"], ["uvGauge", "uvGaugeLabel"], ["sunPath", "sunTrajectory"], ["moonPath", "moonTrajectory"]
     ]},
     {pane:"airTemperature", title:"airTemperature", readings:[
         ["airTemperature", "currentTemperature"], ["airRange", "temperatureRangeLabel"], ["feelsLike", "feelsLikeLabel"],
-        ["humidity", "humidityReading"], ["sunshine", "sunshineToday"]
+        ["humidity", "humidityReading"]
     ]},
+    {pane:"cloudSun", title:"cloudSun", readings:[["cloudCover", "cloudCoverLabel"], ["irradiance", "solarIrradiance"], ["sunshine", "sunshineToday"]]},
     {pane:"wind", title:"windLabel", readings:[
         ["windSpeed", "windSpeedLabel"], ["windDirection", "directionLabel"], ["windGusts", "chartGusts"]
     ]},

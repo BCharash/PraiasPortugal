@@ -26,6 +26,7 @@ CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--screenshot', help='Save a mobile preview screenshot to this PNG path')
 parser.add_argument('--review-dir', help='Write a fixed-scene acceptance gallery and layout measurements here')
+parser.add_argument('--dashboard-only', action='store_true', help='Run dashboard cleanup fixture and responsive checks')
 parser.add_argument('--service-only', action='store_true', help='Run only the deterministic weather-service contract checks')
 parser.add_argument('--requests-only', action='store_true', help='Run deterministic service and weather-request ownership checks only')
 parser.add_argument("--live-only", action="store_true", help="Run service/request contracts and only the live-preview integration checks")
@@ -217,6 +218,10 @@ try:
             return originalFetch(input,options);
         };
     '''.replace('WEATHER_FIXTURE',json.dumps(weather_fixture)).replace('MARINE_FIXTURE',json.dumps(marine_fixture))
+    if args.dashboard_only:
+        import runpy
+        runpy.run_path(str(ROOT/'tests/dashboard-cleanup-check.py'))['check_dashboard'](client, wait_for, origin, bootstrap)
+        raise SystemExit(0)
     if args.live_only:
         check_live_preview(client, wait_for, origin, bootstrap, args)
         raise SystemExit(0)

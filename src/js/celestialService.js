@@ -769,3 +769,41 @@ function getMoonPhaseName(phase) {
     return "Waning Crescent";
 
 }
+
+// Highest altitude in the displayed civil day, refined to sub-minute precision.
+// Cache by date/location: animations must not repeat a whole-day search per frame.
+const celestialTransitCache = new Map();
+function getCelestialTransits(weather, instantMs) {
+    if (![weather?.latitude, weather?.longitude, instantMs].every(Number.isFinite)) return null;
+    const date = environmentContext.clock(instantMs).civilTime.slice(0, 10);
+    const key = `${date}:${weather.latitude}:${weather.longitude}`;
+    if (celestialTransitCache.has(key)) return celestialTransitCache.get(key);
+    const day = Date.parse(date) / 86400000;
+    const midnight = day => {
+        const civil = day * 86400000;
+        let instant = civil - environmentContext.clock(civil).utcOffsetSeconds * 1000;
+        return civil - environmentContext.clock(instant).utcOffsetSeconds * 1000;
+    };
+    const start = midnight(day), end = midnight(day + 1);
+    const position = (time, moon) => moon
+        ? calculateMoonPosition(time, weather.latitude, weather.longitude)
+        : calculateSolarPosition(parseCelestialTime(environmentContext.clock(time).civilTime), weather.latitude,
+            weather.longitude, environmentContext.clock(time).utcOffsetSeconds);
+    const highest = moon => {
+        let best = start;
+        for (let time = start; time < end; time += 600000)
+            if (position(time, moon).altitude > position(best, moon).altitude) best = time;
+        // A maximum at a civil-day boundary is not a transit in this day.
+        if (best === start || best >= end - 600000) return null;
+        let left = best - 600000, right = Math.min(end, best + 600000);
+        for (let i = 0; i < 20; i++) {
+            const a = left + (right-left)/3, b = right - (right-left)/3;
+            if (position(a,moon).altitude < position(b,moon).altitude) left = a; else right = b;
+        }
+        return (left+right)/2;
+    };
+    const result = {sun:highest(false), moon:highest(true)};
+    if (celestialTransitCache.size > 24) celestialTransitCache.clear();
+    celestialTransitCache.set(key,result);
+    return result;
+}

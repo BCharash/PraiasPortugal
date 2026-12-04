@@ -51,10 +51,10 @@ function formatTideTrend(tide) {
 
 }
 
-function formatTideEvent(event, timezone) {
+function formatTideEvent(event, timezone, showDate = true) {
     if (!event) return "--";
     const time = new Intl.DateTimeFormat(appState.settings.language, {
-        timeZone: timezone, day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+        timeZone: timezone, ...(showDate ? {day:"numeric", month:"short"} : {}), hour:"2-digit", minute:"2-digit", hourCycle:"h23"
     }).format(event.instantMs);
     const height = convertTideHeight(event.height).toFixed(1);
     const label = translate(event.kind === "high" ? "highTide" : "lowTide");

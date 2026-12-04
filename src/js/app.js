@@ -84,9 +84,10 @@ function syncSkyControls() {
     if (opacity) opacity.value=`${appState.settings.skyPanelOpacity}%`;
 }
 function updateLiveSkyDetails(state,inputs) {
+    if (!state && currentDashboardData) state = {weather:currentDashboardData.weather,status:currentDashboardData.weatherStatus};
     const details=document.getElementById("liveSkyDetails");
     if (!details) return;
-    details.hidden=!appState.settings.skyEnabled;
+    details.hidden=false;
     const put=(id,value)=>{document.getElementById(id).textContent=value;};
     const percent=value=>Number.isFinite(value) ? `${Math.round(Math.max(0,Math.min(100,value)))}%` : "--";
     put("liveSkyTotal",percent(state?.weather?.cloudCover));
@@ -267,6 +268,7 @@ const translations = {
         liveSky: "Live sky",
         enableLiveSky: "Enable Live sky",
         skyConditions: "Sky conditions",
+        cloudSun: "Cloud & sun", cloudCoverLabel: "Cloud cover", solarIrradiance: "Solar irradiance", daylightDuration: "Daylight", airQualityIndex: "Air Quality Index", surfLabel: "Surf", swellLabel: "Swell",
         skyCloudTotal: "Total cloud",
         skyCloudLayers: "Low / mid / high",
         currentConditions: "Current conditions",
@@ -521,6 +523,7 @@ const translations = {
         liveSky: "Céu em tempo real",
         enableLiveSky: "Ativar céu em tempo real",
         skyConditions: "Condições do céu",
+        cloudSun: "Nuvens e sol", cloudCoverLabel: "Nebulosidade", solarIrradiance: "Irradiância solar", daylightDuration: "Luz do dia", airQualityIndex: "Índice de qualidade do ar", surfLabel: "Surf", swellLabel: "Ondulação",
         skyCloudTotal: "Nebulosidade total",
         skyCloudLayers: "Baixas / médias / altas",
         currentConditions: "Condições atuais",
@@ -834,6 +837,8 @@ function applyLanguage() {
     // Translate All Elements With data-i18n
     //--------------------------------------------------
 
+    document.querySelectorAll("[data-i18n-aria]").forEach(element =>
+        element.setAttribute("aria-label", translate(element.dataset.i18nAria)));
     const elements =
         document.querySelectorAll(
             "[data-i18n]"
@@ -888,32 +893,45 @@ function applyLanguage() {
 //--------------------------------------------------
 
 function applyTextSize() {
-
-    const validSizes = [
-        "small",
-        "normal",
-        "large",
-        "extra-large"
-    ];
-
-    const textSize =
-        validSizes.includes(
-            appState.settings.fontSize
-        )
-            ? appState.settings.fontSize
-            : "normal";
-
-
-    appState.settings.fontSize =
-        textSize;
-
-
-    document.documentElement.setAttribute(
-        "data-text-size",
-        textSize
-    );
-
+    const legacy = {small:15, normal:16, large:17, "extra-large":18};
+    const saved = appState.settings.fontSize;
+    const px = Math.max(15, Math.min(24, Number(legacy[saved] ?? saved) || 16));
+    appState.settings.fontSize = px;
+    document.documentElement.removeAttribute("data-text-size");
+    document.documentElement.style.fontSize = `${px}px`;
+    // Interpolate the existing role sizes, then scale beyond the old 18px maximum.
+    const sizes = {
+        "--font-body": [15, 16, 18],
+        "--font-navigation": [11, 12, 14],
+        "--font-page-heading": [17, 18, 22],
+        "--font-section-heading": [14, 15, 19],
+        "--font-widget-heading": [13, 14, 18],
+        "--font-dashboard-beach": [17, 18, 22],
+        "--font-dashboard-alert": [11, 12, 16],
+        "--font-alert-heading": [12, 13, 17],
+        "--font-alert-body": [13, 14, 18],
+        "--font-condition-label": [10, 11, 15],
+        "--font-condition-value": [15, 17, 22],
+        "--font-primary-metric": [19, 21, 28],
+        "--font-secondary-metric": [10, 11, 16],
+        "--font-form-label": [15, 16, 18],
+        "--font-select": [13, 14, 17],
+        "--font-beach-information": [15, 16, 18],
+        "--font-chart-title": [13, 14, 18],
+        "--font-chart-axis": [9, 10, 14],
+        "--font-chart-legend": [10, 11, 15],
+        "--font-chart-data": [10, 11, 16],
+        "--font-chart-tooltip": [11, 12, 16]
+    };
+    for (const [name, [small, normal, large]] of Object.entries(sizes)) {
+        const value = px < 16 ? small + (normal-small)*(px-15) : px <= 18 ? normal + (large-normal)*(px-16)/2 : large * px / 18;
+        document.documentElement.style.setProperty(name, `${value}px`);
+    }
+    textSizeSlider.value = px;
+    textSizeSlider.setAttribute("aria-valuetext", `${px.toFixed(1)} pixels`);
+    document.getElementById("textSizeValue").textContent = `${Number(px.toFixed(1))}px`;
 }
+
 
 
 //==================================================
@@ -1830,15 +1848,6 @@ function updateSettingsControls() {
         appState.settings.language;
 
 
-    textSizeSlider.value =
-    appState.settings.fontSize === "small"
-        ? 0
-        : appState.settings.fontSize === "normal"
-            ? 1
-            : appState.settings.fontSize === "large"
-                ? 2
-                : 3;
-
     applyTextSize();
 
 }
@@ -1880,14 +1889,7 @@ async function handleSettingsChange() {
         languageSelect.value;
 
 
-    appState.settings.fontSize =
-        textSizeSlider.value === "0"
-            ? "small"
-            : textSizeSlider.value === "1"
-                ? "normal"
-                : textSizeSlider.value === "2"
-                    ? "large"
-                    : "extra-large";
+    appState.settings.fontSize = Number(textSizeSlider.value);
 
 
     //--------------------------------------------------
@@ -2239,7 +2241,7 @@ favoriteBeachSelect.addEventListener(
 
 
     textSizeSlider.addEventListener(
-    "change",
+    "input",
     handleSettingsChange
     );
 

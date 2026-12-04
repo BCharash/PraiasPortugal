@@ -78,6 +78,19 @@ function initializeDashboardCharts() {
         dashboardChartStart = chart.start + increment;
         renderDashboardCharts();
     };
+    const original = controls.days.closest(".forecast-chart-controls");
+    const duplicate = original.cloneNode(true);
+    duplicate.dataset.position = "bottom";
+    duplicate.querySelectorAll("[id]").forEach(node => { node.id += "Bottom"; });
+    duplicate.querySelector("label").htmlFor = "forecastChartDaysBottom";
+    document.getElementById("dashboardForecastCharts").append(duplicate);
+    for (const [name, node] of Object.entries({days:controls.days, previous:controls.previous, today:controls.today, next:controls.next})) {
+        const bottom = document.getElementById(node.id + "Bottom");
+        bottom.addEventListener(name === "days" ? "change" : "click", () => {
+            if (name === "days") { node.value = bottom.value; node.dispatchEvent(new Event("change")); }
+            else node.click();
+        });
+    }
     controls.previous.addEventListener("click", () => step(-1));
     controls.next.addEventListener("click", () => step(1));
     controls.today.addEventListener("click", () => {
@@ -85,6 +98,8 @@ function initializeDashboardCharts() {
         renderDashboardCharts();
     });
     controls.days.addEventListener("change", renderDashboardCharts);
+    const rainCard = controls.rain.plot.closest("details");
+    rainCard.querySelector("summary").addEventListener("click", () => { rainCard.dataset.manual = rainCard.dataset.window; });
     const charts = [controls.air, controls.rain, controls.sea];
     charts.forEach(initializeForecastChartInteraction);
     document.addEventListener("pointerdown", event => {
@@ -93,7 +108,13 @@ function initializeDashboardCharts() {
         if (!chart || forecastPlotPointerX(forecastChartStates.get(chart.plot), event) === null)
             setDashboardChartSelection(null);
     }, {capture:true});
-    const observer = new ResizeObserver(renderDashboardCharts);
+    let resizeFrame = 0;
+    const observer = new ResizeObserver(() => {
+        if (!resizeFrame) resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = 0;
+            renderDashboardCharts();
+        });
+    });
     document.querySelectorAll(".forecast-chart-plot").forEach(plot => observer.observe(plot.parentElement));
 }
 
@@ -234,6 +255,22 @@ function renderDashboardCharts() {
     controls.now.textContent = `${translate("chartNow")} · ${nowFormat.format(now)}`;
     controls.previous.disabled = !range.canPrevious;
     controls.next.disabled = !range.canNext;
+    for (const node of [controls.days, controls.previous, controls.today, controls.next]) {
+        const bottom = document.getElementById(node.id + "Bottom");
+        if (bottom) { bottom.disabled = node.disabled; if (node === controls.days) bottom.value = node.value; }
+    }
+    const rainCard = controls.rain.plot.closest("details");
+    const rainKey = `${start}:${end}`;
+    // Reevaluate arriving data until the user chooses the disclosure state for this window.
+    if (rainCard.dataset.window !== rainKey || rainCard.dataset.manual !== rainKey) {
+        const chance = groups[1][0].samples.filter(p => p.time >= start && p.time < end);
+        const amount = groups[1][1].samples.filter(p => p.time >= start && p.time < end);
+        const expected = Math.round((end-start)/3600000);
+        const dry = chance.length >= expected && chance.every(p => Number.isFinite(p.value) && p.value < 5)
+            && !amount.some(p => Number.isFinite(p.value) && p.value > 0);
+        rainCard.open = !dry;
+        rainCard.dataset.window = rainKey;
+    }
     const conditions = getForecastChartConditions(dashboardChartData?.weather, start, end);
     const frame = {start, end, range, now, dateFormat, timeFormat:nowFormat};
     renderForecastChart(controls.air, groups[0], frame, conditions);
@@ -251,7 +288,7 @@ function getForecastChartConditions(weather, start, end) {
         if (!(time >= start && time < end)) return [];
         const condition = weatherState.condition(weather.hourly.weather_code?.[i]);
         if (!condition.translationKey) return [];
-        const night = weather.hourly.is_day?.[i] === 0;
+        const night = end - start <= 2 * FORECAST_DAY_MS && weather.hourly.is_day?.[i] === 0;
         const icon = night && ["clear", "mainly-clear"].includes(condition.icon) ? "✦"
             : night && condition.icon === "partly-cloudy" ? "☁" : icons[condition.icon];
         const wind = weather.hourly.wind_direction_10m?.[i];
@@ -400,8 +437,15 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
                 role="img" aria-label="${translate("windLabel")} ${translate("directionFrom").toLocaleLowerCase()} ${getCompassDirection(windBearing)} ${Math.round(windBearing) % 360}°"/>` : "";
         return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>${arrow}`;
     }).join("");
+    const nightBands = (dashboardChartData?.weather?.hourly?.time ?? []).map((civil, i) => {
+        const weather = dashboardChartData.weather;
+        const time = forecastSampleTime(civil, weather.utcOffsetSeconds ?? 0);
+        if (weather.hourly.is_day?.[i] !== 0 || time >= end || time + 3600000 <= start) return "";
+        const a = x(Math.max(start,time)), b = x(Math.min(end,time+3600000));
+        return `<rect class="forecast-night" x="${a}" y="${top}" width="${b-a}" height="${bottom-top}" fill="#b7c9e8" opacity=".09"/>`;
+    }).join("");
     state.surface.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${translate(title)}">
-        ${weatherStrip}${ticks}${dates}${timeLabels}${paths}${nowLine}${units}</svg>`;
+        ${nightBands}${weatherStrip}${ticks}${dates}${timeLabels}${paths}${nowLine}${units}</svg>`;
     const times = Array.from(readings.keys()).sort((a, b) => a - b);
     state.model = {readings, lines, times, width, height, left, right, top, bottom, start, end, x, timeFormat, number, conditions};
     plot.style.setProperty("--forecast-plot-top", `${top / height * 100}%`);

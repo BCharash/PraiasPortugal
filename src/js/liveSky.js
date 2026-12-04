@@ -45,7 +45,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
     let renderer = null, unsubscribe = null, state = null, options = {};
     const scene = document.getElementById("liveSkyScene");
     const controls = Array.from(document.querySelectorAll(
-        "#dashboardRefresh, #dashboardRefreshStatus, #liveSkyDetails summary, #dashboardCurrentConditions"));
+        "#dashboardRefresh, #dashboardRefreshStatus, #dashboardRefreshTime, #refreshDetails summary, #dashboardCurrentConditions"));
     let gradient = "", stops = [], contrastFrame = 0;
     function updateControlContrast() {
         contrastFrame = 0;

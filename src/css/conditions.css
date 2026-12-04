@@ -235,7 +235,7 @@
     font-weight: 600;
 }
 
-:is(#dashboardMoonrise, #dashboardMoonset) {
+:is(#dashboardMoonrise, #dashboardMoonset, #dashboardMoonTransit) {
     fill: #cfdef4;
 }
 
