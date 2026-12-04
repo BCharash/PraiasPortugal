@@ -11,7 +11,10 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Offline')]
     [string[]]$SnapshotFiles,
 
-    [string]$LogPath
+    [string]$LogPath,
+
+    [Parameter(ParameterSetName = 'Live')]
+    [switch]$PublishLocal
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,6 +42,7 @@ for ($sample = 0; $sample -lt $Samples; $sample++) {
         mode = if ($offline) { 'offline' } else { 'live' }
         status = 'unavailable'
     }
+    $localEvents = @{}
     try {
         if ($offline) {
             $html = Get-Content -LiteralPath $SnapshotFiles[$sample] -Raw
@@ -60,6 +64,13 @@ for ($sample = 0; $sample -lt $Samples; $sample++) {
                     [Globalization.CultureInfo]::InvariantCulture, $style, [ref]$occurred)) { continue }
                 $lon, $lat = $feature.geometry.coordinates[0..1]
                 $key = "$($occurred.ToString('o'))|$lon|$lat|$($feature.properties.amplitude)"
+                if ($PublishLocal -and $occurred -gt $checked.AddHours(-1) -and $occurred -le $checked) {
+                    $localEvents[$key] = @{
+                        instantMs = $occurred.ToUnixTimeMilliseconds()
+                        latitude = $lat
+                        longitude = $lon
+                    }
+                }
                 if ($seen.ContainsKey($key)) { continue }
                 $seen[$key] = $occurred
                 [ordered]@{
@@ -90,6 +101,25 @@ for ($sample = 0; $sample -lt $Samples; $sample++) {
         $report.error = $_.Exception.Message
     }
     if (!$report.checkedAtUtc) { $report.checkedAtUtc = [DateTimeOffset]::UtcNow.ToString('o') }
+    if ($PublishLocal) {
+        $local = [ordered]@{
+            status = $report.status
+            checkedAtUtc = $report.checkedAtUtc
+            sourceUpdatedAtUtc = $report.sourceUpdatedAtUtc
+            events = @($localEvents.Values)
+        }
+        $target = Join-Path $PSScriptRoot 'lightning-local-current.json'
+        $pending = Join-Path $PSScriptRoot ('.lightning-local-' + [guid]::NewGuid() + '.json')
+        $backup = $pending + '.backup.json'
+        try {
+            $local | ConvertTo-Json -Compress -Depth 4 | Set-Content -LiteralPath $pending -Encoding utf8
+            if ([IO.File]::Exists($target)) { [IO.File]::Replace($pending, $target, $backup) }
+            else { [IO.File]::Move($pending, $target) }
+        } finally {
+            if ([IO.File]::Exists($pending)) { [IO.File]::Delete($pending) }
+            if ([IO.File]::Exists($backup)) { [IO.File]::Delete($backup) }
+        }
+    }
     $line = $report | ConvertTo-Json -Compress -Depth 6
     if ($LogPath) { Add-Content -LiteralPath $LogPath -Value $line -Encoding utf8 }
     $line

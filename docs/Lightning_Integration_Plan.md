@@ -99,6 +99,12 @@ The conditional panel now sits below Refresh and Details and above Current Condi
 
 Open `/?dev`, choose a beach and select **Load lightning sample**. The four sample detections stay at their original coordinates when switching beaches, so the count changes relative to the newly selected beach. The panel shows the count and window, with the nearest and most recent detections in its disclosure. **Clear sample** removes the sample. Live data remains unavailable and Refresh Details reports that independently of the sample. No provider polling or Atmora overlay is part of this build.
 
+## Local IPMA connection in build 2026-12-04.36
+
+Start Live Server and open its localhost address with `/?dev`. In a PowerShell terminal at the repository root, run `powershell -NoProfile -File labs/lightning-probe.ps1 -PublishLocal -Samples 60`. It reads IPMA once every two minutes for about two hours. Ctrl+C stops it. Use `-PublishLocal` on its own for a single check.
+
+Open **Refresh → Details** and look for the IPMA lightning update time. The dashboard reads the collector's ignored local JSON file every 30 seconds while visible. A fresh empty snapshot keeps the panel hidden. Qualifying actual detections show automatically, and the sample controls remain available for testing. The local test treats snapshots older than six minutes as stale. Only localhost dev mode reads this file. Keep the generated data out of Git and exclude `**/lightning-local-current.json` from Live Server's reload watcher.
+
 ## 1. Data-source investigation (blocking prerequisite)
 IPMA operates atmospheric electrical discharge (DEA) observations. Investigate these candidate pages:
 - https://www.ipma.pt/en/otempo/obs.dea/

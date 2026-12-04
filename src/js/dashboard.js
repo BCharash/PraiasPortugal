@@ -25,6 +25,7 @@ function initializeDashboard() {
     initializeCloudSummaryLayout();
     initializeLightning();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
+        void refreshLocalLightning();
         const beachId = appState.selectedBeachId;
         if (beachId != null && !currentDashboardData?.manualRefreshPending)
             await displayBeach(beachId, {manualRefresh:true});

@@ -7,3 +7,5 @@ Thumbs.db
 
 # Logs
 *.log
+/labs/lightning-local-current.json
+/labs/.lightning-local-*.json
