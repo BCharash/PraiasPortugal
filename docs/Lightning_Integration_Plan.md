@@ -85,6 +85,14 @@ These are published visualization descriptions, **not** validation of a raw even
 ## Objective
 Add a beach-specific lightning dashboard to Praias de Portugal and a symbolic, time-synchronized lightning overlay to Atmora (the IPMA radar app intended for integration into Praias). Share one data acquisition and processing module. This is an implementation brief for Codex, not a validated data integration.
 
+## Mainland source diagnostics
+
+The [local PowerShell probe](../labs/lightning-probe.ps1) reads the GeoJSON snapshot embedded in IPMA's public Portuguese viewer. It records when the request completed, the provider's update timestamp, the reported number of features and the events first seen in that run. It is separate from the dashboard. The viewer's ten-minute playback steps do not determine the update frequency of the embedded snapshot.
+
+Run one observation from the repository root with `powershell -NoProfile -File labs/lightning-probe.ps1`. For a supervised ten-minute sample, use `powershell -NoProfile -File labs/lightning-probe.ps1 -Samples 6 -IntervalSeconds 120 -LogPath lightning-probe.jsonl`. A run can be stopped with Ctrl+C. Keep the log local. Replay saved viewer HTML in chronological order with `-SnapshotFiles` from PowerShell.
+
+An empty snapshot is different from a failed request, but the probe does not establish coverage for a beach. The first snapshot is a baseline. Later first-seen event ages include the time until the next sample, so they bound the lag observed by this probe. Offline replay does not estimate publication latency. Deduplication uses time, coordinates and amplitude as a provisional key. The diagnostic does not establish permission to reuse the data or browser access for the published app.
+
 ## 1. Data-source investigation (blocking prerequisite)
 IPMA operates atmospheric electrical discharge (DEA) observations. Investigate these candidate pages:
 - https://www.ipma.pt/en/otempo/obs.dea/
