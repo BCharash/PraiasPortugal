@@ -48,27 +48,87 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     assert client.evaluate("document.querySelectorAll('.forecast-night').length>0")
     assert client.evaluate("!document.getElementById('forecastChartRange').getClientRects().length")
     assert client.evaluate("(()=>{const a={instantMs:Date.parse('2026-11-08T10:00Z'),height:1,kind:'high'};return !formatTideEvent(a,'Europe/Lisbon',false).includes('Nov') && formatTideEvent(a,'Europe/Lisbon',true).includes('Nov')})()")
+    check_disclosures(client)
+    check_slider_drag(client)
     rows=[]
     for width in [320,375,390,1280]:
         client.call('Emulation.setDeviceMetricsOverride', {'width':width,'height':900,'deviceScaleFactor':1,'mobile':True})
-        for size in [16,20,24]:
+        for size in [15,16,20,24]:
             client.evaluate(f"textSizeSlider.value='{size}';textSizeSlider.dispatchEvent(new Event('input'))")
             wait_for(client,f"appState.settings.fontSize==={size}")
+            client.evaluate("textSizeSlider.dispatchEvent(new Event('change'))")
             client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
             row=client.evaluate('''(()=>({width:innerWidth,content:document.documentElement.scrollWidth,
                 controls:[...document.querySelectorAll('.forecast-chart-controls')].map(e=>({width:e.clientWidth,scroll:e.scrollWidth})),
-                conditions:document.getElementById('dashboardCurrentConditions').scrollWidth, offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>screen.width+2 && e.getBoundingClientRect().width>0).slice(0,12).map(e=>[e.id,e.tagName,e.getBoundingClientRect().right,getComputedStyle(e).fontSize])}))()''')
+                columns:getComputedStyle(document.querySelector('.environment-panels')).gridTemplateColumns.split(' ').length, conditions:document.getElementById('dashboardCurrentConditions').scrollWidth, offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>screen.width+2 && e.getBoundingClientRect().width>0).slice(0,12).map(e=>[e.id,e.tagName,e.getBoundingClientRect().right,getComputedStyle(e).fontSize])}))()''')
             rows.append((width,size,row))
             if row['content']>width:
                 image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True})
                 Path('/tmp/praias-overflow.png').write_bytes(base64.b64decode(image['data']))
             assert row['content']<=width,rows[-1]
+            if width in [375,390] and size==16: assert row['columns']==2,rows[-1]
+            if width==320 and size==15: assert row['columns']==2,rows[-1]
+            if width in [320,375,390] and size==24: assert row['columns']==1,rows[-1]
             assert all(c['scroll']<=c['width']+1 for c in row['controls']),rows[-1]
+            if width==375 and size in [16,24]:
+                image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True})
+                Path(f'/tmp/praias-panes-375-{size}.png').write_bytes(base64.b64decode(image['data']))
         if width==320:
             client.evaluate("textSizeSlider.value='16';textSizeSlider.dispatchEvent(new Event('input'))")
-            assert client.evaluate("(()=>{const e=document.querySelector('[data-dashboard-reading=aqi]');return Math.abs(e.children[0].getBoundingClientRect().bottom-e.children[1].getBoundingClientRect().bottom)<6})()"), 'AQI wraps on SE'
+            assert client.evaluate("(()=>{const e=document.querySelector('[data-dashboard-pane=airQuality] > summary');return Math.abs(e.children[0].getBoundingClientRect().bottom-e.children[1].getBoundingClientRect().bottom)<6})()"), 'AQI wraps on SE'
             image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True})
             Path('/tmp/praias-dashboard-320.png').write_bytes(base64.b64decode(image['data']))
     assert client.evaluate('previewErrors.length===0'),client.evaluate('previewErrors')
-    print('PASS: dashboard warning disclosure, cloud/sun, fog suppression, transits, dry/missing/manual rain behavior, synchronized controls, day icons, font migration and 12 viewport/font layouts',flush=True)
+    print('PASS: dashboard warning disclosure, cloud/sun, fog suppression, transits, dry/missing/manual rain behavior, synchronized controls, day icons, font migration, touch disclosures, integer slider display, lightweight dragging and 16 adaptive viewport/font layouts',flush=True)
     print(rows,flush=True)
+
+
+def check_disclosures(client):
+    client.evaluate("cleanupFixture.marine.swell={height:.8,period:9,direction:300};cleanupFixture.marine.windWaves={height:.3,period:4,direction:270};updateDashboard(cleanupFixture)")
+    panes={
+        'cloudSunCard':['cloudLow','cloudMid','cloudHigh','irradiance','sunshine','cloudUv'],
+        '[data-dashboard-pane=airQuality]':['pm25','pm10','dust'],
+        'surfCard':['primarySwell','windWaves'],
+        'tideCard':['previousTide','nextTide']
+    }
+    import json
+    for name, fields in panes.items():
+        selector=name if name.startswith('[') else '#'+name
+        client.evaluate(f"window.testPane=document.querySelector({json.dumps(selector)});testPane.open=false;testPane.querySelector(':scope > summary').click()")
+        assert client.evaluate('testPane.open'),name
+        client.evaluate("testPane.querySelector(':scope > summary').click()")
+        assert client.evaluate('!testPane.open'),name
+        for field in fields:
+            client.evaluate(f"document.querySelector('input[data-reading={field}]').click()")
+        assert client.evaluate("testPane.dataset.expandable==='false' && !testPane.open"),name
+        client.evaluate("testPane.querySelector(':scope > summary').click()")
+        assert client.evaluate('!testPane.open'),name
+        for field in fields:
+            client.evaluate(f"document.querySelector('input[data-reading={field}]').click()")
+        assert client.evaluate("testPane.dataset.expandable==='true'"),name
+    assert client.evaluate("!document.querySelector('.air-quality-details')")
+    assert client.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content==='black'")
+    assert client.evaluate("!document.querySelector('meta[name=viewport]').content.includes('viewport-fit=cover')")
+    client.evaluate("document.getElementById('cloudSunCard').open=true")
+    assert client.evaluate("document.getElementById('liveSkyCloudLow').textContent!=='--'")
+    client.evaluate("document.getElementById('cloudSunCard').open=false")
+
+
+def check_slider_drag(client):
+    client.call('Emulation.setDeviceMetricsOverride', {'width':1280,'height':900,'deviceScaleFactor':1,'mobile':False})
+    client.evaluate("appState.settings.fontSize=16;applyTextSize()")
+    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    client.evaluate("""window.dragCalls={save:0,language:0,sky:0,render:0};
+        window.dragOriginals={save:saveSettings,language:applyLanguage,sky:applyLiveSkySettings,render:renderCurrentDashboard};
+        saveSettings=()=>{dragCalls.save++;};applyLanguage=()=>{dragCalls.language++;};
+        applyLiveSkySettings=()=>{dragCalls.sky++;};renderCurrentDashboard=()=>{dragCalls.render++;};
+        window.sliderStart=textSizeSlider.getBoundingClientRect().x;
+        textSizeSlider.value='19.7';textSizeSlider.dispatchEvent(new Event('input'));
+    """)
+    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    assert client.evaluate("document.getElementById('textSizeValue').textContent==='20px'")
+    assert client.evaluate("Object.values(dragCalls).every(n=>n===0)")
+    assert client.evaluate("Math.abs(sliderStart-textSizeSlider.getBoundingClientRect().x)<1")
+    client.evaluate("textSizeSlider.dispatchEvent(new Event('change'))")
+    assert client.evaluate("dragCalls.save===1 && dragCalls.render===1 && dragCalls.language===0 && dragCalls.sky===0")
+    client.evaluate("saveSettings=dragOriginals.save;applyLanguage=dragOriginals.language;applyLiveSkySettings=dragOriginals.sky;renderCurrentDashboard=dragOriginals.render")

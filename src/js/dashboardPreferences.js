@@ -10,7 +10,7 @@ const DASHBOARD_READING_GROUPS = [
         ["airTemperature", "currentTemperature"], ["airRange", "temperatureRangeLabel"], ["feelsLike", "feelsLikeLabel"],
         ["humidity", "humidityReading"]
     ]},
-    {pane:"cloudSun", title:"cloudSun", readings:[["cloudCover", "cloudCoverLabel"], ["irradiance", "solarIrradiance"], ["sunshine", "sunshineToday"]]},
+    {pane:"cloudSun", title:"cloudSun", readings:[["cloudCover", "cloudCoverLabel"], ["cloudLow", "cloudLow"], ["cloudMid", "cloudMid"], ["cloudHigh", "cloudHigh"], ["irradiance", "solarIrradiance"], ["sunshine", "sunshineToday"], ["cloudUv", "uvGaugeLabel"]]},
     {pane:"wind", title:"windLabel", readings:[
         ["windSpeed", "windSpeedLabel"], ["windDirection", "directionLabel"], ["windGusts", "chartGusts"]
     ]},
@@ -57,6 +57,7 @@ function initializeDashboardReadingSettings() {
     const apply = () => {
         const selectors = dashboardReadingSelectors(hidden);
         sheet.textContent = selectors.length ? `${selectors.join(",\n")} { display: none !important; }` : "";
+        syncReadingDisclosures();
         for (const {all, checkboxes} of groups) {
             let selected = 0;
             for (const [field, checkbox] of checkboxes) {
@@ -124,4 +125,33 @@ function initializeDashboardReadingSettings() {
         persist();
     });
     apply();
+}
+
+// Native summaries provide touch, mouse and keyboard disclosure without an extra button.
+function syncReadingDisclosures() {
+    const hidden = new Set(appState.settings.hiddenDashboardReadings ?? []);
+    document.querySelectorAll(".reading-disclosure").forEach(pane => {
+        const summary = pane.querySelector(":scope > summary");
+        const extras = [...pane.querySelectorAll(".pane-details [data-dashboard-reading]")];
+        const enabled = extras.some(node => !hidden.has(node.dataset.dashboardReading) && !node.hidden);
+        pane.dataset.expandable = String(enabled);
+        summary.setAttribute("aria-disabled", String(!enabled));
+        summary.tabIndex = enabled ? 0 : -1;
+        if (!enabled) pane.open = false;
+        summary.setAttribute("aria-expanded", String(pane.open));
+    });
+}
+
+function initializeReadingDisclosures() {
+    document.querySelectorAll(".reading-disclosure").forEach(pane => {
+        pane.addEventListener("click", event => {
+            if (pane.dataset.expandable !== "true") { event.preventDefault(); return; }
+            // The summary toggles natively; touching the expanded readings collapses it too.
+            if (!event.target.closest("summary, a, button, input, select")) pane.open = !pane.open;
+        });
+        pane.addEventListener("toggle", () => {
+            pane.querySelector(":scope > summary").setAttribute("aria-expanded", String(pane.open));
+        });
+    });
+    syncReadingDisclosures();
 }

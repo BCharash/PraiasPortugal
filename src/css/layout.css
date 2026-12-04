@@ -209,7 +209,7 @@
    ========================================================== */
 
 
-/* Extend the PWA background under the status area, keep controls in safe bounds. */
+/* Use an opaque status area; retain safe bounds for landscape and the home indicator. */
 html { background-color: #0b132b; }
 body {
     padding-top: max(8px, env(safe-area-inset-top));

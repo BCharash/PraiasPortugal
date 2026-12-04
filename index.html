@@ -26,11 +26,11 @@
 
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+          content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#0b132b">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Praias de Portugal</title>
 
     <!-- Application Styles -->
@@ -296,22 +296,21 @@
                  Dashboard Data Cards
             =================================================== -->
 
-            <section id="cloudSunCard" class="environment-section" data-dashboard-pane="cloudSun">
-                <h2 data-i18n="cloudSun">Cloud &amp; sun</h2>
-                <div class="cloud-sun-readings">
-                    <div data-dashboard-reading="cloudCover">                <details id="liveSkyDetails">
-                    <summary><span data-i18n="cloudCoverLabel">Cloud cover</span> <b id="dashboardCloudCover">--</b></summary>
-                    <dl>
-                        <dt data-i18n="skyCloudTotal">Total cloud</dt><dd id="liveSkyTotal">--</dd>
-                        <dt data-i18n="skyCloudLayers">Low / mid / high</dt><dd id="liveSkyLayers">--</dd>
-                        <dt data-i18n="skySun">Sun elevation</dt><dd id="liveSkySun">--</dd>
-                        <dt data-i18n="skyFreshness">Data status</dt><dd id="liveSkyFreshness">--</dd>
+            <details id="cloudSunCard" class="environment-section reading-disclosure" data-dashboard-pane="cloudSun">
+                <summary><span data-i18n="cloudCoverLabel">Cloud cover</span> <b id="dashboardCloudCover" data-dashboard-reading="cloudCover">--</b></summary>
+                <div id="liveSkyDetails" class="pane-details">
+                    <dl class="environment-metrics">
+                        <div data-dashboard-reading="cloudLow"><dt data-i18n="cloudLow">Low cloud</dt><dd id="liveSkyCloudLow">--</dd></div>
+                        <div data-dashboard-reading="cloudMid"><dt data-i18n="cloudMid">Mid cloud</dt><dd id="liveSkyCloudMid">--</dd></div>
+                        <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
+                        <div data-dashboard-reading="irradiance"><dt data-i18n="solarIrradiance">Solar irradiance</dt><dd id="dashboardIrradiance">--</dd></div>
+                        <div data-dashboard-reading="sunshine"><dt data-i18n="sunshineToday">Sunshine today</dt><dd id="dashboardSunshine">--</dd></div>
+                        <div data-dashboard-reading="cloudUv"><dt>UV</dt><dd id="dashboardCloudUv">--</dd></div>
                     </dl>
-                </details></div>
-                    <div data-dashboard-reading="irradiance"><span data-i18n="solarIrradiance">Solar irradiance</span> <b id="dashboardIrradiance">--</b></div>
-                    <div><span data-dashboard-reading="sunshine"><span data-i18n="sunshineToday">Sunshine today</span> <b id="dashboardSunshine">--</b></span></div>
+                    <span id="liveSkyTotal" hidden></span><span id="liveSkyLayers" hidden></span>
+                    <span id="liveSkySun" hidden></span><span id="liveSkyFreshness" hidden></span>
                 </div>
-            </section>
+            </details>
             <div id="dashboardDataCards">
                 <section class="environment-section" aria-labelledby="dashboardAirHeading">
                     <h2 id="dashboardAirHeading" data-i18n="dashboardAir">Air</h2>
@@ -328,25 +327,21 @@
                         <section id="windCard" class="dashboard-data-card" aria-label="windLabel" data-i18n-aria="windLabel" data-dashboard-pane="wind">
                             <div class="environment-line"><span class="metric-symbol" role="img" data-i18n-aria="windLabel" aria-label="windLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M2 16h6a3 3 0 1 1-3 3"/></svg></span><strong id="dashboardWind" data-dashboard-reading="windSpeed">--</strong>
                                 <span id="dashboardWindGusts" data-dashboard-reading="windGusts"></span>
-                                <span id="dashboardWindDirection" data-dashboard-reading="windDirection">--</span></div>
+                                </div><div class="environment-line"><span id="dashboardWindDirection" data-dashboard-reading="windDirection">--</span></div>
                         </section>
-                        <section class="dashboard-data-card" aria-label="airQualityIndex" data-i18n-aria="airQualityIndex" data-dashboard-pane="airQuality">
-
-                            <div class="environment-line" data-dashboard-reading="aqi">
-                                <span id="airQualityHeading" data-i18n="airQualityIndex">Air Quality Index</span> <strong id="dashboardAqi">--</strong>
-                            </div>
-                            <details class="air-quality-details" data-dashboard-pane="airQualityDetails">
-                                <summary data-i18n="airQualityDetails">Details</summary>
+                        <details class="dashboard-data-card reading-disclosure" aria-label="airQualityIndex" data-i18n-aria="airQualityIndex" data-dashboard-pane="airQuality">
+                            <summary class="environment-line"><span id="airQualityHeading" data-i18n="airQualityIndex">Air Quality Index</span> <strong id="dashboardAqi" data-dashboard-reading="aqi">--</strong></summary>
+                            <div class="pane-details" data-dashboard-pane="airQualityDetails">
                                 <dl class="environment-metrics">
                                     <div data-dashboard-reading="pm25"><dt>PM₂.₅</dt><dd id="dashboardPm25">--</dd></div>
                                     <div data-dashboard-reading="pm10"><dt>PM₁₀</dt><dd id="dashboardPm10">--</dd></div>
                                     <div data-dashboard-reading="dust"><dt data-i18n="saharanDust">Saharan dust</dt><dd id="dashboardDust">--</dd></div>
                                 </dl>
-                            </details>
+                            </div>
                             <p id="dashboardAirQualityStatus" class="metric-secondary" role="status" hidden></p>
-                        </section>
+                        </details>
                         <section class="dashboard-data-card" aria-label="barometricPressure" data-i18n-aria="barometricPressure" data-dashboard-pane="pressure">
-                            <div class="environment-line"><span class="metric-symbol" role="img" data-i18n-aria="barometricPressure" aria-label="barometricPressure"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 12 5-5M6 12h1m10 0h1M12 5v1"/></svg></span>
+                            <div class="environment-line"><span data-i18n="pressureShort">Pressure</span>
                                 <strong id="dashboardPressure" data-dashboard-reading="pressure">--</strong>
                                 <span id="dashboardPressureTrend" data-dashboard-reading="pressureTrend" role="img"></span>
                             </div>
@@ -363,10 +358,13 @@
                                 </div><div class="environment-line"><span id="dashboardWaterCurrent" data-dashboard-reading="currentSpeed">--</span>
                                 <span data-dashboard-reading="currentDirection"><b id="dashboardCurrentDirection">--</b></span></div>
                         </section>
-                        <section id="surfCard" class="dashboard-data-card" aria-labelledby="surfHeading" data-dashboard-pane="surf">
+                        <details id="surfCard" class="dashboard-data-card reading-disclosure" aria-labelledby="surfHeading" data-dashboard-pane="surf">
+                            <summary>
                             <div class="environment-line"><span id="surfHeading" data-i18n="surfLabel">Surf</span> <strong id="dashboardSurf" data-dashboard-reading="surfHeight">--</strong>
                                 </div><div class="environment-line"><span data-dashboard-reading="surfPeriod"> <b id="dashboardSurfPeriod">--</b></span>
                                 <span data-dashboard-reading="surfDirection"><span data-i18n="directionFrom">From</span> <b id="dashboardSurfDirection">--</b></span></div>
+                            </summary>
+                            <div class="pane-details">
                             <div id="dashboardSwellRow" class="environment-line surf-component" data-dashboard-reading="primarySwell" hidden>
                                 <span data-i18n="swellLabel">Swell</span>
                                 <b id="dashboardSwellHeight">--</b><span class="wave-secondary" id="dashboardSwellPeriod">--</span>
@@ -377,18 +375,21 @@
                                 <b id="dashboardWindWaveHeight">--</b><span class="wave-secondary" id="dashboardWindWavePeriod">--</span>
                                 <span id="dashboardWindWaveDirection">--</span>
                             </div>
-                        </section>
-                        <section id="tideCard" class="dashboard-data-card" aria-labelledby="tideHeading" data-dashboard-pane="tide">
-                            <h3 id="tideHeading" data-i18n="tideLabel">Tide</h3>
+                            </div>
+                        </details>
+                        <details id="tideCard" class="dashboard-data-card reading-disclosure" aria-labelledby="tideHeading" data-dashboard-pane="tide">
+                            <summary><span id="tideHeading" data-i18n="tideLabel" hidden>Tide</span>
                             <div class="environment-line">
                                 <strong id="dashboardTide" data-dashboard-reading="tideHeight">--</strong>
                                 <span id="dashboardTideTrend" data-dashboard-reading="tideTrend"></span>
                             </div>
+                            </summary><div class="pane-details">
                             <dl class="environment-metrics">
                                 <div data-dashboard-reading="previousTide"><dt data-i18n="previousTide">Previous</dt><dd id="dashboardPreviousTide">--</dd></div>
                                 <div data-dashboard-reading="nextTide"><dt data-i18n="nextTide">Next</dt><dd id="dashboardNextTide">--</dd></div>
                             </dl>
-                        </section>
+                            </div>
+                        </details>
                     </div>
                 </section>
             </div>
@@ -457,7 +458,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-04.26</p>
+            <p>Praias de Portugal build 2026-12-04.27</p>
             <span id="liveSkyAttribution"></span>
             <p class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
                 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·

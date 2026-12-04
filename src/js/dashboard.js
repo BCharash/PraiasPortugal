@@ -21,6 +21,7 @@ function initializeDashboard() {
     initializeConditions();
     initializeDashboardCharts();
     initializeDashboardReadingSettings();
+    initializeReadingDisclosures();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         const beachId = appState.selectedBeachId;
         if (beachId != null && !currentDashboardData?.manualRefreshPending)
@@ -44,6 +45,7 @@ function updateDashboard(dashboardData) {
     updateDashboardPanels(dashboardData);
     updateDashboardRefresh(dashboardData);
     updateDashboardCharts(dashboardData);
+    syncReadingDisclosures();
 
 }
 
@@ -63,16 +65,18 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
     updateDashboardSunshine(weather);
     put("dashboardCloudCover", Number.isFinite(weather?.cloudCover) ? `${Math.round(weather.cloudCover)}%` : "--");
+    put("dashboardCloudUv", Number.isFinite(weather?.uvIndex) ? weather.uvIndex.toFixed(1) : "--");
     put("dashboardIrradiance", Number.isFinite(weather?.solarIrradiance) ? `${Math.round(weather.solarIrradiance)} W/m²` : "--");
     const context = environmentContext.create(findBeach(appState.selectedBeachId), weather);
     const celestial = context && getCelestialState(context.celestialWeather, context.clock);
     const sun = celestial?.sun.position;
     updateLiveSkyDetails({weather, status:currentDashboardData?.weatherStatus}, {solarElevation:sun?.altitude});
     const minutes = sun?.sunriseTime && sun?.sunsetTime ? Math.round((sun.sunsetTime - sun.sunriseTime) / 60000) : null;
-    put("dashboardDaylight", `${translate("daylightDuration")} ${minutes === null ? "--" : `${Math.floor(minutes/60)}h ${minutes%60}m`}`);
+    put("dashboardDaylight", `${translate("daylightDuration")} ${minutes === null ? "--" : `${Math.floor(minutes/60)}h\u00a0${minutes%60}m`}`);
     put("dashboardWind", speed(weather?.windSpeed, 0));
     const gusts = formatWindGusts(weather);
-    put("dashboardWindGusts", gusts === "--" ? "" : `(${translate("windGustsLabel")} ${gusts})`);
+    put("dashboardWindGusts", gusts === "--" ? "" : `(${translate("windGustsLabel")} ${convertWindSpeed(weather.windGusts).toFixed(0)})`);
+    document.getElementById("dashboardWindGusts").title = gusts === "--" ? "" : `${translate("windGustsLabel")} ${gusts}`;
     updateDashboardDirection("dashboardWindDirection", weather?.windDirection);
     updateDashboardAirQuality(airQuality, airQualityPending, airQualityFailed);
     updateDashboardPressure(weather);
@@ -146,7 +150,8 @@ function updateDashboardSunshine(weather) {
         (!weather?.dailySunshineDurations && weather?.currentTime?.slice(0, 10) === today ? weather?.sunshineDuration : null);
     const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
     const value = Number.isFinite(seconds) ? `${number.format(seconds / 3600)} h` : "--";
-    setText(document.getElementById("dashboardSunshine"), value);
+    const node = document.getElementById("dashboardSunshine");
+    if (node) setText(node, value);
 }
 
 function dashboardWaveHeight(height) {
@@ -179,7 +184,9 @@ function updateDashboardDirection(id, degrees) {
     arrow.setAttribute("aria-hidden", "true");
     arrow.style.setProperty("--bearing", `${Math.round(bearing / 22.5) * 22.5}deg`);
     arrow.textContent = "↑";
-    node.replaceChildren(arrow, `${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`);
+    const wave = ["dashboardSurfDirection", "dashboardSwellDirection", "dashboardWindWaveDirection"].includes(id);
+    node.title = `${Math.round(bearing) % 360}°`;
+    node.replaceChildren(arrow, wave ? getCompassDirection(bearing) : `${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`);
 }
 
 function updateDashboardTide(tide) {

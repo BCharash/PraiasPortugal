@@ -88,9 +88,11 @@ function updateLiveSkyDetails(state,inputs) {
     const details=document.getElementById("liveSkyDetails");
     if (!details) return;
     details.hidden=false;
-    const put=(id,value)=>{document.getElementById(id).textContent=value;};
+    const put=(id,value)=>{const node=document.getElementById(id);if(node) node.textContent=value;};
     const percent=value=>Number.isFinite(value) ? `${Math.round(Math.max(0,Math.min(100,value)))}%` : "--";
     put("liveSkyTotal",percent(state?.weather?.cloudCover));
+    for (const [id, field] of [["Low","cloudCoverLow"],["Mid","cloudCoverMid"],["High","cloudCoverHigh"]])
+        put(`liveSkyCloud${id}`, percent(state?.weather?.[field]));
     put("liveSkyLayers",["cloudCoverLow","cloudCoverMid","cloudCoverHigh"].map(key=>percent(state?.weather?.[key])).join(" / "));
     put("liveSkySun",Number.isFinite(inputs?.solarElevation) ? `${inputs.solarElevation.toFixed(1)}°` : "--");
     const freshness=state?.status?.freshness;
@@ -268,7 +270,8 @@ const translations = {
         liveSky: "Live sky",
         enableLiveSky: "Enable Live sky",
         skyConditions: "Sky conditions",
-        cloudSun: "Cloud & sun", cloudCoverLabel: "Cloud cover", solarIrradiance: "Solar irradiance", daylightDuration: "Daylight", airQualityIndex: "Air Quality Index", surfLabel: "Surf", swellLabel: "Swell",
+        pressureShort: "Pressure", cloudLow: "Low cloud", cloudMid: "Mid cloud", cloudHigh: "High cloud",
+        cloudSun: "Cloud cover", cloudCoverLabel: "Cloud cover", solarIrradiance: "Solar irradiance", daylightDuration: "Daylight", airQualityIndex: "Air Quality Index", surfLabel: "Surf", swellLabel: "Swell",
         skyCloudTotal: "Total cloud",
         skyCloudLayers: "Low / mid / high",
         currentConditions: "Current conditions",
@@ -523,7 +526,8 @@ const translations = {
         liveSky: "Céu em tempo real",
         enableLiveSky: "Ativar céu em tempo real",
         skyConditions: "Condições do céu",
-        cloudSun: "Nuvens e sol", cloudCoverLabel: "Nebulosidade", solarIrradiance: "Irradiância solar", daylightDuration: "Luz do dia", airQualityIndex: "Índice de qualidade do ar", surfLabel: "Surf", swellLabel: "Ondulação",
+        pressureShort: "Pressão", cloudLow: "Nuvens baixas", cloudMid: "Nuvens médias", cloudHigh: "Nuvens altas",
+        cloudSun: "Nebulosidade", cloudCoverLabel: "Nebulosidade", solarIrradiance: "Irradiância solar", daylightDuration: "Luz do dia", airQualityIndex: "Índice de qualidade do ar", surfLabel: "Surf", swellLabel: "Ondulação",
         skyCloudTotal: "Nebulosidade total",
         skyCloudLayers: "Baixas / médias / altas",
         currentConditions: "Condições atuais",
@@ -928,8 +932,8 @@ function applyTextSize() {
         document.documentElement.style.setProperty(name, `${value}px`);
     }
     textSizeSlider.value = px;
-    textSizeSlider.setAttribute("aria-valuetext", `${px.toFixed(1)} pixels`);
-    document.getElementById("textSizeValue").textContent = `${Number(px.toFixed(1))}px`;
+    textSizeSlider.setAttribute("aria-valuetext", `${Math.round(px)} pixels`);
+    document.getElementById("textSizeValue").textContent = `${Math.round(px)}px`;
 }
 
 
@@ -2240,10 +2244,22 @@ favoriteBeachSelect.addEventListener(
     );
 
 
-    textSizeSlider.addEventListener(
-    "input",
-    handleSettingsChange
-    );
+    let textSizeFrame = 0;
+    textSizeSlider.addEventListener("input", () => {
+        appState.settings.fontSize = Number(textSizeSlider.value);
+        if (!textSizeFrame) textSizeFrame = requestAnimationFrame(() => {
+            textSizeFrame = 0;
+            applyTextSize();
+        });
+    });
+    // Dragging only adjusts typography. Persist and redraw graphics when it settles.
+    textSizeSlider.addEventListener("change", () => {
+        if (textSizeFrame) { cancelAnimationFrame(textSizeFrame); textSizeFrame = 0; }
+        appState.settings.fontSize = Number(textSizeSlider.value);
+        applyTextSize();
+        saveSettings();
+        renderCurrentDashboard();
+    });
 
 
     //--------------------------------------------------

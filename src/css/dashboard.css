@@ -588,8 +588,6 @@
 .forecast-chart-controls[data-position="bottom"] { margin-top: 8px; }
 #textSizeValue { font-size: 12px; white-space: nowrap; }
 @media (max-width: 679px) {
-    /* Full-width cards leave room for readings on SE without shrinking text. */
-    .environment-panels { grid-template-columns: minmax(0,1fr); }
     #windCard .environment-line { column-gap: 5px; }
     .forecast-chart-controls { gap: 4px; }
     .forecast-chart-controls button { padding: 5px 7px; }
@@ -607,3 +605,36 @@
 #dashboardCurrentConditions .current-conditions-reading { white-space: normal; margin-inline-start: 0; min-width: 0; }
 #dashboardCurrentConditions :is(#dashboardWeatherCondition, #currentConditionsForecastSummary) { margin-inline-start: 0; }
 #mainNavigation #textSizeControl { flex: 0 0 auto; width: auto; gap: 7px; }
+
+/* Each section measures its own width; rem thresholds also respond to the text slider. */
+.environment-section { container-type: inline-size; }
+.environment-panels { align-items: start; }
+#tideCard { grid-column: auto; }
+@container (width < 29rem) {
+    .environment-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #dashboardSeaHeading ~ .environment-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (width < 19rem) {
+    .environment-panels, #dashboardSeaHeading ~ .environment-panels { grid-template-columns: minmax(0, 1fr); }
+}
+.dashboard-data-card .environment-line { font-size: .8rem; line-height: 1.3; }
+.dashboard-data-card .environment-line strong { font-size: .9rem; }
+.reading-disclosure { display: block; }
+.reading-disclosure > summary { cursor: pointer; list-style: none; font-weight: 600; }
+.reading-disclosure > summary::-webkit-details-marker { display: none; }
+.reading-disclosure > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.reading-disclosure[data-expandable="false"] > summary { cursor: default; }
+.reading-disclosure > .pane-details { padding-top: 6px; }
+.reading-disclosure .pane-details .environment-metrics { border-top: 1px solid #405470; }
+#cloudSunCard { padding: 7px 9px; font-size: .85rem; }
+#cloudSunCard > summary { display: flex; align-items: baseline; gap: .4em; }
+#cloudSunCard #liveSkyDetails { position: static; }
+#cloudSunCard #liveSkyDetails dl { background: transparent; padding: 6px 0 0; border: 0; border-top: 1px solid #405470; display: grid; grid-template-columns: minmax(0, 1fr); }
+#cloudSunCard .environment-metrics > div { justify-content: flex-start; }
+#cloudSunCard .environment-metrics dd { margin-inline-start: .4em; }
+#tideCard > summary > .environment-line { display: inline-flex; margin-inline-start: .35em; }
+#mainNavigation #textSizeControl { flex: 0 0 190px; width: 190px; margin-inline-start: auto; }
+#textSizeValue { display: inline-block; min-width: 30px; }
+@media (max-width: 679px) {
+    #mainNavigation #textSizeControl { margin-inline-start: 0; }
+}
