@@ -336,15 +336,17 @@
                 <section class="environment-section" aria-labelledby="dashboardAirHeading">
                     <h2 id="dashboardAirHeading" data-i18n="dashboardAir">Air</h2>
                     <div class="environment-panels">
-                        <section class="dashboard-data-card" aria-label="airTemperature" data-i18n-aria="airTemperature" data-dashboard-pane="airTemperature">
-                            <div class="environment-line"><span class="metric-symbol" role="img" data-i18n-aria="airTemperature" aria-label="airTemperature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z M12 7v11"/></svg></span><strong id="dashboardAirReading" data-dashboard-reading="airTemperature">--</strong>
-                                <span id="dashboardAirRange" data-dashboard-reading="airRange">--</span></div>
-                            <div class="environment-line">
+                        <details class="dashboard-data-card reading-disclosure" aria-label="airTemperature" data-i18n-aria="airTemperature" data-dashboard-pane="airTemperature">
+                            <summary class="environment-line">
+                                <span class="metric-symbol" role="img" data-i18n-aria="airTemperature" aria-label="airTemperature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z M12 7v11"/></svg></span>
+                                <strong id="dashboardAirReading" data-dashboard-reading="airTemperature">--</strong>
+                                <span id="dashboardAirRange" data-dashboard-reading="airRange">--</span>
+                            </summary>
+                            <div class="pane-details environment-line">
                                 <span data-dashboard-reading="feelsLike"><span data-i18n="feelsLikeLabel">Feels like</span> <b id="dashboardFeelsLike">--</b></span>
                                 <span data-dashboard-reading="humidity">RH <b id="dashboardHumidity">--</b></span>
-
                             </div>
-                        </section>
+                        </details>
                         <section id="windCard" class="dashboard-data-card" aria-label="windLabel" data-i18n-aria="windLabel" data-dashboard-pane="wind">
                             <div class="environment-line"><span class="metric-symbol" role="img" data-i18n-aria="windLabel" aria-label="windLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M2 16h6a3 3 0 1 1-3 3"/></svg></span><strong id="dashboardWind" data-dashboard-reading="windSpeed">--</strong>
                                 <span id="dashboardWindGusts" data-dashboard-reading="windGusts"></span>

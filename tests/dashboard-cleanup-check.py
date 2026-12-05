@@ -50,6 +50,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     assert client.evaluate("!document.getElementById('forecastChartRange').getClientRects().length")
     assert client.evaluate("(()=>{const a={instantMs:Date.parse('2026-11-08T10:00Z'),height:1,kind:'high'};return !formatTideEvent(a,'Europe/Lisbon',false).includes('Nov') && formatTideEvent(a,'Europe/Lisbon',true).includes('Nov')})()")
     check_disclosures(client)
+    check_air_temperature_layout(client)
     check_surf_readings(client)
     check_direction_heads(client)
     check_slider_drag(client)
@@ -99,6 +100,7 @@ def check_disclosures(client):
     client.evaluate("cleanupFixture.marine.swell={height:.8,period:9,direction:300};cleanupFixture.marine.windWaves={height:.3,period:4,direction:270};updateDashboard(cleanupFixture)")
     panes={
         'cloudSunCard':['cloudLow','cloudMid','cloudHigh','irradiance','sunshine','cloudUv'],
+        '[data-dashboard-pane=airTemperature]':['feelsLike','humidity'],
         '[data-dashboard-pane=airQuality]':['pm25','pm10','dust'],
         'surfCard':['primarySwell','windWaves'],
         'tideCard':['previousTide','nextTide']
@@ -106,13 +108,21 @@ def check_disclosures(client):
     import json
     for name, fields in panes.items():
         selector=name if name.startswith('[') else '#'+name
-        client.evaluate(f"window.testPane=document.querySelector({json.dumps(selector)});testPane.open=false;testPane.querySelector(':scope > summary').click()")
+        client.evaluate(f"window.testPane=document.querySelector({json.dumps(selector)});testPane.open=false;testPane.click()")
         assert client.evaluate('testPane.open'),name
+        client.evaluate("testPane.querySelector(':scope > .pane-details').click()")
+        assert client.evaluate('!testPane.open'),name
+        closed_marker=client.evaluate("getComputedStyle(testPane.querySelector(':scope > summary'),'::after').transform")
+        assert closed_marker!='none',name
+        client.evaluate("testPane.querySelector(':scope > summary').click()")
+        assert client.evaluate('testPane.open'),name
+        assert client.evaluate("getComputedStyle(testPane.querySelector(':scope > summary'),'::after').transform")!=closed_marker,name
         client.evaluate("testPane.querySelector(':scope > summary').click()")
         assert client.evaluate('!testPane.open'),name
         for field in fields:
             client.evaluate(f"document.querySelector('input[data-reading={field}]').click()")
         assert client.evaluate("testPane.dataset.expandable==='false' && !testPane.open"),name
+        assert client.evaluate("getComputedStyle(testPane.querySelector(':scope > summary'),'::after').content==='none'"),name
         client.evaluate("testPane.querySelector(':scope > summary').click()")
         assert client.evaluate('!testPane.open'),name
         for field in fields:
@@ -124,6 +134,22 @@ def check_disclosures(client):
     client.evaluate("document.getElementById('cloudSunCard').open=true")
     assert client.evaluate("document.getElementById('liveSkyCloudLow').textContent!=='--'")
     client.evaluate("document.getElementById('cloudSunCard').open=false")
+
+
+def check_air_temperature_layout(client):
+    client.evaluate("""window.airCard=document.querySelector('[data-dashboard-pane="airTemperature"]');
+        dashboardAirReading.textContent='24.7°C';dashboardAirRange.textContent='19.1°C–26.3°C';
+        dashboardFeelsLike.textContent='25.8°C';dashboardHumidity.textContent='86%';
+        airCard.style.width='115px';""")
+    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    assert client.evaluate("!airCard.open")
+    client.evaluate("airCard.style.width='340px'")
+    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    assert client.evaluate("airCard.open")
+    client.evaluate("airCard.click();dashboardHumidity.textContent='85%'")
+    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    assert client.evaluate("!airCard.open")
+    client.evaluate("airCard.style.removeProperty('width');updateDashboard(cleanupFixture)")
 
 
 def check_slider_drag(client):

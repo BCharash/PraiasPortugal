@@ -23,6 +23,7 @@ function initializeDashboard() {
     initializeDashboardReadingSettings();
     initializeReadingDisclosures();
     initializeCloudSummaryLayout();
+    initializeAirTemperatureLayout();
     initializeLightning();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         void refreshLightning(true);
@@ -281,8 +282,10 @@ function initializeCloudSummaryLayout() {
         if (frame) return;
         frame = requestAnimationFrame(() => {
             frame = 0;
-            const gap = parseFloat(getComputedStyle(summary).columnGap) || 0;
-            const fits = summary.clientWidth >= cloud.getBoundingClientRect().width + sun.getBoundingClientRect().width + gap;
+            const style = getComputedStyle(summary);
+            const gap = parseFloat(style.columnGap) || 0;
+            const padding = parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd);
+            const fits = summary.clientWidth - padding >= cloud.getBoundingClientRect().width + sun.getBoundingClientRect().width + gap;
             if (pane.dataset.sunshineFits !== String(fits)) {
                 pane.dataset.sunshineFits = String(fits);
                 syncReadingDisclosures();
@@ -290,4 +293,43 @@ function initializeCloudSummaryLayout() {
         });
     });
     [summary, cloud, sun].forEach(node => observer.observe(node));
+}
+
+function initializeAirTemperatureLayout() {
+    const pane = document.querySelector('[data-dashboard-pane="airTemperature"]');
+    const summary = pane?.querySelector(":scope > summary");
+    const details = pane?.querySelector(":scope > .pane-details");
+    if (!summary || !details) return;
+
+    let frame = 0;
+    let lastFit = null;
+    const schedule = () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+            frame = 0;
+            if (pane.dataset.expandable !== "true") {
+                lastFit = null;
+                return;
+            }
+            const availableWidth = summary.getBoundingClientRect().width;
+            if (!availableWidth) return;
+
+            // Measure both complete lines before the browser paints. A closed
+            // disclosure needs to be opened briefly to measure its details.
+            const wasOpen = pane.open;
+            pane.open = true;
+            pane.classList.add("measure-air-temperature");
+            const fits = [summary, details].every(row => row.getBoundingClientRect().width <= availableWidth);
+            pane.classList.remove("measure-air-temperature");
+
+            // Respect a manual toggle while the readings still have the same fit.
+            pane.open = fits === lastFit ? wasOpen : fits;
+            lastFit = fits;
+        });
+    };
+    new ResizeObserver(schedule).observe(summary);
+    new MutationObserver(schedule).observe(pane, {
+        subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["data-expandable"]
+    });
+    schedule();
 }
