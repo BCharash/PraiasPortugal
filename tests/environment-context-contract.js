@@ -52,46 +52,35 @@
         });
         assert(repeat[0]!==repeat[1],'Repeated civil hour retains different physical solar positions');
         results.selectedLocationMidnightAndImmutableModel=true;
-        for (const [field, direction] of [["sunriseTime", 1], ["sunsetTime", -1]]) {
+        const solarDurations = [];
+        for (const [field, lowerField, direction] of [["sunriseTime", "sunriseEnd", 1], ["sunsetTime", "sunsetStart", -1]]) {
             const event = state.sun.position[field].getTime() - loaded.clock.utcOffsetSeconds * 1000;
+            const duration = (state.sun.position[lowerField] - state.sun.position[field]) * direction;
+            solarDurations.push(duration);
             const at = delta => {
                 const c = environmentContext.create(beach, null, event + delta * direction);
                 const state = getCelestialState(c.celestialWeather, c.clock);
                 return {marker:getSunGraphicState(state.sun.position, 230, 3),
                     svg:renderCelestialGraphic(state, c.celestialWeather, 600, 300)};
             };
-            const rayBoundary = direction === 1 ? 60000 : 240000;
-            const night = at(-rayBoundary - 1000), grace = at(-59000), contact = at(0), partway = at(60000), daylight = at(240000);
+            const rayBoundary = 60000;
+            const night = at(-rayBoundary - 1000), grace = at(-59000), contact = at(0);
+            const partway = at(duration / 2), full = at(duration), daylight = at(duration + 10000);
             const exactRayBoundary = at(-rayBoundary);
             assert(at(-rayBoundary + 1).marker.showRays && !at(-rayBoundary - 1).marker.showRays &&
                 exactRayBoundary.marker.showRays === (direction === 1),
                 "Ray timing follows the exact astronomical instant at " + field);
-            assert(contact.marker.y === 218 && at(-1).marker.y > 218,
-                "Disc contact follows the calculated event instead of the rounded label at " + field);
+            assert(contact.marker.y === 242 && at(1000).marker.y < 242,
+                "The upper limb contacts the horizon at the displayed event " + field);
             assert(!night.marker.showRays && !night.svg.includes('class="sun-rays"') &&
                 !grace.marker.night && grace.svg.includes('class="sun-rays"'), "Rays respect the separate rise and set windows at " + field);
-            assert(grace.marker.y > 218 && Math.abs(contact.marker.y - 218) < .15 &&
-                partway.marker.y < contact.marker.y && daylight.marker.y < partway.marker.y &&
-                daylight.svg.includes('clip-path="url(#celestialAboveHorizonClip)"'), "Disc moves through the fixed horizon at " + field);
-            assert(!at(-90000).marker.night && Math.abs(at(-90000).marker.y - 230) < .15 &&
-                Math.abs(at(-179000).marker.y - 242) < .28 &&
-                getBelowHorizonDiscY(230, 12, 180000) === 242,
-                "Solar disc crosses in three minutes independently of the ray grace period at " + field);
-            if (direction === -1) {
-                for (const elapsed of [90000, 179999, 180000, 210000, 239999]) {
-                    const frame = at(-elapsed);
-                    assert(frame.marker.showRays && !frame.marker.night &&
-                        frame.svg.includes('clip-path="url(#celestialAboveHorizonClip)"'),
-                        "Sunset rays stay visible throughout the crossing and the additional minute");
-                    if (elapsed >= 180000)
-                        assert(frame.marker.y === 242, "Solid Sun stays fully clipped during the extra minute");
-                }
-                assert(exactRayBoundary.marker.night && exactRayBoundary.marker.y === 251,
-                    "Sun switches to the dim nighttime marker once the sunset rays end");
-            } else {
-                assert(at(-181000).marker.night, "Sunrise uses the nighttime marker before the three-minute crossing");
-            }
+            assert(grace.marker.y === 242 && Math.abs(partway.marker.y - 230) < .15 &&
+                Math.abs(full.marker.y - 218) < .03 && daylight.marker.y < full.marker.y &&
+                daylight.svg.includes('clip-path="url(#celestialAboveHorizonClip)"'),
+                "The disc crosses from upper to lower limb contact independently of the ray grace period at " + field);
         }
+        assert(solarDurations.every(duration => duration > 60000 && duration < 600000) &&
+            solarDurations[0] !== solarDurations[1], "Solar crossing duration comes from the trajectory");
         results.horizonPresentation=true;
         const skyAt = instant => {
             const context = environmentContext.create(beach, null, Date.parse(instant));
@@ -112,9 +101,9 @@
         const lunarHeights = pathHeights(moonPath(beforeMidnight.svg));
         const solarPath = beforeMidnight.svg.match(/<path\s+data-dashboard-reading="sunPath"\s+d="([^"]+)"/)[1];
         const solarHeights = pathHeights(solarPath.split(" M ")[0]);
-        assert(solarHeights[0] === 218 && solarHeights.at(-1) === 218 &&
-            [lunarHeights[0], lunarHeights.at(-1)].every(y => Math.abs(y - (230 - 17 * 95 / 128)) < .01),
-            "Daytime arcs end one visible disc radius above the horizon");
+        assert(solarHeights[0] === 242 && solarHeights.at(-1) === 242 &&
+            [lunarHeights[0], lunarHeights.at(-1)].every(y => Math.abs(y - (230 + 17 * 95 / 128)) < .01),
+            "The path endpoints mark upper-limb contact");
         assert(beforeMidnight.state.moon.isVisible && afterMidnight.state.moon.isVisible &&
             /<image href="assets\/moon\/moon-\d+\.png"[^>]*width="34" height="34">\s*<title>Full Moon<\/title>/.test(beforeMidnight.svg) &&
             moonPath(beforeMidnight.svg) === moonPath(afterMidnight.svg), "Continuous visible lunar pass across Lisbon midnight");
@@ -129,11 +118,15 @@
                 const instant = new Date(event.instantMs + elapsed * nightDirection).toISOString();
                 return skyAt(instant).svg.match(/<g class="moon-position"([^>]*)>\s*<image [^>]+ y="([^"]+)"/);
             };
-            const halfway = lunarMarker(90000);
-            const parked = lunarMarker(185000);
+            const duration = (event.instantMs - event.lowerContactMs) * nightDirection;
+            const halfway = lunarMarker(-duration / 2);
+            const full = lunarMarker(-duration);
+            const parked = lunarMarker(1000);
+            assert(duration > 60000 && duration < 600000, "Lunar crossing duration comes from the trajectory");
             assert(halfway[1].includes("celestialAboveHorizonClip") && Math.abs(Number(halfway[2]) + 17 - 230) < .15 &&
+                Math.abs(Number(full[2]) + 17 - (230 - 17 * 95 / 128)) < .03 &&
                 !parked[1].includes("clip-path") && Number(parked[2]) + 17 === 251,
-                "Lunar disc crosses in three minutes, then uses the nighttime track");
+                "Lunar disc crosses between calculated contacts and uses the track outside them");
         }
         const evening = ["2026-12-02T21:19Z", "2026-12-02T22:19Z"].map(skyAt);
         const moonXs = evening.map(({state, svg}) => {

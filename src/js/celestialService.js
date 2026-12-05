@@ -19,9 +19,9 @@
 // of azimuth rather than a date-dependent angular range.
 const CELESTIAL_AZIMUTH_HALF_RANGE = 125;
 
-// Apparent solar-disc radius used only for the visual horizon transition.
-const SOLAR_DISC_RADIUS_DEGREES = 0.27;
-const CELESTIAL_DISC_CROSSING_MS = 180000;
+// Standard sea-level horizon refraction and mean solar semidiameter.
+const HORIZON_REFRACTION_DEGREES = 34 / 60;
+const SOLAR_DISC_RADIUS_DEGREES = 16 / 60;
 const SUN_RAY_GRACE_MS = 60000;
 
 
@@ -76,6 +76,7 @@ function getCelestialState(weather, clock = null) {
     let sunset = null;
     let previousSunset = null;
     let nextSunrise = null;
+    let solarContacts = null;
 
     if (now) {
 
@@ -113,6 +114,7 @@ function getCelestialState(weather, clock = null) {
 
         sunrise = todayHorizon?.sunrise || null;
         sunset = todayHorizon?.sunset || null;
+        solarContacts = todayHorizon;
         previousSunset = yesterdayHorizon?.sunset || null;
         nextSunrise = tomorrowHorizon?.sunrise || null;
     }
@@ -141,7 +143,8 @@ function getCelestialState(weather, clock = null) {
                 nextSunrise,
                 weather.latitude,
                 weather.longitude,
-                currentOffset
+                currentOffset,
+                solarContacts
             );
     }
 
@@ -180,7 +183,7 @@ function getCelestialState(weather, clock = null) {
         },
 
         moon: {
-            isVisible: moonPosition !== null && moonPosition.altitude >= 0,
+            isVisible: moonPosition !== null && moonPosition.upperLimbAltitude >= 0,
             phase: moonPhase,
             illumination: moonIllumination,
             phaseName: getMoonPhaseName(moonPhase),
@@ -243,8 +246,13 @@ function calculateMoonPosition(instantMs, latitude, longitude) {
         meridianComponent * Math.cos(observerLatitude) - 1 / distance;
     const solarLongitude = solarMeanLongitude + 1.915 * radians * Math.sin(solarAnomaly);
     const phase = ((eclipticLongitude - solarLongitude) / (2 * Math.PI) % 1 + 1) % 1;
+    const altitude = Math.atan2(up, Math.hypot(east, north)) / radians;
+    const observerDistance = distance * Math.hypot(east, north, up);
+    const angularRadius = Math.asin(0.2725 / observerDistance) / radians;
     return {
-        altitude: Math.atan2(up, Math.hypot(east, north)) / radians,
+        altitude,
+        angularRadius,
+        upperLimbAltitude: altitude + HORIZON_REFRACTION_DEGREES + angularRadius,
         azimuth: (Math.atan2(east, north) / radians + 360) % 360,
         phase
     };
@@ -256,23 +264,30 @@ function getMoonTrajectory(instantMs, latitude, longitude, {previousIfBelow = fa
 
     const step = 10 * 60000;
     const windowMs = 30 * 3600000;
-    const positionAt = time => calculateMoonPosition(time, latitude, longitude);
+    const positionAt = time => {
+        const position = calculateMoonPosition(time, latitude, longitude);
+        return {...position, altitude:position.upperLimbAltitude, instantMs:time};
+    };
     const horizonPoint = (inside, outside) => {
-        for (let i = 0; i < 8; i++) {
-            const middle = (inside + outside) / 2;
-            if (positionAt(middle).altitude >= 0) inside = middle;
-            else outside = middle;
-        }
-        return {...positionAt(inside), altitude: 0, instantMs: (inside + outside) / 2};
+        const rising = inside > outside;
+        const instantMs = findHorizonCrossing(Math.min(inside, outside), Math.max(inside, outside),
+            time => positionAt(time).altitude);
+        const inward = instantMs + (rising ? step : -step);
+        const lowerContactMs = findHorizonCrossing(Math.min(instantMs, inward), Math.max(instantMs, inward),
+            time => {
+                const position = positionAt(time);
+                return position.altitude - 2 * position.angularRadius;
+            });
+        return {...positionAt(instantMs), altitude:0, lowerContactMs};
     };
 
     // Geometry keeps the ongoing pass or next rise. Label selection may request
     // the completed pass while below the horizon, without changing that geometry.
     let first = Math.floor(instantMs / step) * step;
-    if (previousIfBelow && current.altitude < 0) {
+    if (previousIfBelow && current.upperLimbAltitude < 0) {
         while (first > instantMs - windowMs && positionAt(first).altitude < 0) first -= step;
     } else {
-        if (current.altitude < 0 && first < instantMs) first += step;
+        if (current.upperLimbAltitude < 0 && first < instantMs) first += step;
         while (first < instantMs + windowMs && positionAt(first).altitude < 0) first += step;
     }
     if (positionAt(first).altitude < 0) return [];
@@ -288,7 +303,10 @@ function getMoonTrajectory(instantMs, latitude, longitude, {previousIfBelow = fa
         }
         points.push(position);
     }
-    return points;
+    for (const contact of [points[0], points.at(-1)]) {
+        if (Number.isFinite(contact?.lowerContactMs)) points.push(positionAt(contact.lowerContactMs));
+    }
+    return points.sort((a, b) => a.instantMs - b.instantMs);
 }
 
 
@@ -569,7 +587,8 @@ function getSunDisplayPosition(
     nextSunrise,
     latitude,
     longitude,
-    utcOffsetSeconds = 0
+    utcOffsetSeconds = 0,
+    solarContacts
 ) {
 
     const position =
@@ -606,6 +625,8 @@ function getSunDisplayPosition(
     position.sunriseTime = todaySunrise;
     position.sunsetTime = todaySunset;
     position.nextSunriseTime = nextSunrise;
+    position.sunriseEnd = solarContacts.sunriseEnd;
+    position.sunsetStart = solarContacts.sunsetStart;
     position.sunriseAltitude =
         calculateSolarPosition(
             todaySunrise,
@@ -631,8 +652,9 @@ function getSunDisplayPosition(
 
     const crossing = getSunCrossing(position);
     position.isBelowHorizon = crossing.daylightMs < 0;
-    position.isNightParked = crossing.daylightMs < -CELESTIAL_DISC_CROSSING_MS &&
-        (crossing.rising || now >= getSunRayWindow(position).end);
+    const rays = getSunRayWindow(position);
+    position.isNightParked = position.isBelowHorizon &&
+        (crossing.rising ? now < rays.start : now >= rays.end);
     position.presentationState = position.isNightParked ? "NIGHT PARKED"
         : crossing.daylightMs <= 5 * 60000 ? (crossing.rising ? "SUNRISE TRANSITION" : "SUNSET TRANSITION")
         : "DAY";
@@ -651,7 +673,18 @@ function getSunCrossing(sun) {
 
 function getSunRayWindow(sun) {
     return {start:sun.sunriseTime.getTime() - SUN_RAY_GRACE_MS,
-        end:sun.sunsetTime.getTime() + CELESTIAL_DISC_CROSSING_MS + SUN_RAY_GRACE_MS};
+        end:sun.sunsetTime.getTime() + SUN_RAY_GRACE_MS};
+}
+
+function findHorizonCrossing(left, right, altitudeAt) {
+    const firstAbove = altitudeAt(left) >= 0;
+    if (firstAbove === (altitudeAt(right) >= 0)) return null;
+    while (right - left > 100) {
+        const middle = Math.floor((left + right) / 2);
+        if ((altitudeAt(middle) >= 0) === firstAbove) left = middle;
+        else right = middle;
+    }
+    return Math.round((left + right) / 2);
 }
 
 // Solve both crossings with the same solar position model as the graphics.
@@ -661,20 +694,19 @@ function getSolarHorizonTimes(localDate, latitude, longitude, utcOffsetSeconds =
     const day = environmentContext.civilDate(localDate.getTime());
     day.setHours(0, 0, 0, 0);
     const start = day.getTime(), halfDay = 12 * 3600000;
-    const above = time => calculateSolarPosition(environmentContext.civilDate(time),
-        latitude, longitude, utcOffsetSeconds).altitude >= -50 / 60;
-    const crossing = (left, right) => {
-        const firstAbove = above(left);
-        if (firstAbove === above(right)) return null;
-        while (right - left > 100) {
-            const middle = Math.floor((left + right) / 2);
-            if (above(middle) === firstAbove) left = middle;
-            else right = middle;
-        }
-        return environmentContext.civilDate(Math.round((left + right) / 2));
+    const crossing = (left, right, limbOffset) => {
+        const instant = findHorizonCrossing(left, right, time =>
+            calculateSolarPosition(environmentContext.civilDate(time),
+                latitude, longitude, utcOffsetSeconds).altitude + HORIZON_REFRACTION_DEGREES + limbOffset);
+        return instant === null ? null : environmentContext.civilDate(instant);
     };
-
-    return {sunrise:crossing(start, start + halfDay), sunset:crossing(start + halfDay, start + 2 * halfDay)};
+    const noon = start + halfDay, midnight = noon + halfDay;
+    return {
+        sunrise:crossing(start, noon, SOLAR_DISC_RADIUS_DEGREES),
+        sunriseEnd:crossing(start, noon, -SOLAR_DISC_RADIUS_DEGREES),
+        sunsetStart:crossing(noon, midnight, -SOLAR_DISC_RADIUS_DEGREES),
+        sunset:crossing(noon, midnight, SOLAR_DISC_RADIUS_DEGREES)
+    };
 }
 
 

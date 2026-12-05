@@ -88,22 +88,20 @@ function getSunGraphicState(sun, horizonY, pixelsPerDegree) {
     const crossing = getSunCrossing(sun);
     const rays = getSunRayWindow(sun);
     const showRays = sun.localTime >= rays.start && sun.localTime < rays.end;
-    const belowMs = -crossing.daylightMs;
-    // Hold the glow and rays at the last contact point after the solid
-    // disc is completely clipped, until the sunset ray window ends.
-    const discElapsedMs = !crossing.rising && showRays ? Math.min(belowMs, CELESTIAL_DISC_CROSSING_MS) : belowMs;
+    const upperLimbAltitude = sun.altitude - crossing.altitude;
     return {
-        y:belowMs > 0
-            ? getBelowHorizonDiscY(horizonY, SUN_DISC_RADIUS, discElapsedMs)
-            : horizonY - SUN_DISC_RADIUS - Math.max(0, sun.altitude - crossing.altitude) * pixelsPerDegree,
+        y:sun.isNightParked ? horizonY + BELOW_HORIZON_TRACK_OFFSET
+            : getDiscY(horizonY, SUN_DISC_RADIUS, upperLimbAltitude, 2 * SOLAR_DISC_RADIUS_DEGREES, pixelsPerDegree),
         night:sun.isNightParked,
         showRays
     };
 }
 
-function getBelowHorizonDiscY(horizonY, radius, elapsedMs) {
-    if (elapsedMs > CELESTIAL_DISC_CROSSING_MS) return horizonY + BELOW_HORIZON_TRACK_OFFSET;
-    return horizonY - radius + 2 * radius * (elapsedMs / CELESTIAL_DISC_CROSSING_MS);
+// The enlarged icons cross in two screen radii over one real angular diameter.
+function getDiscY(horizonY, radius, upperLimbAltitude, diameter, pixelsPerDegree) {
+    const visibleFraction = Math.max(0, Math.min(1, upperLimbAltitude / diameter));
+    return horizonY + radius - 2 * radius * visibleFraction
+        - Math.max(0, upperLimbAltitude - diameter) * pixelsPerDegree;
 }
 
 function getBelowHorizonAltitudeRange(weather, sunrise) {
@@ -212,32 +210,22 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
     const visibleRadius = radius * MOON_VISIBLE_RADIUS_RATIO;
     const projectX = azimuth => width * getAzimuthGraphicPosition(azimuth) / 100;
-    const projectY = altitude => horizonY - visibleRadius - altitude * pixelsPerDegree;
+    const projectY = (altitude, angularRadius) =>
+        getDiscY(horizonY, visibleRadius, altitude, 2 * angularRadius, pixelsPerDegree);
     const track = getMoonTrajectory(moon.instantMs, weather.latitude, weather.longitude);
-    const path = track.map(({azimuth, altitude}, i) =>
-        `${i === 0 ? "M" : "L"} ${projectX(azimuth).toFixed(2)} ${projectY(altitude).toFixed(2)}`
+    const path = track.map(({azimuth, altitude, angularRadius}, i) =>
+        `${i === 0 ? "M" : "L"} ${projectX(azimuth).toFixed(2)} ${projectY(altitude, angularRadius).toFixed(2)}`
     ).join(" ");
 
-    const {azimuth, altitude, phase} = moon.position;
+    const {azimuth, upperLimbAltitude, angularRadius, phase} = moon.position;
     const rise = track[0];
     const set = track.at(-1);
     const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
     const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
-    const parkedX = moon.isVisible || !hasTrack ? projectX(azimuth)
+    const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
         : width * getNightProjectedX(azimuth, set.azimuth, rise.azimuth) / 100;
-    let crossingDistance = Infinity;
-    if (!moon.isVisible) {
-        const previousSet = getMoonTrajectory(moon.instantMs - CELESTIAL_DISC_CROSSING_MS,
-            weather.latitude, weather.longitude).at(-1);
-        if (previousSet?.altitude === 0 && previousSet.instantMs <= moon.instantMs)
-            crossingDistance = moon.instantMs - previousSet.instantMs;
-        if (rise?.altitude === 0 && rise.instantMs >= moon.instantMs)
-            crossingDistance = Math.min(crossingDistance, rise.instantMs - moon.instantMs);
-    }
-    const transitionProgress = Math.min(1, crossingDistance / CELESTIAL_DISC_CROSSING_MS);
-    const projectedX = projectX(azimuth) + transitionProgress * (parkedX - projectX(azimuth));
     const x = Math.max(radius, Math.min(width - radius, projectedX));
-    const y = moon.isVisible ? projectY(altitude) : getBelowHorizonDiscY(horizonY, visibleRadius, crossingDistance);
+    const y = moon.isVisible ? projectY(upperLimbAltitude, angularRadius) : trackY;
     const currentDate = environmentContext.clock(moon.instantMs).civilTime.slice(0, 10);
     const displayedSet = moon.isVisible ? set : hasTrack
         ? getPreviousMoonSet(moon.instantMs, weather.latitude, weather.longitude, rise.instantMs) : null;
@@ -257,7 +245,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
                   stroke-dasharray="3 5" opacity=".4"/>
             ${moonTime("dashboardMoonrise", rise, "Moonrise")}
             ${moonTime("dashboardMoonset", set, "Moonset", displayedSet)}` : ""}
-        <g class="moon-position" opacity="${1 - .4 * (moon.isVisible ? 0 : transitionProgress)}"${crossingDistance <= CELESTIAL_DISC_CROSSING_MS
+        <g class="moon-position" opacity="${moon.isVisible ? 1 : .6}"${moon.isVisible
             ? ' clip-path="url(#celestialAboveHorizonClip)"' : ''}>
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
                 <title>${getMoonPhaseName(phase)}</title>
@@ -331,8 +319,7 @@ function renderCelestialGraphic(
         //
         // Use the same solar-position calculation as the current Sun.
         // The path is sampled between the supplied civil sunrise and
-        // sunset times.  The first and last points are explicitly the
-        // disc centres at horizon contact, one radius above the horizon.
+        // sunset times, with both limb contacts included in the sampling.
         //--------------------------------------------------
 
         // Use the date-aware horizon times carried by the celestial state.
@@ -352,19 +339,24 @@ function renderCelestialGraphic(
         let sunriseX, sunsetX;
 
         if (sunrise && sunset && sunset > sunrise) {
-            for (let i = 0; i <= pathSegments; i++) {
-                const time = environmentContext.civilDate(sunrise.getTime() +
-                    i / pathSegments * (sunset.getTime() - sunrise.getTime()));
+            const samples = Array.from({length:pathSegments + 1}, (_, i) =>
+                sunrise.getTime() + i / pathSegments * (sunset.getTime() - sunrise.getTime()));
+            for (const contact of [sun.sunriseEnd, sun.sunsetStart]) {
+                if (contact) samples.push(contact.getTime());
+            }
+            samples.sort((a, b) => a - b);
+            for (const instant of samples) {
+                const time = environmentContext.civilDate(instant);
                 const position = calculateSolarPosition(time, weather.latitude, weather.longitude,
                     getPortugalUtcOffsetSeconds(time));
                 const pathX = width * getAzimuthGraphicPosition(position.azimuth) / 100;
-                const atEndpoint = i === 0 || i === pathSegments;
-                const endpointAltitude = i < pathSegments / 2 ? sun.sunriseAltitude : sun.sunsetAltitude;
+                const atEndpoint = instant === sunrise.getTime() || instant === sunset.getTime();
+                const endpointAltitude = (instant - sunrise < sunset - instant) ? sun.sunriseAltitude : sun.sunsetAltitude;
                 const altitude = atEndpoint ? 0 : Math.max(0, position.altitude - endpointAltitude);
-                const pathY = horizonY - SUN_DISC_RADIUS - altitude * pixelsPerDegree;
-                if (i === 0) sunriseX = pathX;
-                if (i === pathSegments) sunsetX = pathX;
-                pathPoints.push(`${i === 0 ? "M" : "L"} ${pathX} ${pathY}`);
+                const pathY = getDiscY(horizonY, SUN_DISC_RADIUS, altitude, 2 * SOLAR_DISC_RADIUS_DEGREES, pixelsPerDegree);
+                if (instant === sunrise.getTime()) sunriseX = pathX;
+                if (instant === sunset.getTime()) sunsetX = pathX;
+                pathPoints.push(`${pathPoints.length === 0 ? "M" : "L"} ${pathX} ${pathY}`);
             }
             if (nextSunrise) {
                 const nextRise = calculateSolarPosition(nextSunrise, weather.latitude, weather.longitude,

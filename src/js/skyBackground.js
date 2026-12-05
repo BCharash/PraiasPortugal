@@ -5,6 +5,28 @@
     "use strict";
     let nextInstance = 0;
 
+// Keep the warmest colors low in the sky and below the solar rise/set level.
+const clearHorizonPalettes = [
+  [-6, [9, 13, 26], [30, 27, 75], [49, 46, 129]],
+  [-4, [30, 41, 59], [131, 56, 58], [207, 89, 49]],
+  [-2, [35, 67, 117], [169, 77, 72], [249, 119, 62]],
+  [-.83, [40, 100, 177], [102, 143, 191], [249, 157, 91]],
+  [0, [34, 111, 212], [104, 170, 230], [235, 181, 133]],
+  [2, [29, 111, 233], [79, 172, 254], [160, 202, 244]],
+  [12, [29, 111, 233], [79, 172, 254], [142, 197, 252]]
+];
+
+function getClearHorizonGradient(elevation) {
+  const index = clearHorizonPalettes.findIndex(([angle]) => elevation <= angle);
+  const [low, ...from] = clearHorizonPalettes[index - 1];
+  const [high, ...to] = clearHorizonPalettes[index];
+  const fraction = (elevation - low) / (high - low);
+  // Live Sky's text contrast calculation reads the hex stops.
+  const stops = from.map((color, i) => "#" + color.map((channel, j) =>
+    Math.round(channel + (to[i][j] - channel) * fraction).toString(16).padStart(2, "0")).join(""));
+  return `linear-gradient(180deg, ${stops[0]} 0%, ${stops[1]} 50%, ${stops[2]} 100%)`;
+}
+
 function getSkyPalette(elevation, weather, revised) {
   const totalClouds = weather?.total ?? 0;
   const overcastFactor = Math.max(0, Math.min(1, (totalClouds - 50) / 45)); // 0 (clear) to 1 (full overcast)
@@ -48,12 +70,11 @@ function getSkyPalette(elevation, weather, revised) {
       cloudHighFill = "#cbd5e1";
       isDark = false;
     } else {
-      gradient = "linear-gradient(180deg, #25559c 0%, #d97706 65%, #fbbf24 100%)";
-      label = "Golden hour · warm";
-      cloudHighFill = "#fed7aa";
+      gradient = getClearHorizonGradient(elevation);
+      label = "Daylight · clear";
       isDark = false;
     }
-  } else if (elevation > -4) {
+  } else if (elevation > -4 || (elevation > -6 && overcastFactor <= 0.6)) {
     // Sunset / Sunrise / Civil Twilight
     if (overcastFactor > 0.6) {
       gradient = "linear-gradient(180deg, #1e293b 0%, #475569 50%, #64748b 100%)";
@@ -61,10 +82,10 @@ function getSkyPalette(elevation, weather, revised) {
       cloudHighFill = "#94a3b8";
       isDark = true;
     } else {
-      gradient = "linear-gradient(180deg, #1e293b 0%, #9a3412 40%, #ea580c 70%, #f97316 100%)";
-      label = "Twilight · warm";
-      cloudHighFill = "#fed7aa";
-      isDark = true;
+      gradient = getClearHorizonGradient(elevation);
+      label = elevation >= 0 ? "Daylight · clear" : "Twilight · warm";
+      cloudHighFill = elevation >= 0 ? "#ffffff" : "#fed7aa";
+      isDark = elevation < 0;
     }
   } else if (elevation > -12) {
     // Nautical Twilight / Dusk

@@ -197,21 +197,26 @@ function startCelestialSimulatorRun() {
         setInterval(() => stepCelestialSimulator(getCelestialSimulatorPlayInterval()), 1000);
 }
 
-function getCelestialSimulatorEventTime(event, date, {latitude, longitude}) {
+function getCelestialSimulatorContacts(event, date, {latitude, longitude}) {
     const civilDay = formatSimulatorDate(date);
     const noon = environmentContext.parseCivil(`${civilDay}T12:00`);
     if (event === "sunrise" || event === "sunset") {
         const offset = getPortugalUtcOffsetSeconds(noon);
-        const crossing = getSolarHorizonTimes(noon, latitude, longitude, offset)?.[event];
-        return crossing ? crossing.getTime() - offset * 1000 : null;
+        const contacts = getSolarHorizonTimes(noon, latitude, longitude, offset);
+        const upper = contacts?.[event];
+        const lower = event === "sunrise" ? contacts?.sunriseEnd : contacts?.sunsetStart;
+        return upper && lower ? {
+            upper:upper.getTime() - offset * 1000, lower:lower.getTime() - offset * 1000
+        } : null;
     }
 
     const midnight = environmentContext.parseCivil(`${civilDay}T00:00`);
     const start = midnight.getTime() - getPortugalUtcOffsetSeconds(midnight) * 1000;
     const findCrossing = track => {
         const point = event === "moonrise" ? track[0] : track.at(-1);
-        return point?.altitude === 0 && environmentContext.clock(point.instantMs).civilTime.startsWith(civilDay)
-            ? point.instantMs : null;
+        return point?.altitude === 0 && point.lowerContactMs !== null &&
+            environmentContext.clock(point.instantMs).civilTime.startsWith(civilDay)
+            ? {upper:point.instantMs, lower:point.lowerContactMs} : null;
     };
     const firstTrack = getMoonTrajectory(start, latitude, longitude);
     const set = firstTrack.at(-1);
@@ -234,16 +239,14 @@ function playCelestialSimulatorEvent(event, status) {
         return;
     }
 
-    const crossing = getCelestialSimulatorEventTime(event, date, data.beach);
-    if (crossing === null) {
+    const contacts = getCelestialSimulatorContacts(event, date, data.beach);
+    if (contacts === null) {
         status.textContent = `No ${event} on ${formatSimulatorDate(date)}.`;
         return;
     }
 
-    const isRise = event.endsWith("rise");
-    const previewLead = CELESTIAL_DISC_CROSSING_MS + 60000;
-    const start = crossing - (isRise ? previewLead : 120000);
-    const end = crossing + (isRise ? 120000 : previewLead + (event === "sunset" ? SUN_RAY_GRACE_MS : 0));
+    const start = Math.min(contacts.upper, contacts.lower) - 60000;
+    const end = Math.max(contacts.upper, contacts.lower) + 120000;
     const eventLabel = `${event[0].toUpperCase()}${event.slice(1)} on ${formatSimulatorDate(date)}`;
     const started = performance.now();
     const frame = () => {
@@ -604,7 +607,9 @@ function renderConditionsCelestial(data, simulationClock = null) {
     nextSolarBoundaryMs = Infinity;
     if (sun && !hasCelestialSimulatorParameter()) {
         const rays = getSunRayWindow(sun);
-        const next = [rays.start, sun.sunriseTime.getTime(), sun.sunsetTime.getTime(), rays.end]
+        const next = [rays.start, sun.sunriseTime.getTime(), sun.sunriseEnd?.getTime(),
+            sun.sunsetStart?.getTime(), sun.sunsetTime.getTime(), rays.end]
+            .filter(Number.isFinite)
             .find(instant => instant > sun.localTime);
         if (next !== undefined)
             nextSolarBoundaryMs = context.clock.instantMs + next - sun.localTime.getTime();
