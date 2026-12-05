@@ -236,7 +236,12 @@
 }
 
 .environment-line > :empty { display: none; }
-.surf-component:not([hidden]) { color: #d7e6f4; }
+.surf-component:not([hidden]) {
+    color: #d7e6f4;
+    border-top: 1px solid rgba(169, 201, 232, .24);
+    padding-top: 4px;
+}
+.surf-component:not([hidden]) ~ .surf-component:not([hidden]) { margin-top: 5px; }
 .surf-component[hidden] { display: none; }
 
 .environment-metrics {
