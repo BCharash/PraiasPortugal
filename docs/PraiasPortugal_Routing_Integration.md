@@ -1,5 +1,9 @@
 # PraiasPortugal — Beach discovery, routing and Atmora integration
 
+## Catalogue and tide-planning dependency
+
+Before finalizing tidal coverage, complete the intended beach list and verify stable IDs, coordinates and area relationships. See the [detailed tide production plan](Tide_Production_Implementation_Plan.md). Keep routing access/parking coordinates distinct from beach coordinates and offshore tidal-model samples. Tidal settings and source assignments belong in a separate reviewed mapping; users never choose a tidal station. This does not authorize catalogue or routing changes.
+
 **Engineering handoff for Codex | 5 December 2026**
 
 **Expanded planning follow-up:** See [Beach finder, Atmora map and cloud-loading plan](Beach_Finder_Atmora_and_Cloud_Loading_Plan.md) for the user's subsequent interface requirements, review of both current checkouts, automatic layer behavior, and satellite-loading discussion. Where priorities differ, that follow-up supersedes this initial proposal (in particular, five recent beaches are now part of the proposed first milestone). Both documents are planning material, not authorization to implement.

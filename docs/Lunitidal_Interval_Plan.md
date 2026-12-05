@@ -1,10 +1,18 @@
 # Lunitidal interval — scientific basis and tide-panel plan
 
+## Current delivery plan
+
+The [detailed production plan](Tide_Production_Implementation_Plan.md) governs execution and supersedes mean-first delivery below. The pilot is complete and its timing differences are acceptable to the user. Catalogue review and automatic reference mapping precede production integration. Event-specific intervals follow qualified tides and astronomy; station estimates use station transit, and beach-local intervals require justified local predictions. The upper-only pairing proposal and its two-high-water implications require explicit review. No production implementation is authorized.
+
 5 December 2026. Planning only; no application implementation authorized. The objective is the most scientifically defensible interval supported by available local data, with explicit provenance and uncertainty rather than additional display precision alone.
 
 ## Proposed result
 
-Add a **Mean high-water lunitidal interval** to the expanded Tide panel, together with the reference location and data source. Optionally add an **Interval to next predicted high water**, clearly distinguished from the mean. Keep the compact tide-height/trend summary readable.
+**Harmonic workstream:** [Dataset assessment and isolated-pilot recommendation](Tidal_Harmonic_Dataset_Assessment.md) selects real TICON-4 local records for the first experiment, FES2022b as the spatial-model candidate, and IH predictions for validation. The user explicitly requires no production code changes at this stage. Beach-to-source selection will be automatic, with no station choice required from the beach user.
+
+**Updated direction, 5 December:** the user chose improving tide-event accuracy first, then deriving an interval for the next predicted high water from its preceding appropriate lunar meridian transit. This supersedes mean-first delivery below; the mean remains optional. See [the first measured tide-accuracy checkpoint](Tide_Prediction_Accuracy.md). Initial source comparisons found material timing differences, so production source replacement precedes the interval readout.
+
+Propose an **Interval to next predicted high water** after tide and astronomy qualification, together with reference location and source. A mean interval is optional later. Keep the compact summary readable; do not infer absolute heights from the timing pilot.
 
 The first delivery is a source and method assessment for one suitable reference port, followed by a validated calculation prototype. Do not populate production beaches with inferred constants or derive a supposedly precise mean from the current short hourly forecast.
 
@@ -29,7 +37,7 @@ Source inspected during the preceding discussion:
 - `src/js/marineService.js` requests Open-Meteo `sea_level_height_msl`.
 - `src/js/tideService.js` detects extrema from hourly samples, including plateaus; there is no sub-hour extremum fitting. It applies a constant 2.08 m height offset.
 - `src/js/tideFormatter.js` formats heights/events; `src/js/dashboard.js` renders the current summary and previous/next events.
-- `src/js/celestialService.js` finds maximum lunar altitude for the displayed day. This is not a validated calculation of meridian crossing and supplies neither a complete upper/lower transit sequence nor an independently established timing accuracy. Numerical search precision does not establish astronomical accuracy.
+- `src/js/celestialService.js` now finds upper/lower crossings of model hour angles for the separately implemented meridian readouts; the earlier maximum-altitude approach has been superseded. The low-precision lunar ephemeris is still not independently qualified for lunitidal accuracy. Numerical search precision does not establish astronomical accuracy. See [meridian readouts](Meridian_Readouts.md).
 
 Open-Meteo documents that the sea-level variable includes tides and other effects, including inverted-barometer and broader sea-level contributions, and has limited coastal accuracy. Its peaks are therefore not necessarily pure astronomical high-water predictions. Hourly sampling further limits event-time resolution. [Marine API documentation](https://open-meteo.com/en/docs/marine-weather-api)
 

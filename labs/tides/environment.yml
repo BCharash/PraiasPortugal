@@ -1,0 +1,7 @@
+name: praias-harmonic-pilot
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pyfes=2026.10.0
+  - numpy=2.5.5

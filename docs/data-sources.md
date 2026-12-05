@@ -1,5 +1,9 @@
 # Data Sources
 
+## Proposed harmonic tide source — not integrated
+
+The [production plan](Tide_Production_Implementation_Plan.md) recommends qualified TICON-derived harmonic event predictions in generated same-origin files. [Pilot results](Tidal_Harmonic_Pilot_Results.md) document measured agreement with IH, not observed-water accuracy. Heights, beach transfers and additional references require separate qualification. Production still uses its existing sources; no new endpoint/workflow is implemented.
+
 This document identifies the authoritative source for every dataset used by **Praias de Portugal**.
 
 The project distinguishes between four categories of data:

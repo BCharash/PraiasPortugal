@@ -1,5 +1,15 @@
 # Sky preview checkpoints
 
+## Tide production proposal — planning only
+
+The [detailed production plan](../docs/Tide_Production_Implementation_Plan.md) records accepted pilot timing performance, catalogue prerequisites, automatic station assignments, supported corrections and proposed precomputed delivery. The harmonic pilot is complete; no production mapping, generator workflow or replacement tide service is implemented. Next preparation checkpoint is catalogue review, not production integration.
+
+Tide research is separate: [accuracy audit and measured checkpoint](../docs/Tide_Prediction_Accuracy.md) documents `tide-accuracy-audit.py`, an isolated comparison of the actual production tide calculation with official reference-port predictions. It does not change Dashboard data or add a tide provider.
+
+[Harmonic dataset assessment](../docs/Tidal_Harmonic_Dataset_Assessment.md) documents the next pilot. `tides/ticon4-pilot-constants.json` contains four attributed gauge-record subsets for research only; nothing in the application loads this file. No harmonic engine or production mapping is implemented.
+
+The isolated harmonic pilot has since been executed: [results and replay instructions](../docs/Tidal_Harmonic_Pilot_Results.md). `tides/harmonic-pilot.py` uses a temporary scientific Python environment and cached IH references; it is not loaded by the application. Production mapping and a replacement tide service remain unimplemented.
+
 ## Main-app development — 12 November 2026
 
 The user authorized integrating this branch into local **main**. Open `index.html`

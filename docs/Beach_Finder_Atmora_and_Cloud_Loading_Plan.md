@@ -1,5 +1,9 @@
 # Beach finder, Atmora map and cloud-loading plan
 
+## Catalogue preparation and tide integration
+
+The [detailed tide production plan](Tide_Production_Implementation_Plan.md) adds the shared catalogue checkpoint: declare intended coverage and verify IDs, beach coordinates and area memberships before final tidal assignments. Descriptions/photos can follow later. Keep beach, driving-access and tidal-model sampling coordinates distinct. Scientific source mappings remain separate from discovery filters; no station selector is proposed. Beach finder, Atmora layers and cloud-loading implementation remain separate, unapproved workstreams.
+
 5 December 2026. Planning and source review only. No application changes, performance fixes, provider substitutions, commits or deployments are authorized by this document.
 
 ## Purpose and relationship to existing plans

@@ -1,6 +1,12 @@
 # Lunitidal interval — Stage 1 source assessment
 
+## Current direction — supersedes initial source-first recommendation
+
+The [harmonic pilot](Tidal_Harmonic_Pilot_Results.md) is complete and its measured timing differences are acceptable to the user. The [production plan](Tide_Production_Implementation_Plan.md) now leads: complete intended catalogue coverage, qualify automatic reference assignments, deliver harmonic event times, then validate the event-specific interval. Earlier mean-first and unresolved-access passages below describe the initial research checkpoint.
+
 5 December 2026. Research and documentation only. Companion to [the staged plan](Lunitidal_Interval_Plan.md). No application files changed and no interval approved for display.
+
+**Latest follow-up:** [Tide prediction accuracy checkpoint](Tide_Prediction_Accuracy.md) records working official website endpoints, the cross-origin header limitation, visual checking against the PDF, and measured differences from the app's actual calculation. This supersedes earlier uncertainty about obtaining short-term official event data.
 
 ## Finding and recommended direction
 

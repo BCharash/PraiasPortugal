@@ -1,5 +1,9 @@
 # Sun and Moon meridian readouts
 
+## Separate future lunitidal calculation
+
+The [tide production plan](Tide_Production_Implementation_Plan.md) requires independent astronomy qualification and an explicit event/transit pairing convention before displaying a lunitidal interval. Existing upper/lower readout switching is not that pairing algorithm. Reference-port events must not silently use beach-local transit. The implemented meridian display remains unchanged.
+
 Build 2026-12-05.41. Authorized separately from the tide/lunitidal research; that feature remains unimplemented.
 
 The central Sun/Moon times now show each body's upper meridian passage while it is visible and lower passage while it is below the horizon. Each body switches independently at its own set/rise. During the below-horizon pass, retain that pass's lower crossing even after it has occurred, until the next rise. Include DD/MM when the crossing falls on a different civil date. Accessible labels identify upper/lower passage.

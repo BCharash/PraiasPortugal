@@ -1,5 +1,9 @@
 # PraiasPortugal
 
+## Tide improvement planning
+
+See the [detailed tide production plan](docs/Tide_Production_Implementation_Plan.md) and [measured harmonic pilot results](docs/Tidal_Harmonic_Pilot_Results.md). The user accepts the pilot’s timing differences. Catalogue review, automatic reference mapping and precomputed prediction delivery are proposed; production code/data/workflows remain unchanged and integration requires approval.
+
 PraiasPortugal is a web application that provides weather, marine conditions, tides, and beach information for beaches throughout Portugal.
 
 ## Recent work

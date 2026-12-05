@@ -1,0 +1,1061 @@
+{
+  "researchOnly": true,
+  "meaning": "Prediction-time agreement with IH, not observed-water accuracy; no absolute heights or beach-transfer qualification.",
+  "periods": [
+    {
+      "label": "same_week",
+      "startUtc": "2026-12-05T00:00:00+00:00",
+      "endUtcExclusive": "2026-12-12T00:00:00+00:00",
+      "fullReportSha256": "521646e166be6b17d70ec6fad289ae099f4a889a077587ed77212aa6372d475b",
+      "records": [
+        {
+          "metrics": {
+            "high": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 0.7254047580254385,
+              "meanSignedErrorMinutes": -0.7051750406240807,
+              "p95AbsoluteErrorMinutes": 1.4178654917081195,
+              "maxAbsoluteErrorMinutes": 1.526155169804891
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.5140224777516864,
+              "meanSignedErrorMinutes": -1.5140224777516864,
+              "p95AbsoluteErrorMinutes": 2.770957336028417,
+              "maxAbsoluteErrorMinutes": 2.8660532593727113
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209a-prt-uhslc_rq",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-05&period=7",
+              "sha256": "14a15674a2e34633d2a9ba8626994096d285b2605afbb27398ac9408393b1ddb",
+              "retrievedAtUtc": "2026-12-05T11:35:04.525887+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 1.4464125874714975,
+              "meanSignedErrorMinutes": 1.4464125874714975,
+              "p95AbsoluteErrorMinutes": 2.587859230041504,
+              "maxAbsoluteErrorMinutes": 2.6822455883026124
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.0126703724974677,
+              "meanSignedErrorMinutes": 0.9659539225555603,
+              "p95AbsoluteErrorMinutes": 2.6710869844754535,
+              "maxAbsoluteErrorMinutes": 3.2520719885826113
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209-prt-uhslc_fd",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-05&period=7",
+              "sha256": "14a15674a2e34633d2a9ba8626994096d285b2605afbb27398ac9408393b1ddb",
+              "retrievedAtUtc": "2026-12-05T11:35:04.525887+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 2.3243858227363,
+              "meanSignedErrorMinutes": -2.3243858227363,
+              "p95AbsoluteErrorMinutes": 3.4552845549583426,
+              "maxAbsoluteErrorMinutes": 3.824831187725067
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 3.213414633274078,
+              "meanSignedErrorMinutes": -3.213414633274078,
+              "p95AbsoluteErrorMinutes": 4.9653201270103455,
+              "maxAbsoluteErrorMinutes": 5.104907691478729
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "penichetg-pen-prt-cmems",
+          "portId": 29,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-12-05&period=7",
+              "sha256": "00fd93eadc53e64710581921d7e70a00b263f85c061b7da98e0c445d6ec32a58",
+              "retrievedAtUtc": "2026-12-05T11:35:34.426873+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        }
+      ]
+    },
+    {
+      "label": "full_december",
+      "startUtc": "2026-12-01T00:00:00+00:00",
+      "endUtcExclusive": "2027-01-01T00:00:00+00:00",
+      "fullReportSha256": "227307d9a51576071f0d565c24ed645e01e71bbc15b348694584778ebb9129e2",
+      "records": [
+        {
+          "metrics": {
+            "high": {
+              "count": 60,
+              "meanAbsoluteErrorMinutes": 1.534933045109113,
+              "meanSignedErrorMinutes": -0.9196248631344901,
+              "p95AbsoluteErrorMinutes": 5.064587151209513,
+              "maxAbsoluteErrorMinutes": 8.015521891911824
+            },
+            "low": {
+              "count": 60,
+              "meanAbsoluteErrorMinutes": 1.8546443740526837,
+              "meanSignedErrorMinutes": -1.2771018095811209,
+              "p95AbsoluteErrorMinutes": 5.2446408075094215,
+              "maxAbsoluteErrorMinutes": 6.930014626185099
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209a-prt-uhslc_rq",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-01&period=7",
+              "sha256": "d69e6f5e644269dd5476e7ef0af5c64ce3b189601e007fe0c5ce8cde265192e6",
+              "retrievedAtUtc": "2026-12-05T11:36:11.290611+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-08&period=7",
+              "sha256": "3c5cf94e858b6c9bea8e7db66821a2ff65924906ca383b30a6d7a449225a838c",
+              "retrievedAtUtc": "2026-12-05T11:36:11.414957+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-15&period=7",
+              "sha256": "a5d2a8dd14f2c1737e87c71560458cc50c8f14d75522354aee71bca25c988bcf",
+              "retrievedAtUtc": "2026-12-05T11:36:11.558412+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-22&period=7",
+              "sha256": "c32e7c98a0db6180e8f10e4671911fdb89b3c702926dcc33a156f908fe840624",
+              "retrievedAtUtc": "2026-12-05T11:36:11.675855+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-29&period=7",
+              "sha256": "5b6dac6ac1907781f7ae0c7ef95a8b5f376f7a02e6c52197d467b6471838db30",
+              "retrievedAtUtc": "2026-12-05T11:36:11.802032+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 120,
+          "referenceCount": 120
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 60,
+              "meanAbsoluteErrorMinutes": 2.0595000727971398,
+              "meanSignedErrorMinutes": 1.1692334271801843,
+              "p95AbsoluteErrorMinutes": 4.496083286404608,
+              "maxAbsoluteErrorMinutes": 6.849137830734253
+            },
+            "low": {
+              "count": 60,
+              "meanAbsoluteErrorMinutes": 1.892885278198454,
+              "meanSignedErrorMinutes": 0.9585380750232272,
+              "p95AbsoluteErrorMinutes": 4.315819812615712,
+              "maxAbsoluteErrorMinutes": 5.249835634231568
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209-prt-uhslc_fd",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-01&period=7",
+              "sha256": "d69e6f5e644269dd5476e7ef0af5c64ce3b189601e007fe0c5ce8cde265192e6",
+              "retrievedAtUtc": "2026-12-05T11:36:11.290611+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-08&period=7",
+              "sha256": "3c5cf94e858b6c9bea8e7db66821a2ff65924906ca383b30a6d7a449225a838c",
+              "retrievedAtUtc": "2026-12-05T11:36:11.414957+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-15&period=7",
+              "sha256": "a5d2a8dd14f2c1737e87c71560458cc50c8f14d75522354aee71bca25c988bcf",
+              "retrievedAtUtc": "2026-12-05T11:36:11.558412+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-22&period=7",
+              "sha256": "c32e7c98a0db6180e8f10e4671911fdb89b3c702926dcc33a156f908fe840624",
+              "retrievedAtUtc": "2026-12-05T11:36:11.675855+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-12-29&period=7",
+              "sha256": "5b6dac6ac1907781f7ae0c7ef95a8b5f376f7a02e6c52197d467b6471838db30",
+              "retrievedAtUtc": "2026-12-05T11:36:11.802032+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 120,
+          "referenceCount": 120
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 60,
+              "meanAbsoluteErrorMinutes": 2.9038069247537193,
+              "meanSignedErrorMinutes": -2.772248908215099,
+              "p95AbsoluteErrorMinutes": 7.271008110642433,
+              "maxAbsoluteErrorMinutes": 9.259011220932006
+            },
+            "low": {
+              "count": 60,
+              "meanAbsoluteErrorMinutes": 3.4352348046832613,
+              "meanSignedErrorMinutes": -3.3487643260425983,
+              "p95AbsoluteErrorMinutes": 8.752099400361377,
+              "maxAbsoluteErrorMinutes": 10.077863971392313
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "penichetg-pen-prt-cmems",
+          "portId": 29,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-12-01&period=7",
+              "sha256": "476c67edf2d1b62bde03029296c640959aa4626a9db878f81a4c7e4318730930",
+              "retrievedAtUtc": "2026-12-05T11:36:12.324411+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-12-08&period=7",
+              "sha256": "6be9b9fb34cad79b4f049f4f12f1e62faa87d07ec2853d67448b8f9a2480c524",
+              "retrievedAtUtc": "2026-12-05T11:36:12.454981+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-12-15&period=7",
+              "sha256": "259a91905b7243fd11df8f6c5c6cb78f25b9ba413395d4d2431e32ae5924be3e",
+              "retrievedAtUtc": "2026-12-05T11:36:12.577780+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-12-22&period=7",
+              "sha256": "cc6b4e12aa9660c7870dcfbf83b1de9e2ac85a3eb2260ffdb215168e9cabaa2b",
+              "retrievedAtUtc": "2026-12-05T11:36:12.684726+00:00"
+            },
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-12-29&period=7",
+              "sha256": "15d693629c6c6108143382fe8ed2959e75ce8253a449866b8e029deef0a65bd4",
+              "retrievedAtUtc": "2026-12-05T11:36:12.807604+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 120,
+          "referenceCount": 120
+        }
+      ]
+    },
+    {
+      "label": "spring_holdout",
+      "startUtc": "2026-03-27T00:00:00+00:00",
+      "endUtcExclusive": "2026-04-03T00:00:00+00:00",
+      "fullReportSha256": "fd9af71e81e1fcc91de19b87990f2f41508fbd8b8f0bb1aa0d2bc7864d4c09c5",
+      "records": [
+        {
+          "metrics": {
+            "high": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 1.3269366398835793,
+              "meanSignedErrorMinutes": 1.2884891094305575,
+              "p95AbsoluteErrorMinutes": 2.260463224252065,
+              "maxAbsoluteErrorMinutes": 2.2640893896420797
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.336666615520205,
+              "meanSignedErrorMinutes": 1.336666615520205,
+              "p95AbsoluteErrorMinutes": 2.1677721508344012,
+              "maxAbsoluteErrorMinutes": 2.4194003423055013
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209a-prt-uhslc_rq",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-03-27&period=7",
+              "sha256": "6c812b03e955637e54b6ac29db7c1aedda124180c851800c7b24d0f2982ce53d",
+              "retrievedAtUtc": "2026-12-05T11:36:36.279390+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 2.4460489120238864,
+              "meanSignedErrorMinutes": 2.4460489120238864,
+              "p95AbsoluteErrorMinutes": 3.861183807055154,
+              "maxAbsoluteErrorMinutes": 4.441865448156992
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 2.465446674256097,
+              "meanSignedErrorMinutes": 2.465446674256097,
+              "p95AbsoluteErrorMinutes": 3.5384441292285915,
+              "maxAbsoluteErrorMinutes": 4.124243625005087
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209-prt-uhslc_fd",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-03-27&period=7",
+              "sha256": "6c812b03e955637e54b6ac29db7c1aedda124180c851800c7b24d0f2982ce53d",
+              "retrievedAtUtc": "2026-12-05T11:36:36.279390+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 3.9451481742736614,
+              "meanSignedErrorMinutes": -3.8644533233764835,
+              "p95AbsoluteErrorMinutes": 7.984467842578888,
+              "maxAbsoluteErrorMinutes": 8.00002055168152
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 4.924430532966341,
+              "meanSignedErrorMinutes": -4.767606945548738,
+              "p95AbsoluteErrorMinutes": 8.566716063419978,
+              "maxAbsoluteErrorMinutes": 8.81229883035024
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "penichetg-pen-prt-cmems",
+          "portId": 29,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-03-27&period=7",
+              "sha256": "7762d1e90ec263835208aacf534d0a0fe3366e78925fc0db5d9756fecd7f3d5c",
+              "retrievedAtUtc": "2026-12-05T11:36:36.522685+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        }
+      ]
+    },
+    {
+      "label": "summer_holdout",
+      "startUtc": "2026-07-01T00:00:00+00:00",
+      "endUtcExclusive": "2026-07-08T00:00:00+00:00",
+      "fullReportSha256": "2f2dedac17aa77363964dd7c378936d7dc718d8546fc889b0c38c3c926bdd124",
+      "records": [
+        {
+          "metrics": {
+            "high": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.1397216884862809,
+              "meanSignedErrorMinutes": -0.48284056669189823,
+              "p95AbsoluteErrorMinutes": 3.0503226083517077,
+              "maxAbsoluteErrorMinutes": 3.091608210404714
+            },
+            "low": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 1.833541202239501,
+              "meanSignedErrorMinutes": -1.8305836980159464,
+              "p95AbsoluteErrorMinutes": 3.6866790223121626,
+              "maxAbsoluteErrorMinutes": 4.40675961971283
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209a-prt-uhslc_rq",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-07-01&period=7",
+              "sha256": "1f067e3faad87869e6e4871b40e7e6302fe56ffc418359790e0861b0f427578f",
+              "retrievedAtUtc": "2026-12-05T11:36:37.456133+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.9961135049661,
+              "meanSignedErrorMinutes": 1.5255104607059844,
+              "p95AbsoluteErrorMinutes": 3.2050809365510937,
+              "maxAbsoluteErrorMinutes": 3.283320637543996
+            },
+            "low": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 1.6287517948028372,
+              "meanSignedErrorMinutes": 1.0555542074717008,
+              "p95AbsoluteErrorMinutes": 3.304861210982004,
+              "maxAbsoluteErrorMinutes": 3.5944743553797402
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209-prt-uhslc_fd",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-07-01&period=7",
+              "sha256": "1f067e3faad87869e6e4871b40e7e6302fe56ffc418359790e0861b0f427578f",
+              "retrievedAtUtc": "2026-12-05T11:36:37.456133+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 2.468537856283642,
+              "meanSignedErrorMinutes": -1.9798272070430571,
+              "p95AbsoluteErrorMinutes": 4.949191263516743,
+              "maxAbsoluteErrorMinutes": 5.285914405186971
+            },
+            "low": {
+              "count": 13,
+              "meanAbsoluteErrorMinutes": 3.1545488553169445,
+              "meanSignedErrorMinutes": -3.1545488553169445,
+              "p95AbsoluteErrorMinutes": 5.114558176994324,
+              "maxAbsoluteErrorMinutes": 5.220399641990662
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "penichetg-pen-prt-cmems",
+          "portId": 29,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-07-01&period=7",
+              "sha256": "eb449aabf8ce16614efc385870f82c2fb91dc74e1b5f2438558d924ba00562c2",
+              "retrievedAtUtc": "2026-12-05T11:36:37.709129+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 27,
+          "referenceCount": 27
+        }
+      ]
+    },
+    {
+      "label": "autumn_holdout",
+      "startUtc": "2026-10-23T00:00:00+00:00",
+      "endUtcExclusive": "2026-10-30T00:00:00+00:00",
+      "fullReportSha256": "8cb57122029fd78b87b8dc31e3db635270d99a4b0c27c0d3d36706daac6db1ca",
+      "records": [
+        {
+          "metrics": {
+            "high": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.4129965265591937,
+              "meanSignedErrorMinutes": -0.8746090974126542,
+              "p95AbsoluteErrorMinutes": 3.5163186836242675,
+              "maxAbsoluteErrorMinutes": 3.862485937277476
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.1222330837022692,
+              "meanSignedErrorMinutes": -0.44247499250230327,
+              "p95AbsoluteErrorMinutes": 2.3411438532670337,
+              "maxAbsoluteErrorMinutes": 2.4443411072095236
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209a-prt-uhslc_rq",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-10-23&period=7",
+              "sha256": "2a91ff7a220ee3946d3893c9aa71f106e47a23adb65903ae83a773bf7e5ed591",
+              "retrievedAtUtc": "2026-12-05T11:36:38.626998+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 28,
+          "referenceCount": 28
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 1.5831698962620326,
+              "meanSignedErrorMinutes": 1.0208979635011581,
+              "p95AbsoluteErrorMinutes": 3.1118564307689667,
+              "maxAbsoluteErrorMinutes": 3.472785182793935
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 2.247395107008162,
+              "meanSignedErrorMinutes": 2.010047476916086,
+              "p95AbsoluteErrorMinutes": 4.2049394599596654,
+              "maxAbsoluteErrorMinutes": 4.356733751296997
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "cascais-209-prt-uhslc_fd",
+          "portId": 15,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=15&startDate=2026-10-23&period=7",
+              "sha256": "2a91ff7a220ee3946d3893c9aa71f106e47a23adb65903ae83a773bf7e5ed591",
+              "retrievedAtUtc": "2026-12-05T11:36:38.626998+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 28,
+          "referenceCount": 28
+        },
+        {
+          "metrics": {
+            "high": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 2.5392097776844387,
+              "meanSignedErrorMinutes": -1.7988727765423913,
+              "p95AbsoluteErrorMinutes": 5.8575894178946815,
+              "maxAbsoluteErrorMinutes": 5.973059817155202
+            },
+            "low": {
+              "count": 14,
+              "meanAbsoluteErrorMinutes": 2.5676424134345277,
+              "meanSignedErrorMinutes": -1.7954165157817659,
+              "p95AbsoluteErrorMinutes": 5.433861518502235,
+              "maxAbsoluteErrorMinutes": 6.108302394549052
+            }
+          },
+          "unmatchedReference": [],
+          "unmatchedModel": [],
+          "recordId": "penichetg-pen-prt-cmems",
+          "portId": 29,
+          "includedCount": 42,
+          "referenceProvenance": [
+            {
+              "url": "https://www.hidrografico.pt/hmapi/tidestation/?portID=29&startDate=2026-10-23&period=7",
+              "sha256": "f5065a7b6aa2776c3e475d8b07da8458632322bd7d7dd53c74d06bc7a3c04288",
+              "retrievedAtUtc": "2026-12-05T11:36:38.870645+00:00"
+            }
+          ],
+          "heightStatus": "Relative curve only; no hydrographic datum or absolute-height qualification",
+          "eventCount": 28,
+          "referenceCount": 28
+        }
+      ]
+    }
+  ],
+  "constituentSelection": [
+    {
+      "recordId": "cascais-209a-prt-uhslc_rq",
+      "included": [
+        "M2",
+        "N2",
+        "S2",
+        "K2",
+        "2N2",
+        "S1",
+        "K1",
+        "P1",
+        "O1",
+        "Q1",
+        "M1",
+        "M4",
+        "Mm",
+        "Mf",
+        "Sa1",
+        "Ssa",
+        "T2",
+        "J1",
+        "L2",
+        "R2",
+        "2Q1",
+        "MSf",
+        "MSqm",
+        "Eps2",
+        "M3",
+        "Mu2",
+        "Mtm",
+        "Nu2",
+        "Lambda2",
+        "MN4",
+        "MS4",
+        "N4",
+        "M6",
+        "M8",
+        "S4",
+        "OO1",
+        "Rho1",
+        "Sigma1",
+        "L2P",
+        "Delta2",
+        "2SM2",
+        "2MS6"
+      ],
+      "omitted": [
+        {
+          "publishedName": "MKS2",
+          "engineName": "MKS2",
+          "amplitudePublished": 0.303155,
+          "phaseDegrees": 59.288924,
+          "manualDefinition": {
+            "doodson": "245555",
+            "speedDegreesPerHour": 28.4350877
+          },
+          "engineSpeedDegreesPerHour": 29.066241520468555,
+          "engineDoodson": "257555",
+          "status": "omitted",
+          "reason": "Definition mismatch: same name is not the same wave"
+        },
+        {
+          "publishedName": "S3",
+          "engineName": "S3",
+          "amplitudePublished": 0.123779,
+          "phaseDegrees": 53.088121,
+          "manualDefinition": {
+            "doodson": "382555",
+            "speedDegreesPerHour": 45.0
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "MA2",
+          "engineName": "MA2",
+          "amplitudePublished": 0.158716,
+          "phaseDegrees": 7.99829,
+          "manualDefinition": {
+            "doodson": "254555",
+            "speedDegreesPerHour": 28.9430356
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "MB2",
+          "engineName": "MB2",
+          "amplitudePublished": 0.431757,
+          "phaseDegrees": 57.115408,
+          "manualDefinition": {
+            "doodson": "256555",
+            "speedDegreesPerHour": 29.0251729
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "T3",
+          "engineName": "T3",
+          "amplitudePublished": 0.168406,
+          "phaseDegrees": 67.200369,
+          "manualDefinition": {
+            "doodson": "381555",
+            "speedDegreesPerHour": 44.9589333
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "R3",
+          "engineName": "R3",
+          "amplitudePublished": 0.184401,
+          "phaseDegrees": -100.92774,
+          "manualDefinition": {
+            "doodson": "383555",
+            "speedDegreesPerHour": 45.0410706
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "2MK5",
+          "engineName": "2MK5",
+          "amplitudePublished": 0.051689,
+          "phaseDegrees": -135.439044,
+          "manualDefinition": {
+            "doodson": "565555",
+            "speedDegreesPerHour": 73.009277
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "2MO5",
+          "engineName": "2MO5",
+          "amplitudePublished": 0.035181,
+          "phaseDegrees": -80.038294,
+          "manualDefinition": {
+            "doodson": "545555",
+            "speedDegreesPerHour": 71.911244
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        }
+      ]
+    },
+    {
+      "recordId": "cascais-209-prt-uhslc_fd",
+      "included": [
+        "M2",
+        "N2",
+        "S2",
+        "K2",
+        "2N2",
+        "S1",
+        "K1",
+        "P1",
+        "O1",
+        "Q1",
+        "M1",
+        "M4",
+        "Mm",
+        "Mf",
+        "Sa1",
+        "Ssa",
+        "T2",
+        "J1",
+        "L2",
+        "R2",
+        "2Q1",
+        "MSf",
+        "MSqm",
+        "Eps2",
+        "M3",
+        "Mu2",
+        "Mtm",
+        "Nu2",
+        "Lambda2",
+        "MN4",
+        "MS4",
+        "N4",
+        "M6",
+        "M8",
+        "S4",
+        "OO1",
+        "Rho1",
+        "Sigma1",
+        "L2P",
+        "Delta2",
+        "2SM2",
+        "2MS6"
+      ],
+      "omitted": [
+        {
+          "publishedName": "MKS2",
+          "engineName": "MKS2",
+          "amplitudePublished": 0.291145,
+          "phaseDegrees": 55.761509,
+          "manualDefinition": {
+            "doodson": "245555",
+            "speedDegreesPerHour": 28.4350877
+          },
+          "engineSpeedDegreesPerHour": 29.066241520468555,
+          "engineDoodson": "257555",
+          "status": "omitted",
+          "reason": "Definition mismatch: same name is not the same wave"
+        },
+        {
+          "publishedName": "S3",
+          "engineName": "S3",
+          "amplitudePublished": 0.06486,
+          "phaseDegrees": 50.326041,
+          "manualDefinition": {
+            "doodson": "382555",
+            "speedDegreesPerHour": 45.0
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "MA2",
+          "engineName": "MA2",
+          "amplitudePublished": 0.738466,
+          "phaseDegrees": -61.61797,
+          "manualDefinition": {
+            "doodson": "254555",
+            "speedDegreesPerHour": 28.9430356
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "MB2",
+          "engineName": "MB2",
+          "amplitudePublished": 0.443962,
+          "phaseDegrees": 122.67234,
+          "manualDefinition": {
+            "doodson": "256555",
+            "speedDegreesPerHour": 29.0251729
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "T3",
+          "engineName": "T3",
+          "amplitudePublished": 0.158291,
+          "phaseDegrees": 69.447462,
+          "manualDefinition": {
+            "doodson": "381555",
+            "speedDegreesPerHour": 44.9589333
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "R3",
+          "engineName": "R3",
+          "amplitudePublished": 0.187625,
+          "phaseDegrees": -106.875956,
+          "manualDefinition": {
+            "doodson": "383555",
+            "speedDegreesPerHour": 45.0410706
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "2MK5",
+          "engineName": "2MK5",
+          "amplitudePublished": 0.026354,
+          "phaseDegrees": 131.426411,
+          "manualDefinition": {
+            "doodson": "565555",
+            "speedDegreesPerHour": 73.009277
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "2MO5",
+          "engineName": "2MO5",
+          "amplitudePublished": 0.003002,
+          "phaseDegrees": -127.827541,
+          "manualDefinition": {
+            "doodson": "545555",
+            "speedDegreesPerHour": 71.911244
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        }
+      ]
+    },
+    {
+      "recordId": "penichetg-pen-prt-cmems",
+      "included": [
+        "M2",
+        "N2",
+        "S2",
+        "K2",
+        "2N2",
+        "S1",
+        "K1",
+        "P1",
+        "O1",
+        "Q1",
+        "M1",
+        "M4",
+        "Mm",
+        "Mf",
+        "Sa1",
+        "Ssa",
+        "T2",
+        "J1",
+        "L2",
+        "R2",
+        "2Q1",
+        "MSf",
+        "MSqm",
+        "Eps2",
+        "M3",
+        "Mu2",
+        "Mtm",
+        "Nu2",
+        "Lambda2",
+        "MN4",
+        "MS4",
+        "N4",
+        "M6",
+        "M8",
+        "S4",
+        "OO1",
+        "Rho1",
+        "Sigma1",
+        "L2P",
+        "Delta2",
+        "2SM2",
+        "2MS6"
+      ],
+      "omitted": [
+        {
+          "publishedName": "MKS2",
+          "engineName": "MKS2",
+          "amplitudePublished": 1.326723,
+          "phaseDegrees": -58.75119,
+          "manualDefinition": {
+            "doodson": "245555",
+            "speedDegreesPerHour": 28.4350877
+          },
+          "engineSpeedDegreesPerHour": 29.066241520468555,
+          "engineDoodson": "257555",
+          "status": "omitted",
+          "reason": "Definition mismatch: same name is not the same wave"
+        },
+        {
+          "publishedName": "S3",
+          "engineName": "S3",
+          "amplitudePublished": 0.156561,
+          "phaseDegrees": 28.278594,
+          "manualDefinition": {
+            "doodson": "382555",
+            "speedDegreesPerHour": 45.0
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "MA2",
+          "engineName": "MA2",
+          "amplitudePublished": 0.954828,
+          "phaseDegrees": -139.700532,
+          "manualDefinition": {
+            "doodson": "254555",
+            "speedDegreesPerHour": 28.9430356
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "MB2",
+          "engineName": "MB2",
+          "amplitudePublished": 1.555385,
+          "phaseDegrees": -93.362968,
+          "manualDefinition": {
+            "doodson": "256555",
+            "speedDegreesPerHour": 29.0251729
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "T3",
+          "engineName": "T3",
+          "amplitudePublished": 0.232856,
+          "phaseDegrees": 94.678917,
+          "manualDefinition": {
+            "doodson": "381555",
+            "speedDegreesPerHour": 44.9589333
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "R3",
+          "engineName": "R3",
+          "amplitudePublished": 0.285794,
+          "phaseDegrees": -104.281668,
+          "manualDefinition": {
+            "doodson": "383555",
+            "speedDegreesPerHour": 45.0410706
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "2MK5",
+          "engineName": "2MK5",
+          "amplitudePublished": 0.051965,
+          "phaseDegrees": -120.574969,
+          "manualDefinition": {
+            "doodson": "565555",
+            "speedDegreesPerHour": 73.009277
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        },
+        {
+          "publishedName": "2MO5",
+          "engineName": "2MO5",
+          "amplitudePublished": 0.010415,
+          "phaseDegrees": -127.990596,
+          "manualDefinition": {
+            "doodson": "545555",
+            "speedDegreesPerHour": 71.911244
+          },
+          "status": "omitted",
+          "reason": "Not supported by pinned Darwin engine"
+        }
+      ]
+    }
+  ],
+  "engine": {
+    "name": "PyFES",
+    "version": "2026.10.0",
+    "numpy": "2.5.5",
+    "python": "3.12.16",
+    "platform": "macOS-15.8.3-x86_64-i386-64bit",
+    "configuration": "Darwin/Schureman; ZERO inference; additional equilibrium disabled; time tolerance 0; one thread"
+  },
+  "sourceSha256": "10c1947b58dbc7e7984a83282950853b0ec042c5acdeda19634ad4d2170756e4",
+  "definitionsSha256": "a841ed49dfbc216696afc863bc3214d076a59716a21fbe4710e5af0714cb22ba",
+  "scriptSha256": "00329e062d2f4aa15511e54c0f4ec250f7d0f57111397b83958d8387e7318be6",
+  "numericalCrossCheck": {
+    "coarseStepSeconds": 600,
+    "fineStepSeconds": 120,
+    "eventsCompared": 81,
+    "maxEventTimeDifferenceSeconds": 0.018729925155636096
+  }
+}
