@@ -4,7 +4,16 @@
 
 Build a mainland-first beach catalogue that supports several ways to find the same beach, a common set of attribute filters, and qualified tide information where available. Start with mainland coastal and transitional bathing waters, then add verified named unofficial beaches. Madeira and the Açores can be added later. Island harmonics are outside the first release and can be deferred where qualification is difficult.
 
-This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. See the [1A scope review](Mainland_Catalogue_Scope_and_Integrity_Review.md), [1B source inspection](Mainland_Catalogue_Source_Inspection.md), [1C identity policy](Mainland_Beach_Identity_Policy.md), [1D data contract](Mainland_Beach_Catalogue_Data_Contract.md), and [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md). **2A** is the pilot catalogue.
+This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. See the [1A scope review](Mainland_Catalogue_Scope_and_Integrity_Review.md), [1B source inspection](Mainland_Catalogue_Source_Inspection.md), [1C identity policy](Mainland_Beach_Identity_Policy.md), [1D data contract](Mainland_Beach_Catalogue_Data_Contract.md), and [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md).
+
+## Resume at checkpoint 2C
+
+**5 December 2026.** The 2A pilot is committed at `1b0aa7d` and the 2B reconciliation is committed at `6371b09`. The app still reads the original test catalogue.
+
+- Use the [2B baseline report](inventory/mainland-baseline-report.json) and its reconciliation tables as the first comparison snapshot. All 364 Annex I codes matched the source layers after the documented Guincho crosswalk. The 454 linked APA beach records remain review candidates. The 171 source points that coincide with water-quality sampling locations need independent destination evidence.
+- The raw APA responses were downloaded into the local temp directory under `praias-catalogue-2b`. Keep that snapshot if available. The [lab instructions](../labs/catalogue/README.md#mainland-baseline-reconciliation) list the queries and how to rebuild. A refreshed download is a new comparison input, with its own date and fingerprints.
+- Build the standalone change report next. Compare source additions, removals, renames, coordinates by role, annual designations, and changes to section relationships. Keep raw records and reviewed crosswalks separate. Carry unresolved conflicts into the review queue, and preserve the permanent IDs from the registry.
+- Verify 2C with an unchanged run plus a controlled changed snapshot. Cover a rename or pin correction, an annual omission, a source code or section conflict, and a manual override that survives a repeat build. Review the report and remaining catalogue gaps before app integration.
 
 ## 1. Audit coverage and design beach identity
 

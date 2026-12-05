@@ -4,7 +4,7 @@ PraiasPortugal is a web application that provides weather, marine conditions, ti
 
 ## Documentation and current plan
 
-The [mainland beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md) covers the catalogue audit, durable beach IDs, finder modes, attribute filters, and mainland harmonic-tide qualification. The first checkpoint is the read-only catalogue scope and integrity review.
+The [mainland beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md) covers the catalogue audit, durable beach IDs, finder modes, attribute filters, and mainland harmonic-tide qualification. Resume at [checkpoint 2C](docs/Mainland_Beach_Discovery_and_Tide_Plan.md#resume-at-checkpoint-2c) for the catalogue maintenance and change report.
 
 See the [documentation index](docs/README.md) for architecture, specialist plans, research, and verification records.
 
