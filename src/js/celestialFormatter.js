@@ -213,13 +213,17 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     const projectY = (altitude, angularRadius) =>
         getDiscY(horizonY, visibleRadius, altitude, 2 * angularRadius, pixelsPerDegree);
     const track = getMoonTrajectory(moon.instantMs, weather.latitude, weather.longitude);
-    const path = track.map(({azimuth, altitude, angularRadius}, i) =>
+    const rise = track[0];
+    const set = track.at(-1);
+    // Draw the arc only while the whole disc is above the horizon.
+    const arc = track.filter(({instantMs, altitude, angularRadius}) =>
+        instantMs === rise.lowerContactMs || instantMs === set.lowerContactMs ||
+        altitude >= 2 * angularRadius);
+    const path = arc.map(({azimuth, altitude, angularRadius}, i) =>
         `${i === 0 ? "M" : "L"} ${projectX(azimuth).toFixed(2)} ${projectY(altitude, angularRadius).toFixed(2)}`
     ).join(" ");
 
     const {azimuth, upperLimbAltitude, angularRadius, phase} = moon.position;
-    const rise = track[0];
-    const set = track.at(-1);
     const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
     const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
     const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
@@ -318,8 +322,8 @@ function renderCelestialGraphic(
         // Sun path
         //
         // Use the same solar-position calculation as the current Sun.
-        // The path is sampled between the supplied civil sunrise and
-        // sunset times, with both limb contacts included in the sampling.
+        // The arc starts when the disc clears the horizon and ends when
+        // it starts to set. Labels and the return track use upper-limb contact.
         //--------------------------------------------------
 
         // Use the date-aware horizon times carried by the celestial state.
@@ -350,12 +354,13 @@ function renderCelestialGraphic(
                 const position = calculateSolarPosition(time, weather.latitude, weather.longitude,
                     getPortugalUtcOffsetSeconds(time));
                 const pathX = width * getAzimuthGraphicPosition(position.azimuth) / 100;
-                const atEndpoint = instant === sunrise.getTime() || instant === sunset.getTime();
-                const endpointAltitude = (instant - sunrise < sunset - instant) ? sun.sunriseAltitude : sun.sunsetAltitude;
-                const altitude = atEndpoint ? 0 : Math.max(0, position.altitude - endpointAltitude);
-                const pathY = getDiscY(horizonY, SUN_DISC_RADIUS, altitude, 2 * SOLAR_DISC_RADIUS_DEGREES, pixelsPerDegree);
                 if (instant === sunrise.getTime()) sunriseX = pathX;
                 if (instant === sunset.getTime()) sunsetX = pathX;
+                if (!sun.sunriseEnd || !sun.sunsetStart || instant < sun.sunriseEnd || instant > sun.sunsetStart)
+                    continue;
+                const endpointAltitude = (instant - sunrise < sunset - instant) ? sun.sunriseAltitude : sun.sunsetAltitude;
+                const altitude = position.altitude - endpointAltitude;
+                const pathY = getDiscY(horizonY, SUN_DISC_RADIUS, altitude, 2 * SOLAR_DISC_RADIUS_DEGREES, pixelsPerDegree);
                 pathPoints.push(`${pathPoints.length === 0 ? "M" : "L"} ${pathX} ${pathY}`);
             }
             if (nextSunrise) {

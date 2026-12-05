@@ -100,10 +100,14 @@
         const pathHeights = path => Array.from(path.matchAll(/[ML] \S+ (\S+)/g), point => Number(point[1]));
         const lunarHeights = pathHeights(moonPath(beforeMidnight.svg));
         const solarPath = beforeMidnight.svg.match(/<path\s+data-dashboard-reading="sunPath"\s+d="([^"]+)"/)[1];
-        const solarHeights = pathHeights(solarPath.split(" M ")[0]);
-        assert(solarHeights[0] === 242 && solarHeights.at(-1) === 242 &&
-            [lunarHeights[0], lunarHeights.at(-1)].every(y => Math.abs(y - (230 + 17 * 95 / 128)) < .01),
-            "The path endpoints mark upper-limb contact");
+        const [solarArc, solarReturn] = solarPath.split(" M ");
+        const solarHeights = pathHeights(solarArc);
+        const lunarEndpoint = 230 - 17 * 95 / 128;
+        assert([solarHeights[0], solarHeights.at(-1)].every(y => Math.abs(y - 218) < .03) &&
+            [lunarHeights[0], lunarHeights.at(-1)].every(y => Math.abs(y - lunarEndpoint) < .03) &&
+            Math.max(...solarHeights) <= 218.03 && Math.max(...lunarHeights) <= lunarEndpoint + .03,
+            "The arcs end above the horizon without drawing the disc crossings");
+        assert(/^\S+ 251 L \S+ 251$/.test(solarReturn), "The solar return track is a separate horizontal path");
         assert(beforeMidnight.state.moon.isVisible && afterMidnight.state.moon.isVisible &&
             /<image href="assets\/moon\/moon-\d+\.png"[^>]*width="34" height="34">\s*<title>Full Moon<\/title>/.test(beforeMidnight.svg) &&
             moonPath(beforeMidnight.svg) === moonPath(afterMidnight.svg), "Continuous visible lunar pass across Lisbon midnight");
