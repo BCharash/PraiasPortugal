@@ -34,7 +34,9 @@ Review coverage and identity exceptions at **1E** before generating data for app
 - **2B. Generate the mainland baseline.** Validate identities, source links, coordinate roles, browse hierarchy, and coverage. Keep raw source snapshots and manual decisions separate from generated output. Publish versions and coverage counts with the generated data.
 - **2C. Establish maintenance.** Produce a change report for new and renamed beaches, coordinate changes, annual designations, conflicts, and records needing review. Repeat an import to verify that source changes and reviewed overrides are reproducible.
 
-**Review breakpoint:** Approve the generated catalogue and its change report before switching the app to it.
+**2A review breakpoint:** Inspect the [standalone pilot and its results](../labs/catalogue/README.md). The next catalogue checkpoint is **2B**, the draft mainland baseline build and source reconciliation.
+
+**Integration breakpoint:** Approve the mainland catalogue and its change report before switching the app to it.
 
 ## 3. Deliver the basic finder
 

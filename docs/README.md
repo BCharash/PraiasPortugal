@@ -11,6 +11,7 @@ The [mainland beach discovery and tide plan](Mainland_Beach_Discovery_and_Tide_P
 | [Mainland beach identity policy](Mainland_Beach_Identity_Policy.md) | Permanent IDs, source crosswalk rules, worked cases, and the identity review queue. |
 | [Mainland beach catalogue data contract](Mainland_Beach_Catalogue_Data_Contract.md) | Core and optional records, attribute evidence, coordinate roles, and four sample cases. |
 | [Mainland catalogue draft inventory](Mainland_Catalogue_Draft_Inventory.md) | Complete 2026 Annex I draft, 35-beach test crosswalk, and unresolved geography, identity, access, and tide cases. |
+| [Standalone pilot catalogue](../labs/catalogue/README.md) | Generator, pilot registry, reproducibility checks, and 2A output. |
 | [National catalogue audit](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md) | Source inventory, attribute registry, evidence model, and catalogue acquisition. National research informs the mainland-first release. |
 | [Beach finder and Atmora](Beach_Finder_Atmora_and_Cloud_Loading_Plan.md) | Finder interaction, shared map lifecycle, layer controls, and cloud loading. |
 | [Routing integration](PraiasPortugal_Routing_Integration.md) | OSRM diagnostic, matrix contract, routing-provider selection, and request lifecycle. |
