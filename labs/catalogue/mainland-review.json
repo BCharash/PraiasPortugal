@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sourceYear": 2026,
+  "codeCorrections": [
+    { "printed": "PTCV7", "gis": "PTCV7Q", "municipality": "Cascais", "source": "https://apambiente.pt/apa/arh-do-tejo-e-oeste" }
+  ],
+  "mapPointReviews": [
+    { "name": "Praia da Duquesa", "municipality": "Cascais", "code": "PTCU7D", "latitude": 38.70087, "longitude": -9.414853, "status": "representative-point-reviewed", "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa" },
+    { "name": "Praia da Conceição", "municipality": "Cascais", "code": "PTCP7K", "latitude": 38.70035, "longitude": -9.416531, "status": "representative-point-reviewed", "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-conceicao" },
+    { "name": "Praia do Baleal Norte", "municipality": "Peniche", "code": "PTCW2T", "latitude": 39.373654, "longitude": -9.338815, "status": "representative-point-reviewed", "source": "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/" },
+    { "name": "Praia da Bafureira", "municipality": "Cascais", "latitude": 38.69196, "longitude": -9.36565, "status": "representative-point-reviewed", "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira" },
+    { "name": "Praia Grande do Guincho", "municipality": "Cascais", "code": "PTCV7Q", "latitude": 38.73075, "longitude": -9.474059, "status": "group-pin-section-scope-unresolved", "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-do-guincho" }
+  ]
+}

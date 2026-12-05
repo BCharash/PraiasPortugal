@@ -31,3 +31,31 @@ The [generated result](pilot-result.json) contains **five identities**, of which
 Point evidence for Duquesa and Bafureira comes from the municipal beach map pages. The [source inspection](../../docs/Mainland_Catalogue_Source_Inspection.md) documents the remaining place and sampling evidence. [Duquesa](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa) · [Bafureira](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira)
 
 Verified with Windows PowerShell. Repeat builds and reordered source rows produced identical JSON. A simulated rename and corrected pin kept the permanent UUID and source link. An omitted annual row and a conflicting source name both generated review entries. These are pilot checks. Bulk GIS reconciliation, mainland discovery gating, routes, and harmonic assignments remain later steps.
+
+## Mainland baseline reconciliation
+
+The [2B baseline review](../../docs/Mainland_Catalogue_Baseline_Reconciliation.md) documents the full 2026 source join. The builder reads local snapshots and produces review files outside the app data directory. The downloaded APA responses remain separate from the repository. The report records their SHA-256 fingerprints, and [mainland-review.json](mainland-review.json) stores scoped exceptions and independently reviewed map points.
+
+To reproduce the acquisition and review from the repository root in PowerShell:
+
+```powershell
+$catalogueSourceDir = Join-Path ([IO.Path]::GetTempPath()) 'praias-catalogue-2b'
+$null = New-Item -ItemType Directory -Force -Path $catalogueSourceDir
+$apa = 'https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb'
+$water = "$apa/Aguas_Balneares/MapServer/0"
+$beach = "$apa/Praias/MapServer/0"
+$snapshots = [ordered]@{
+    'apa-water.json' = "$water/query?where=1%3D1&outFields=codigo%2Cnome%2Clatitude%2Clongitude&returnGeometry=true&outSR=4326&f=json"
+    'apa-beach.json' = "$beach/query?where=1%3D1&outFields=codigo_praia%2Cnome_praia%2Ccodigo_agua_balnear%2Cnome_agua_balnear%2Carh%2Cconcelho%2Ccategoria_agua_balnear&returnGeometry=true&outSR=4326&f=json"
+    'apa-beach-attributes.json' = "$beach/query?where=1%3D1&outFields=codigo_praia%2Cdata_inicio_epoca_balnear%2Cdata_fim_epoca_balnear%2Cvigilancia%2Cestacionamento%2Cacessivel%2Csanitarios%2Cduche&returnGeometry=false&f=json"
+    'apa-beach-layer.json' = "${beach}?f=json"
+}
+foreach ($file in $snapshots.Keys) {
+    curl.exe -fsS --max-time 40 $snapshots[$file] -o (Join-Path $catalogueSourceDir $file)
+    if ($LASTEXITCODE) { throw "Download failed for $file" }
+}
+& ./labs/catalogue/Build-MainlandBaseline.ps1 -SnapshotDirectory $catalogueSourceDir `
+    -SnapshotDate (Get-Date).Date -OutputDirectory ./docs/inventory
+```
+
+For the 2026 checkpoint snapshot, pass `-SnapshotDate 2026-12-05`. The two layer count queries use `/query?where=1%3D1&returnCountOnly=true&f=json`. Compare feature counts with both responses and check the report for unmatched rows. The live services can return revised data after the snapshot date.

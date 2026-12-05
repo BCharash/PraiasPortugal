@@ -1,0 +1,135 @@
+{
+    "schemaVersion":  1,
+    "sourceYear":  2026,
+    "snapshotDate":  "2026-12-05",
+    "inputs":  [
+                   {
+                       "file":  "mainland-annex-i-2026-draft.csv",
+                       "sha256":  "99FACDCC19EE9127541FED5280A9F52946EA2D5ECAFCA1B2D728F16CCFCF537A"
+                   },
+                   {
+                       "file":  "mainland-review.json",
+                       "sha256":  "6C2C16CEC7942C08DF8E58C3623623B61738A1A9CC5E9AF66D38DD5CE7354FE1"
+                   },
+                   {
+                       "file":  "apa-water.json",
+                       "sha256":  "62CC60CBA2083848E7FA40E931A98C73CDA59D4D3B50A6486851288A6C6B7625"
+                   },
+                   {
+                       "file":  "apa-beach.json",
+                       "sha256":  "27FC909378D49B627F56DD490770750ED8BB35515E2A2A01994EF047C2072097"
+                   },
+                   {
+                       "file":  "apa-beach-attributes.json",
+                       "sha256":  "0AB4EFB59C4A5E600DE799D9B12C6B8B8B2E8B953421A32866131A13181F00F0"
+                   },
+                   {
+                       "file":  "apa-beach-layer.json",
+                       "sha256":  "94D22DDA04C6278243B123281D1D8AA1FA0E6D52708EB60144720B98E2020219"
+                   }
+               ],
+    "counts":  {
+                   "officialWaterCodes":  364,
+                   "namedContinuations":  65,
+                   "apaWaterFeatures":  671,
+                   "apaBeachFeatures":  761,
+                   "matchedSamplingPoints":  364,
+                   "watersWithApaBeachSites":  364,
+                   "watersWithMultipleApaBeachSites":  57,
+                   "mainlandApaBeachSites":  454,
+                   "missingApaBeachPoints":  0,
+                   "pointsCoincidentWithSampling":  171,
+                   "singleNameContinuationCandidates":  60,
+                   "municipalityMismatches":  0,
+                   "reviewedSiteMapPoints":  4
+               },
+    "watersByRawCategory":  [
+                                {
+                                    "Name":  "1",
+                                    "Count":  337
+                                },
+                                {
+                                    "Name":  "3",
+                                    "Count":  27
+                                }
+                            ],
+    "categoryHasCodedDomain":  false,
+    "seasonStartYears":  [
+                             {
+                                 "Name":  "2026",
+                                 "Count":  454
+                             }
+                         ],
+    "attributeAudit":  [
+                           {
+                               "field":  "acessivel",
+                               "hasCodedDomain":  false,
+                               "rawCounts":  [
+                                                 {
+                                                     "value":  "0",
+                                                     "count":  285
+                                                 },
+                                                 {
+                                                     "value":  "1",
+                                                     "count":  169
+                                                 }
+                                             ]
+                           },
+                           {
+                               "field":  "vigilancia",
+                               "hasCodedDomain":  false,
+                               "rawCounts":  [
+                                                 {
+                                                     "value":  "0",
+                                                     "count":  22
+                                                 },
+                                                 {
+                                                     "value":  "1",
+                                                     "count":  432
+                                                 }
+                                             ]
+                           },
+                           {
+                               "field":  "estacionamento",
+                               "hasCodedDomain":  false,
+                               "rawCounts":  [
+                                                 {
+                                                     "value":  "0",
+                                                     "count":  105
+                                                 },
+                                                 {
+                                                     "value":  "1",
+                                                     "count":  349
+                                                 }
+                                             ]
+                           },
+                           {
+                               "field":  "sanitarios",
+                               "hasCodedDomain":  false,
+                               "rawCounts":  [
+                                                 {
+                                                     "value":  "0",
+                                                     "count":  36
+                                                 },
+                                                 {
+                                                     "value":  "1",
+                                                     "count":  418
+                                                 }
+                                             ]
+                           },
+                           {
+                               "field":  "duche",
+                               "hasCodedDomain":  false,
+                               "rawCounts":  [
+                                                 {
+                                                     "value":  "0",
+                                                     "count":  171
+                                                 },
+                                                 {
+                                                     "value":  "1",
+                                                     "count":  283
+                                                 }
+                                             ]
+                           }
+                       ]
+}
