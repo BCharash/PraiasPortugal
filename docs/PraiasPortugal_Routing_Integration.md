@@ -2,6 +2,8 @@
 
 **Engineering handoff for Codex | 5 December 2026**
 
+**Expanded planning follow-up:** See [Beach finder, Atmora map and cloud-loading plan](Beach_Finder_Atmora_and_Cloud_Loading_Plan.md) for the user's subsequent interface requirements, review of both current checkouts, automatic layer behavior, and satellite-loading discussion. Where priorities differ, that follow-up supersedes this initial proposal (in particular, five recent beaches are now part of the proposed first milestone). Both documents are planning material, not authorization to implement.
+
 ## 1. Objective and existing architecture
 
 Expand Praias de Portugal toward national beach coverage without making its dropdowns unwieldy. Preserve existing region → area → beach selection and favourites. Recently viewed beaches are optional and low priority. The user intends to incorporate Atmora, which already has a baseline map with cloud and rain overlays and an as-yet untested lightning layer. Reuse that map for beach discovery rather than introducing a second mapping engine. The current source code of both applications must be inspected before implementation; this document is a proposal, not a description of changes already made.
