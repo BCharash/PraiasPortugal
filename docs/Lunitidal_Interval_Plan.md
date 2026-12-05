@@ -37,6 +37,8 @@ The existing height offset does not change peak times or lunitidal intervals. Im
 
 ## Stage 1 — authoritative source and access assessment
 
+Initial assessment performed 5 December 2026: see [Stage 1 findings](Lunitidal_Interval_Source_Assessment.md). No production interval selected. The main scientific distinction is establishment of the port versus mean establishment; the main remaining access task is direct inspection of IH tidal elements and their reuse terms.
+
 Investigate Instituto Hidrográfico first, then suitable Portuguese research/port sources where needed. Establish whether published tidal elements already provide a suitable interval, or whether licensed high-water predictions, harmonic constants or gauge observations support calculating it.
 
 IH publishes principal-port predictions and corrections for secondary ports. Inspect actual definitions/tables rather than assuming an interval is published. Sources to begin with:
