@@ -142,8 +142,11 @@ function getBarometricPressureUnit(value) {
 function formatBarometricPressure(hpa, settings, isChange = false) {
     if (!Number.isFinite(hpa)) return "--";
     const unit = getBarometricPressureUnit(settings.pressureUnit);
+    const precision = isChange ? {maximumFractionDigits: unit === "inHg" ? 3 : 1}
+        : unit === "inHg" ? {minimumFractionDigits:1, maximumFractionDigits:1}
+        : {maximumSignificantDigits:3};
     const number = new Intl.NumberFormat(settings.language, {
-        maximumFractionDigits: unit === "inHg" ? (isChange ? 3 : 2) : 1,
+        ...precision,
         useGrouping:false
     });
     return `${number.format(hpa / PRESSURE_UNIT_SCALES.get(unit))} ${unit}`;

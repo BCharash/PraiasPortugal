@@ -585,7 +585,8 @@
 .environment-flow-arrow { display: inline-block; transform: rotate(var(--bearing)); margin-right: .4em; font-weight: bold; }
 [data-dashboard-pane="pressure"] #dashboardPressureTrend { flex-basis: 100%; }
 .surf-component { display: grid; grid-template-columns: auto 1fr; }
-.surf-component .wave-secondary { grid-column: 1; }
+.surf-component .wave-secondary { grid-column: 1 / -1; }
+.surf-component .wave-secondary > span { white-space: nowrap; }
 .forecast-chart-controls select { width: auto; min-width: 3em; flex: 0 0 auto; margin: 0; }
 .forecast-chart-controls label { width: auto; margin: 0; }
 .forecast-chart-controls[data-position="bottom"] { margin-top: 8px; }

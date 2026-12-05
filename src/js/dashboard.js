@@ -59,7 +59,9 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
         // The isolated sky preview omits the cloud disclosure.
         if (node) setText(node, value);
     };
-    const airTemperature = value => formatAirTemperature({airTemperature:Number.isFinite(value) ? value : null});
+    const temperatureDecimals = getTemperatureUnit() === "fahrenheit" ? 0 : 1;
+    const airTemperature = value => Number.isFinite(value)
+        ? `${convertTemperature(value).toFixed(temperatureDecimals)}${getTemperatureSymbol()}` : "--";
     const speed = (value, decimals) => Number.isFinite(value)
         ? `${convertWindSpeed(value).toFixed(decimals)} ${getWindSpeedSymbol()}` : "--";
     put("dashboardAirReading", airTemperature(weather?.airTemperature));
@@ -98,7 +100,7 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardSurfPeriod", dashboardWavePeriod(marine?.waves?.period));
     updateDashboardDirection("dashboardSurfDirection", marine?.waves?.direction);
     updateDashboardWaveComponent("Swell", marine?.swell);
-    updateDashboardWaveComponent("WindWave", marine?.windWaves);
+    updateDashboardWaveComponent("WindWave", marine?.windWaves, 1);
     updateDashboardTide(tide);
 
     const status = document.getElementById("dashboardMarineStatus");
@@ -170,18 +172,18 @@ function dashboardWaveHeight(height) {
     return Number.isFinite(height) ? `${convertWaveHeight(height).toFixed(1)} ${getWaveHeightSymbol()}` : "--";
 }
 
-function dashboardWavePeriod(period) {
-    return Number.isFinite(period) ? `${period.toFixed(1)} s` : "--";
+function dashboardWavePeriod(period, decimals = 0) {
+    return Number.isFinite(period) ? `${period.toFixed(decimals)} s` : "--";
 }
 
-function updateDashboardWaveComponent(name, waves) {
+function updateDashboardWaveComponent(name, waves, periodDecimals) {
     const base = `dashboard${name}`;
     const row = document.getElementById(`${base}Row`);
     // Settings owns visibility. Calm (zero) and unavailable readings still belong
     // in the selected disclosure; their values distinguish them without hiding rows.
     row.hidden = false;
     setText(document.getElementById(`${base}Height`), dashboardWaveHeight(waves?.height));
-    setText(document.getElementById(`${base}Period`), dashboardWavePeriod(waves?.period));
+    setText(document.getElementById(`${base}Period`), dashboardWavePeriod(waves?.period, periodDecimals));
     updateDashboardDirection(`${base}Direction`, waves?.direction);
 }
 
