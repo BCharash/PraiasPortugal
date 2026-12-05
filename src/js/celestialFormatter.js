@@ -369,8 +369,13 @@ function renderCelestialGraphic(
 
         const sunPath =
             pathPoints.join(" ");
-        const transit = getCelestialTransits(weather, celestialState.moon.instantMs);
-        const transitTime = time => Number.isFinite(time) ? environmentContext.clock(Math.round(time / 60000) * 60000).civilTime.slice(11,16) : "";
+        const transit = getCelestialTransits(weather, celestialState.moon.instantMs, {sun:celestialState.sun.isVisible, moon:celestialState.moon.isVisible});
+        const transitTime = time => {
+            if (!Number.isFinite(time)) return "";
+            const civil = environmentContext.clock(Math.round(time / 60000) * 60000).civilTime;
+            const today = environmentContext.clock(celestialState.moon.instantMs).civilTime.slice(0,10);
+            return civil.slice(11,16) + (civil.slice(0,10) === today ? "" : ` · ${civil.slice(8,10)}/${civil.slice(5,7)}`);
+        };
         // Labels advance at the opposite crossing while the path retains
         // the current calendar day's geometry.
         const displayedSunrise = sun.localTime >= sunset ? nextSunrise : sunrise;
@@ -420,12 +425,12 @@ function renderCelestialGraphic(
 
                 <g data-dashboard-reading="moonPath">
                     ${renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree)}
-                    ${renderHorizonTime("dashboardMoonTransit", width / 2, horizonY + 65, width, transitTime(transit?.moon), "Moon transit")}
+                    ${renderHorizonTime("dashboardMoonTransit", width / 2, horizonY + 65, width, transitTime(transit?.moon), transit?.moonLower ? "Moon lower transit" : "Moon upper transit")}
                 </g>
                 <g data-dashboard-reading="sunPath">
                     ${sunTime("dashboardSunrise", sunriseX, displayedSunrise, "Sunrise")}
                     ${sunTime("dashboardSunset", sunsetX, displayedSunset, "Sunset")}
-                    ${renderHorizonTime("dashboardSunTransit", width / 2, horizonY + 51, width, transitTime(transit?.sun), "Sun transit")}
+                    ${renderHorizonTime("dashboardSunTransit", width / 2, horizonY + 51, width, transitTime(transit?.sun), transit?.sunLower ? "Sun lower transit" : "Sun upper transit")}
                 </g>
 
                 <defs>

@@ -200,6 +200,31 @@
             const risen = at(nextRise+60000);
             assert(label(risen.svg,'dashboardSunset') === expectedEvent(physical(risen.state.sun.position.sunsetTime),nextRise+60000), 'Sunset advances at the next sunrise');
         }
+        // Each readout follows its own horizon pass, including cold/warm caches.
+        for (const seed of ['2026-12-04T00:00Z','2026-03-28T00:00Z','2026-10-24T00:00Z']) {
+            for (let hour=0; hour<48; hour++) {
+                const time=Date.parse(seed)+hour*3600000, view=at(time);
+                const visibility={sun:view.state.sun.isVisible,moon:view.state.moon.isVisible};
+                const events=getCelestialTransits(beach,time,visibility);
+                for (const body of ['sun','moon']) {
+                    const lower=events[body+'Lower'], event=events[body];
+                    assert(lower===!visibility[body], body+' switches crossing type with visibility');
+                    const civil=environmentContext.clock(event);
+                    const position=body==='moon' ? calculateMoonPosition(event,beach.latitude,beach.longitude) :
+                        calculateSolarPosition(parseCelestialTime(civil.civilTime),beach.latitude,beach.longitude,civil.utcOffsetSeconds);
+                    assert(Math.abs(Math.sin(position.hourAngleDegrees*Math.PI/180))<0.0001,body+' is a meridian root');
+                    assert((Math.cos(position.hourAngleDegrees*Math.PI/180)<0)===lower,body+' correct opposite meridian');
+                    const id=body==='sun' ? 'dashboardSunTransit':'dashboardMoonTransit';
+                    const shown=label(view.svg,id), rounded=environmentContext.clock(Math.round(event/60000)*60000).civilTime;
+                    const expected=rounded.slice(11,16)+(rounded.slice(0,10)===environmentContext.clock(time).civilTime.slice(0,10) ? '' : ` · ${rounded.slice(8,10)}/${rounded.slice(5,7)}`);
+                    assert(shown===expected,body+' rendered crossing and date');
+                    assert(view.svg.includes(body==='sun' ? (lower?'Sun lower transit':'Sun upper transit') :
+                        (lower?'Moon lower transit':'Moon upper transit')),body+' accessible crossing label');
+                    fingerprints.push([body,time,lower,shown]);
+                }
+            }
+        }
+        results.upperLowerMeridianReadouts=true;
         results.setLabelsFollowRiseBoundaries=true;
         window.environmentContractResult={ok:true,results,fingerprints};
     }catch(error){window.environmentContractResult={ok:false,results,error:error.stack||String(error)};}

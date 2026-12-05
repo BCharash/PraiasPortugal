@@ -1,5 +1,9 @@
 # File Map
 
+## Tide planning and research documents
+
+[Tide production implementation plan](Tide_Production_Implementation_Plan.md) is the authoritative current proposal and staged resume point. Supporting documents: [baseline](Tide_Prediction_Accuracy.md), [datasets](Tidal_Harmonic_Dataset_Assessment.md), [pilot evidence](Tidal_Harmonic_Pilot_Results.md), [lunitidal design](Lunitidal_Interval_Plan.md), and [initial source research](Lunitidal_Interval_Source_Assessment.md). Existing `labs/tides/` artifacts are isolated research inputs/tools, not application dependencies. Proposed production artifacts in the plan do not yet exist.
+
 ## Purpose
 
 This document provides a practical map of the current **Praias de Portugal** codebase.

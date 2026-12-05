@@ -1,0 +1,207 @@
+{
+  "source": "TICON-4 user manual, Table 1, page 4",
+  "url": "https://www.seanoe.org/data/00980/109129/data/122852.pdf",
+  "note": "Transcribed from extracted official PDF text; six-digit Doodson numbers do not encode all prediction-engine phase/nodal conventions.",
+  "definitions": {
+    "SA": {
+      "doodson": "056554",
+      "speedDegreesPerHour": 0.04106668
+    },
+    "M2": {
+      "doodson": "255555",
+      "speedDegreesPerHour": 28.9841042
+    },
+    "SSA": {
+      "doodson": "057555",
+      "speedDegreesPerHour": 0.08213728
+    },
+    "MB2": {
+      "doodson": "256555",
+      "speedDegreesPerHour": 29.0251729
+    },
+    "MM": {
+      "doodson": "065455",
+      "speedDegreesPerHour": 0.54437471
+    },
+    "3N2": {
+      "doodson": "257555",
+      "speedDegreesPerHour": 29.0662415
+    },
+    "MSF": {
+      "doodson": "073555",
+      "speedDegreesPerHour": 1.01589576
+    },
+    "LAMBDA2": {
+      "doodson": "263655",
+      "speedDegreesPerHour": 29.4556253
+    },
+    "MF": {
+      "doodson": "075555",
+      "speedDegreesPerHour": 1.09803304
+    },
+    "L2": {
+      "doodson": "265455",
+      "speedDegreesPerHour": 29.528479
+    },
+    "MTM": {
+      "doodson": "085455",
+      "speedDegreesPerHour": 1.64240775
+    },
+    "3L2": {
+      "doodson": "265555",
+      "speedDegreesPerHour": 29.5331208
+    },
+    "MSQM": {
+      "doodson": "093555",
+      "speedDegreesPerHour": 2.1139288
+    },
+    "T2": {
+      "doodson": "272556",
+      "speedDegreesPerHour": 29.9589333
+    },
+    "2Q1": {
+      "doodson": "125755",
+      "speedDegreesPerHour": 12.85428619
+    },
+    "S2": {
+      "doodson": "273555",
+      "speedDegreesPerHour": 30.0
+    },
+    "SIGMA1": {
+      "doodson": "127555",
+      "speedDegreesPerHour": 12.9271398
+    },
+    "R2": {
+      "doodson": "274554",
+      "speedDegreesPerHour": 30.0410667
+    },
+    "Q1": {
+      "doodson": "135655",
+      "speedDegreesPerHour": 13.3986609
+    },
+    "K2": {
+      "doodson": "275555",
+      "speedDegreesPerHour": 30.0821373
+    },
+    "RHO1": {
+      "doodson": "137455",
+      "speedDegreesPerHour": 13.4715146
+    },
+    "2SM2": {
+      "doodson": "291555",
+      "speedDegreesPerHour": 31.0158958
+    },
+    "O1": {
+      "doodson": "145555",
+      "speedDegreesPerHour": 13.9430356
+    },
+    "M3": {
+      "doodson": "355555",
+      "speedDegreesPerHour": 43.4761564
+    },
+    "M1": {
+      "doodson": "155655",
+      "speedDegreesPerHour": 14.49669393
+    },
+    "T3": {
+      "doodson": "381555",
+      "speedDegreesPerHour": 44.9589333
+    },
+    "P1": {
+      "doodson": "163555",
+      "speedDegreesPerHour": 14.9589314
+    },
+    "S3": {
+      "doodson": "382555",
+      "speedDegreesPerHour": 45.0
+    },
+    "S1": {
+      "doodson": "164555",
+      "speedDegreesPerHour": 15.000002
+    },
+    "R3": {
+      "doodson": "383555",
+      "speedDegreesPerHour": 45.0410706
+    },
+    "K1": {
+      "doodson": "165555",
+      "speedDegreesPerHour": 15.0410686
+    },
+    "N4": {
+      "doodson": "435755",
+      "speedDegreesPerHour": 56.8794591
+    },
+    "J1": {
+      "doodson": "175455",
+      "speedDegreesPerHour": 15.5854434
+    },
+    "MN4": {
+      "doodson": "445655",
+      "speedDegreesPerHour": 57.4238338
+    },
+    "OO1": {
+      "doodson": "185555",
+      "speedDegreesPerHour": 16.1391017
+    },
+    "M4": {
+      "doodson": "455555",
+      "speedDegreesPerHour": 57.9682085
+    },
+    "EPS2": {
+      "doodson": "227655",
+      "speedDegreesPerHour": 27.4238338
+    },
+    "MS4": {
+      "doodson": "473555",
+      "speedDegreesPerHour": 58.9841042
+    },
+    "2N2": {
+      "doodson": "235755",
+      "speedDegreesPerHour": 27.8953548
+    },
+    "S4": {
+      "doodson": "491555",
+      "speedDegreesPerHour": 60.0
+    },
+    "MU2": {
+      "doodson": "237555",
+      "speedDegreesPerHour": 27.9682085
+    },
+    "2MO5": {
+      "doodson": "545555",
+      "speedDegreesPerHour": 71.911244
+    },
+    "MKS2": {
+      "doodson": "245555",
+      "speedDegreesPerHour": 28.4350877
+    },
+    "2MK5": {
+      "doodson": "565555",
+      "speedDegreesPerHour": 73.009277
+    },
+    "N2": {
+      "doodson": "245655",
+      "speedDegreesPerHour": 28.4397295
+    },
+    "M6": {
+      "doodson": "655555",
+      "speedDegreesPerHour": 86.9523127
+    },
+    "NU2": {
+      "doodson": "247455",
+      "speedDegreesPerHour": 28.5125832
+    },
+    "2MS6": {
+      "doodson": "673555",
+      "speedDegreesPerHour": 87.9682084
+    },
+    "MA2": {
+      "doodson": "254555",
+      "speedDegreesPerHour": 28.9430356
+    },
+    "M8": {
+      "doodson": "855555",
+      "speedDegreesPerHour": 115.93642
+    }
+  }
+}

@@ -1,5 +1,9 @@
 # Architecture
 
+## Tide workstream — 5 December 2026 proposal
+
+The [detailed tide production plan](Tide_Production_Implementation_Plan.md) is the current staged proposal: intended catalogue review, qualified automatic beach-to-reference mapping, supported local corrections and precomputed static predictions. The isolated pilot is complete and its measured timing differences are acceptable to the user. No production service, catalogue/schema, dependency or workflow changes are implemented or authorized. Source lookup is proposed by beach ID; the user never chooses a tide station.
+
 ## Purpose
 
 This document describes the architectural organization of Praias de Portugal.
