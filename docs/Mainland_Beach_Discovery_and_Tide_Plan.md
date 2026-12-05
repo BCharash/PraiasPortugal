@@ -4,7 +4,7 @@
 
 Build a mainland-first beach catalogue that supports several ways to find the same beach, a common set of attribute filters, and qualified tide information where available. Start with mainland coastal and transitional bathing waters, then add verified named unofficial beaches. Madeira and the Açores can be added later. Island harmonics are outside the first release and can be deferred where qualification is difficult.
 
-This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. The next checkpoint is **1A**, the read-only catalogue scope and integrity review.
+This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. See the [1A scope review](Mainland_Catalogue_Scope_and_Integrity_Review.md), [1B source inspection](Mainland_Catalogue_Source_Inspection.md), [1C identity policy](Mainland_Beach_Identity_Policy.md), [1D data contract](Mainland_Beach_Catalogue_Data_Contract.md), and [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md). **2A** is the pilot catalogue.
 
 ## 1. Audit coverage and design beach identity
 

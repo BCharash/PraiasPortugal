@@ -1,11 +1,16 @@
 # PraiasPortugal documentation
 
-The [mainland beach discovery and tide plan](Mainland_Beach_Discovery_and_Tide_Plan.md) records the current scope, feature sequence, and review breakpoints. Resume at the read-only catalogue audit. The documents below provide implementation references, specialist designs, and measured evidence.
+The [mainland beach discovery and tide plan](Mainland_Beach_Discovery_and_Tide_Plan.md) records the proposed scope, feature sequence, and review breakpoints. Start with the [1A scope and integrity review](Mainland_Catalogue_Scope_and_Integrity_Review.md). The documents below provide implementation references, specialist designs, and measured evidence.
 
 ## Catalogue, finder, routing, and tides
 
 | Document | Use it for |
 |---|---|
+| [Mainland catalogue scope and integrity review](Mainland_Catalogue_Scope_and_Integrity_Review.md) | Proposed release boundary, checked-in catalogue audit, and initial identity review cases. |
+| [Mainland catalogue source inspection](Mainland_Catalogue_Source_Inspection.md) | Verified 2026 baseline count, source inventory, sample joins, and outstanding acquisition checks. |
+| [Mainland beach identity policy](Mainland_Beach_Identity_Policy.md) | Permanent IDs, source crosswalk rules, worked cases, and the identity review queue. |
+| [Mainland beach catalogue data contract](Mainland_Beach_Catalogue_Data_Contract.md) | Core and optional records, attribute evidence, coordinate roles, and four sample cases. |
+| [Mainland catalogue draft inventory](Mainland_Catalogue_Draft_Inventory.md) | Complete 2026 Annex I draft, 35-beach test crosswalk, and unresolved geography, identity, access, and tide cases. |
 | [National catalogue audit](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md) | Source inventory, attribute registry, evidence model, and catalogue acquisition. National research informs the mainland-first release. |
 | [Beach finder and Atmora](Beach_Finder_Atmora_and_Cloud_Loading_Plan.md) | Finder interaction, shared map lifecycle, layer controls, and cloud loading. |
 | [Routing integration](PraiasPortugal_Routing_Integration.md) | OSRM diagnostic, matrix contract, routing-provider selection, and request lifecycle. |
