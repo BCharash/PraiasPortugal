@@ -1,8 +1,8 @@
 # PraiasPortugal — Beach discovery, routing and Atmora integration
 
-## Catalogue and tide-planning dependency
+## Scope and document authority
 
-Before finalizing tidal coverage, complete the intended beach list and verify stable IDs, coordinates and area relationships. See the [detailed tide production plan](Tide_Production_Implementation_Plan.md). Keep routing access/parking coordinates distinct from beach coordinates and offshore tidal-model samples. Tidal settings and source assignments belong in a separate reviewed mapping; users never choose a tidal station. This does not authorize catalogue or routing changes.
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs scope, catalogue identity, and release sequence. This handoff retains the routing experiment, matrix contract, and operational considerations. Route destinations use separate access coordinates where verified.
 
 **Engineering handoff for Codex | 5 December 2026**
 
@@ -10,9 +10,9 @@ Before finalizing tidal coverage, complete the intended beach list and verify st
 
 ## 1. Objective and existing architecture
 
-Expand Praias de Portugal toward national beach coverage without making its dropdowns unwieldy. Preserve existing region → area → beach selection and favourites. Recently viewed beaches are optional and low priority. The user intends to incorporate Atmora, which already has a baseline map with cloud and rain overlays and an as-yet untested lightning layer. Reuse that map for beach discovery rather than introducing a second mapping engine. The current source code of both applications must be inspected before implementation; this document is a proposal, not a description of changes already made.
+The routing goal is to support road-distance and estimated driving-time search as the mainland catalogue grows. Keep region → area → beach browsing, favourites, and five recents in the shared finder. The Atmora map is the proposed common map for discovery and weather layers.
 
-The current catalogue contains 35 beaches: 6 in Oeste (Torres Vedras) and 29 in Lisboa (12 Oeiras, 17 Cascais). Five areas are Santa Rita, Porto Novo, Santa Cruz, Oeiras and Cascais. Beach records contain `id`, `name`, `region`, `municipality`, `district`, `latitude`, `longitude`. Area records contain `id`, `name`, `region`, `municipality`, `district`, `beaches` (beach IDs). Preserve IDs, schema and favourite associations. No catalogue or application files were modified in this investigation.
+The diagnostic used 35 test beaches, with 6 in Oeste (Torres Vedras) and 29 in Lisboa (12 Oeiras and 17 Cascais). The five areas were Santa Rita, Porto Novo, Santa Cruz, Oeiras, and Cascais. Its original IDs and coordinates identify the diagnostic inputs. The mainland registry will establish the permanent beach IDs.
 
 ## 2. Diagnostic and measured results
 
@@ -107,4 +107,4 @@ Acceptance: existing selection/favourites unchanged; one map; no routing on pass
 
 ## 9. Instructions for Codex
 
-Start by reviewing the latest repositories and this handoff. Report existing relevant modules, dependencies and integration points, proposed files to change, risks and incremental test plan before editing. Preserve current architecture where possible. Do not rewrite the map engine, change beach IDs, alter favourite storage, or add a backend without demonstrated need and approval. Implement in small reversible changes with tests. The diagnostic is a proof of concept, not production code. No application source changes have been made as part of this investigation.
+Review the latest repositories and the routing checkpoint in the mainland plan before integrating this diagnostic work. Confirm the provider, access points, permanent ID mapping, relevant modules, and focused checks. The diagnostic remains a proof of concept.

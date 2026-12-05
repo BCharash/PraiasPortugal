@@ -1,5 +1,7 @@
 # Application Navigation
 
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) records the current finder proposal, including five recents, favourites, geographic and name search, map browsing, explicit map-area search, and nearby search by direct distance, road distance, or estimated drive time. Shared attribute filters apply across these modes.
+
 ## Purpose
 
 This document defines how users navigate through **Praias de Portugal**.

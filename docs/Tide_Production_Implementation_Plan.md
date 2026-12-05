@@ -8,7 +8,7 @@ Use qualified harmonic predictions as the proposed primary source of astronomica
 
 The recommended first delivery uses predictions generated ahead of time by the qualified scientific engine, delivered as small same-origin static files. Do not initially interpolate between gauge stations or implement a second harmonic engine in the browser. Apply a local correction only where its provenance and applicability are established.
 
-This document is the current production proposal and execution sequence. It supersedes earlier mean-first delivery and architecture options where they conflict. Supporting evidence remains in [the baseline audit](Tide_Prediction_Accuracy.md), [dataset assessment](Tidal_Harmonic_Dataset_Assessment.md), and [measured pilot results](Tidal_Harmonic_Pilot_Results.md). The [lunitidal plan](Lunitidal_Interval_Plan.md) retains scientific definitions and astronomy qualification details. Nothing here changes the separate [implemented meridian readouts](Meridian_Readouts.md).
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs overall scope and catalogue checkpoints. This document governs technical tide qualification and delivery. Supporting evidence is in the [baseline audit](Tide_Prediction_Accuracy.md), [dataset assessment](Tidal_Harmonic_Dataset_Assessment.md), and [measured pilot results](Tidal_Harmonic_Pilot_Results.md). See the [lunitidal plan](Lunitidal_Interval_Plan.md) for definitions and astronomy qualification, and the [meridian readouts](Meridian_Readouts.md) for the implemented transit feature.
 
 ## What the pilot establishes
 
@@ -18,14 +18,14 @@ The user accepts this measured timing performance. We need not pursue all 50 con
 
 ## 1. Complete the intended beach catalogue first
 
-Complete the intended release's beach list before finalizing nationwide assignments. This is a coverage checkpoint, not a requirement to catalogue every Portuguese beach or complete descriptions/photos/facilities. Harmonic investigation can continue in parallel.
+Complete the intended mainland beach list before finalizing release assignments. Include each beach in the assignment review even when the outcome is unqualified. Harmonic reference investigation can continue in parallel. Island harmonics are outside the first release.
 
 Current records in `data/beaches.json` already have the required basic structure: `id`, `name`, `region`, `municipality`, `district`, `latitude`, `longitude`. `data/areas.json` associates area IDs with beach IDs. Neither production file is changed by this plan.
 
 Catalogue review must establish:
 
 - A declared release scope and an explicit list of included/deferred beaches.
-- Stable unique IDs; preserve existing favorite/recent associations. Renames should not change IDs. Any necessary ID migration is a separately reviewed change.
+- Stable unique registry IDs following the mainland plan. The initial catalogue can replace test IDs and reset saved test selections. Subsequent renames retain registry IDs.
 - Verified coordinates and identity, plausible bounds, duplicate review, and consistent region/area membership. Each intended browseable beach must have a documented area relationship; detect orphan references and accidental duplicate memberships.
 - A coordinate role: existing beach coordinates locate the beach; future driving routes may need separate access/parking coordinates. Neither is automatically a suitable offshore tidal-model sample.
 - A reviewed tidal setting for every beach: open coast, estuary, lagoon, or another identified water body, with uncertainty noted where necessary.
@@ -77,7 +77,7 @@ If no defensible candidate remains, classify the beach as unqualified. A referen
 | Cascais/Estoril open coast | Select one whole Cascais record; assess transfer to each coastal segment. No event-by-event selection between historical/newer records. |
 | Oeiras/Tagus entrance | Classify each beach by actual estuary/entrance setting; inspect appropriate official relationships. Neither blanket Cascais nor blanket Lisbon assignment. |
 | Santa Rita/Porto Novo/Santa Cruz | Peniche is a candidate reference; the port-level pilot alone does not prove local beach accuracy or a correction. |
-| Additional catalogue coverage | Inventory qualified regional sources first. Mainland, Madeira and Azores require their own coverage assessment; do not infer island coverage from these pilots. |
+| Additional mainland coverage | Inventory qualified regional sources and review coastal transfer separately. Island harmonics can be deferred where qualification is difficult. |
 
 ## 4. Prediction and correction algorithm
 
@@ -142,7 +142,7 @@ The existing visual lunar model and meridian display need an independent ephemer
 | --- | --- | --- |
 | A — catalogue scope | Intended beach list, identity/coordinate/area audit, deferred coverage and proposed tidal settings. | Stable IDs, verified relationships, no unexplained duplicates/orphans; user reviews coverage. |
 | B — reference qualification | One chosen Cascais record, qualified Peniche method, additional references required by A; documented 42-term policy or verified additions. | Independent implementation/convention checks, full-cycle and seasonal timing results, source notices; omissions explicit. |
-| C — beach assignments | Versioned proposed beach-to-source table with rationale, corrections and unsupported locations. | Every release beach accounted for; estuary/island cases reviewed; corrections supported and holdout-tested where fitted. |
+| C — beach assignments | Versioned proposed beach-to-source table with rationale, corrections and unsupported locations. | Every mainland release beach accounted for. Review estuary cases individually. Support corrections with evidence and use holdout checks where fitted. |
 | D — isolated production artifacts | Prototype manifest/prediction files and generation procedure outside app/runtime data. | Repeatable outputs, source fingerprints, platform comparison, boundary/coverage/failure checks and size estimates. |
 | E — panel and integration review | Concrete file-change list, source/height presentation, offline/fallback behavior and lunitidal convention examples. | User approves production scope before any app/data/workflow changes. |
 | F — small production integration | Only after approval: selected coverage first, qualified times and source labels, compatible caching. | Relevant automated checks plus desktop and physical iPhone/Safari acceptance; existing beach/weather/navigation behavior preserved. |

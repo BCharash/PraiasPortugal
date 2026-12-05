@@ -1,8 +1,8 @@
 # File Map
 
-## Tide planning and research documents
+## Documentation and planned work
 
-[Tide production implementation plan](Tide_Production_Implementation_Plan.md) is the authoritative current proposal and staged resume point. Supporting documents: [baseline](Tide_Prediction_Accuracy.md), [datasets](Tidal_Harmonic_Dataset_Assessment.md), [pilot evidence](Tidal_Harmonic_Pilot_Results.md), [lunitidal design](Lunitidal_Interval_Plan.md), and [initial source research](Lunitidal_Interval_Source_Assessment.md). Existing `labs/tides/` artifacts are isolated research inputs/tools, not application dependencies. Proposed production artifacts in the plan do not yet exist.
+The [documentation index](README.md) lists active proposals and supporting material. The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) is the staged resume point. Existing `labs/tides/` artifacts are isolated research inputs and tools. Production prediction artifacts are proposed in the [technical tide plan](Tide_Production_Implementation_Plan.md).
 
 ## Purpose
 

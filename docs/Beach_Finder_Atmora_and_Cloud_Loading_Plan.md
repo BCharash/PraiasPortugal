@@ -1,8 +1,8 @@
 # Beach finder, Atmora map and cloud-loading plan
 
-## Catalogue preparation and tide integration
+## Scope and dependencies
 
-The [detailed tide production plan](Tide_Production_Implementation_Plan.md) adds the shared catalogue checkpoint: declare intended coverage and verify IDs, beach coordinates and area memberships before final tidal assignments. Descriptions/photos can follow later. Keep beach, driving-access and tidal-model sampling coordinates distinct. Scientific source mappings remain separate from discovery filters; no station selector is proposed. Beach finder, Atmora layers and cloud-loading implementation remain separate, unapproved workstreams.
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs catalogue scope, the replacement of test IDs, finder modes, shared attribute filters, and delivery order. This document supplies the interaction design, Atmora integration boundary, and imagery-loading investigation.
 
 5 December 2026. Planning and source review only. No application changes, performance fixes, provider substitutions, commits or deployments are authorized by this document.
 
@@ -25,7 +25,7 @@ The initial routing handoff described recents as optional and low priority. The 
 
 Reviewed current local source in PraiasPortugal and the Atmora checkout at `/Users/williamcharash/Documents/GitHub/ipma-radar`. The repository folder remains `ipma-radar`; the displayed application name is Atmora.
 
-PraiasPortugal currently has region/area/beach controls and favorites in `index.html`, `src/js/app.js` and `src/js/browse.js`. Selected-beach persistence exists. The five-entry recent list, general name search, discovery map and driving browser described here are proposed additions. Preserve catalogue IDs and existing favorite associations.
+PraiasPortugal currently has region/area/beach controls and favorites in `index.html`, `src/js/app.js` and `src/js/browse.js`. Selected-beach persistence exists. The five-entry recent list, general name search, discovery map and driving browser described here are proposed additions. Use the permanent registry IDs for saved selections after the test-catalogue transition.
 
 PraiasPortugal now has `src/js/lightning.js` and a conditional Dashboard panel. This is newer than portions of the original routing handoff. Its provider is Luso Meteo's IPMA-derived snapshot endpoint; deployed storm behavior, observed latency and provider usage terms remain acceptance questions described in the lightning plan. Current polling is gated on the Dashboard being active.
 
@@ -46,7 +46,7 @@ Show a compact Find a beach panel on the Beaches tab. Keep partial-name, case-in
 | Nearest | Direct-distance results from an explicitly chosen origin. |
 | Driving | Road-distance or estimated driving-time results synchronized with the map. |
 | Region and area | Preserve region → area → beach browsing. |
-| Map | Explore all beaches currently in the catalogue. |
+| Map | Browse catalogued beaches and optionally search the visible area with the shared name and attribute filters. |
 
 Proposed initial view: Recent, with Favorites immediately accessible. For an empty history, show a useful starting choice rather than an empty panel. A marker preview does not count as a visit; record recency when the user explicitly opens the beach's information. Reopening an existing recent beach moves it to the front without duplication. Validate stored IDs against the catalogue and handle unavailable browser storage gracefully.
 
@@ -150,17 +150,18 @@ Keep the existing appearance as the first performance reference. Do not bundle l
 
 | Stage | Concrete review point |
 | --- | --- |
+| Prerequisite | Mainland catalogue audit and initial catalogue generation follow the [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md). |
 | 1. Interface review | Desktop/phone layouts, selection behavior, marker previews, automatic defaults and Current/Animate interaction. |
 | 2. Beach finder | Five recents, search, favorites and region/area browsing through one canonical selection action. |
 | 3. Shared map | Atmora lifecycle boundary, Dashboard entry, markers, preview selection, return-state preservation. |
 | 4. Weather integration | Existing Atmora controls/playback, shared lightning ownership, source timestamps and automatic defaults. |
 | 5. Proximity/routing | Origin choices and local direct distances, then approved routing adapter, distance/time results and selected-route geometry. |
-| 6. Catalogue growth | Geographic expansion, coordinate/access review, marker clustering and larger candidate sets. |
+| 6. Coverage and performance | Verify coordinate/access coverage, marker clustering and larger candidate sets before expanding. |
 
 Cloud-loading measurement can precede map integration as a separate read-only investigation. Any subsequent implementation should be an isolated, reversible change with a measured comparison, retaining existing visuals and playback as reference.
 
 Likely PraiasPortugal touchpoints: `index.html`, `src/js/app.js`, `src/js/browse.js`, preferences, layout/styles and `src/js/lightning.js`, plus focused beach-finder, map, proximity and routing modules. Adapt relevant Atmora modules behind the agreed integration boundary rather than copying both app entry points. Exact file choices follow the design review.
 
-Acceptance includes preserved favorites/IDs, working existing selection, no weather fetch per marker, no duplicate pollers, no routing on passive pan/sort, honest freshness/error states, preserved playback timing and viewport, large-text usability, keyboard/touch controls and cues that work without red/green discrimination. Test desktop browsers and physical iPhone browser/installed PWA separately. Automated viewport checks do not establish device performance or visual acceptance.
+Acceptance includes stable registry IDs across catalogue refreshes, working selection and favourites, no weather fetch per marker, no duplicate pollers, no routing on passive pan/sort, honest freshness/error states, preserved playback timing and viewport, large-text usability, keyboard/touch controls and cues that work without red/green discrimination. Test desktop browsers and physical iPhone browser/installed PWA separately. Automated viewport checks do not establish device performance or visual acceptance.
 
 Still to decide: finder initial presentation; automatic cloud/rain thresholds and forecast window; manual-layer persistence; driving default limit/sort; Current/Animate preload policy; production routing provider; shared-module packaging; cloud-only source feasibility. These open decisions do not authorize implementation.

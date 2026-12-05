@@ -1,8 +1,8 @@
 # Domain Model
 
-## Proposed tide-domain extension — not implemented
+## Proposed mainland catalogue and tide relationships
 
-See the [tide production plan](Tide_Production_Implementation_Plan.md) for the proposed separate reference registry, beach tidal mapping, prediction manifest and event files. Existing beach IDs remain the join key; do not add station-choice obligations for users or assume administrative areas identify water bodies. These are future contracts, not current runtime fields.
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) proposes permanent internal registry IDs after the initial test-catalogue transition. Source identifiers, annual designations, access points, and attribute evidence link to those IDs. The [tide production plan](Tide_Production_Implementation_Plan.md) defines separate reference and mapping records joined by registry ID. Browse area and tidal water body are distinct relationships.
 
 ## Purpose
 

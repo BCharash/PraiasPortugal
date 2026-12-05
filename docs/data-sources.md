@@ -1,5 +1,7 @@
 # Data Sources
 
+The [mainland catalogue audit](Mainland_Beach_Discovery_and_Tide_Plan.md#1-audit-coverage-and-design-beach-identity) will establish verified sources and coverage before catalogue generation. The [national source inventory](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md) lists candidate datasets and open acquisition questions.
+
 ## Proposed harmonic tide source — not integrated
 
 The [production plan](Tide_Production_Implementation_Plan.md) recommends qualified TICON-derived harmonic event predictions in generated same-origin files. [Pilot results](Tidal_Harmonic_Pilot_Results.md) document measured agreement with IH, not observed-water accuracy. Heights, beach transfers and additional references require separate qualification. Production still uses its existing sources; no new endpoint/workflow is implemented.

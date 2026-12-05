@@ -2,7 +2,7 @@
 
 ## Tide workstream — 5 December 2026 proposal
 
-The [detailed tide production plan](Tide_Production_Implementation_Plan.md) is the current staged proposal: intended catalogue review, qualified automatic beach-to-reference mapping, supported local corrections and precomputed static predictions. The isolated pilot is complete and its measured timing differences are acceptable to the user. No production service, catalogue/schema, dependency or workflow changes are implemented or authorized. Source lookup is proposed by beach ID; the user never chooses a tide station.
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs catalogue scope, finder design, attribute search, and workstream order. The [tide production plan](Tide_Production_Implementation_Plan.md) governs technical qualification and delivery.
 
 ## Purpose
 
@@ -507,6 +507,7 @@ Current pattern:
 ```javascript
 if (!marine.hourly.tide.seaLevel)
     return null;
+```
 
 
 ---

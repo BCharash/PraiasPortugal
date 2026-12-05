@@ -4,7 +4,7 @@
 
 ## Executive summary
 
-Expand the existing 35-beach catalogue into a national catalogue covering mainland Portugal, Madeira and Açores. Use official coastal and transitional bathing waters as the authoritative baseline, supplement with named unofficial beaches, and design an extensible attribute-driven discovery system. Inland bathing waters may be retained as a future category but are not the initial priority because marine forecasts, tides and swell are not generally applicable. The owner is the only current user and can recreate favourites; backward compatibility must not compromise the ideal architecture. Existing records are useful evidence, not immutable design constraints.
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs release scope, beach identity, and review breakpoints. Start with mainland coastal and transitional bathing waters and supplement them with verified named unofficial beaches. This national source audit also covers potential future expansion to Madeira, the Açores, and inland waters. The initial transition can replace test beach IDs and reset test favourites.
 
 This is a consolidated planning audit, not a completed national extraction. Source findings and 2026 counts below are carried forward from the preceding research discussion; they have not been independently rechecked in preparing this handoff. No application code or catalogue files have been modified.
 
@@ -74,9 +74,9 @@ High = authoritative or machine-readable source identified, not proof of complet
 
 ## 5. Filtering semantics and temporal model
 
-For each binary predicate offer Require / Indifferent / Exclude. Underlying evidence must distinguish confirmed present, confirmed absent and unknown. Default strict truth table:
+For each binary predicate offer Include / Indifferent / Exclude. Underlying evidence distinguishes confirmed present, confirmed absent, and unknown. The default is strict.
 
-| Evidence | Require | Indifferent | Exclude |
+| Evidence | Include | Indifferent | Exclude |
 |---|---|---|---|
 | Present | pass | pass | fail |
 | Absent | fail | pass | pass |
@@ -122,11 +122,13 @@ Diagnostic should retrieve official GIS and legislation, enumerate fields and di
 
 ## 9. Integration with PraiasPortugal and Atmora
 
-Use one shared map infrastructure for beach markers, favourites, location, clusters and Atmora cloud/rain/lightning layers. Preserve viewport when changing modes. Support region/area/beach browsing, accent-insensitive search, favourites, nearby list, map exploration and later weather-based discovery. Catalogue completeness should not force long dropdowns. Show filtered counts and results on map/list; expose advanced attributes by category and allow saved profiles. Recently viewed optional.
+Use one shared map infrastructure for beach markers, favourites, location, clusters and Atmora cloud/rain/lightning layers. Preserve viewport when changing modes. Support the finder modes in the mainland plan, including five recents, explicit map-area search, and shared filters. Show filtered counts and results on map and list. Group advanced filters by category and add saved profiles after validating the basic interactions.
 
 Filtering pipeline: local geography and static predicates → seasonal predicates → route batch → dynamic weather/marine predicates → sorted results. Optimize ordering based on measured costs and correctness. Straight-line distance is a useful candidate prefilter for road distance (account for access point differences); for travel time use conservative bounds or avoid unsafe pruning. Batch OSRM Table requests for remaining candidates, respect provider limits and cache by origin, destinations and profile. Do not route on every map pan or filter change; recompute when origin or candidate set requires it. Distinguish islands and ferry/boat access; no route is not zero distance. Display estimated driving time (not live traffic), road distance and direct distance; fallback clearly labelled. Separate beach weather coordinates from verified vehicle access. Dynamic forecast requests should be cached, batched where supported, timestamped and limited to relevant candidates. Atmora lightning remains untested. Do not claim real-time safety or guaranteed service availability.
 
-## 10. Implementation roadmap and acceptance criteria
+## 10. Catalogue acquisition and acceptance
+
+The [mainland plan](Mainland_Beach_Discovery_and_Tide_Plan.md#1-audit-coverage-and-design-beach-identity) defines the first audit breakpoints and overall feature sequence. Use these tasks to verify and maintain the catalogue.
 
 1. Acquire official GIS and annual legislation; determine exact coastal/transitional counts and regional coverage.
 2. Investigate InfoÁgua data access and run national attribute availability diagnostic.
@@ -135,8 +137,6 @@ Filtering pipeline: local geography and static predicates → seasonal predicate
 5. Analyze geographical distribution; finalize region/area hierarchy and normalized schema.
 6. Generate initial catalogue with verified high-value attributes; add amenity and accessibility enrichment progressively.
 7. Validate schema, unique IDs, references, coordinate ranges and coastal plausibility, source matching, annual dates, provenance and uncertainty semantics.
-8. Integrate local catalogue and data-driven filters; test Require/Indifferent/Exclude, unknowns, date boundaries, timezones, multiple predicates and saved profiles.
-9. Integrate shared Atmora map and routing; test Windows, iPhone, installed PWA, offline fallback, rural and island origins, large candidate sets and provider failures.
-10. Establish reproducible annual updates and manual correction workflow; retain beaches that lose official designation unless independently invalidated.
+8. Establish reproducible annual updates and a manual correction workflow. Retain beaches that lose official designation unless independently invalidated.
 
 Acceptance: every official in-scope bathing water reconciled or explicitly reported; no silent duplicate merges; every beach assigned valid area/region; source and validity traceable for every populated attribute; no unknown-to-false coercion; reproducible output and coverage report; no unapproved application changes. Exact national counts, per-attribute coverage, InfoÁgua bulk access, licenses, production routing policy and final hierarchy remain open. Codex should inspect the latest repository and source data, propose concrete acquisition and schema decisions, and obtain approval before modifying application code. Existing favourites are not a migration constraint.
