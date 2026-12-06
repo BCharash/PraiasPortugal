@@ -113,4 +113,14 @@ Tooltip default: one additional decimal for deltas, with more precision if neces
 - Verify no unnecessary API calls, no regression to existing weather panels and graceful behavior with incomplete coverage.
 
 ### Status and limitations
-The UI, 24-hour window, five absolute categories, tendency thresholds, fixed scale and precision rules are agreed product design choices, not universal meteorological standards. The three-hour tendency interval is meteorologically conventional. Absolute thresholds have not been validated against Portuguese coastal climatology. This document is a specification, not implemented or tested code; repository structure and existing API coverage have not been inspected. The interpolation, accessibility, missing-data and rounding details above are proposed implementation safeguards. No changes to unrelated panels are intended.
+The UI, 24-hour window, five absolute categories, tendency thresholds, fixed scale and precision rules are agreed product design choices, not universal meteorological standards. The three-hour tendency interval is meteorologically conventional. Absolute thresholds have not been validated against Portuguese coastal climatology. The specification above records the agreed design; implementation status is recorded below. No changes to unrelated panels are intended.
+
+
+### Implementation checkpoint — 6 December 2026
+- Implemented locally, awaiting user visual acceptance; uncommitted.
+- `src/js/pressurePanel.js` renders the gauge, arrows, eight intervals and accessible interval details. Calculations and display conversions live in `weatherFormatter.js`.
+- Header and interval endpoints all interpolate hourly `pressure_msl` at the weather reference instant. The existing request already supplies this field and five past days; no request changes or additional calls were needed.
+- Pressure parses the provider ISO timeline using the response’s fixed UTC offset throughout, as specified by Open-Meteo, including across DST. Details format the resulting instants in Europe/Lisbon. Interpolation requires adjacent valid hourly endpoints and never extrapolates.
+- Existing pressure/trend Settings switches remain effective. kPa was added to the pressure unit selector. Visibility now rounds to a whole number in its existing km/m display unit; underlying measurements are retained.
+- `python3 tests/sky-preview-check.py --dashboard-only` checks pressure thresholds, example series, interpolation, missing data, DST, units, locales, disclosure/bar interactions, overflow and integer visibility alongside existing service/request/dashboard contracts. Fixtures run in Lisbon, Los Angeles and Tokyo host time zones.
+- Expanded pressure screenshots at 320, 375 and 1280 pixels were inspected in Chrome emulation. Physical iPhone Safari and live-provider acceptance remain pending.

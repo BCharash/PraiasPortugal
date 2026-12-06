@@ -37,4 +37,5 @@ Resume at [checkpoint 2C in the mainland delivery plan](Mainland_Beach_Discovery
 | [Sky integration checkpoints](sky-live-integration-plan.md), [preview guide](sky-live-preview.md), [dense-cloud comparison](cloud-composite-comparison.md) | Implementation history, laboratory previews, and visual evidence. |
 | [Weather contract](weather-service-contract.md), [request ownership](weather-request-ownership.md), [display](weather-display.md), [refresh and lifecycle](weather-refresh-lifecycle.md) | Weather data, request ownership, display, and refresh checkpoints. |
 | [Lightning plan](Lightning_Integration_Plan.md), [IPMA coastal stations](IPMA_Coastal_Stations_Codex_Handoff.md) | Provider assessments and feature-specific handoffs. |
+| [Pressure panel handoff and implementation checkpoint](Praias_de_Portugal_Pressure_Panel_Handoff.md) | Pressure gauge, three-hour tendency, interval histogram and acceptance status. |
 | [4 December dashboard changes](Changes_2026-12-04.md), [lab operating guide](../labs/README.md), [sky preview acceptance](../labs/ACCEPTANCE.md) | Dated changes, ways to run diagnostics, and evidence from past acceptance checks. |

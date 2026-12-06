@@ -99,8 +99,35 @@
         assert(params.get("daily").split(",").includes("sunshine_duration") &&
             historyWeather.sunshineDuration===10800 && historyWeather.dailySunshineDurations["2026-11-09"]===0,
             "Sunshine belongs to the forecast date and preserves valid zero values");
-        assert(historyWeather.seaLevelPressure===1016 && Math.abs(getThreeHourPressureChange(historyWeather)+2.9)<1e-8,
-            "Pressure trend interpolates the hourly sample exactly three hours before the current model time");
+        assert(historyWeather.seaLevelPressure===1016 && Math.abs(getThreeHourPressureChange(historyWeather)+2.8)<1e-8,
+            "Pressure trend interpolates both endpoints on the same hourly model timeline");
+
+        for (const [value, expected] of [[989.999,0],[990,1],[1004.999,1],[1005,2],[1019.999,2],[1020,3],[1029.999,3],[1030,4]])
+            assert(pressureCategory(value)===expected, "Pressure category " + value);
+        for (const sign of [-1,1]) for (const [value, count] of [[0,0],[.94,0],[.95,1],[1,1],[3.54,1],[3.55,2],[3.6,2],[6,2],[6.04,2],[6.05,3],[6.1,3]])
+            assert(pressureTendency(sign*value)===(count ? (sign>0 ? "↑":"↓").repeat(count) : "↔"), "Pressure tendency boundary " + sign*value);
+        const reference = Date.parse("2026-11-08T12:00Z");
+        const endpoints = [1027,1029,1030,1028,1024,1019,1015,1014,1016];
+        const series = Array.from({length:25}, (_,i) => i===24 ? endpoints[8] : endpoints[Math.floor(i/3)] + (endpoints[Math.floor(i/3)+1]-endpoints[Math.floor(i/3)])*(i%3)/3);
+        const pressureFixture = {conditionTimeMs:reference, utcOffsetSeconds:0,hourly:{time:series.map((_,i)=>new Date(reference+(i-12)*3600000).toISOString().slice(0,16)),pressure_msl:series}};
+        const timeline = pressureTimeline(pressureFixture);
+        assert(timeline.value===1024 && JSON.stringify(timeline.bars.map(b=>b.delta))===JSON.stringify([2,1,-2,-4,-5,-4,-1,2]), "Pressure handoff series");
+        assert(pressureCategory(timeline.value)===3 && pressureTendency(timeline.bars[3].delta)==="↓↓", "Pressure example header");
+        pressureFixture.hourly.pressure_msl[9]=null;
+        assert(pressureTimeline(pressureFixture).bars[3].delta===null && pressureTimeline(pressureFixture).value===1024, "Missing prior pressure remains independent of current");
+        for (const [start, offset] of [["2026-03-29T00:00Z",3600],["2026-10-25T00:00Z",0]]) {
+            const first = Date.parse(start);
+            // Provider ISO times retain the request-time offset across the
+            // transition; they are not DST-aware Lisbon wall-clock labels.
+            const dst = {conditionTimeMs:first+12*3600000,utcOffsetSeconds:offset,hourly:{time:Array.from({length:25},(_,i)=>new Date(first+i*3600000+offset*1000).toISOString().slice(0,16)),pressure_msl:Array.from({length:25},(_,i)=>1000+i)}};
+            assert(pressureTimeline(dst).bars.every(bar=>bar.delta===3 && bar.end-bar.start===10800000), "Pressure elapsed hours across DST " + start);
+        }
+        for (const unit of ["hPa","mbar","inHg","mmHg","kPa"]) {
+            const settings = {pressureUnit:unit,language:"en"};
+            assert(!pressureNumber(-.00001,settings,true).startsWith("-"), "Suppress negative zero " + unit);
+            assert(pressureNumber(.00001,settings,true,true)!==pressureNumber(0,settings,true,true), "Tiny changes retain detail " + unit);
+        }
+        results.pressurePanelCalculations = true;
 
         window.appState = {settings:{temperatureUnit:"celsius",windSpeedUnit:"kmh"}};
         window.translate = key=>key;

@@ -728,3 +728,33 @@
 
 /* Sunshine has one visible location: summary when it fits, otherwise the expanded pane. */
 #cloudSunCard[data-sunshine-fits="true"] .sun-detail-column [data-dashboard-reading="sunshine"] { display: none; }
+
+/* Pressure: a shared zero axis and fixed hPa scale, independent of display units. */
+#pressureCard { container-type: inline-size; }
+#pressureCard > .pressure-summary { display: flex; align-items: center; gap: .7rem; }
+.pressure-gauge { width: 5rem; height: 3.5rem; flex: 0 1 5rem; min-width: 1.75rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; }
+.pressure-gauge circle { fill: currentColor; }
+.pressure-gauge text { fill: currentColor; stroke: none; font-size: 22px; }
+.pressure-summary-values { display: flex; flex-direction: column; gap: .2rem; flex: 0 0 auto; }
+.pressure-summary-values strong { white-space: nowrap; }
+.pressure-details { margin-top: .6rem; }
+.pressure-chart-signs { display: flex; justify-content: space-between; margin-left: 3rem; margin-right: 3.5rem; }
+.pressure-boundary { position: relative; font-size: .75em; height: 1.1rem; line-height: 1.1rem; }
+.pressure-boundary::after { content: ''; position: absolute; left: calc(3rem + (100% - 6.5rem) / 2); top: 0; bottom: 0; border-left: 1px solid currentColor; opacity: .6; }
+.pressure-now { border-top: 1px solid currentColor; font-weight: bold; }
+#pressureCard .pressure-bar-row { position: relative; display: flex; align-items: center; width: calc(100% - 3rem); margin-left: 3rem; min-height: 1.5rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 0; }
+.pressure-bar-track { position: relative; display: block; flex: 1; height: 1.5rem; }
+.pressure-bar-track::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid currentColor; opacity: .6; }
+.pressure-bar-fill { position: absolute; top: .25rem; height: 1rem; background: currentColor; min-width: 1px; }
+.pressure-forecast .pressure-bar-fill { background: repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px); outline: 1px solid currentColor; outline-offset: -1px; }
+.pressure-bar-fill.pressure-tiny { background: transparent; outline: none; transform: translateX(-50%); line-height: 1rem; }
+.pressure-inline { width: 3.5rem; text-align: right; font-size: .8em; }
+.pressure-overflow { position: absolute; top: 0; }
+#pressureSelection { font-size: .85em; overflow-wrap: anywhere; }
+#pressureSelection button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .3rem; }
+#pressureCard .pressure-bar-row:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@container (max-width: 240px) {
+    .pressure-inline { display: none; }
+    .pressure-chart-signs { margin-right: 0; }
+    .pressure-boundary::after { left: calc(3rem + (100% - 3rem) / 2); }
+}

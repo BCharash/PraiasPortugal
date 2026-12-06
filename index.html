@@ -363,12 +363,23 @@
                             </div>
                             <p id="dashboardAirQualityStatus" class="metric-secondary" role="status" hidden></p>
                         </details>
-                        <section class="dashboard-data-card" aria-label="barometricPressure" data-i18n-aria="barometricPressure" data-dashboard-pane="pressure">
-                            <div class="environment-line"><span data-i18n="pressureShort">Pressure</span>
-                                <strong id="dashboardPressure" data-dashboard-reading="pressure">--</strong>
-                                <span id="dashboardPressureTrend" data-dashboard-reading="pressureTrend" role="img"></span>
+                        <details id="pressureCard" class="dashboard-data-card reading-disclosure" aria-label="barometricPressure" data-i18n-aria="barometricPressure" data-dashboard-pane="pressure">
+                            <summary class="pressure-summary">
+                                <svg id="pressureGauge" class="pressure-gauge" data-dashboard-reading="pressure" viewBox="0 0 100 60" role="img">
+                                    <path d="M10 50 A40 40 0 0 1 90 50 M10 50h7 M22 22l5 5 M50 10v7 M78 22l-5 5 M90 50h-7"/>
+                                    <path id="pressureNeedle" d="M50 50V18"/><circle cx="50" cy="50" r="3"/>
+                                    <text id="pressureGaugeMissing" x="50" y="39" text-anchor="middle" style="display:none">?</text>
+                                </svg>
+                                <span class="pressure-summary-values"><strong id="dashboardPressure" data-dashboard-reading="pressure">--</strong><span id="dashboardPressureTrend" data-dashboard-reading="pressureTrend" role="img"></span></span>
+                            </summary>
+                            <div class="pane-details pressure-details" data-dashboard-reading="pressureTrend">
+                                <p id="pressureReference" class="metric-secondary"></p>
+                                <div class="pressure-chart-signs" aria-hidden="true">− <span>│</span> +</div>
+                                <div id="pressureHistogram"></div>
+                                <p id="pressureScale" class="metric-secondary"></p>
+                                <div id="pressureSelection" hidden><span id="pressureSelectionText"></span> <button id="pressureDismiss" type="button">×</button></div>
                             </div>
-                        </section>
+                        </details>
                     </div>
                 </section>
 
@@ -807,6 +818,7 @@
                     <option value="mbar">mbar</option>
                     <option value="inHg">inHg</option>
                     <option value="mmHg">mmHg</option>
+                    <option value="kPa">kPa</option>
                 </select>
             </div>
 
@@ -1014,6 +1026,7 @@
     <script src="src/js/dashboardCharts.js"></script>
     <script src="src/js/dashboardPreferences.js"></script>
     <script src="src/js/lightning.js"></script>
+    <script src="src/js/pressurePanel.js"></script>
     <script src="src/js/dashboard.js"></script>
 
 

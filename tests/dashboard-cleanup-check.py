@@ -49,6 +49,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     assert client.evaluate("document.querySelectorAll('.forecast-night').length>0")
     assert client.evaluate("!document.getElementById('forecastChartRange').getClientRects().length")
     assert client.evaluate("(()=>{const a={instantMs:Date.parse('2026-11-08T10:00Z'),height:1,kind:'high'};return !formatTideEvent(a,'Europe/Lisbon',false).includes('Nov') && formatTideEvent(a,'Europe/Lisbon',true).includes('Nov')})()")
+    check_pressure_panel(client)
     check_disclosures(client)
     check_air_temperature_layout(client)
     check_surf_readings(client)
@@ -254,3 +255,40 @@ def check_refresh_layout(client):
     client.evaluate("ipmaWarningsState.warnings=[];ipmaWarningsState.failed=false;renderIpmaWarnings(findBeach(appState.selectedBeachId))")
     assert client.evaluate("document.getElementById('warningCheckStatus').textContent==='' && document.getElementById('alertsWidget').hidden")
     client.evaluate("document.getElementById('refreshDetails').open=false")
+
+def check_pressure_panel(client):
+    client.evaluate('''window.pressureSavedWeather=cleanupFixture.weather;
+        const t=Date.parse('2026-11-08T12:00Z'), points=[1027,1029,1030,1028,1024,1019,1015,1014,1016];
+        const values=Array.from({length:25},(_,i)=>i===24?points[8]:points[Math.floor(i/3)]+(points[Math.floor(i/3)+1]-points[Math.floor(i/3)])*(i%3)/3);
+        cleanupFixture.weather={...cleanupFixture.weather,conditionTimeMs:t,utcOffsetSeconds:0,visibility:23700,
+            hourly:{...cleanupFixture.weather.hourly,time:values.map((_,i)=>new Date(t+(i-12)*3600000).toISOString().slice(0,16)),pressure_msl:values}};
+        appState.settings.hiddenDashboardReadings=[];appState.settings.pressureUnit='hPa';appState.settings.language='en';
+        updateDashboard(cleanupFixture);''')
+    assert client.evaluate("document.getElementById('dashboardPressure').textContent==='1024 hPa' && document.getElementById('dashboardPressureTrend').textContent==='↓↓'")
+    assert client.evaluate("document.getElementById('dashboardVisibility').textContent==='24 km'")
+    client.evaluate("document.querySelector('#pressureCard summary').click()")
+    wait_expression="document.getElementById('pressureCard').open"
+    assert client.evaluate(wait_expression)
+    client.evaluate("document.querySelectorAll('.pressure-bar-row')[3].click()")
+    assert client.evaluate("document.getElementById('pressureCard').open && !document.getElementById('pressureSelection').hidden && document.getElementById('pressureSelectionText').textContent.includes('-4.0 hPa')")
+    client.evaluate("document.getElementById('pressureCard').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
+    assert client.evaluate("document.getElementById('pressureSelection').hidden")
+    for unit in ['hPa','mbar','mmHg','inHg','kPa']:
+        for language in ['en','pt']:
+            client.evaluate(f"appState.settings.pressureUnit='{unit}';appState.settings.language='{language}';updateDashboard(cleanupFixture)")
+            assert client.evaluate("document.getElementById('pressureNeedle').getAttribute('transform')==='rotate(45 50 50)' && document.getElementById('dashboardPressureTrend').textContent==='↓↓'")
+            assert client.evaluate("document.querySelectorAll('.pressure-bar-row').length===8 && document.querySelectorAll('.pressure-forecast').length===4")
+    for width in [320,375,1280]:
+        client.call('Emulation.setDeviceMetricsOverride', {'width':width,'height':1000,'deviceScaleFactor':1,'mobile':True})
+        client.evaluate("document.getElementById('pressureCard').open=true;document.getElementById('pressureCard').scrollIntoView({block:'center'});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+        assert client.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'Pressure overflow at {width}'
+        assert client.evaluate("(()=>{const card=document.getElementById('pressureCard').getBoundingClientRect();return [...document.querySelectorAll('#pressureCard button,#pressureCard strong')].every(e=>{const r=e.getBoundingClientRect();return r.width===0 || r.right<=card.right+1})})()"), f'Pressure internal overflow at {width}'
+        clip=client.evaluate("(()=>{const r=document.getElementById('pressureCard').getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()")
+        capture=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})
+        Path(f'/tmp/praias-pressure-{width}.png').write_bytes(base64.b64decode(capture['data']))
+    client.evaluate("cleanupFixture.weather.hourly.pressure_msl[12]=null;updateDashboard(cleanupFixture)")
+    assert client.evaluate("document.getElementById('dashboardPressure').textContent==='--' && document.getElementById('dashboardPressureTrend').textContent==='--'")
+    client.evaluate("cleanupFixture.weather.hourly.pressure_msl[12]=1024;cleanupFixture.weather.hourly.pressure_msl[9]=1044;updateDashboard(cleanupFixture)")
+    assert client.evaluate("document.querySelectorAll('.pressure-overflow').length>=1 && document.getElementById('dashboardPressureTrend').textContent==='↓↓↓'")
+    client.evaluate("cleanupFixture.weather=pressureSavedWeather;appState.settings.pressureUnit='hPa';appState.settings.language='en';document.getElementById('pressureCard').open=false;updateDashboard(cleanupFixture);scrollTo(0,0)")
+    print('PASS: pressure example, disclosure/bar interaction, Escape dismissal, units/locales, missing data, overflow and integer visibility')

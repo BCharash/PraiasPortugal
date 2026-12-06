@@ -132,7 +132,7 @@ function peakRainProbabilityNextSixHours(weather, now = Date.now()) {
 
 // hPa per unit, using the conventional mercury conversions from NIST SP 811.
 const PRESSURE_UNIT_SCALES = new Map([
-    ["hPa", 1], ["mbar", 1], ["inHg", 33.86389], ["mmHg", 1.333224]
+    ["hPa", 1], ["mbar", 1], ["inHg", 33.86389], ["mmHg", 1.333224], ["kPa", 10]
 ]);
 
 function getBarometricPressureUnit(value) {
@@ -141,41 +141,70 @@ function getBarometricPressureUnit(value) {
 
 function formatBarometricPressure(hpa, settings, isChange = false) {
     if (!Number.isFinite(hpa)) return "--";
-    const unit = getBarometricPressureUnit(settings.pressureUnit);
-    const precision = isChange ? {maximumFractionDigits: unit === "inHg" ? 3 : 1}
-        : unit === "inHg" ? {minimumFractionDigits:1, maximumFractionDigits:1}
-        : {maximumSignificantDigits:3};
-    const number = new Intl.NumberFormat(settings.language, {
-        ...precision,
-        useGrouping:false
-    });
-    return `${number.format(hpa / PRESSURE_UNIT_SCALES.get(unit))} ${unit}`;
+    return `${pressureNumber(hpa, settings, isChange)} ${getBarometricPressureUnit(settings.pressureUnit)}`;
 }
 
-function getThreeHourPressureChange(weather) {
-    const level = weather?.seaLevelPressure;
-    const times = weather?.hourly?.time;
-    const pressures = weather?.hourly?.pressure_msl;
-    if (!Number.isFinite(level) || !Number.isFinite(weather.conditionTimeMs) ||
-        !Array.isArray(times) || !Array.isArray(pressures)) return null;
+/* Pressure stays in hPa; every interval uses the same hourly model timeline. */
+function pressureCategory(value) {
+    return !Number.isFinite(value) ? null : value < 990 ? 0 : value < 1005 ? 1 : value < 1020 ? 2 : value < 1030 ? 3 : 4;
+}
 
-    const target = weather.conditionTimeMs - 3 * 3600000;
-    let before = null;
-    for (const [i, civil] of times.entries()) {
-        const time = weatherTime.parseConditionTime(civil, weather.utcOffsetSeconds ?? 0);
-        const value = pressures[i];
-        if (time === null) continue;
-        if (time === target) return Number.isFinite(value) ? level - value : null;
-        if (time > target) {
-            if (!before || time - before.time > 3600000 || !Number.isFinite(value)) return null;
-            const fraction = (target - before.time) / (time - before.time);
-            return level - (before.value + (value - before.value) * fraction);
+function pressureTendency(delta) {
+    if (!Number.isFinite(delta)) return null;
+    // Ties round upward in magnitude, including subtraction noise at boundaries.
+    const tenths = Math.floor(Math.abs(delta) * 10 + .5 + 1e-9);
+    const count = tenths < 10 ? 0 : tenths <= 35 ? 1 : tenths <= 60 ? 2 : 3;
+    return count ? (delta > 0 ? "↑" : "↓").repeat(count) : "↔";
+}
+
+function pressureTimeline(weather) {
+    const reference = weather?.conditionTimeMs;
+    const times = weather?.hourly?.time ?? [];
+    const values = weather?.hourly?.pressure_msl ?? [];
+    // Open-Meteo ISO timestamps use the response's fixed UTC offset throughout
+    // the series, including across DST. Parse that provider grid consistently;
+    // only presentation converts the resulting instants to Lisbon civil time.
+    const samples = times.map((time, i) => ({
+        time:weatherTime.parseConditionTime(time, weather.utcOffsetSeconds ?? 0), value:values[i]
+    }));
+    const at = target => {
+        if (!Number.isFinite(target)) return null;
+        let before = null;
+        for (const sample of samples) {
+            if (!Number.isFinite(sample.time)) continue;
+            if (sample.time === target) return Number.isFinite(sample.value) ? sample.value : null;
+            if (sample.time > target) {
+                if (!before || sample.time - before.time !== 3600000 || !Number.isFinite(before.value) || !Number.isFinite(sample.value)) return null;
+                return before.value + (sample.value - before.value) * (target - before.time) / 3600000;
+            }
+            before = sample;
         }
-        before = Number.isFinite(value) ? {time, value} : null;
-    }
-    return null;
+        return null;
+    };
+    const endpoints = Array.from({length:9}, (_, i) => at(Number.isFinite(reference) ? reference + (i - 4) * 3 * 3600000 : NaN));
+    const bars = Array.from({length:8}, (_, i) => ({
+        start:reference + (i - 4) * 3 * 3600000, end:reference + (i - 3) * 3 * 3600000,
+        delta:Number.isFinite(endpoints[i]) && Number.isFinite(endpoints[i+1]) ? endpoints[i+1] - endpoints[i] : null
+    }));
+    return {reference, value:endpoints[4], bars};
 }
 
+function pressureNumber(value, settings, change = false, detail = false) {
+    if (!Number.isFinite(value)) return "--";
+    const unit = getBarometricPressureUnit(settings.pressureUnit);
+    const converted = value / PRESSURE_UNIT_SCALES.get(unit);
+    let digits = unit === "inHg" ? 2 : unit === "kPa" ? (change ? 2 : 1) : 0;
+    if (detail) {
+        digits++;
+        while (converted !== 0 && Math.abs(converted) < .5 * 10 ** -digits && digits < 10) digits++;
+    }
+    const rounded = Number(converted.toFixed(digits));
+    return new Intl.NumberFormat(settings.language, {minimumFractionDigits:digits, maximumFractionDigits:digits,
+        useGrouping:false, signDisplay:change ? "exceptZero" : "auto"}).format(rounded === 0 ? 0 : rounded);
+}
+
+
+function getThreeHourPressureChange(weather) { return pressureTimeline(weather).bars[3].delta; }
 
 //--------------------------------------------------
 // UV Index

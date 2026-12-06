@@ -22,6 +22,7 @@ function initializeDashboard() {
     initializeDashboardCharts();
     initializeDashboardReadingSettings();
     initializeReadingDisclosures();
+    initializePressurePanel();
     initializeCloudSummaryLayout();
     initializeAirTemperatureLayout();
     initializeLightning();
@@ -110,28 +111,6 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
         : marine ? "marineRetained" : "marineUnavailable");
 }
 
-function updateDashboardPressure(weather) {
-    const settings = appState.settings;
-    setText(document.getElementById("dashboardPressure"), formatBarometricPressure(weather?.seaLevelPressure, settings));
-    const trend = document.getElementById("dashboardPressureTrend");
-    const change = getThreeHourPressureChange(weather);
-    trend.hidden = !Number.isFinite(change);
-    if (trend.hidden) {
-        trend.textContent = "";
-        trend.removeAttribute("aria-label");
-        return;
-    }
-
-    if (Math.abs(change) < .05) {
-        trend.textContent = "↔";
-        trend.setAttribute("aria-label", translate("pressureSteady"));
-        return;
-    }
-    const amount = formatBarometricPressure(Math.abs(change), settings, true);
-    trend.textContent = `${change > 0 ? "↑" : "↓"} ${amount} / 3 h`;
-    trend.setAttribute("aria-label",
-        `${translate(change > 0 ? "pressureRising" : "pressureFalling")} ${amount} ${translate("pressureOverThreeHours")}`);
-}
 
 function updateDashboardAirQuality(quality, pending, failed) {
     const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});

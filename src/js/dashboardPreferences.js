@@ -142,7 +142,7 @@ function syncReadingDisclosures() {
             column.hidden = ![...column.querySelectorAll("[data-dashboard-reading]")]
                 .some(available);
         });
-        const enabled = extras.some(available);
+        const enabled = pane.id === "pressureCard" ? !hidden.has("pressureTrend") : extras.some(available);
         pane.dataset.expandable = String(enabled);
         summary.setAttribute("aria-disabled", String(!enabled));
         summary.tabIndex = enabled ? 0 : -1;
@@ -156,7 +156,7 @@ function initializeReadingDisclosures() {
         pane.addEventListener("click", event => {
             if (pane.dataset.expandable !== "true") { event.preventDefault(); return; }
             // The summary toggles natively; touching the expanded readings collapses it too.
-            if (!event.target.closest("summary, a, button, input, select")) pane.open = !pane.open;
+            if (pane.id !== "pressureCard" && !event.target.closest("summary, a, button, input, select")) pane.open = !pane.open;
         });
         pane.addEventListener("toggle", () => {
             pane.querySelector(":scope > summary").setAttribute("aria-expanded", String(pane.open));

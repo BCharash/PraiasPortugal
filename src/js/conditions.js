@@ -701,7 +701,7 @@ function updateConditions(data) {
     coastalConditionElement.textContent = coastal?.label ?? "";
     coastalConditionElement.hidden = !coastal?.label || (weatherState.condition(weather?.weatherCode).icon === "fog" && coastal?.type === "fog");
     const visibility = weather?.visibility;
-    const distance = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
+    const distance = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:0});
     document.getElementById("dashboardVisibility").textContent = !Number.isFinite(visibility) || visibility < 0
         ? "--" : visibility >= 1000 ? `${distance.format(visibility / 1000)} km` : `${distance.format(visibility)} m`;
     updateDashboardRainChance(weather);
