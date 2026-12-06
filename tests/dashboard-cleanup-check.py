@@ -71,6 +71,9 @@ def check_dashboard(client, wait_for, origin, bootstrap):
                 image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True})
                 Path('/tmp/praias-overflow.png').write_bytes(base64.b64decode(image['data']))
             assert row['content']<=width,rows[-1]
+            pressure_header=client.evaluate("""(()=>{const summary=document.querySelector('#pressureCard > summary'), values=summary.querySelector('.pressure-summary-values'), gauge=summary.querySelector('svg'), line=parseFloat(getComputedStyle(summary).lineHeight);return {summary:summary.getBoundingClientRect().height,values:values.getBoundingClientRect().height,gauge:gauge.getBoundingClientRect().height,twoLines:2*line}})()""")
+            assert pressure_header['summary']<=pressure_header['twoLines']+1,(width,size,pressure_header)
+            assert pressure_header['gauge']<=pressure_header['twoLines']+1,(width,size,pressure_header)
             check_row_heights(client)
             check_refresh_layout(client)
             if width==375 and size==16:

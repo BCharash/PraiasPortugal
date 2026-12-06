@@ -588,7 +588,6 @@
 .metric-symbol { display: inline-flex; width: 1.15em; height: 1.15em; flex: 0 0 1.15em; vertical-align: middle; }
 .metric-symbol svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .environment-flow-arrow { display: inline-block; transform: rotate(var(--bearing)); margin-right: .4em; font-weight: bold; }
-[data-dashboard-pane="pressure"] #dashboardPressureTrend { flex-basis: 100%; }
 .surf-component { display: grid; grid-template-columns: auto 1fr; }
 .surf-component .wave-secondary { grid-column: 1 / -1; }
 .surf-component .wave-secondary > span { white-space: nowrap; }
@@ -731,12 +730,14 @@
 
 /* Pressure: a shared zero axis and fixed hPa scale, independent of display units. */
 #pressureCard { container-type: inline-size; }
-#pressureCard > .pressure-summary { display: flex; align-items: center; gap: .7rem; }
-.pressure-gauge { width: 5rem; height: 3.5rem; flex: 0 1 5rem; min-width: 1.75rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; }
+#pressureCard > .pressure-summary { display: flex; align-items: center; gap: .5rem; font-size: .9rem; line-height: 1.3; }
+.pressure-gauge { width: 3.9rem; height: 2.34rem; flex: 0 1 3.9rem; min-width: 1.75rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; }
 .pressure-gauge circle { fill: currentColor; }
 .pressure-gauge text { fill: currentColor; stroke: none; font-size: 22px; }
-.pressure-summary-values { display: flex; flex-direction: column; gap: .2rem; flex: 0 0 auto; }
-.pressure-summary-values strong { white-space: nowrap; }
+.pressure-summary-values { display: flex; flex-direction: column; gap: 0; flex: 0 0 auto; }
+.pressure-summary-values strong { font-size: inherit; white-space: nowrap; }
+/* Two 1.3-line-height rows at .9rem; the gauge must not add a third row. */
+#dashboardPressureTrend { flex: 0 0 auto; }
 .pressure-details { margin-top: .6rem; }
 .pressure-chart-signs { display: flex; justify-content: space-between; margin-left: 3rem; margin-right: 3.5rem; }
 .pressure-boundary { position: relative; font-size: .75em; height: 1.1rem; line-height: 1.1rem; }
@@ -759,4 +760,4 @@
     .pressure-boundary::after { left: calc(3rem + (100% - 3rem) / 2); }
 }
 
-#dashboardCloudSource { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+#dashboardCloudSource { grid-column: 1 / -1; margin: 0; font-size: .68rem; line-height: 1.25; overflow-wrap: anywhere; }
