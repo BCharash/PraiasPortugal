@@ -468,6 +468,7 @@ function renderCelestialGraphic(
 
                     <!-- 24 px Sun disk -->
                     <circle
+                        class="sun-position"
                         cx="${x}"
                         cy="${y}"
                         r="${SUN_DISC_RADIUS}"

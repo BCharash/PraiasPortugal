@@ -4,7 +4,7 @@ const {readFileSync} = require("node:fs");
 const {join} = require("node:path");
 const vm = require("node:vm");
 
-const context = vm.createContext({assert});
+const context = vm.createContext({assert, URLSearchParams, location:{search:""}});
 context.window = context;
 for (const path of [
     "src/vendor/astronomy-engine-2.1.19.min.js",
@@ -14,7 +14,8 @@ for (const path of [
     "src/js/celestialFormatter.js",
     "src/js/weatherFormatter.js",
     "src/js/moonDetails.js",
-    "src/js/moonPopover.js"
+    "src/js/sunDetails.js",
+    "src/js/celestialPopover.js"
 ]) {
     vm.runInContext(readFileSync(join(__dirname, "..", path), "utf8"), context, {filename:path});
 }
@@ -51,11 +52,11 @@ for (let day = 0; day < 370; day++) {
 }
 
 const appState = {settings:{}};
-assert.deepEqual([...moonReadingFields()], ["phase", "illumination", "altitude", "azimuth", "upcoming", "distance"]);
+assert.deepEqual([...celestialReadingFields()], ["phase", "illumination", "altitude", "azimuth", "upcoming", "distance"]);
 appState.settings.moonPopoverReadings = ["orbit", "invalid", "phase"];
-assert.deepEqual([...moonReadingFields()], ["phase", "orbit"]);
+assert.deepEqual([...celestialReadingFields()], ["phase", "orbit"]);
 appState.settings.moonPopoverReadings = [];
-assert.equal(moonReadingFields().size, 0);
+assert.equal(celestialReadingFields().size, 0);
 
 function element(tag) {
     return {
@@ -67,15 +68,15 @@ function element(tag) {
 }
 const document = {createElement:element};
 const container = element("div");
-renderMoonPopoverReadings(container, sample, fields, false);
+renderCelestialPopoverReadings(container, sample, fields, false);
 const rows = container.children[0].children;
 assert.deepEqual(rows.map(row => row.children[0].textContent), MOON_READINGS.map(row => row[1]));
 assert.match(rows[5].children[1].children[0].children[0].children[1].textContent, /^New Moon/);
 assert.match(rows[5].children[1].children[0].children[1].children[1].textContent, /^Full Moon/);
-renderMoonPopoverReadings(container, sample, new Set(["azimuth", "distance"]), true);
+renderCelestialPopoverReadings(container, sample, new Set(["azimuth", "distance"]), true);
 assert.deepEqual(container.children[0].children.map(row => row.children[0].textContent), ["Azimute", "Distância à Terra"]);
 const constellationValue = (symbol, name, pt = false) => {
-    renderMoonPopoverReadings(container, {...sample, constellation:{symbol, name}}, new Set(["constellation"]), pt);
+    renderCelestialPopoverReadings(container, {...sample, constellation:{symbol, name}}, new Set(["constellation"]), pt);
     return container.children[0].children[0].children[1].children[0];
 };
 const aries = constellationValue("Ari", "Aries");
@@ -85,6 +86,48 @@ const ophiuchus = constellationValue("Oph", "Ophiuchus", true);
 assert.equal(ophiuchus.children[0], "Ofiúco");
 assert.equal(ophiuchus.children[1].textContent, "⛎︎");
 assert.equal(constellationValue("Ori", "Orion"), "Orion");
+
+const sunDefaults = celestialReadingFields("sun");
+assert.ok(sunDefaults.has("daylightRemaining"));
+assert.ok(!sunDefaults.has("daylight"));
+assert.ok(sunDefaults.has("zodiacSign"));
+const solarFields = new Set(SUN_READINGS.map(([field]) => field));
+const solarAt = instantMs => {
+    const clock = environmentContext.clock(instantMs);
+    const position = getCelestialState(observer, clock).sun.position;
+    return getSunDetails(position, instantMs, observer, solarFields);
+};
+const solar = solarAt(initial);
+assert.equal(solar.zodiacSign, 8);
+assert.equal(solar.constellation.symbol, "Oph");
+assert.equal(solarAt(Date.parse("2026-03-20T14:00Z")).zodiacSign, 11);
+assert.equal(solarAt(Date.parse("2026-03-20T16:00Z")).zodiacSign, 0);
+const predawn = solarAt(Date.parse("2026-12-06T04:00Z"));
+const sunset = solarAt(Date.parse("2026-12-06T20:00Z"));
+assert.ok(predawn.beforeSunrise && predawn.daylightRemaining === predawn.daylight);
+assert.ok(!solar.beforeSunrise && solar.daylightRemaining > 0 && solar.daylightRemaining < solar.daylight);
+assert.equal(sunset.daylightRemaining, 0);
+assert.ok(solar.daylightChange < 0 && solar.maximumAltitude >= solar.altitude);
+assert.ok(Math.abs(solarAt(Date.parse("2026-03-29T12:00Z")).daylightChange) < 300000);
+assert.equal(solar.season.type, "dec_solstice");
+assert.ok(Math.abs(solar.season.instantMs - Date.parse("2026-12-21T20:50Z")) < 120000);
+assert.equal(solarAt(solar.season.instantMs).season.type, "mar_equinox");
+assert.equal(solar.apsis.kind, 0);
+assert.ok(Math.abs(solar.apsis.time.date.getTime() - Date.parse("2027-01-03T02:33Z")) < 3600000);
+const perihelion = solarAt(solarAt(initial).apsis.time.date.getTime());
+assert.equal(perihelion.orbitFraction, 0);
+assert.equal(perihelion.distanceMotion, 0);
+assert.equal(perihelion.apsis.kind, 1);
+const aphelion = solarAt(perihelion.apsis.time.date.getTime());
+assert.equal(aphelion.orbitFraction, 1);
+assert.equal(aphelion.apsis.kind, 0);
+renderCelestialPopoverReadings(container, predawn, sunDefaults, false, "sun");
+const solarLabels = container.children[0].children.map(row => row.children[0].textContent);
+assert.ok(solarLabels.includes("Daylight ahead today"));
+assert.ok(!solarLabels.includes("Total daylight today"));
+const signValue = container.children[0].children[1].children[1].children[0];
+assert.equal(signValue.children[0], "Sagittarius");
+assert.equal(signValue.children[1].textContent, "♐︎");
 `, context);
 
-console.log("Moon detail checks passed");
+console.log("Sun and Moon detail checks passed");

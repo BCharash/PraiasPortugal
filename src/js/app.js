@@ -873,7 +873,7 @@ function applyLanguage() {
 
     document.documentElement.lang =
         language;
-    moonPopoverController?.translate();
+    celestialPopoverController?.translate();
 
 
     //--------------------------------------------------

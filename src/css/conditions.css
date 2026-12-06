@@ -92,7 +92,7 @@
 
 }
 
-.moon-popover-trigger {
+.celestial-popover-trigger {
     position: absolute;
     z-index: 3;
     width: 44px;
@@ -106,10 +106,12 @@
     cursor: pointer;
     touch-action: manipulation;
 }
-.moon-popover-trigger > span { visibility: hidden; }
-.moon-popover-trigger.moon-popover-fallback > span { visibility: visible; font-size: 1.4rem; }
-.moon-popover-trigger:focus-visible { outline: 2px solid #e0edff; outline-offset: -2px; }
-.moon-popover {
+.celestial-popover-trigger > span { visibility: hidden; }
+.celestial-popover-trigger.celestial-popover-fallback > span { visibility: visible; font-size: 1.4rem; }
+.celestial-popover-trigger:focus-visible { outline: 2px solid #e0edff; outline-offset: -2px; }
+#sunPopoverTrigger { color: #ffdd76; }
+#sunPopoverTrigger:focus-visible { outline-color: #ffdd76; }
+.celestial-popover {
     position: fixed;
     z-index: 100;
     box-sizing: border-box;
@@ -124,9 +126,9 @@
     box-shadow: 0 .4rem 1.3rem #0007;
     font-size: .85rem;
 }
-.moon-popover > header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.moon-popover h2 { font-size: 1rem; margin: 0; }
-.moon-popover > header > button {
+.celestial-popover > header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.celestial-popover h2 { font-size: 1rem; margin: 0; }
+.celestial-popover > header > button {
     min-width: 44px;
     min-height: 44px;
     border: 0;
@@ -135,8 +137,18 @@
     font-size: 1.3rem;
     cursor: pointer;
 }
-.moon-popover dl, .moon-popover dd { margin: 0; }
-.moon-reading {
+.celestial-popover-picker:not([hidden]) { display: flex; gap: .5rem; }
+.celestial-popover-picker > button {
+    flex: 1;
+    min-height: 44px;
+    border: 1px solid #7893b3;
+    border-radius: .35rem;
+    background: #182942;
+    color: inherit;
+    cursor: pointer;
+}
+.celestial-popover dl, .celestial-popover dd { margin: 0; }
+.celestial-reading {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     align-items: center;
@@ -144,15 +156,15 @@
     padding: .3rem 0;
     border-top: 1px solid #fff2;
 }
-.moon-reading dd, .moon-phase-event { display: flex; align-items: center; gap: .35rem; overflow-wrap: anywhere; }
-.moon-constellation { display: inline-flex; align-items: baseline; gap: .35em; white-space: nowrap; }
-.moon-constellation > span { font-variant-emoji: text; }
-.moon-popover img { flex: 0 0 auto; }
+.celestial-reading dd, .moon-phase-event { display: flex; align-items: center; gap: .35rem; overflow-wrap: anywhere; }
+.celestial-constellation { display: inline-flex; align-items: baseline; gap: .35em; white-space: nowrap; }
+.celestial-constellation > span { font-variant-emoji: text; }
+.celestial-popover img { flex: 0 0 auto; }
 .moon-phase-event + .moon-phase-event { margin-top: .3rem; }
-.moon-orbit-gauge { width: 100%; padding: 0 .28rem; }
-.moon-orbit-track { position: relative; height: .6rem; border-bottom: 1px solid currentColor; }
-.moon-orbit-tick { position: absolute; bottom: 0; height: .35rem; border-left: 1px solid currentColor; }
-.moon-orbit-marker {
+.celestial-orbit-gauge { width: 100%; padding: 0 .28rem; }
+.celestial-orbit-track { position: relative; height: .6rem; border-bottom: 1px solid currentColor; }
+.celestial-orbit-tick { position: absolute; bottom: 0; height: .35rem; border-left: 1px solid currentColor; }
+.celestial-orbit-marker {
     position: absolute;
     bottom: -.24rem;
     width: .45rem;
@@ -162,9 +174,9 @@
     box-shadow: 0 0 0 1px #10233d;
     transform: translateX(-50%);
 }
-.moon-orbit-labels { display: flex; justify-content: space-between; gap: .15rem; margin-top: .25rem; font-size: .75em; }
-.moon-popover-settings { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
-.moon-popover-settings > label { display: inline-flex; align-items: center; gap: .3em; }
+.celestial-orbit-labels { display: flex; justify-content: space-between; gap: .15rem; margin-top: .25rem; font-size: .75em; }
+.celestial-popover-settings { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.celestial-popover-settings > label { display: inline-flex; align-items: center; gap: .3em; }
 
 
 /* ==========================================================
