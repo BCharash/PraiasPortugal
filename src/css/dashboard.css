@@ -685,7 +685,13 @@
 #mainNavigation #textSizeControl { flex: 0 0 190px; width: 190px; margin-inline-start: auto; }
 #textSizeValue { display: inline-block; min-width: 30px; }
 @media (max-width: 679px) {
-    #mainNavigation #textSizeControl { margin-inline-start: 0; }
+    #mainNavigation #textSizeControl {
+        flex: 1 1 0;
+        width: auto;
+        min-width: min-content;
+        max-width: 190px;
+    }
+    #mainNavigation #textSizeSlider { flex: 1 1 0; width: 0; }
 }
 
 /* Plain, shadow-free controls use contrasting ink directly on the live background. */
