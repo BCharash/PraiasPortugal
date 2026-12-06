@@ -87,7 +87,24 @@
 
 }
 
-#settingsNavButton > span { font-size: 1.35em; line-height: 1; }
+#mainNavigation .navigation-icon-button {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+
+.navigation-icon-button > img {
+    /* The supplied PNGs have transparent margins around the artwork. */
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+#settingsNavButton > span { font-size: 28px; line-height: 1; font-variant-emoji: text; }
 
 
 #mainNavigation button:focus {
