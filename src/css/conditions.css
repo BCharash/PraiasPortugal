@@ -92,6 +92,80 @@
 
 }
 
+.moon-popover-trigger {
+    position: absolute;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #e0edff;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.moon-popover-trigger > span { visibility: hidden; }
+.moon-popover-trigger.moon-popover-fallback > span { visibility: visible; font-size: 1.4rem; }
+.moon-popover-trigger:focus-visible { outline: 2px solid #e0edff; outline-offset: -2px; }
+.moon-popover {
+    position: fixed;
+    z-index: 100;
+    box-sizing: border-box;
+    width: 23rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: .65rem .8rem;
+    border: 1px solid #7893b3;
+    border-radius: .55rem;
+    background: #10233d;
+    color: #f0f6ff;
+    box-shadow: 0 .4rem 1.3rem #0007;
+    font-size: .85rem;
+}
+.moon-popover > header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.moon-popover h2 { font-size: 1rem; margin: 0; }
+.moon-popover > header > button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+.moon-popover dl, .moon-popover dd { margin: 0; }
+.moon-reading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem 0;
+    border-top: 1px solid #fff2;
+}
+.moon-reading dd, .moon-phase-event { display: flex; align-items: center; gap: .35rem; overflow-wrap: anywhere; }
+.moon-constellation { display: inline-flex; align-items: baseline; gap: .35em; white-space: nowrap; }
+.moon-constellation > span { font-variant-emoji: text; }
+.moon-popover img { flex: 0 0 auto; }
+.moon-phase-event + .moon-phase-event { margin-top: .3rem; }
+.moon-orbit-gauge { width: 100%; padding: 0 .28rem; }
+.moon-orbit-track { position: relative; height: .6rem; border-bottom: 1px solid currentColor; }
+.moon-orbit-tick { position: absolute; bottom: 0; height: .35rem; border-left: 1px solid currentColor; }
+.moon-orbit-marker {
+    position: absolute;
+    bottom: -.24rem;
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: #b6d6ff;
+    box-shadow: 0 0 0 1px #10233d;
+    transform: translateX(-50%);
+}
+.moon-orbit-labels { display: flex; justify-content: space-between; gap: .15rem; margin-top: .25rem; font-size: .75em; }
+.moon-popover-settings { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.moon-popover-settings > label { display: inline-flex; align-items: center; gap: .3em; }
+
 
 /* ==========================================================
    Conditions Overlay

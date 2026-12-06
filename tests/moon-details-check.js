@@ -1,0 +1,90 @@
+// Run with Node.js. The browser files share one script context, as in index.html.
+const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const {join} = require("node:path");
+const vm = require("node:vm");
+
+const context = vm.createContext({assert});
+context.window = context;
+for (const path of [
+    "src/vendor/astronomy-engine-2.1.19.min.js",
+    "src/js/weatherTime.js",
+    "src/js/environmentContext.js",
+    "src/js/celestialService.js",
+    "src/js/celestialFormatter.js",
+    "src/js/weatherFormatter.js",
+    "src/js/moonDetails.js",
+    "src/js/moonPopover.js"
+]) {
+    vm.runInContext(readFileSync(join(__dirname, "..", path), "utf8"), context, {filename:path});
+}
+
+vm.runInContext(`
+const observer = {latitude:39.17454, longitude:-9.35688};
+const fields = new Set(MOON_READINGS.map(([field]) => field));
+const initial = Date.parse("2026-12-06T12:00Z");
+const at = instantMs => getMoonDetails({
+    instantMs, position:calculateMoonPosition(instantMs, observer.latitude, observer.longitude)
+}, observer, fields);
+const sample = at(initial);
+
+// U.S. Naval Observatory, 2026 phase table (UTC, minute resolution).
+assert.ok(Math.abs(sample.nextNew - Date.parse("2026-12-09T00:52Z")) < 120000);
+assert.ok(Math.abs(sample.nextFull - Date.parse("2026-12-24T01:28Z")) < 120000);
+assert.equal(sample.phase, getMoonDisplayPhase(initial));
+assert.ok(sample.illumination >= 0 && sample.illumination <= 1);
+const newMoon = at(sample.nextNew);
+assert.equal(newMoon.lastNew, sample.nextNew);
+assert.ok(newMoon.nextNew > newMoon.instantMs);
+assert.ok(at(sample.nextFull).nextFull > sample.nextFull);
+
+const extremum = at(sample.apsis.time.date.getTime());
+assert.equal(extremum.distanceMotion, 0);
+assert.equal(extremum.orbitFraction, sample.apsis.kind);
+assert.ok(extremum.apsis.time.date.getTime() > extremum.instantMs);
+for (let day = 0; day < 370; day++) {
+    const reading = at(initial + day * MOON_DAY_MS);
+    assert.ok(reading.orbitFraction >= 0 && reading.orbitFraction <= 1);
+    assert.ok(reading.apsis.time.date.getTime() > reading.instantMs);
+    assert.ok([reading.altitude, reading.azimuth, reading.declination, reading.distance].every(Number.isFinite));
+    assert.ok(PORTUGUESE_CONSTELLATIONS[reading.constellation.symbol]);
+}
+
+const appState = {settings:{}};
+assert.deepEqual([...moonReadingFields()], ["phase", "illumination", "altitude", "azimuth", "upcoming", "distance"]);
+appState.settings.moonPopoverReadings = ["orbit", "invalid", "phase"];
+assert.deepEqual([...moonReadingFields()], ["phase", "orbit"]);
+appState.settings.moonPopoverReadings = [];
+assert.equal(moonReadingFields().size, 0);
+
+function element(tag) {
+    return {
+        tag, children:[], style:{}, textContent:"",
+        append(...items) { this.children.push(...items); },
+        replaceChildren(...items) { this.children = items; },
+        setAttribute() {}
+    };
+}
+const document = {createElement:element};
+const container = element("div");
+renderMoonPopoverReadings(container, sample, fields, false);
+const rows = container.children[0].children;
+assert.deepEqual(rows.map(row => row.children[0].textContent), MOON_READINGS.map(row => row[1]));
+assert.match(rows[5].children[1].children[0].children[0].children[1].textContent, /^New Moon/);
+assert.match(rows[5].children[1].children[0].children[1].children[1].textContent, /^Full Moon/);
+renderMoonPopoverReadings(container, sample, new Set(["azimuth", "distance"]), true);
+assert.deepEqual(container.children[0].children.map(row => row.children[0].textContent), ["Azimute", "Distância à Terra"]);
+const constellationValue = (symbol, name, pt = false) => {
+    renderMoonPopoverReadings(container, {...sample, constellation:{symbol, name}}, new Set(["constellation"]), pt);
+    return container.children[0].children[0].children[1].children[0];
+};
+const aries = constellationValue("Ari", "Aries");
+assert.equal(aries.children[0], "Aries");
+assert.equal(aries.children[1].textContent, "♈︎");
+const ophiuchus = constellationValue("Oph", "Ophiuchus", true);
+assert.equal(ophiuchus.children[0], "Ofiúco");
+assert.equal(ophiuchus.children[1].textContent, "⛎︎");
+assert.equal(constellationValue("Ori", "Orion"), "Orion");
+`, context);
+
+console.log("Moon detail checks passed");

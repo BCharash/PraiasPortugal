@@ -596,7 +596,10 @@ if (typeof document !== "undefined") {
 function renderConditionsCelestial(data, simulationClock = null) {
     const context = environmentContext.create(data?.beach, data?.weather, simulationClock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
-    if (!context) return null;
+    if (!context) {
+        moonPopoverController?.update(null);
+        return null;
+    }
     const weather = context.celestialWeather;
     initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
     const celestial = getCelestialState(weather, simulationClock ?? context.clock);
@@ -621,6 +624,7 @@ function renderConditionsCelestial(data, simulationClock = null) {
         graphic.parentElement.style.setProperty("--sky-horizon-inset", `${SKY_HORIZON_INSET}px`);
         graphic.innerHTML = celestial ? renderCelestialGraphic(celestial,weather,graphic.clientWidth,graphic.clientHeight) : "";
     }
+    moonPopoverController?.update(celestial?.moon, context.beach);
     return celestial;
 }
 

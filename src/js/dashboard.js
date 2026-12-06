@@ -19,6 +19,7 @@ function initializeDashboard() {
 
     initializeBeachHeader();
     initializeConditions();
+    initializeMoonPopover();
     initializeDashboardCharts();
     initializeDashboardReadingSettings();
     initializeReadingDisclosures();

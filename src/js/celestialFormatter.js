@@ -223,7 +223,9 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         `${i === 0 ? "M" : "L"} ${projectX(azimuth).toFixed(2)} ${projectY(altitude, angularRadius).toFixed(2)}`
     ).join(" ");
 
-    const {azimuth, upperLimbAltitude, angularRadius, phase} = moon.position;
+    const {azimuth, upperLimbAltitude, angularRadius} = moon.position;
+    const phase = typeof getMoonDisplayPhase === "function"
+        ? getMoonDisplayPhase(moon.instantMs, moon.position.phase) : moon.position.phase;
     const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
     const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
     const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
