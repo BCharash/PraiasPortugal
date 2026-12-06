@@ -18,8 +18,8 @@ requested beach identity retain their previous meaning.
 
 The optional request has a three-second deadline and shares parent cancellation.
 A failure, invalid group or mismatched valid time preserves the complete original
-cloud/code group. Expanded Cloud cover details show either ECMWF or an explicit
-Best Match fallback label in English or Portuguese. No independent scheduler,
+cloud/code group. Expanded Cloud cover details show `ECMWF via Open-Meteo` or
+`Best Match via Open-Meteo` in both supported languages. No independent scheduler,
 API key, package or changes to marine/air-quality services were added. Two HTTP
 requests are now made per weather acquisition; cached renders and unit/language
 changes still issue none.

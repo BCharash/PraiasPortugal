@@ -22,6 +22,16 @@ This file should be updated whenever the project structure changes or an existin
 
 # Project Structure
 
+The [6 December change record](Changes_2026-12-06.md) describes the current pressure, cloud, celestial, and navigation changes.
+
+| Files | Responsibility |
+|---|---|
+| `src/js/pressurePanel.js`, `src/js/weatherFormatter.js` | Pressure disclosure, tooltip, gauge, timeline, tendency, and display units. |
+| `src/js/celestialPopover.js`, `src/js/moonDetails.js`, `src/js/sunDetails.js` | Persistent Sun/Moon triggers, shared popover and reading settings, and supplemental calculations. |
+| `src/vendor/astronomy-engine-2.1.19.min.js`, `src/vendor/astronomy-engine-LICENSE.txt` | Pinned browser dependency and its license. |
+| `icons/Dashboard.png`, `icons/Beaches.png`, `src/css/layout.css`, `src/css/dashboard.css` | Navigation artwork, tap targets, and responsive slider placement. |
+| `tests/celestial-details-check.js`, `tests/dashboard-cleanup-check.py` | Focused celestial calculations and the Dashboard browser regressions. |
+
 The main app now has a saved Dashboard Live sky checkbox and Settings controls.
 `src/js/liveSky.js` consumes existing app-published environment state, while
 `src/css/live-sky.css` scopes readable panels to enabled sky. Shared artwork remains

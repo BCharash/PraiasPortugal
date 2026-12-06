@@ -1,5 +1,7 @@
 # Main-app live sky — 12 November 2026
 
+The 6 December main app uses the accepted ECMWF cloud and weather-code group for the illustrative sky when available, with Best Match fallback. The Sun and Moon popovers belong to the celestial renderer and follow its resolved time, including in the simulator. [Weather service contract](weather-service-contract.md#current-cloud-source-change--6-december-2026) · [Celestial popovers](Praias_de_Portugal_Celestial_Popovers_Handoff.md)
+
 The user authorized moving the sky work into the main development app and merging
 `preview/sky-background` into local `main`. This supersedes earlier lab-only and
 no-main-activation instructions. The sky remains an opt-in preference, not a forced

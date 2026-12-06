@@ -170,6 +170,10 @@ Pure formatting functions whenever possible.
 
 ---
 
+## pressurePanel.js — Pressure dashboard card
+
+`weatherFormatter.js` derives the reference value and eight three-hour deltas from hourly mean sea-level pressure. `pressurePanel.js` renders the gauge, tendency, histogram, and signed unit-aware tooltip. `dashboard.js` initializes the card and passes the accepted weather snapshot. [Pressure panel](Praias_de_Portugal_Pressure_Panel_Handoff.md)
+
 ## coastalConditions.js — Coastal Conditions
 
 ### Purpose
@@ -346,6 +350,10 @@ Pure tide formatting functions whenever possible.
 ---
 
 # Celestial
+
+## Celestial popovers and supplemental calculations
+
+`celestialPopover.js` owns the persistent Sun and Moon buttons, shared popover, overlap chooser, localized readings, and Settings checkboxes. `conditions.js` supplies the resolved celestial state and selected beach. The SVG stays in `celestialFormatter.js`. `moonDetails.js` and `sunDetails.js` compute the additional readings using the existing position functions and the bundled Astronomy Engine. [Celestial popovers](Praias_de_Portugal_Celestial_Popovers_Handoff.md)
 
 ## celestialService.js — Celestial Service
 

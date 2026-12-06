@@ -1,5 +1,12 @@
 # Sky preview checkpoints
 
+## Current dashboard checks
+
+- `node tests/celestial-details-check.js` checks the Sun and Moon calculation and formatting paths, including event dates, settings, and orbital endpoints.
+- `python3 tests/sky-preview-check.py --dashboard-only` includes the dashboard fixture checks for pressure, cloud-source captions, and responsive controls. Run both commands from the repository root.
+
+The [6 December change record](../docs/Changes_2026-12-06.md) distinguishes focused automated checks from remaining iPhone acceptance.
+
 ## Tide production proposal — planning only
 
 The [detailed production plan](../docs/Tide_Production_Implementation_Plan.md) records accepted pilot timing performance, catalogue prerequisites, automatic station assignments, supported corrections and proposed precomputed delivery. The harmonic pilot is complete; no production mapping, generator workflow or replacement tide service is implemented. Next preparation checkpoint is catalogue review, not production integration.

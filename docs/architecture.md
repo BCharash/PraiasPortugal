@@ -1,5 +1,11 @@
 # Architecture
 
+## Dashboard data and display boundaries
+
+The weather service owns the optional, time-aligned ECMWF cloud and condition-code override inside one weather acquisition. The request owner and scheduler continue to manage one result per beach refresh. Pressure derives all displayed intervals from the Best Match hourly mean sea-level pressure series. [Weather service contract](weather-service-contract.md#current-cloud-source-change--6-december-2026) · [Pressure panel](Praias_de_Portugal_Pressure_Panel_Handoff.md)
+
+Sky View still owns the rendered geometry and resolved instant. Persistent HTML hit targets follow the movable SVG discs and open a shared celestial popover. The detail adapters use the bundled astronomy engine for phase, orbital, constellation, and seasonal readings. [Celestial popovers](Praias_de_Portugal_Celestial_Popovers_Handoff.md)
+
 ## Tide workstream — 5 December 2026 proposal
 
 The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs catalogue scope, finder design, attribute search, and workstream order. The [tide production plan](Tide_Production_Implementation_Plan.md) governs technical qualification and delivery.

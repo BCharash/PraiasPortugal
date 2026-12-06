@@ -2,6 +2,12 @@
 
 The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) records the current finder proposal, including five recents, favourites, geographic and name search, map browsing, explicit map-area search, and nearby search by direct distance, road distance, or estimated drive time. Shared attribute filters apply across these modes.
 
+## Primary navigation controls
+
+The web header uses icons for Dashboard, Beaches, and Settings. The dashboard tiles and beach umbrella use the supplied PNGs. Settings uses a gear. The buttons retain translated accessible names, keyboard focus styling, and 44 × 44 CSS-pixel targets.
+
+The text-size slider aligns to the right of the navigation row. On narrow screens it can shorten while leaving the icons at their full target size. When the controls no longer fit, the slider wraps to a right-aligned second row. [6 December change record](Changes_2026-12-06.md)
+
 ## Purpose
 
 This document defines how users navigate through **Praias de Portugal**.

@@ -1,14 +1,14 @@
 # Praias de Portugal — Barometric Pressure Panel
-## Implementation handoff for Codex
+## Implemented behavior and design reference
 
 ### Scope
-Implement a compact, collapsible pressure panel using the existing dashboard styling, localization, unit preferences and Open-Meteo data pipeline. No new dependency is required. Inspect the current repository before choosing integration points; this specification does not assume particular filenames or component APIs.
+The collapsible pressure card uses the dashboard’s disclosure controls, unit preferences, and the Best Match hourly pressure series. The [6 December change record](Changes_2026-12-06.md) lists the implementation commits.
 
 ### Collapsed state (default)
-- Left: monochrome semicircular gauge spanning three text lines, with five permanent ticks and a needle at one of five discrete positions: −90°, −45°, 0°, +45°, +90° relative to vertical (very low through very high).
+- Left: compact monochrome semicircular gauge alongside two text lines, with five ticks and a needle at one of five discrete positions: −90°, −45°, 0°, +45°, +90° relative to vertical (very low through very high).
 - Right, first line: current mean sea-level pressure and selected unit, without a label.
 - Right, below: preceding three-hour tendency, using ↑, ↑↑, ↑↑↑, ↓, ↓↓, ↓↓↓ or ↔ (steady). Do not use a single right arrow for steady.
-- Chevron toggles expansion; preserve the header when expanded. No permanent category or tendency text. Follow existing panel conventions for spacing, persistence and interaction.
+- Tap the summary to expand or collapse it. The corner chevron indicates the state, and the header stays visible when expanded.
 - Gauge and arrows must remain legible without color; no red/green good/bad encoding. No animation required.
 
 ### Data and time semantics
@@ -88,7 +88,7 @@ Example (hypothetical; all values hPa):
 For i=0..7, start=T−12h+i×3h; end=start+3h; delta=P(end)−P(start). The fourth bar must agree with the header tendency. The example pressure endpoints are 1027,1029,1030,1028,1024,1019,1015,1014,1016 hPa.
 
 ### Values and interaction
-Show signed numerical changes beside bars when space permits, with a shared unit/interval caption. Hide inline values responsively if they collide with labels, bars or edges. On desktop hover and keyboard focus, and on touchscreen tap, reveal interval, signed change and selected unit; provide accessible labels and a dismissal mechanism. A tooltip may use one additional decimal place. Prefer a sufficiently precise tooltip so nonzero changes are not misleadingly displayed as zero. Tap on a bar must not collapse the panel. Use actual timestamps in accessible details where useful. Chevron must be keyboard operable and expose expanded state.
+Show signed changes beside bars when space permits, with a shared unit and interval caption. On hover, keyboard focus, or tap, show the signed change and selected unit in a tooltip above the end of the bar. Accessible bar labels include the actual interval timestamps and the past or forecast status. Clicking or tapping elsewhere, pressing Escape, or collapsing the panel dismisses the tooltip. Activating a bar keeps the panel expanded. The summary remains keyboard operable.
 
 ### Unit conversions and precision
 Canonical hPa internally; convert only for display. Reuse existing unit conversion utilities if accurate. Factors from hPa: mbar=1; inHg≈0.0295299831; mmHg≈0.750061683; kPa=0.1. Use locale-aware formatting, signed deltas, and suppress negative zero.
@@ -117,10 +117,10 @@ The UI, 24-hour window, five absolute categories, tendency thresholds, fixed sca
 
 
 ### Implementation checkpoint — 6 December 2026
-- Implemented locally, awaiting user visual acceptance; uncommitted.
+- Implemented in `657dfd9`, with the compact gauge in `d80eb86` and the bar tooltip in `e0214e4`.
 - `src/js/pressurePanel.js` renders the gauge, arrows, eight intervals and accessible interval details. Calculations and display conversions live in `weatherFormatter.js`.
 - Header and interval endpoints all interpolate hourly `pressure_msl` at the weather reference instant. The existing request already supplies this field and five past days; no request changes or additional calls were needed.
 - Pressure parses the provider ISO timeline using the response’s fixed UTC offset throughout, as specified by Open-Meteo, including across DST. Details format the resulting instants in Europe/Lisbon. Interpolation requires adjacent valid hourly endpoints and never extrapolates.
 - Existing pressure/trend Settings switches remain effective. kPa was added to the pressure unit selector. Visibility now rounds to a whole number in its existing km/m display unit; underlying measurements are retained.
 - `python3 tests/sky-preview-check.py --dashboard-only` checks pressure thresholds, example series, interpolation, missing data, DST, units, locales, disclosure/bar interactions, overflow and integer visibility alongside existing service/request/dashboard contracts. Fixtures run in Lisbon, Los Angeles and Tokyo host time zones.
-- Expanded pressure screenshots at 320, 375 and 1280 pixels were inspected in Chrome emulation. Physical iPhone Safari and live-provider acceptance remain pending.
+- The original expanded panel was inspected at 320, 375 and 1280 pixels in Chrome emulation. Focused checks covered the later tooltip’s values, dismissal, and anchor. The final placement and touch behavior still need physical iPhone acceptance.

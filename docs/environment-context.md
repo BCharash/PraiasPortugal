@@ -1,5 +1,7 @@
 # Shared location and Lisbon clock — checkpoint 6E
 
+The Sun and Moon popovers added on 6 December use the resolved Sky View instant from the celestial state. This includes the simulated instant during development playback. They format local times through the same mainland Lisbon convention, and the Sun’s daily daylight comparison follows the preceding local calendar day. [Celestial popovers](Praias_de_Portugal_Celestial_Popovers_Handoff.md)
+
 Completed 8 November 2026 on `preview/sky-background`.
 Starting commit: `f72e71e` (completed 6D handoff).
 Implementation commit: `1d52a93`.

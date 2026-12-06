@@ -1,5 +1,7 @@
 # Weather request ownership — checkpoint 6B
 
+The ownership rules still apply to one weather acquisition. Since 6 December, the service can run the primary Best Match request and one optional ECMWF request in parallel for that acquisition. Both belong to the same parent request. The optional lookup has its own three-second limit. [Weather service contract](weather-service-contract.md#current-cloud-source-change--6-december-2026)
+
 Completed 8 November 2026. Branch: `preview/sky-background`.
 Starting commit: `fca7450932d7b1de3fe53931c05e9a28c784d9d3`.
 Implementation commit: `b7806a7`.

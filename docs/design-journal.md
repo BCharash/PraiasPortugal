@@ -1925,3 +1925,12 @@ Accepted
 ## Verification
 
 Today's code changes updated the weather service, weather request, environment-context and sky preview checks. Settings checks covered selection state, persistence and pane visibility across all nine categories. Celestial checks verified the raised arc endpoints, all four playback sequences, sunset rays and Pause. The reported sunset playback failure could not be reproduced in the automated checks. Browser playback and live horizon transitions remain unverified for build `2026-12-03.23`.
+
+# Dashboard decisions on 6 December 2026
+
+- **Pressure.** Use a fixed hPa scale and one hourly model reference for the gauge, tendency, and histograms. Preserve the true signed change in the per-bar tooltip across display units and overflow. Keep interval times in the accessible labels. [Pressure handoff](Praias_de_Portugal_Pressure_Panel_Handoff.md)
+- **Clouds and condition codes.** Change the whole current cloud and code group together and require the same valid instant as Best Match. Retain the primary group when the optional request fails, and name the chosen model in Cloud cover details. [Weather service contract](weather-service-contract.md#current-cloud-source-change--6-december-2026)
+- **Celestial popovers.** Keep focusable controls outside the redrawn SVG and use the exact Sky View instant for their readings. Give each body its own saved selection and use a shared chooser for overlapping targets. Treat the Sun’s tropical Zodiac sign and its astronomical constellation as distinct fields. [Celestial popover handoff](Praias_de_Portugal_Celestial_Popovers_Handoff.md)
+- **Navigation.** Give the three icon controls equal touch targets. Let the text-size slider shorten and wrap based on available space while remaining right-aligned. [Navigation](application-navigation.md#primary-navigation-controls)
+
+The [day’s change record](Changes_2026-12-06.md) lists the commits and remaining acceptance checks.

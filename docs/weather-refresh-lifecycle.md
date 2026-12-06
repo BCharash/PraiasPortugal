@@ -1,5 +1,7 @@
 # Weather refresh and lifecycle — checkpoint 6D
 
+The optional ECMWF request added on 6 December runs inside the existing scheduled weather acquisition. It shares parent cancellation and has a three-second deadline. Cadence, retry, and freshness still apply to the accepted weather snapshot. [Weather service contract](weather-service-contract.md#current-cloud-source-change--6-december-2026)
+
 Completed 8 November 2026 on `preview/sky-background`.
 Starting commit: `84919d9` (completed 6C handoff).
 Implementation commit: `55f3577`.

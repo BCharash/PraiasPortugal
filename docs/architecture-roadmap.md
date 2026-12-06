@@ -1,5 +1,9 @@
 # Architecture Roadmap
 
+## 6 December dashboard checkpoint
+
+Pressure, the ECMWF cloud override, both celestial popovers, and icon navigation are implemented. Physical iPhone visual and touch acceptance remains open. The next catalogue checkpoint remains 2C, the maintenance and change report. [6 December change record](Changes_2026-12-06.md) · [Catalogue resume point](Mainland_Beach_Discovery_and_Tide_Plan.md#resume-at-checkpoint-2c)
+
 ## Tide workstream — 5 December 2026 proposal
 
 The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs catalogue scope, finder design, attribute search, and workstream order. The [tide production plan](Tide_Production_Implementation_Plan.md) governs technical qualification and delivery.

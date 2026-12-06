@@ -10,7 +10,8 @@ See the [documentation index](docs/README.md) for architecture, specialist plans
 
 ## Recent work
 
-See [4 December 2026 dashboard changes](docs/Changes_2026-12-04.md) and the
+See [6 December 2026 dashboard changes](docs/Changes_2026-12-06.md),
+[4 December 2026 dashboard changes](docs/Changes_2026-12-04.md), and the
 [lightning plan / Windows handoff](docs/Lightning_Integration_Plan.md).
 
 ## Live sky (development)

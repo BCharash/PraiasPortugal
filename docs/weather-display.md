@@ -1,5 +1,7 @@
 # Safe dashboard display — checkpoint 6C
 
+Current Dashboard additions include the collapsible pressure timeline, the cloud-source caption, and separate Sun and Moon reading preferences. The [6 December change record](Changes_2026-12-06.md) documents those features and acceptance status. This checkpoint describes the earlier display ownership work.
+
 Completed 8 November 2026 on `preview/sky-background`.
 Starting commit: `11e84eb` (completed 6B handoff).
 Implementation commit: `bac0b4f`.

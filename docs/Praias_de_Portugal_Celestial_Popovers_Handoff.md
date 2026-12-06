@@ -1,7 +1,22 @@
 # Praias de Portugal — Sun and Moon interactive popovers
 
+## Current implementation — 6 December 2026
+
+The Moon shipped in `77f13cc` and the Sun in `0b55a76`. Both use one popover outside the clipped Sky View. The persistent 44 × 44 CSS-pixel HTML buttons follow the SVG discs through normal redraws and simulator playback. Hover or keyboard focus previews a body. Click pins or closes it, and touch toggles it. Activating overlapping targets opens a Sun/Moon chooser. Outside touch and Escape dismiss the popover.
+
+| Body | Default readings in display order | Optional readings |
+|---|---|---|
+| Moon | Phase, illumination, altitude, azimuth, upcoming full and new moons, distance from Earth | Lunar age, constellation, declination, orbital distance gauge, next perigee or apogee |
+| Sun | Constellation, Zodiac sign, altitude, azimuth, daylight remaining, daylight change since yesterday, next solstice or equinox | Total daylight today, maximum altitude today, declination, distance from Earth, orbital distance gauge, next perihelion or aphelion |
+
+Each body has its own Settings checkboxes. With all of its readings hidden, its trigger is unavailable. Before sunrise the Sun row reads **Daylight ahead today**. After sunset it shows **0 min**. The tropical Zodiac sign follows the Sun’s ecliptic longitude in twelve equal sectors. The constellation follows astronomical boundaries. Recognized glyphs appear next to the names on the same line.
+
+`celestialPopover.js` owns the shared controls, formatting, and interaction. `moonDetails.js` and `sunDetails.js` compute the additional values. Both read the resolved Sky View instant and use its plotted altitude and azimuth. The Moon disc and popover share the phase from the bundled Astronomy Engine 2.1.19. The astronomy calculations run locally. Local date and time formatting follows the current mainland `Europe/Lisbon` clock.
+
+`node tests/celestial-details-check.js` covers the default selections, rendering, phase and season dates, winter daylight, the Lisbon DST boundary, and orbital endpoints. The existing environment-context checks cover the underlying paths and labels. Focused interaction checks exercised switching and overlap logic. Physical iPhone placement and touch acceptance remain open. The original specification below supplies conventions and further validation targets.
+
 ## 1. Scope and approved design
-Implement supplementary astronomical information accessible by interacting with the existing dynamically positioned Sun and Moon in the sky panel. Preserve existing layout, trajectories, time controls and rise/set/meridian crossing displays. Do not duplicate those event times in the popovers. This is a specification, not a code patch. Inspect the repository before choosing integration points; no current source files were reviewed.
+The popovers supplement the existing dynamically positioned Sun and Moon in the sky panel. Rise, set, and meridian crossing times stay on the graph. Use the current implementation section for the shipped defaults and behavior.
 
 ## 2. Interaction and responsive layout
 - Desktop: hover previews; click pins/unpins. Keyboard focus previews; Enter/Space toggles; Escape dismisses and restores focus. Hover must remain usable when moving into the popover.
@@ -131,4 +146,4 @@ Use pure computation separate from DOM rendering. Return structured values in ca
 10. Test all supported locales, screen readers, contrast, keyboard, offline reload and rapid scrubbing performance. No regressions in existing sky panel or weather/tide functions.
 
 ## 10. Delivery sequence for Codex
-Audit existing implementation and report integration points/dependencies first. Implement and unit-test astronomical adapter, then formatting and caching, then interactive renderer and accessibility, then integration and regression tests. Report files changed, assumptions, validation results, unresolved discrepancies and any deviation from this specification. Do not rewrite unrelated panel code. No code has been changed in this handoff. The phase naming bins, neutral thresholds, numerical tolerances and exact responsive fallback are proposed engineering defaults; confirm against existing application conventions before adopting.
+The implementation sequence was astronomy adapter, formatting and settings, then shared interaction. Continue acceptance against the checks above, including the independent ephemeris comparisons and physical device checks still outstanding. Preserve the underlying trajectories and time labels when refining placement or accessibility.

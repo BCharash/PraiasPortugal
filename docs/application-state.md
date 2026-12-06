@@ -1,5 +1,11 @@
 # Application State
 
+## Dashboard preferences and transient UI
+
+Local settings store the pressure unit and independent Sun and Moon reading selections as `sunPopoverReadings` and `moonPopoverReadings`. An absent selection uses the defaults described in the [celestial popover handoff](Praias_de_Portugal_Celestial_Popovers_Handoff.md). An empty selection hides that body’s trigger.
+
+The active pressure tooltip, celestial preview, pinned body, and overlap chooser are transient view state. The accepted weather snapshot carries `cloudSource` provenance for the Cloud cover caption. [Weather service contract](weather-service-contract.md#current-cloud-source-change--6-december-2026)
+
 ## Tide workstream — 5 December 2026 proposal
 
 The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs catalogue scope, finder design, attribute search, and workstream order. The [tide production plan](Tide_Production_Implementation_Plan.md) governs technical qualification and delivery.
