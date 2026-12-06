@@ -26,11 +26,12 @@
     };
     window.weatherContractFixture = clone(raw);
     let calls = [];
-    const mock = value => {
+    const mock = (value, cloudValue = null) => {
         calls = [];
         window.fetch = async (url, options) => {
             calls.push({url:new URL(url),options});
-            return {ok:true,json:async()=>clone(value)};
+            const cloud = new URL(url).searchParams.get("models") === "ecmwf_ifs";
+            return {ok:!cloud || cloudValue !== null,json:async()=>clone(cloud ? cloudValue : value)};
         };
     };
     const rejects = async (fn, label) => {
@@ -53,7 +54,7 @@
         for (const [key,value] of Object.entries(expected)) assert(JSON.stringify(full[key])===JSON.stringify(value),"Legacy field changed: "+key);
         assert(full.requestedBeachId===beach.id && full.requestedLatitude===beach.latitude && full.requestedLongitude===beach.longitude,"Requested identity");
         assert(full.conditionTimeMs===Date.parse("2026-11-08T12:00:00Z") && full.fetchedAtMs===now,"Time metadata");
-        assert(calls.length===1,"Single weather request");
+        assert(calls.length===2,"One primary request and one optional ECMWF cloud request");
         const params = calls[0].url.searchParams;
         assert(params.get('current').split(',').includes('is_day') && !params.has('is_day') && !params.get('current').endsWith(','),"is_day query membership");
         assert(params.get('timezone')==='Europe/Lisbon' && !params.has('timeformat') && calls[0].url.origin==='https://api.open-meteo.com',"Legacy query/time contract");
@@ -193,7 +194,7 @@
         const active=new AbortController();mock(raw);
         await getCurrentWeather(beach,{signal:active.signal});assert(calls[0].options.signal===active.signal,"Signal forwarded");
         let deliver;
-        window.fetch=async()=>({ok:true,json:()=>new Promise(resolve=>deliver=resolve)});
+        window.fetch=async url=>new URL(url).searchParams.has("models") ? {ok:false} : ({ok:true,json:()=>new Promise(resolve=>deliver=resolve)});
         const late=new AbortController();const pending=getCurrentWeather(beach,{signal:late.signal});
         while(!deliver) await Promise.resolve();
         late.abort();deliver(clone(raw));
@@ -202,6 +203,36 @@
         const captured=await request;
         assert(captured.requestedBeachId===beach.id && captured.requestedLatitude===beach.latitude,"In-flight identity capture");
         results.abortAndIdentityCapture = true;
+
+        const ecmwf = clone(raw);
+        Object.assign(ecmwf.current,{cloud_cover:0,cloud_cover_low:0,cloud_cover_mid:0,cloud_cover_high:0,weather_code:0});
+        ecmwf.hourly.cloud_cover_low=[0,5];ecmwf.hourly.weather_code=[0,1];
+        mock(raw,ecmwf);
+        const selected=await getCurrentWeather(beach);
+        assert(calls[1].url.searchParams.get("models")==="ecmwf_ifs" && calls[1].url.searchParams.get("past_days")==="5" && !calls[0].url.searchParams.has("models"), "Only secondary cloud request selects ECMWF");
+        assert(selected.cloudCover===0 && selected.cloudCoverLow===0 && selected.cloudCoverMid===0 && selected.cloudCoverHigh===0 && selected.weatherCode===0 && selected.description==='Clear sky' && selected.icon==='clear-day', "Complete ECMWF cloud and condition group");
+        assert(selected.cloudSource.model==='ecmwf_ifs' && selected.cloudSource.conditionTimeMs===full.conditionTimeMs, "Cloud source provenance");
+        const changed = new Set(['cloudCover','cloudCoverLow','cloudCoverMid','cloudCoverHigh','weatherCode','description','icon','hourly','cloudSource']);
+        for (const key of Object.keys(full)) if (!changed.has(key)) assert(JSON.stringify(full[key])===JSON.stringify(selected[key]), 'ECMWF must not change '+key);
+        assert(selected.hourly.cloud_cover_low.join(',')==='0,5' && selected.hourly.weather_code.join(',')==='0,1', "Hourly cloud/code use ECMWF");
+        for (const key of Object.keys(full.hourly)) if (!['cloud_cover_low','weather_code'].includes(key)) assert(JSON.stringify(full.hourly[key])===JSON.stringify(selected.hourly[key]), 'Other hourly series unchanged '+key);
+        for (const alternative of [null, {...ecmwf,error:true}, {...ecmwf,current:{...ecmwf.current,time:'2026-11-08T11:45'}}, {...ecmwf,current:{...ecmwf.current,cloud_cover_low:null}}]) {
+            mock(raw,alternative);const fallback=await getCurrentWeather(beach);
+            assert(fallback.cloudSource.status==='fallback' && fallback.cloudCover===60 && fallback.weatherCode===2 && fallback.hourly.cloud_cover_low.join(',')==='20,25', 'Optional source failure/time mismatch falls back as a group');
+        }
+        const partial = clone(ecmwf);partial.hourly.time=['2026-11-08T13:00'];partial.hourly.cloud_cover_low=[5];partial.hourly.weather_code=[1];
+        mock(raw,partial);const gap=await getCurrentWeather(beach);
+        assert(gap.hourly.cloud_cover_low[0]===null && gap.hourly.weather_code[0]===null && gap.hourly.cloud_cover_low[1]===5, 'Hourly ECMWF aligns by timestamp with missing hours kept missing');
+        window.fetch=async url => new URL(url).searchParams.has('models') ? new Promise(()=>{}) : {ok:true,json:async()=>clone(raw)};
+        const timerOriginal=window.setTimeout;window.setTimeout=(fn,delay,...args)=>timerOriginal(fn,delay===3000 ? 0 : delay,...args);
+        try { const timeout=await getCurrentWeather(beach);assert(timeout.cloudSource.status==='fallback' && timeout.airTemperature===18,'Cloud timeout preserves base weather even when fetch ignores abort'); }
+        finally {window.setTimeout=timerOriginal;}
+        let sourceSignal;
+        const outer=new AbortController();
+        window.fetch=async (url,options)=>{if(new URL(url).searchParams.has('models')) {sourceSignal=options.signal;return new Promise(()=>{});} return {ok:true,json:async()=>clone(raw)};};
+        const cloudAbort=getCurrentWeather(beach,{signal:outer.signal});outer.abort();
+        assert((await rejects(()=>cloudAbort,'Cloud request cancellation')).name==='AbortError' && sourceSignal.aborted,'Parent cancellation reaches optional source');
+        results.ecmwfCloudSource=true;
 
         const envelope={beachId:beach.id,latitude:beach.latitude,longitude:beach.longitude,
             fetchedAtMs:full.fetchedAtMs,conditionTimeMs:full.conditionTimeMs,weather:full};

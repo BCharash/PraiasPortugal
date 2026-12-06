@@ -1,5 +1,41 @@
 # Weather service contract — checkpoint 6A
 
+
+## Current cloud-source change — 6 December 2026
+
+The weather action now starts two requests in parallel: the existing Best Match
+request and a small `models=ecmwf_ifs` request for all four current cloud fields
+and the current weather code, plus hourly low cloud and weather code. Both use
+the captured beach coordinates, Europe/Lisbon timezone and five past days.
+Other current, hourly and daily readings retain the original Best Match source.
+
+The complete ECMWF current group is accepted only when its valid instant matches
+the primary weather instant and its values are valid. Hourly overrides join by
+absolute timestamp; missing ECMWF hours become null, never Best Match fill-ins.
+The normalized object records `cloudSource` with the selected model, status,
+valid instant and ECMWF grid coordinates. Original model-grid coordinates and
+requested beach identity retain their previous meaning.
+
+The optional request has a three-second deadline and shares parent cancellation.
+A failure, invalid group or mismatched valid time preserves the complete original
+cloud/code group. Expanded Cloud cover details show either ECMWF or an explicit
+Best Match fallback label in English or Portuguese. No independent scheduler,
+API key, package or changes to marine/air-quality services were added. Two HTTP
+requests are now made per weather acquisition; cached renders and unit/language
+changes still issue none.
+
+Validation extends the deterministic service contract with distinct model values,
+zero cloud, preservation of other readings, timestamp joins, incomplete data,
+fallback, timeout and parent abort. The dashboard regression suite covers both
+languages and narrow layouts. A live read-only check ran the actual updated service in isolated Chrome for
+Algés and Santa Rita Sul at the 13:15 Lisbon reference on 6 December: both selected
+ECMWF successfully and returned 0% total/low/mid/high cloud and clear weather code.
+Best Match returned 81% and 66% cloud respectively; temperature, wind and pressure
+were verified unchanged against those primary responses. Physical iPhone
+acceptance remains user testing.
+
+The original checkpoint below describes the earlier single-request baseline.
+
 Implemented 8 November 2026 on `preview/sky-background`.
 Starting commit: `0976be34863555df4ab3718ef54e9a913697aaaf`.
 Implementation commit: `fd6722a`.

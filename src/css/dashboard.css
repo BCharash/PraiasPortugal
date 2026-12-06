@@ -758,3 +758,5 @@
     .pressure-chart-signs { margin-right: 0; }
     .pressure-boundary::after { left: calc(3rem + (100% - 3rem) / 2); }
 }
+
+#dashboardCloudSource { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }

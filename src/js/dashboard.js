@@ -73,6 +73,11 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
     updateDashboardSunshine(weather);
     put("dashboardCloudCover", Number.isFinite(weather?.cloudCover) ? `${Math.round(weather.cloudCover)}%` : "--");
+    const cloudSource = document.getElementById("dashboardCloudSource");
+    if (cloudSource) {
+        cloudSource.hidden = !weather?.cloudSource;
+        cloudSource.textContent = !weather?.cloudSource ? "" : translate(weather.cloudSource.model === "ecmwf_ifs" ? "cloudSourceEcmwf" : "cloudSourceFallback");
+    }
     put("dashboardCloudUv", formatUVValue(weather));
     put("dashboardCloudUvRisk", formatUVRisk(weather));
     const uvForecast = getDailyUvForecast(weather);

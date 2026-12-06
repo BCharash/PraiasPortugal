@@ -1,5 +1,5 @@
 //--------------------------------------------------
-// Weather Service: one provider request, normalized values and metadata.
+// Weather Service: Best Match readings with an optional ECMWF cloud override.
 // Refresh, freshness policy and deadlines belong to the data manager.
 //--------------------------------------------------
 
@@ -18,6 +18,9 @@ const WEATHER_DAILY_FIELDS = [
     "temperature_2m_max", "temperature_2m_min", "uv_index_max", "uv_index_clear_sky_max", "precipitation_probability_max",
     "sunrise", "sunset", "sunshine_duration", "moon_phase", "moonrise", "moonset"
 ];
+
+// All cloud layers and condition codes move together; other readings stay Best Match.
+const WEATHER_CLOUD_FIELDS = ["cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "weather_code"];
 
 async function getCurrentWeather(beach, {signal} = {}) {
     if (!beach || !(typeof beach.id === "string" ? beach.id.trim() !== "" : Number.isFinite(beach.id)) ||
@@ -38,12 +41,69 @@ async function getCurrentWeather(beach, {signal} = {}) {
         if (signal?.aborted) throw signal.reason || new DOMException("Weather request aborted", "AbortError");
     };
     checkAbort();
-    const response = await fetch(url.href, {signal});
-    checkAbort();
-    if (!response.ok) throw new Error(`Unable to retrieve weather (HTTP ${response.status}).`);
-    const data = await response.json();
-    checkAbort();
-    return normalizeWeatherResponse(data, requested, Date.now());
+    const cloudUrl = new URL("https://api.open-meteo.com/v1/forecast");
+    cloudUrl.search = new URLSearchParams({
+        latitude:requested.latitude, longitude:requested.longitude, models:"ecmwf_ifs",
+        current:WEATHER_CLOUD_FIELDS.join(","), hourly:"cloud_cover_low,weather_code",
+        past_days:5, timezone:"Europe/Lisbon"
+    });
+    // The optional source cannot hold up otherwise usable weather for more than 3 s.
+    const cloudController = new AbortController();
+    const abortCloud = () => cloudController.abort();
+    signal?.addEventListener("abort", abortCloud, {once:true});
+    const cloudTimer = setTimeout(abortCloud, 3000);
+    const primary = fetch(url.href, {signal});
+    const clouds = Promise.race([
+        fetch(cloudUrl.href, {signal:cloudController.signal})
+            .then(response => response.ok ? response.json() : null).catch(() => null),
+        new Promise(resolve => cloudController.signal.addEventListener("abort", () => resolve(null), {once:true}))
+    ]);
+    try {
+        const response = await primary;
+        checkAbort();
+        if (!response.ok) throw new Error(`Unable to retrieve weather (HTTP ${response.status}).`);
+        const data = await response.json();
+        checkAbort();
+        const weather = normalizeWeatherResponse(data, requested, Date.now());
+        const cloudData = await clouds;
+        checkAbort();
+        return applyEcmwfClouds(weather, cloudData);
+    } finally {
+        clearTimeout(cloudTimer);
+        signal?.removeEventListener("abort", abortCloud);
+        abortCloud();
+    }
+}
+
+// Override only a complete, time-aligned cloud group. A failed secondary request
+// retains the original group and records the fallback for the cloud-panel label.
+function applyEcmwfClouds(weather, data) {
+    const current = data?.current;
+    const sourceTime = weatherTime.parseConditionTime(current?.time, data?.utc_offset_seconds);
+    const valid = !data?.error && Number.isFinite(data?.latitude) && Math.abs(data.latitude) <= 90 &&
+        Number.isFinite(data?.longitude) && Math.abs(data.longitude) <= 180 &&
+        Number.isFinite(sourceTime) && sourceTime === weather.conditionTimeMs &&
+        WEATHER_CLOUD_FIELDS.slice(0,4).every(field => Number.isFinite(current?.[field]) && current[field] >= 0 && current[field] <= 100) &&
+        Number.isInteger(current?.weather_code) && !!weatherState.condition(current.weather_code).translationKey;
+    if (!valid) return {...weather, cloudSource:{model:"best_match", status:"fallback"}};
+    const hourly = weather.hourly ? {...weather.hourly} : null;
+    if (hourly) {
+        const times = data.hourly?.time;
+        const source = new Map(Array.isArray(times) ? times.flatMap((time, i) => {
+            const instant = weatherTime.parseConditionTime(time, data.utc_offset_seconds);
+            return Number.isFinite(instant) ? [[instant, {low:data.hourly.cloud_cover_low?.[i], code:data.hourly.weather_code?.[i]}]] : [];
+        }) : []);
+        // Missing ECMWF hours stay missing, rather than silently mixing models.
+        const samples = hourly.time.map(time => source.get(weatherTime.parseConditionTime(time, weather.utcOffsetSeconds)));
+        hourly.cloud_cover_low = samples.map(sample => Number.isFinite(sample?.low) && sample.low >= 0 && sample.low <= 100 ? sample.low : null);
+        hourly.weather_code = samples.map(sample => Number.isInteger(sample?.code) && weatherState.condition(sample.code).translationKey ? sample.code : null);
+    }
+    const code = current.weather_code;
+    return {...weather, cloudCover:current.cloud_cover, cloudCoverLow:current.cloud_cover_low,
+        cloudCoverMid:current.cloud_cover_mid, cloudCoverHigh:current.cloud_cover_high,
+        weatherCode:code, description:getWeatherDescription(code),
+        icon:weather.isDay === null && [0,1,2].includes(code) ? "unknown" : getWeatherIcon(code, weather.isDay), hourly,
+        cloudSource:{model:"ecmwf_ifs", status:"available", conditionTimeMs:sourceTime, latitude:data.latitude, longitude:data.longitude}};
 }
 
 function normalizeWeatherResponse(data, requested, fetchedAtMs) {

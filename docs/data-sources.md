@@ -76,7 +76,7 @@ Live datasets are obtained from external services.
 
 | Dataset | Source | Refresh |
 |----------|--------|---------|
-| Weather | TBD | Hourly |
+| Weather | [Open-Meteo](https://open-meteo.com/en/docs) Best Match; ECMWF IFS selected for clouds and condition codes, with labelled Best Match fallback | Existing 15-minute weather refresh; ECMWF model runs every 6 hours |
 | Air quality | [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) / Copernicus CAMS | Checked every 30 minutes while the dashboard is visible |
 | Marine Forecast | TBD | Daily |
 | Tide Predictions | TBD | Daily |

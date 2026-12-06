@@ -190,6 +190,9 @@ try:
         window.fetch=async(input,options)=>{
             const url=new URL(input instanceof Request ? input.url : input,document.baseURI);
             if(url.origin==='https://api.open-meteo.com') {
+                // Count primary weather actions separately; cover ECMWF sourcing in
+                // the dedicated service contract and expose fallback in this fixture.
+                if(url.searchParams.get('models')==='ecmwf_ifs') return {ok:false,status:503};
                 serviceProbe.weatherRequests++;
                 const payload=WEATHER_FIXTURE;
                 if(serviceProbe.followClock) payload.current.time=new Date(serviceProbe.now).toISOString().slice(0,16);
