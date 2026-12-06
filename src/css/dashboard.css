@@ -751,8 +751,21 @@
 .pressure-bar-fill.pressure-tiny { background: transparent; outline: none; transform: translateX(-50%); line-height: 1rem; }
 .pressure-inline { width: 3.5rem; text-align: right; font-size: .8em; }
 .pressure-overflow { position: absolute; top: 0; }
-#pressureSelection { font-size: .85em; overflow-wrap: anywhere; }
-#pressureSelection button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .3rem; }
+.pressure-tooltip {
+    position: absolute;
+    z-index: 1;
+    left: clamp(min(2.75rem, 50%), var(--pressure-tooltip-x), max(50%, calc(100% - 2.75rem)));
+    inset-block-end: calc(100% - .15rem);
+    transform: translateX(-50%);
+    padding: .2em .45em;
+    border: 1px solid #7188a6;
+    border-radius: .3rem;
+    background: #10233d;
+    color: #fff;
+    font-size: .85em;
+    white-space: nowrap;
+    pointer-events: none;
+}
 #pressureCard .pressure-bar-row:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @container (max-width: 240px) {
     .pressure-inline { display: none; }

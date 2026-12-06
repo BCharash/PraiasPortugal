@@ -3,12 +3,16 @@ function pressureText(en, pt) { return appState.settings.language === "pt" ? pt 
 function initializePressurePanel() {
     const card = document.getElementById("pressureCard");
     if (!card) return;
-    const dismiss = () => { document.getElementById("pressureSelection").hidden = true; };
-    document.getElementById("pressureDismiss").addEventListener("click", () => {
-        dismiss(); card.querySelector("summary").focus();
+    const histogram = document.getElementById("pressureHistogram");
+    const dismiss = () => {
+        const tooltip = histogram.querySelector(".pressure-tooltip:not([hidden])");
+        if (tooltip) tooltip.hidden = true;
+    };
+    document.addEventListener("click", event => {
+        if (!histogram.contains(event.target.closest(".pressure-bar-row"))) dismiss();
     });
     card.addEventListener("keydown", event => { if (event.key === "Escape") dismiss(); });
-    card.addEventListener("toggle", dismiss);
+    card.addEventListener("toggle", () => { if (!card.open) dismiss(); });
 }
 
 function updateDashboardPressure(weather) {
@@ -45,7 +49,8 @@ function updateDashboardPressure(weather) {
         button.type = "button";
         button.className = `pressure-bar-row${i >= 4 ? " pressure-forecast" : ""}`;
         const valid = Number.isFinite(bar.delta), overflow = valid && Math.abs(bar.delta) > 8;
-        const description = `${date(bar.start)} – ${date(bar.end)} · ${i >= 4 ? pressureText("Forecast", "Previsão") : pressureText("Past model", "Modelo passado")} · ${valid ? pressureNumber(bar.delta, settings, true, true) + " " + unit : unavailable}`;
+        const change = valid ? `${pressureNumber(bar.delta, settings, true, true)} ${unit}` : unavailable;
+        const description = `${date(bar.start)} – ${date(bar.end)} · ${i >= 4 ? pressureText("Forecast", "Previsão") : pressureText("Past model", "Modelo passado")} · ${change}`;
         button.setAttribute("aria-label", description);
         const track = document.createElement("span"); track.className = "pressure-bar-track";
         const fill = document.createElement("span"); fill.className = "pressure-bar-fill";
@@ -60,10 +65,18 @@ function updateDashboardPressure(weather) {
         const label = document.createElement("span"); label.className = "pressure-inline";
         label.textContent = valid ? `${overflow ? (bar.delta < 0 ? "◀ " : "▶ ") : ""}${pressureNumber(bar.delta, settings, true)}` : "--";
         if (overflow) { const mark = document.createElement("span"); mark.className = "pressure-overflow"; mark.style.left = bar.delta < 0 ? "0" : "calc(100% - 1em)"; mark.textContent = bar.delta < 0 ? "◀" : "▶"; track.append(mark); }
+        const tooltip = document.createElement("span");
+        tooltip.className = "pressure-tooltip";
+        tooltip.setAttribute("aria-hidden", "true");
+        tooltip.textContent = change;
+        tooltip.hidden = true;
+        tooltip.style.setProperty("--pressure-tooltip-x", `${50 + (bar.delta < 0 ? -width : width)}%`);
+        track.append(tooltip);
         button.append(track, label);
         const reveal = () => {
-            document.getElementById("pressureSelectionText").textContent = description;
-            document.getElementById("pressureSelection").hidden = false;
+            const previous = histogram.querySelector(".pressure-tooltip:not([hidden])");
+            if (previous && previous !== tooltip) previous.hidden = true;
+            tooltip.hidden = false;
         };
         button.addEventListener("click", reveal);
         button.addEventListener("focus", reveal);
@@ -72,6 +85,4 @@ function updateDashboardPressure(weather) {
     });
     boundary(8);
     document.getElementById("pressureScale").textContent = `Δ ${unit} / 3 h · ±${pressureNumber(8, settings, true).replace(/^\+/, "")} ${unit}`;
-    document.getElementById("pressureDismiss").setAttribute("aria-label", pressureText("Dismiss interval details", "Fechar detalhes do intervalo"));
-    document.getElementById("pressureSelection").hidden = true;
 }

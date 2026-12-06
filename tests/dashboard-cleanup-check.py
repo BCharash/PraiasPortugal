@@ -273,9 +273,17 @@ def check_pressure_panel(client):
     wait_expression="document.getElementById('pressureCard').open"
     assert client.evaluate(wait_expression)
     client.evaluate("document.querySelectorAll('.pressure-bar-row')[3].click()")
-    assert client.evaluate("document.getElementById('pressureCard').open && !document.getElementById('pressureSelection').hidden && document.getElementById('pressureSelectionText').textContent.includes('-4.0 hPa')")
+    assert client.evaluate("document.getElementById('pressureCard').open && document.querySelector('.pressure-tooltip:not([hidden])')?.textContent==='-4.0 hPa'")
+    assert client.evaluate("document.querySelector('.pressure-bar-track > .pressure-tooltip:not([hidden])').style.getPropertyValue('--pressure-tooltip-x')==='25%'")
+    client.evaluate("document.querySelectorAll('.pressure-bar-row')[0].dispatchEvent(new MouseEvent('mouseenter'))")
+    assert client.evaluate("document.querySelector('.pressure-tooltip:not([hidden])')?.textContent==='+2.0 hPa'")
+    assert client.evaluate("document.querySelector('.pressure-tooltip:not([hidden])').style.getPropertyValue('--pressure-tooltip-x')==='62.5%'")
+    client.evaluate("document.body.click()")
+    assert client.evaluate("!document.querySelector('.pressure-tooltip:not([hidden])')")
+    client.evaluate("document.querySelectorAll('.pressure-bar-row')[3].focus()")
+    assert client.evaluate("document.querySelector('.pressure-tooltip:not([hidden])')?.textContent==='-4.0 hPa'")
     client.evaluate("document.getElementById('pressureCard').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
-    assert client.evaluate("document.getElementById('pressureSelection').hidden")
+    assert client.evaluate("!document.querySelector('.pressure-tooltip:not([hidden])')")
     for unit in ['hPa','mbar','mmHg','inHg','kPa']:
         for language in ['en','pt']:
             client.evaluate(f"appState.settings.pressureUnit='{unit}';appState.settings.language='{language}';updateDashboard(cleanupFixture)")
