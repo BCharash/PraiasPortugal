@@ -162,4 +162,10 @@ The two Caxias-area pins sit on separate sandy stretches on the aerial image and
 
 Spot-check Caxias and São Bruno in Live Server, then review the default catalogue switch as a separate checkpoint. Guincho uses the same location as the regular app.
 
+## Regular catalogue switch
+
+The regular app now loads [the generated mainland catalogue](../data/mainland-catalogue.json). It contains the 39 reviewed preview locations and a permanent ID for every original selection. On startup the app upgrades the stored last beach, preferred startup beach and favourites from legacy slugs to UUIDs. If a favourite was stored under both forms, the app keeps its first occurrence. The optional `?catalogue=preview` URL reads the same data with separate selection and favourite keys. Sky lab fixtures still use the original JSON and its stable fixture coordinates.
+
+The Beaches tab uses equal spacing between Region, Area and Beach. The information panel shows the selected beach’s name. The headless catalogue check exercises all 39 browse and display paths and verifies the migrated choices.
+
 [App data loader](../src/js/data.js) · [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) · [Maintenance report](inventory/mainland-maintenance-report.json)

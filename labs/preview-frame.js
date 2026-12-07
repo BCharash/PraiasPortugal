@@ -26,6 +26,7 @@ window.loadSkyPreviewFrame = async function ({frame, styles, scripts, dataset = 
         link.rel = "stylesheet"; link.href = previewAsset(href); doc.head.append(link);
     }
     Object.assign(doc.documentElement.dataset, dataset);
+    doc.documentElement.dataset.catalogue = "legacy";
     const appScript = doc.querySelector('script[src="src/js/app.js"]');
     if (!appScript) throw new Error("App startup script was not found");
     for (const src of scripts) {

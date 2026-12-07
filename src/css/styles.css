@@ -74,6 +74,8 @@
 
 #favoriteBeachButton {
 
+    flex-shrink: 0;
+
     width:
         42px;
 

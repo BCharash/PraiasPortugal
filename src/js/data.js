@@ -5,6 +5,7 @@
 let areas = [];
 let beaches = [];
 const useCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "preview";
+const legacyBeachIds = new Map();
 
 
 //--------------------------------------------------
@@ -12,8 +13,8 @@ const useCataloguePreview = new URLSearchParams(location.search).get("catalogue"
 //--------------------------------------------------
 
 async function initializeData() {
-    if (useCataloguePreview) {
-        await initializeCataloguePreview();
+    if (document.documentElement.dataset.catalogue !== "legacy") {
+        await initializeMainlandCatalogue();
         return;
     }
 
@@ -32,9 +33,9 @@ async function initializeData() {
 
 }
 
-async function initializeCataloguePreview() {
-    const response = await fetch("labs/catalogue/pilot-result.json");
-    if (!response.ok) throw new Error("Unable to load the beach catalogue preview.");
+async function initializeMainlandCatalogue() {
+    const response = await fetch("data/mainland-catalogue.json");
+    if (!response.ok) throw new Error("Unable to load the mainland beach catalogue.");
     const catalogue = await response.json();
     const areaById = new Map(catalogue.areas.map(area => [area.areaId, {
         id: area.areaId,
@@ -44,13 +45,14 @@ async function initializeCataloguePreview() {
         district: area.district,
         beaches: []
     }]));
-    const previewBeaches = catalogue.identities.filter(beach => beach.discoverable).map(beach => {
+    const mainlandBeaches = catalogue.identities.map(beach => {
         const area = areaById.get(beach.areaId);
         const point = beach.representativePoint;
         if (!area?.region || !Number.isFinite(point?.latitude) || !Number.isFinite(point?.longitude)) {
-            throw new Error(`Invalid beach catalogue preview record: ${beach.beachId}`);
+            throw new Error(`Invalid mainland beach catalogue record: ${beach.beachId}`);
         }
         area.beaches.push(beach.beachId);
+        if (beach.legacyId) legacyBeachIds.set(beach.legacyId, beach.beachId);
         return {
             id: beach.beachId,
             name: beach.preferredName,
@@ -61,7 +63,7 @@ async function initializeCataloguePreview() {
             longitude: point.longitude
         };
     });
-    beaches = previewBeaches;
+    beaches = mainlandBeaches;
     areas = [...areaById.values()].filter(area => area.beaches.length);
 }
 

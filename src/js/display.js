@@ -94,6 +94,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         weatherStatus:beforeWeather, weatherPending:true,
         marineStatus:"loading", marinePending:true, manualRefreshPending:manualRefresh};
     currentDashboardData = data;
+    setText(document.getElementById("selectedBeachName"), beach.name);
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);
     setText(districtSpan, beach.district);

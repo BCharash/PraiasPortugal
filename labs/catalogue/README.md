@@ -13,6 +13,14 @@ From the repository root in PowerShell:
 & ./labs/catalogue/Test-PilotCatalogue.ps1
 ```
 
+Regenerate both the review report and the regular app’s catalogue from the same inputs:
+
+```powershell
+& ./labs/catalogue/Build-PilotCatalogue.ps1 -OutputFile ./labs/catalogue/pilot-result.json `
+    -AppCatalogueFile ./data/mainland-catalogue.json
+node ./tests/catalogue-app-check.js
+```
+
 The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local experiments. The destination directory must exist. The tests use temporary inputs and output, leaving the reviewed registry and app data intact. The pilot requires PowerShell and runs without packages or network access.
 
 ## Measured result

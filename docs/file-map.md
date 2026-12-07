@@ -81,8 +81,9 @@ PraiasPortugal/
 
 │
 ├── data/
-│   ├── areas.json
-│   └── beaches.json
+│   ├── areas.json                 # Legacy sky lab fixture areas
+│   ├── beaches.json               # Legacy sky lab fixtures and migration baseline
+│   └── mainland-catalogue.json     # Generated catalogue for the regular app
 │
 ├── docs/
 │   ├── application-navigation.md

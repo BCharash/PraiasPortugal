@@ -7,6 +7,13 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     client.call('Page.navigate', {'url':origin+'/index.html?dashboard-check'})
     wait_for(client,"typeof currentDashboardData !== 'undefined' && !!currentDashboardData?.weather && !currentDashboardData?.marinePending")
     assert client.evaluate('previewErrors.length===0'),client.evaluate('previewErrors')
+    assert client.evaluate("document.getElementById('selectedBeachName').textContent===currentDashboardData.beach.name && beaches.length===39")
+    client.evaluate("document.getElementById('beachesNavButton').click()")
+    assert client.evaluate("""(() => {
+        const [region, area, beach] = ['regionSelect', 'areaSelect', 'beachSelect'].map(id =>
+            document.getElementById(id).parentElement.getBoundingClientRect());
+        return Math.abs((area.top - region.bottom) - (beach.top - area.bottom)) < 1;
+    })()""")
     client.evaluate("document.getElementById('dashboardNavButton').click()")
     client.evaluate('''window.cleanupFixture = currentDashboardData;
         cleanupFixture.weather.solarIrradiance=420;

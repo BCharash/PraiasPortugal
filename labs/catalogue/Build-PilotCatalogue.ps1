@@ -2,7 +2,8 @@
 param(
     [string]$RegistryFile = (Join-Path $PSScriptRoot 'pilot-registry.json'),
     [string]$AnnexFile = (Join-Path $PSScriptRoot '../../docs/inventory/mainland-annex-i-2026-draft.csv'),
-    [Parameter(Mandatory)][string]$OutputFile
+    [Parameter(Mandatory)][string]$OutputFile,
+    [string]$AppCatalogueFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -145,16 +146,36 @@ $result = [ordered]@{
     review = $review.ToArray()
 }
 
-$json = $result | ConvertTo-Json -Depth 16
-$temporary = "$outputPath.$([guid]::NewGuid()).tmp"
-try {
-    [IO.File]::WriteAllText($temporary, "$json`n", [Text.UTF8Encoding]::new($false))
-    if ([IO.File]::Exists($outputPath)) {
-        [IO.File]::Replace($temporary, $outputPath, [System.Management.Automation.Language.NullString]::Value)
-    } else {
-        [IO.File]::Move($temporary, $outputPath)
+function Write-CatalogueJson($Value, [string]$Path) {
+    $json = $Value | ConvertTo-Json -Depth 16
+    $temporary = "$Path.$([guid]::NewGuid()).tmp"
+    try {
+        [IO.File]::WriteAllText($temporary, "$json`n", [Text.UTF8Encoding]::new($false))
+        if ([IO.File]::Exists($Path)) {
+            [IO.File]::Replace($temporary, $Path, [System.Management.Automation.Language.NullString]::Value)
+        } else {
+            [IO.File]::Move($temporary, $Path)
+        }
+    } finally {
+        if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) }
     }
-} finally {
-    if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) }
 }
+
+if ($AppCatalogueFile) {
+    $appPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($AppCatalogueFile)
+    if ($appPath -in $protectedPaths -or $appPath -eq $outputPath) {
+        throw 'Choose an app catalogue path separate from the inputs and review output.'
+    }
+    $publicBeaches = @($identities | Where-Object { $_.discoverable })
+    if (!$publicBeaches.Count -or @($legacyById.Keys | Where-Object { $_ -notin $publicBeaches.legacyId }).Count) {
+        throw 'The app catalogue must cover every legacy beach before replacing it.'
+    }
+    $appCatalogue = [ordered]@{
+        schemaVersion = $result.schemaVersion
+        areas = @($result.areas | Where-Object { $_.areaId -in $publicBeaches.areaId })
+        identities = $publicBeaches
+    }
+    Write-CatalogueJson $appCatalogue $appPath
+}
+Write-CatalogueJson $result $outputPath
 Write-Output "Wrote $($identities.Count) pilot identities and $($review.Count) review items to $outputPath"

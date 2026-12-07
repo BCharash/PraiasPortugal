@@ -49,6 +49,8 @@ The [2A pilot](../labs/catalogue/README.md) verified stable identity and review 
 
 ## 3. Deliver the basic finder
 
+The regular app uses the 39-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Continue with the finder work below. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch)
+
 - **3A. Unify selection.** Every finder mode opens the same beach and updates the same Dashboard selection. A passive marker preview leaves the selection and recents alone.
 - **3B. Add recents and favourites.** Keep five unique recently opened beaches, newest first. Make favourites easy to add, remove, and open across finder views.
 - **3C. Add name and geographic search.** Match partial names and aliases regardless of accents or case. Show area or municipality to distinguish similar names. Keep region → area → beach browsing.

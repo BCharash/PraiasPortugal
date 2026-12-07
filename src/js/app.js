@@ -434,7 +434,6 @@ const translations = {
 
         // Dashboard
 
-        selectedBeach: "Selected Beach",
         noBeachSelected: "No beach selected",
 
         ipmaWarnings: "IPMA warnings",
@@ -710,7 +709,6 @@ const translations = {
 
         // Painel
 
-        selectedBeach: "Praia selecionada",
         noBeachSelected:
             "Nenhuma praia selecionada",
 
@@ -931,6 +929,7 @@ function applyLanguage() {
             "noBeachSelected"
 
         );
+        setTranslatedText(document.getElementById("selectedBeachName"), "noBeachSelected");
 
     }
 
@@ -1171,6 +1170,23 @@ function saveFavorites() {
 
 }
 
+function migrateSavedBeachIds() {
+    if (!legacyBeachIds.size) return;
+    const selected = legacyBeachIds.get(appState.selectedBeachId);
+    if (selected) saveSelectedBeach(selected);
+
+    const startup = legacyBeachIds.get(appState.settings.startupBeach);
+    if (startup) {
+        appState.settings.startupBeach = startup;
+        saveSettings();
+    }
+
+    const favorites = [...new Set(appState.favorites.map(id => legacyBeachIds.get(id) ?? id))];
+    if (favorites.length !== appState.favorites.length || favorites.some((id, i) => id !== appState.favorites[i])) {
+        appState.favorites = favorites;
+        saveFavorites();
+    }
+}
 
 //--------------------------------------------------
 // Is Beach A Favorite?
@@ -2116,6 +2132,7 @@ async function initializeApplication() {
     //--------------------------------------------------
 
     await initializeData();
+    migrateSavedBeachIds();
 
 
     //--------------------------------------------------
