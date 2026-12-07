@@ -1,0 +1,108 @@
+{
+  "areas": [
+    {
+      "areaId": "aveiro",
+      "name": "Aveiro",
+      "regionId": "centro",
+      "region": "Centro",
+      "municipality": "Aveiro",
+      "district": "Aveiro"
+    },
+    {
+      "areaId": "marinha-grande",
+      "name": "Marinha Grande",
+      "regionId": "centro",
+      "region": "Centro",
+      "municipality": "Marinha Grande",
+      "district": "Leiria"
+    },
+    {
+      "areaId": "murtosa",
+      "name": "Murtosa",
+      "regionId": "centro",
+      "region": "Centro",
+      "municipality": "Murtosa",
+      "district": "Aveiro"
+    },
+    {
+      "areaId": "olhao",
+      "name": "Olhão",
+      "regionId": "algarve",
+      "region": "Algarve",
+      "municipality": "Olhão",
+      "district": "Faro"
+    }
+  ],
+  "beaches": [
+    {
+      "beachId": "81c6a26a-1119-47cd-a2d8-0b83c0efd916",
+      "preferredName": "Praia de São Jacinto",
+      "placeKind": "beach",
+      "areaId": "aveiro",
+      "representativePoint": {
+        "latitude": 40.669548,
+        "longitude": -8.746323,
+        "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804"
+      }
+    },
+    {
+      "beachId": "2625549d-60f7-488f-9168-a46e4ca7be81",
+      "preferredName": "Praia da Vieira",
+      "placeKind": "beach",
+      "areaId": "marinha-grande",
+      "representativePoint": {
+        "latitude": 39.87368,
+        "longitude": -8.973584,
+        "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774"
+      }
+    },
+    {
+      "beachId": "5a9f7188-3b1d-4704-a3c4-39e70c28dece",
+      "preferredName": "Praia da Torreira",
+      "placeKind": "beach",
+      "areaId": "murtosa",
+      "representativePoint": {
+        "latitude": 40.76149,
+        "longitude": -8.714294,
+        "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650"
+      }
+    },
+    {
+      "beachId": "37e56c21-c84c-4ab5-8587-c2d2fbf0d61e",
+      "preferredName": "Praia dos Cavacos",
+      "placeKind": "beach",
+      "areaId": "olhao",
+      "representativePoint": {
+        "latitude": 37.036452,
+        "longitude": -7.795445,
+        "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
+      }
+    }
+  ],
+  "waterLinks": [
+    {
+      "beachId": "81c6a26a-1119-47cd-a2d8-0b83c0efd916",
+      "code": "PTCX2L",
+      "expectedName": "São Jacinto",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "2625549d-60f7-488f-9168-a46e4ca7be81",
+      "code": "PTCW7N",
+      "expectedName": "Vieira",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "5a9f7188-3b1d-4704-a3c4-39e70c28dece",
+      "code": "PTCV2K",
+      "expectedName": "Torreira",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "37e56c21-c84c-4ab5-8587-c2d2fbf0d61e",
+      "code": "PTCV3P",
+      "expectedName": "Cavacos",
+      "scope": "named-beach"
+    }
+  ]
+}

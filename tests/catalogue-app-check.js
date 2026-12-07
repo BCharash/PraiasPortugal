@@ -68,6 +68,17 @@ async function checkCatalogue() {
     app.evaluate("migrateSavedBeachIds()");
     assert.deepEqual([...app.stored], stableStorage);
 
+    assert.deepEqual(JSON.parse(app.evaluate("JSON.stringify(getRegions())")),
+        ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Algarve"]);
+    assert.deepEqual(JSON.parse(app.evaluate(`(() => {
+        areas.push({region: "Alentejo"});
+        beaches.push({region: "Alentejo", latitude: 38.48});
+        const regions = getRegions();
+        beaches.pop();
+        areas.pop();
+        return JSON.stringify(regions);
+    })()`)), ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Alentejo", "Algarve"]);
+
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
     assert.equal(browse.length, 53);
     assert.equal(new Set(browse.map(beach => beach.id)).size, 53);

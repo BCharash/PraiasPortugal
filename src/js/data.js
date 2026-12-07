@@ -94,22 +94,23 @@ function findArea(id) {
 //--------------------------------------------------
 
 /*
- * Return a sorted list of all regions.
+ * Return the regions north to south, using each region's northernmost beach.
  *
  * Returns:
  *     An array containing the unique region names.
  */
 
 function getRegions() {
+    const northernmost = new Map(areas.map(area => [area.region, -Infinity]));
+    for (const {region, latitude} of beaches) {
+        if (northernmost.has(region) && Number.isFinite(latitude)) {
+            northernmost.set(region, Math.max(northernmost.get(region), latitude));
+        }
+    }
 
-    return [
-        ...new Set(
-            areas.map(
-                area => area.region
-            )
-        )
-    ].sort();
-
+    return [...northernmost.keys()].sort((first, second) =>
+        northernmost.get(second) - northernmost.get(first) || first.localeCompare(second, "pt")
+    );
 }
 
 
