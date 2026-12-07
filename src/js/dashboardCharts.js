@@ -445,7 +445,7 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
                 role="img" aria-label="${translate("windLabel")} ${translate("directionFrom").toLocaleLowerCase()} ${getCompassDirection(windBearing)} ${Math.round(windBearing) % 360}°"/>` : "";
         const title = `<title>${timeFormat.format(time)} · ${label}</title>`;
         const weatherIcon = icon === "clear-night"
-            ? `<g class="forecast-weather-icon forecast-clear-night-icon" transform="translate(${position} 0)">${title}
+            ? `<g class="forecast-weather-icon forecast-clear-night-icon" transform="translate(${position} 3.5)">${title}
                 <path d="M -5 5 L -3.2 11.2 L 2 13 L -3.2 14.8 L -5 21 L -6.8 14.8 L -12 13 L -6.8 11.2 Z"/>
                 <path d="M 7 11 L 8.3 14.7 L 12 16 L 8.3 17.3 L 7 21 L 5.7 17.3 L 2 16 L 5.7 14.7 Z"/>
                 <path d="M 5 3 L 6 5.5 L 8.5 6.5 L 6 7.5 L 5 10 L 4 7.5 L 1.5 6.5 L 4 5.5 Z"/>
