@@ -1,6 +1,6 @@
 # PraiasPortugal documentation
 
-Resume at [checkpoint 2C in the mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md#resume-at-checkpoint-2c). The baseline GIS reconciliation is complete. The next deliverable is the standalone maintenance and change report. The documents below cover the earlier review decisions, specialist designs, and measured evidence.
+Resume at the [mainland catalogue integration review](Mainland_Beach_Discovery_and_Tide_Plan.md#review-checkpoint-2c-before-app-integration). The baseline GIS reconciliation and standalone maintenance report are complete. The documents below cover the earlier review decisions, specialist designs, and measured evidence.
 
 ## Catalogue, finder, routing, and tides
 

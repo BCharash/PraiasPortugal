@@ -1,0 +1,170 @@
+{
+    "schemaVersion":  1,
+    "baseline":  {
+                     "date":  "2026-12-05",
+                     "sourceYear":  2026,
+                     "inputs":  [
+                                    {
+                                        "file":  "mainland-annex-i-2026-draft.csv",
+                                        "sha256":  "99FACDCC19EE9127541FED5280A9F52946EA2D5ECAFCA1B2D728F16CCFCF537A"
+                                    },
+                                    {
+                                        "file":  "mainland-review.json",
+                                        "sha256":  "6C2C16CEC7942C08DF8E58C3623623B61738A1A9CC5E9AF66D38DD5CE7354FE1"
+                                    },
+                                    {
+                                        "file":  "apa-water.json",
+                                        "sha256":  "62CC60CBA2083848E7FA40E931A98C73CDA59D4D3B50A6486851288A6C6B7625"
+                                    },
+                                    {
+                                        "file":  "apa-beach.json",
+                                        "sha256":  "27FC909378D49B627F56DD490770750ED8BB35515E2A2A01994EF047C2072097"
+                                    },
+                                    {
+                                        "file":  "apa-beach-attributes.json",
+                                        "sha256":  "0AB4EFB59C4A5E600DE799D9B12C6B8B8B2E8B953421A32866131A13181F00F0"
+                                    },
+                                    {
+                                        "file":  "apa-beach-layer.json",
+                                        "sha256":  "94D22DDA04C6278243B123281D1D8AA1FA0E6D52708EB60144720B98E2020219"
+                                    }
+                                ]
+                 },
+    "candidate":  {
+                      "date":  "2026-12-05",
+                      "sourceYear":  2026,
+                      "inputs":  [
+                                     {
+                                         "file":  "mainland-annex-i-2026-draft.csv",
+                                         "sha256":  "99FACDCC19EE9127541FED5280A9F52946EA2D5ECAFCA1B2D728F16CCFCF537A"
+                                     },
+                                     {
+                                         "file":  "mainland-review.json",
+                                         "sha256":  "6C2C16CEC7942C08DF8E58C3623623B61738A1A9CC5E9AF66D38DD5CE7354FE1"
+                                     },
+                                     {
+                                         "file":  "apa-water.json",
+                                         "sha256":  "62CC60CBA2083848E7FA40E931A98C73CDA59D4D3B50A6486851288A6C6B7625"
+                                     },
+                                     {
+                                         "file":  "apa-beach.json",
+                                         "sha256":  "27FC909378D49B627F56DD490770750ED8BB35515E2A2A01994EF047C2072097"
+                                     },
+                                     {
+                                         "file":  "apa-beach-attributes.json",
+                                         "sha256":  "0AB4EFB59C4A5E600DE799D9B12C6B8B8B2E8B953421A32866131A13181F00F0"
+                                     },
+                                     {
+                                         "file":  "apa-beach-layer.json",
+                                         "sha256":  "94D22DDA04C6278243B123281D1D8AA1FA0E6D52708EB60144720B98E2020219"
+                                     }
+                                 ]
+                  },
+    "changes":  [
+
+                ],
+    "reviewQueue":  [
+
+                    ],
+    "retainedPilotIdentities":  [
+                                    {
+                                        "beachId":  "68c01dda-c35f-4d99-9b26-3cc3b3e36b48",
+                                        "preferredName":  "Praia da Duquesa"
+                                    },
+                                    {
+                                        "beachId":  "3452e5b3-be89-4ad7-99d7-d7743fb5025d",
+                                        "preferredName":  "Praia da Bafureira"
+                                    },
+                                    {
+                                        "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
+                                        "preferredName":  "Praia de Santa Rita Norte"
+                                    },
+                                    {
+                                        "beachId":  "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4",
+                                        "preferredName":  "Praia de Santa Rita Sul"
+                                    },
+                                    {
+                                        "beachId":  "e749d730-299c-4cb7-b6cd-7819e9689fbb",
+                                        "preferredName":  "Praia do Baleal Norte"
+                                    }
+                                ],
+    "retainedPilotLinks":  [
+                               {
+                                   "beachId":  "68c01dda-c35f-4d99-9b26-3cc3b3e36b48",
+                                   "code":  "PTCU7D",
+                                   "expectedName":  "Duquesa",
+                                   "scope":  "named-beach"
+                               },
+                               {
+                                   "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
+                                   "code":  "PTCP2E",
+                                   "expectedName":  "Santa Rita-Norte",
+                                   "scope":  "named-section"
+                               },
+                               {
+                                   "beachId":  "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4",
+                                   "code":  "PTCW2K",
+                                   "expectedName":  "Santa Rita-Sul",
+                                   "scope":  "named-section"
+                               },
+                               {
+                                   "beachId":  "e749d730-299c-4cb7-b6cd-7819e9689fbb",
+                                   "code":  "PTCW2T",
+                                   "expectedName":  "Baleal Norte",
+                                   "scope":  "named-beach"
+                               }
+                           ],
+    "candidateReviewedPoints":  [
+                                    {
+                                        "name":  "Praia da Duquesa",
+                                        "municipality":  "Cascais",
+                                        "code":  "PTCU7D",
+                                        "latitude":  38.70087,
+                                        "longitude":  -9.414853,
+                                        "status":  "representative-point-reviewed",
+                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa"
+                                    },
+                                    {
+                                        "name":  "Praia da Conceição",
+                                        "municipality":  "Cascais",
+                                        "code":  "PTCP7K",
+                                        "latitude":  38.70035,
+                                        "longitude":  -9.416531,
+                                        "status":  "representative-point-reviewed",
+                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-conceicao"
+                                    },
+                                    {
+                                        "name":  "Praia do Baleal Norte",
+                                        "municipality":  "Peniche",
+                                        "code":  "PTCW2T",
+                                        "latitude":  39.373654,
+                                        "longitude":  -9.338815,
+                                        "status":  "representative-point-reviewed",
+                                        "source":  "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/"
+                                    },
+                                    {
+                                        "name":  "Praia da Bafureira",
+                                        "municipality":  "Cascais",
+                                        "latitude":  38.69196,
+                                        "longitude":  -9.36565,
+                                        "status":  "representative-point-reviewed",
+                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira"
+                                    },
+                                    {
+                                        "name":  "Praia Grande do Guincho",
+                                        "municipality":  "Cascais",
+                                        "code":  "PTCV7Q",
+                                        "latitude":  38.73075,
+                                        "longitude":  -9.474059,
+                                        "status":  "group-pin-section-scope-unresolved",
+                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-do-guincho"
+                                    }
+                                ],
+    "baselineOpenItems":  {
+                              "sourcePointsCoincidentWithSampling":  171,
+                              "unresolvedIdentityCases":  [
+                                                              "caxias-scope",
+                                                              "guincho-code-and-sections"
+                                                          ]
+                          }
+}

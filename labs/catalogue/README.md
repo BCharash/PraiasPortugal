@@ -59,3 +59,21 @@ foreach ($file in $snapshots.Keys) {
 ```
 
 For the 2026 checkpoint snapshot, pass `-SnapshotDate 2026-12-05`. The two layer count queries use `/query?where=1%3D1&returnCountOnly=true&f=json`. Compare feature counts with both responses and check the report for unmatched rows. The live services can return revised data after the snapshot date.
+
+## Mainland maintenance and change report
+
+The [2C report](../../docs/inventory/mainland-maintenance-report.json) records an unchanged run against the original 5 December 2026 snapshots. It found zero changes and zero new review flags. Existing identity and destination-point gaps are tracked in the [2B reconciliation](../../docs/Mainland_Catalogue_Baseline_Reconciliation.md).
+
+```powershell
+$baseline = Join-Path ([IO.Path]::GetTempPath()) 'praias-catalogue-2b'
+& ./labs/catalogue/Compare-MainlandSnapshots.ps1 -BaselineDirectory $baseline `
+    -CandidateDirectory $baseline -CandidateDate 2026-12-05 `
+    -OutputFile ./docs/inventory/mainland-maintenance-report.json
+& ./labs/catalogue/Test-MainlandSnapshots.ps1 -BaselineDirectory $baseline
+```
+
+For an update, keep the original files and download the four APA responses into a separate candidate directory. Supply that directory and the acquisition date. For a different annual Annex supply `-CandidateAnnexFile` and `-CandidateSourceYear`. If reviewed decisions change, pass a separate `-CandidateReviewFile`. The comparison checks the original files against the committed SHA-256 fingerprints. If those originals are unavailable, recover the archived inputs before comparing.
+
+The report keeps printed designation codes, APA water codes, APA beach site IDs and reviewed destination points distinct. A named Annex continuation is matched by municipality and name. An ambiguous key stops the comparison, and a section rename appears as an addition and an omission for review. Section moves and site reassignment are flagged as relationship changes. A source omission does not retire a beach. The retained UUIDs and links come from the pilot registry. Route access and tide points are outside the inputs for this checkpoint.
+
+The controlled test uses temporary copies. It checks a rename and season change, an annual omission, moved sampling and source site points, APA site additions and omissions, a section move, a printed-code conflict, and retention of reviewed points and permanent IDs. Two runs of the same changed inputs produce identical output.

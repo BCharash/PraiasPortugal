@@ -6,14 +6,14 @@ Build a mainland-first beach catalogue that supports several ways to find the sa
 
 This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. See the [1A scope review](Mainland_Catalogue_Scope_and_Integrity_Review.md), [1B source inspection](Mainland_Catalogue_Source_Inspection.md), [1C identity policy](Mainland_Beach_Identity_Policy.md), [1D data contract](Mainland_Beach_Catalogue_Data_Contract.md), and [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md).
 
-## Resume at checkpoint 2C
+## Review checkpoint 2C before app integration
 
 **5 December 2026.** The 2A pilot is committed at `1b0aa7d` and the 2B reconciliation is committed at `6371b09`. The app still reads the original test catalogue.
 
 - Use the [2B baseline report](inventory/mainland-baseline-report.json) and its reconciliation tables as the first comparison snapshot. All 364 Annex I codes matched the source layers after the documented Guincho crosswalk. The 454 linked APA beach records remain review candidates. The 171 source points that coincide with water-quality sampling locations need independent destination evidence.
 - The raw APA responses were downloaded into the local temp directory under `praias-catalogue-2b`. Keep that snapshot if available. The [lab instructions](../labs/catalogue/README.md#mainland-baseline-reconciliation) list the queries and how to rebuild. A refreshed download is a new comparison input, with its own date and fingerprints.
-- Build the standalone change report next. Compare source additions, removals, renames, coordinates by role, annual designations, and changes to section relationships. Keep raw records and reviewed crosswalks separate. Carry unresolved conflicts into the review queue, and preserve the permanent IDs from the registry.
-- Verify 2C with an unchanged run plus a controlled changed snapshot. Cover a rename or pin correction, an annual omission, a source code or section conflict, and a manual override that survives a repeat build. Review the report and remaining catalogue gaps before app integration.
+- The [2C maintenance report](inventory/mainland-maintenance-report.json) compares the verified baseline against an identical copy. The controlled comparison tests renames, annual dates and omissions, GIS point corrections, a new source site, a section move, and a code conflict. Permanent pilot IDs and reviewed map points survive a repeat build. [Reproduction and scope](../labs/catalogue/README.md#mainland-maintenance-and-change-report)
+- The next decision is whether to begin app integration once the catalogue gaps have been reviewed. The 2C report tracks changes to sources and reviewed evidence. The 2B reconciliation still supplies the unresolved coverage and destination-point evidence.
 
 ## 1. Audit coverage and design beach identity
 
@@ -43,7 +43,7 @@ Review coverage and identity exceptions at **1E** before generating data for app
 - **2B. Generate the mainland baseline.** Validate identities, source links, coordinate roles, browse hierarchy, and coverage. Keep raw source snapshots and manual decisions separate from generated output. Publish versions and coverage counts with the generated data.
 - **2C. Establish maintenance.** Produce a change report for new and renamed beaches, coordinate changes, annual designations, conflicts, and records needing review. Repeat an import to verify that source changes and reviewed overrides are reproducible.
 
-The [2A pilot](../labs/catalogue/README.md) verified stable identity and review output. The [2B mainland baseline reconciliation](Mainland_Catalogue_Baseline_Reconciliation.md) documents the official GIS joins and remaining review cases. The next catalogue checkpoint is **2C**, the maintenance and change-report workflow.
+The [2A pilot](../labs/catalogue/README.md) verified stable identity and review output. The [2B mainland baseline reconciliation](Mainland_Catalogue_Baseline_Reconciliation.md) documents the official GIS joins and remaining review cases. The **2C** maintenance workflow is ready for review at the integration breakpoint.
 
 **Integration breakpoint:** Approve the mainland catalogue and its change report before switching the app to it.
 
