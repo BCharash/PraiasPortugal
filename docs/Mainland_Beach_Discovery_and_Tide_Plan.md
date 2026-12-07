@@ -51,7 +51,7 @@ The [2A pilot](../labs/catalogue/README.md) verified stable identity and review 
 
 ## 3. Deliver the basic finder
 
-The regular app uses the 53-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Basic finder work can proceed alongside the mainland-wide batch review. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch) · [Mainland-wide review](../labs/catalogue/README.md#mainland-wide-review)
+The regular app uses the 57-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Basic finder work can proceed alongside the mainland-wide batch review. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch) · [Mainland-wide review](../labs/catalogue/README.md#mainland-wide-review)
 
 - **3A. Unify selection.** Every finder mode opens the same beach and updates the same Dashboard selection. A passive marker preview leaves the selection and recents alone.
 - **3B. Add recents and favourites.** Keep five unique recently opened beaches, newest first. Make favourites easy to add, remove, and open across finder views.

@@ -2,6 +2,10 @@
   "schemaVersion": 1,
   "sourceYear": 2026,
   "areas": [
+    {"areaId":"aveiro","name":"Aveiro","regionId":"centro","region":"Centro","municipality":"Aveiro","district":"Aveiro"},
+    {"areaId":"marinha-grande","name":"Marinha Grande","regionId":"centro","region":"Centro","municipality":"Marinha Grande","district":"Leiria"},
+    {"areaId":"murtosa","name":"Murtosa","regionId":"centro","region":"Centro","municipality":"Murtosa","district":"Aveiro"},
+    {"areaId":"olhao","name":"Olhão","regionId":"algarve","region":"Algarve","municipality":"Olhão","district":"Faro"},
     {"areaId":"matosinhos","name":"Matosinhos","regionId":"norte","region":"Norte","municipality":"Matosinhos","district":"Porto"},
     {"areaId":"quarteira","name":"Quarteira","regionId":"algarve","region":"Algarve","municipality":"Loulé","district":"Faro"},
     {"areaId":"nazare","name":"Nazaré","regionId":"oeste","region":"Oeste","municipality":"Nazaré","district":"Leiria"},
@@ -18,6 +22,10 @@
     { "areaId": "santa-cruz", "name": "Santa Cruz", "regionId": "oeste", "region": "Oeste", "municipality": "Torres Vedras", "district": "Lisboa" }
   ],
   "beaches": [
+    {"beachId":"81c6a26a-1119-47cd-a2d8-0b83c0efd916","preferredName":"Praia de São Jacinto","placeKind":"beach","areaId":"aveiro","representativePoint":{"latitude":40.669548,"longitude":-8.746323,"source":"https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804"}},
+    {"beachId":"2625549d-60f7-488f-9168-a46e4ca7be81","preferredName":"Praia da Vieira","placeKind":"beach","areaId":"marinha-grande","representativePoint":{"latitude":39.87368,"longitude":-8.973584,"source":"https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774"}},
+    {"beachId":"5a9f7188-3b1d-4704-a3c4-39e70c28dece","preferredName":"Praia da Torreira","placeKind":"beach","areaId":"murtosa","representativePoint":{"latitude":40.76149,"longitude":-8.714294,"source":"https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650"}},
+    {"beachId":"37e56c21-c84c-4ab5-8587-c2d2fbf0d61e","preferredName":"Praia dos Cavacos","placeKind":"beach","areaId":"olhao","representativePoint":{"latitude":37.036452,"longitude":-7.795445,"source":"https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"}},
     {"beachId":"1df5cdd4-1c62-4ccb-9eed-27d05946b04f","preferredName":"Praia de Matosinhos","placeKind":"beach","areaId":"matosinhos","representativePoint":{"latitude":41.178008,"longitude":-8.693447,"source":"https://bandeiraazul.abaae.pt/plataforma/index.php?id=451\u0026p=beaches\u0026s=beach"}},
     {"beachId":"32b98254-43cc-4394-82fe-51fea066c2d5","preferredName":"Praia de Quarteira","placeKind":"beach","areaId":"quarteira","representativePoint":{"latitude":37.0652,"longitude":-8.0986,"source":"https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004"}},
     {"beachId":"14f4d728-a719-49cd-8df1-9cbd3a9f11c6","preferredName":"Praia da Nazaré","placeKind":"beach","areaId":"nazare","representativePoint":{"latitude":39.600774,"longitude":-9.074317,"source":"https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860"}},
@@ -342,6 +350,10 @@
     }
   ],
   "waterLinks": [
+    {"beachId":"81c6a26a-1119-47cd-a2d8-0b83c0efd916","code":"PTCX2L","expectedName":"São Jacinto","scope":"named-beach"},
+    {"beachId":"2625549d-60f7-488f-9168-a46e4ca7be81","code":"PTCW7N","expectedName":"Vieira","scope":"named-beach"},
+    {"beachId":"5a9f7188-3b1d-4704-a3c4-39e70c28dece","code":"PTCV2K","expectedName":"Torreira","scope":"named-beach"},
+    {"beachId":"37e56c21-c84c-4ab5-8587-c2d2fbf0d61e","code":"PTCV3P","expectedName":"Cavacos","scope":"named-beach"},
     {"beachId":"1df5cdd4-1c62-4ccb-9eed-27d05946b04f","code":"PTCU2C","expectedName":"Matosinhos","scope":"whole-beach"},
     {"beachId":"32b98254-43cc-4394-82fe-51fea066c2d5","code":"PTCF7K","expectedName":"Quarteira","scope":"whole-beach"},
     {"beachId":"14f4d728-a719-49cd-8df1-9cbd3a9f11c6","code":"PTCX9F","expectedName":"Nazaré","scope":"whole-beach"},

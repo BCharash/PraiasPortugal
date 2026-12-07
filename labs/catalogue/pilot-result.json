@@ -3,12 +3,20 @@
     "scope":  "mainland-pilot",
     "sourceYear":  2026,
     "counts":  {
-                   "identities":  53,
-                   "discoverable":  53,
-                   "matchedWaterLinks":  42,
+                   "identities":  57,
+                   "discoverable":  57,
+                   "matchedWaterLinks":  46,
                    "reviewItems":  0
                },
     "areas":  [
+                  {
+                      "areaId":  "aveiro",
+                      "name":  "Aveiro",
+                      "regionId":  "centro",
+                      "region":  "Centro",
+                      "municipality":  "Aveiro",
+                      "district":  "Aveiro"
+                  },
                   {
                       "areaId":  "cascais",
                       "name":  "Cascais",
@@ -34,12 +42,28 @@
                       "district":  "Coimbra"
                   },
                   {
+                      "areaId":  "marinha-grande",
+                      "name":  "Marinha Grande",
+                      "regionId":  "centro",
+                      "region":  "Centro",
+                      "municipality":  "Marinha Grande",
+                      "district":  "Leiria"
+                  },
+                  {
                       "areaId":  "matosinhos",
                       "name":  "Matosinhos",
                       "regionId":  "norte",
                       "region":  "Norte",
                       "municipality":  "Matosinhos",
                       "district":  "Porto"
+                  },
+                  {
+                      "areaId":  "murtosa",
+                      "name":  "Murtosa",
+                      "regionId":  "centro",
+                      "region":  "Centro",
+                      "municipality":  "Murtosa",
+                      "district":  "Aveiro"
                   },
                   {
                       "areaId":  "nazare",
@@ -56,6 +80,14 @@
                       "region":  "Lisboa",
                       "municipality":  "Oeiras",
                       "district":  "Lisboa"
+                  },
+                  {
+                      "areaId":  "olhao",
+                      "name":  "Olhão",
+                      "regionId":  "algarve",
+                      "region":  "Algarve",
+                      "municipality":  "Olhão",
+                      "district":  "Faro"
                   },
                   {
                       "areaId":  "ovar",
@@ -300,6 +332,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "2625549d-60f7-488f-9168-a46e4ca7be81",
+                           "preferredName":  "Praia da Vieira",
+                           "placeKind":  "beach",
+                           "areaId":  "marinha-grande",
+                           "municipality":  "Marinha Grande",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  39.87368,
+                                                       "longitude":  -8.973584,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "277fb4e1-fd63-4937-8526-43a71e5547a5",
                            "preferredName":  "Praia de Caxias",
                            "placeKind":  "beach",
@@ -380,6 +428,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "37e56c21-c84c-4ab5-8587-c2d2fbf0d61e",
+                           "preferredName":  "Praia dos Cavacos",
+                           "placeKind":  "beach",
+                           "areaId":  "olhao",
+                           "municipality":  "Olhão",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  37.036452,
+                                                       "longitude":  -7.795445,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "388fc714-bf32-4ec7-ad46-228102bffe44",
                            "preferredName":  "Praia dos Coxos",
                            "placeKind":  "beach",
@@ -439,6 +503,22 @@
                                                        "latitude":  38.68825,
                                                        "longitude":  -9.360312,
                                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-das-avencas",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "5a9f7188-3b1d-4704-a3c4-39e70c28dece",
+                           "preferredName":  "Praia da Torreira",
+                           "placeKind":  "beach",
+                           "areaId":  "murtosa",
+                           "municipality":  "Murtosa",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  40.76149,
+                                                       "longitude":  -8.714294,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -615,6 +695,22 @@
                                                        "latitude":  39.17118,
                                                        "longitude":  -9.35859,
                                                        "source":  "docs/Mainland_Catalogue_Integration_Review.md#santa-rita-sul-local-review",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "81c6a26a-1119-47cd-a2d8-0b83c0efd916",
+                           "preferredName":  "Praia de São Jacinto",
+                           "placeKind":  "beach",
+                           "areaId":  "aveiro",
+                           "municipality":  "Aveiro",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  40.669548,
+                                                       "longitude":  -8.746323,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -1227,6 +1323,29 @@
                                            }
                        },
                        {
+                           "beachId":  "2625549d-60f7-488f-9168-a46e4ca7be81",
+                           "code":  "PTCW7N",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "155",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Marinha Grande",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCW7N",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Vieira",
+                                               "named_bathing_beach":  "Vieira",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
                            "beachId":  "277fb4e1-fd63-4937-8526-43a71e5547a5",
                            "code":  "PTCQ9L",
                            "year":  2026,
@@ -1289,6 +1408,29 @@
                                                "candidate_parent_row":  "",
                                                "bathing_water_name":  "Quarteira",
                                                "named_bathing_beach":  "Quarteira",
+                                               "season_start":  "2026-06-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "37e56c21-c84c-4ab5-8587-c2d2fbf0d61e",
+                           "code":  "PTCV3P",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "391",
+                                               "apa_region":  "Algarve",
+                                               "municipality":  "Olhão",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCV3P",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Cavacos",
+                                               "named_bathing_beach":  "",
                                                "season_start":  "2026-06-01",
                                                "season_end":  "2026-09-30",
                                                "limited_use_name":  "",
@@ -1360,6 +1502,29 @@
                                                "named_bathing_beach":  "Avencas",
                                                "season_start":  "2026-05-01",
                                                "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "5a9f7188-3b1d-4704-a3c4-39e70c28dece",
+                           "code":  "PTCV2K",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "161",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Murtosa",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCV2K",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Torreira",
+                                               "named_bathing_beach":  "Torreira",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-15",
                                                "limited_use_name":  "",
                                                "review_status":  "shoreline_identity_review"
                                            }
@@ -1543,6 +1708,29 @@
                                                "bathing_water_name":  "Santa Rita-Sul",
                                                "named_bathing_beach":  "Santa Rita-Sul",
                                                "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "81c6a26a-1119-47cd-a2d8-0b83c0efd916",
+                           "code":  "PTCX2L",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "129",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Aveiro",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCX2L",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "São Jacinto",
+                                               "named_bathing_beach":  "São Jacinto",
+                                               "season_start":  "2026-06-04",
                                                "season_end":  "2026-09-13",
                                                "limited_use_name":  "",
                                                "review_status":  "shoreline_identity_review"

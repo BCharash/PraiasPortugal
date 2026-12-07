@@ -25,7 +25,7 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Measured result
 
-The [generated result](pilot-result.json) now contains **53 identities**, **42 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the five latest additions and counterparts for all 35 legacy selections. [Batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#five-beach-standalone-batch)
+The [generated result](pilot-result.json) now contains **57 identities**, **46 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the four latest additions and counterparts for all 35 legacy selections. [Batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#four-strong-pin-candidates)
 
 | Case | Outcome |
 |---|---|

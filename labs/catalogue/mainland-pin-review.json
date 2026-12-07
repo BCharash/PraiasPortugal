@@ -6,16 +6,16 @@
     "shorelineSha256":  "8C92A051D9D6D912A6A2489D7D227581BE528A07ED86351B95D94164165D3EF1",
     "counts":  {
                    "sites":  454,
-                   "candidates":  4,
+                   "candidates":  0,
                    "provisionalGeometryPins":  117,
                    "reviewedLabelMatches":  2,
-                   "retained":  12,
+                   "retained":  16,
                    "review":  321,
                    "officialDesignations":  364,
                    "designationsWithSite":  364,
                    "designationsWithoutSite":  0,
-                   "designationsLinkedInRegistry":  41,
-                   "appBeachCount":  53
+                   "designationsLinkedInRegistry":  45,
+                   "appBeachCount":  57
                },
     "exceptionGroups":  [
                             {
@@ -2753,8 +2753,8 @@
                       "municipality":  "Aveiro",
                       "shorelineLabel":  "Praia de São Jacinto",
                       "name":  "São Jacinto",
-                      "status":  "candidate",
-                      "reason":  "unique-named-polygon-and-single-apa-site",
+                      "status":  "retained",
+                      "reason":  "existing-registry-link",
                       "apaSite":  [
                                       40.669547999067362,
                                       -8.7463229999999612
@@ -2765,24 +2765,24 @@
                                    ],
                       "samplingDistanceMetres":  77,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "81c6a26a-1119-47cd-a2d8-0b83c0efd916",
+                                           "preferredName":  "Praia de São Jacinto",
+                                           "placeKind":  "beach",
+                                           "areaId":  "aveiro",
+                                           "representativePoint":  {
+                                                                       "latitude":  40.669548,
+                                                                       "longitude":  -8.746323,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "221058079",
                       "nearbyShorelineIds":  "221058079",
                       "reviewNote":  null,
                       "identityReview":  null,
                       "provisionalPoint":  null,
-                      "candidate":  {
-                                        "beachId":  null,
-                                        "preferredName":  "Praia de São Jacinto",
-                                        "placeKind":  "beach",
-                                        "areaId":  "",
-                                        "representativePoint":  {
-                                                                    "latitude":  40.669547999067362,
-                                                                    "longitude":  -8.7463229999999612,
-                                                                    "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
-                                                                }
-                                    }
+                      "candidate":  null
                   },
                   {
                       "siteId":  "8979629866",
@@ -6976,8 +6976,8 @@
                       "municipality":  "Marinha Grande",
                       "shorelineLabel":  "Praia da Vieira",
                       "name":  "Vieira",
-                      "status":  "candidate",
-                      "reason":  "unique-named-polygon-and-single-apa-site",
+                      "status":  "retained",
+                      "reason":  "existing-registry-link",
                       "apaSite":  [
                                       39.873679999071584,
                                       -8.97358399999996
@@ -6988,24 +6988,24 @@
                                    ],
                       "samplingDistanceMetres":  179,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "2625549d-60f7-488f-9168-a46e4ca7be81",
+                                           "preferredName":  "Praia da Vieira",
+                                           "placeKind":  "beach",
+                                           "areaId":  "marinha-grande",
+                                           "representativePoint":  {
+                                                                       "latitude":  39.87368,
+                                                                       "longitude":  -8.973584,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "6196011",
                       "nearbyShorelineIds":  "6196011",
                       "reviewNote":  null,
                       "identityReview":  null,
                       "provisionalPoint":  null,
-                      "candidate":  {
-                                        "beachId":  null,
-                                        "preferredName":  "Praia da Vieira",
-                                        "placeKind":  "beach",
-                                        "areaId":  "",
-                                        "representativePoint":  {
-                                                                    "latitude":  39.873679999071584,
-                                                                    "longitude":  -8.97358399999996,
-                                                                    "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
-                                                                }
-                                    }
+                      "candidate":  null
                   },
                   {
                       "siteId":  "13182647188",
@@ -7784,8 +7784,8 @@
                       "municipality":  "Murtosa",
                       "shorelineLabel":  "Praia da Torreira",
                       "name":  "Torreira",
-                      "status":  "candidate",
-                      "reason":  "unique-named-polygon-and-single-apa-site",
+                      "status":  "retained",
+                      "reason":  "existing-registry-link",
                       "apaSite":  [
                                       40.761489999066875,
                                       -8.7142939999999367
@@ -7796,24 +7796,24 @@
                                    ],
                       "samplingDistanceMetres":  51,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "5a9f7188-3b1d-4704-a3c4-39e70c28dece",
+                                           "preferredName":  "Praia da Torreira",
+                                           "placeKind":  "beach",
+                                           "areaId":  "murtosa",
+                                           "representativePoint":  {
+                                                                       "latitude":  40.76149,
+                                                                       "longitude":  -8.714294,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "232655636",
                       "nearbyShorelineIds":  "232655636",
                       "reviewNote":  null,
                       "identityReview":  null,
                       "provisionalPoint":  null,
-                      "candidate":  {
-                                        "beachId":  null,
-                                        "preferredName":  "Praia da Torreira",
-                                        "placeKind":  "beach",
-                                        "areaId":  "",
-                                        "representativePoint":  {
-                                                                    "latitude":  40.761489999066875,
-                                                                    "longitude":  -8.7142939999999367,
-                                                                    "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
-                                                                }
-                                    }
+                      "candidate":  null
                   },
                   {
                       "siteId":  "10686881420",
@@ -8622,8 +8622,8 @@
                       "municipality":  "Olhão",
                       "shorelineLabel":  "Praia dos Cavacos",
                       "name":  "Cavacos",
-                      "status":  "candidate",
-                      "reason":  "unique-named-polygon-and-single-apa-site",
+                      "status":  "retained",
+                      "reason":  "existing-registry-link",
                       "apaSite":  [
                                       37.036451999092606,
                                       -7.7954449999999724
@@ -8634,24 +8634,24 @@
                                    ],
                       "samplingDistanceMetres":  416,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "37e56c21-c84c-4ab5-8587-c2d2fbf0d61e",
+                                           "preferredName":  "Praia dos Cavacos",
+                                           "placeKind":  "beach",
+                                           "areaId":  "olhao",
+                                           "representativePoint":  {
+                                                                       "latitude":  37.036452,
+                                                                       "longitude":  -7.795445,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "508415850",
                       "nearbyShorelineIds":  "508415850",
                       "reviewNote":  null,
                       "identityReview":  null,
                       "provisionalPoint":  null,
-                      "candidate":  {
-                                        "beachId":  null,
-                                        "preferredName":  "Praia dos Cavacos",
-                                        "placeKind":  "beach",
-                                        "areaId":  "",
-                                        "representativePoint":  {
-                                                                    "latitude":  37.036451999092606,
-                                                                    "longitude":  -7.7954449999999724,
-                                                                    "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
-                                                                }
-                                    }
+                      "candidate":  null
                   },
                   {
                       "siteId":  "8979630748",

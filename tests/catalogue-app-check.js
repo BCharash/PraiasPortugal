@@ -80,10 +80,11 @@ async function checkCatalogue() {
     })()`)), ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Alentejo", "Algarve"]);
 
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
-    assert.equal(browse.length, 53);
-    assert.equal(new Set(browse.map(beach => beach.id)).size, 53);
+    assert.equal(browse.length, 57);
+    assert.equal(new Set(browse.map(beach => beach.id)).size, 57);
     const wholeBeachBatch = loadJson("labs/catalogue/whole-beach-candidate-batch.json");
-    for (const {areaId, beachId, preferredName} of wholeBeachBatch.beaches) {
+    const strongPinBatch = loadJson("labs/catalogue/strong-pin-candidate-batch.json");
+    for (const {areaId, beachId, preferredName} of [...wholeBeachBatch.beaches, ...strongPinBatch.beaches]) {
         const area = JSON.parse(app.evaluate(`JSON.stringify(getBeaches(${JSON.stringify(areaId)}))`));
         assert.ok(area.some(beach => beach.id === beachId && beach.name === preferredName), preferredName);
     }
@@ -94,8 +95,9 @@ async function checkCatalogue() {
     assert.equal(ericeira.length, 6);
     const coxos = ericeira.find(beach => beach.name === "Praia dos Coxos");
     assert.ok(coxos);
-    const newFavorite = wholeBeachBatch.beaches.find(beach => beach.areaId === "nazare").beachId;
-    for (const id of [coxos.id, newFavorite]) {
+    const nazare = wholeBeachBatch.beaches.find(beach => beach.areaId === "nazare").beachId;
+    const saoJacinto = strongPinBatch.beaches.find(beach => beach.areaId === "aveiro").beachId;
+    for (const id of [coxos.id, nazare, saoJacinto]) {
         app.evaluate(`appState.favorites.push(${JSON.stringify(id)}); saveFavorites(); loadFavorites()`);
         assert.ok(JSON.parse(app.stored.get(favoritesKey)).includes(id));
     }

@@ -1,6 +1,6 @@
 # PraiasPortugal documentation
 
-The regular app has 53 mainland beaches. The expansion handoff tracks the mainland-wide batches and staged finder work. [Expansion handoff](Mainland_Catalogue_Expansion_and_Attributes.md) · [7 December changes](Changes_2026-12-07.md)
+The regular app has 57 mainland beaches. The expansion handoff tracks the mainland-wide batches and staged finder work. [Expansion handoff](Mainland_Catalogue_Expansion_and_Attributes.md) · [7 December changes](Changes_2026-12-07.md)
 
 ## Catalogue, finder, routing, and tides
 
