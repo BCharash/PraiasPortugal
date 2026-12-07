@@ -316,7 +316,7 @@ function cloudTile(svg,fill,mode) {
         independentCloudDrift = mount !== null
     } = {}) {
         const inPane = mount !== null;
-        const cloudDriftRates = independentCloudDrift ? {high:.8,mid:1,low:1.25} : null;
+        const cloudDriftRates = independentCloudDrift ? {high:.4,mid:1,low:2.4} : null;
         const viewBoxHeight = inPane ? 300 : 900;
         const viewBoxTop = (900-viewBoxHeight)/2;
         const id = `preview-sky-${++nextInstance}`;
