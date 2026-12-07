@@ -142,6 +142,12 @@
             const [, left, right, y1, y2] = track.map(Number);
             assert(y === 251 && y === y1 && y === y2 && x >= left && x <= right,
                 "Below-horizon Moon stays on the horizontal line between its arc endpoints");
+            const mask = svg.match(/<mask id="celestialReturnTrackMask"[^>]*>([\s\S]*?)<\/mask>/)[1];
+            const sunMarker = svg.match(/class="sun-position"\s+cx="([^"]+)"\s+cy="([^"]+)"/);
+            assert((svg.match(/mask="url\(#celestialReturnTrackMask\)"/g) ?? []).length === 2 &&
+                mask.includes(`<circle cx="${x}" cy="${y}" r="${17 * 95 / 128}" fill="black"/>`) &&
+                mask.includes(`<circle cx="${sunMarker[1]}" cy="${sunMarker[2]}" r="12" fill="black"/>`),
+                "Both return tracks are masked at the visible Moon and Sun disc edges");
             const labels = Array.from(svg.matchAll(/<text id="dashboard(?:Sunrise|Sunset|Moonrise|Moonset)"[^>]+ y="(\d+)"/g));
             assert(labels.length === 4 && labels.every(label => Number(label[1]) >= y + 29),
                 "Rise and set labels clear the markers on the return tracks");

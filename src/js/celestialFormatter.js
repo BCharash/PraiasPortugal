@@ -205,7 +205,7 @@ function getHorizonTimeLabel(civil, roundedCivil, currentDate) {
 }
 
 function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
-    if (!moon?.position) return "";
+    if (!moon?.position) return {markup:"", parkedDisc:null};
 
     const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
     const visibleRadius = radius * MOON_VISIBLE_RADIUS_RATIO;
@@ -243,12 +243,12 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         const {time, date} = getHorizonTimeLabel(civil, rounded, currentDate);
         return renderHorizonTime(id, projectX(point.azimuth), horizonY + 65, width, time, label, date);
     };
-    return `
+    const markup = `
         <path class="moon-trajectory" d="${path}" fill="none" stroke="#cfdef4"
               stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
         ${hasTrack ? `
             <line class="moon-return-track" x1="${projectX(rise.azimuth)}" x2="${projectX(set.azimuth)}"
-                  y1="${trackY}" y2="${trackY}" stroke="#cfdef4" stroke-width="1.5"
+                  y1="${trackY}" y2="${trackY}" mask="url(#celestialReturnTrackMask)" stroke="#cfdef4" stroke-width="1.5"
                   stroke-dasharray="3 5" opacity=".4"/>
             ${moonTime("dashboardMoonrise", rise, "Moonrise")}
             ${moonTime("dashboardMoonset", set, "Moonset", displayedSet)}` : ""}
@@ -261,6 +261,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         ${showOutline ? `<circle class="moon-faint-outline" cx="${x}" cy="${y}" r="${visibleRadius}"
             fill="none" stroke="#464646" stroke-width="1" vector-effect="non-scaling-stroke"
             pointer-events="none" aria-hidden="true"/>` : ""}`;
+    return {markup, parkedDisc:moon.isVisible ? null : {x, y, radius:visibleRadius}};
 }
 
 function renderCelestialGraphic(
@@ -323,6 +324,10 @@ function renderCelestialGraphic(
         // Preserve the exact daytime arc away from the horizon while
         // using the visual horizon-transition state around sunrise/sunset.
         const {y, night, showRays} = getSunGraphicState(sun, horizonY, pixelsPerDegree);
+        const moonGraphic = renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree);
+        const parkedDiscs = [night ? {x, y, radius:SUN_DISC_RADIUS} : null, moonGraphic.parkedDisc];
+        const trackCutouts = parkedDiscs.filter(Boolean).map(disc =>
+            `<circle cx="${disc.x}" cy="${disc.y}" r="${disc.radius}" fill="black"/>`).join("");
 
         //--------------------------------------------------
         // Sun path
@@ -414,6 +419,7 @@ function renderCelestialGraphic(
                 <path
                     data-dashboard-reading="sunPath"
                     d="${sunPath}"
+                    mask="url(#celestialReturnTrackMask)"
                     fill="none"
                     stroke="#ffd34d"
                     stroke-width="2"
@@ -435,7 +441,7 @@ function renderCelestialGraphic(
                 />
 
                 <g data-dashboard-reading="moonPath">
-                    ${renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree)}
+                    ${moonGraphic.markup}
                     ${renderHorizonTime("dashboardMoonTransit", width / 2, horizonY + 65, width, transitTime(transit?.moon), transit?.moonLower ? "Moon lower transit" : "Moon upper transit")}
                 </g>
                 <g data-dashboard-reading="sunPath">
@@ -445,6 +451,10 @@ function renderCelestialGraphic(
                 </g>
 
                 <defs>
+                    <mask id="celestialReturnTrackMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
+                        <rect width="${width}" height="${height}" fill="white"/>
+                        ${trackCutouts}
+                    </mask>
                     <clipPath id="celestialAboveHorizonClip">
                         <rect
                             x="0"
