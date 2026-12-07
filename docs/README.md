@@ -1,11 +1,12 @@
 # PraiasPortugal documentation
 
-The [regular app now uses the mainland catalogue](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch). Continue with the [basic beach finder](Mainland_Beach_Discovery_and_Tide_Plan.md#3-deliver-the-basic-finder).
+The [regular app now uses the mainland catalogue](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch). The [expansion and attributes handoff](Mainland_Catalogue_Expansion_and_Attributes.md) records the current files, the next municipal batch, and the staged finder work.
 
 ## Catalogue, finder, routing, and tides
 
 | Document | Use it for |
 |---|---|
+| [Mainland catalogue expansion and beach attributes](Mainland_Catalogue_Expansion_and_Attributes.md) | Current app data, municipal acquisition and review workflow, planned JSON outputs, and next checkpoints. |
 | [Mainland catalogue scope and integrity review](Mainland_Catalogue_Scope_and_Integrity_Review.md) | Proposed release boundary, checked-in catalogue audit, and initial identity review cases. |
 | [Mainland catalogue source inspection](Mainland_Catalogue_Source_Inspection.md) | Verified 2026 baseline count, source inventory, sample joins, and outstanding acquisition checks. |
 | [Mainland beach identity policy](Mainland_Beach_Identity_Policy.md) | Permanent IDs, source crosswalk rules, worked cases, and the identity review queue. |

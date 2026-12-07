@@ -2,6 +2,8 @@
 
 7 December 2026 · After checkpoint 2C
 
+This record follows the original four-beach preview through the switch to the 39-beach regular catalogue. For the next municipal batch and the planned attribute files, see the [current expansion handoff](Mainland_Catalogue_Expansion_and_Attributes.md).
+
 The current evidence supports a four-beach integration preview. A live replacement would reduce the existing 35-beach selection and leave several areas without verified destinations. Keep the current catalogue active while testing the new data path separately.
 
 ## Beaches for the integration preview

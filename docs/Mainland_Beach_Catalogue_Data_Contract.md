@@ -61,4 +61,4 @@ These are sample audit views. Existing JSON points are marked as candidates, and
 - Check that a beach can become eligible for discovery, routing, attribute search, and tides at different points in the review process. Never promote a monitoring pin into a route destination by default.
 - For each draft beach, expose the source links, remaining uncertainty, and the evidence still needed. Keep unresolved physical identities outside public discovery until reviewed.
 
-**Next checkpoint:** **1E** applies this contract to the draft mainland inventory and reports unresolved identities, shoreline coordinates, access points, and water bodies. Verify exact source coverage and the source-specific code and attribute semantics identified at 1B as part of that reconciliation.
+The [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md) applied this contract to the first mainland scope review. The [current handoff](Mainland_Catalogue_Expansion_and_Attributes.md#where-beach-information-will-live) records the live catalogue and the proposed attribute, access and tide files for later implementation.

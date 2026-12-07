@@ -6,6 +6,8 @@ Build a mainland-first beach catalogue that supports several ways to find the sa
 
 This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. See the [1A scope review](Mainland_Catalogue_Scope_and_Integrity_Review.md), [1B source inspection](Mainland_Catalogue_Source_Inspection.md), [1C identity policy](Mainland_Beach_Identity_Policy.md), [1D data contract](Mainland_Beach_Catalogue_Data_Contract.md), and [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md).
 
+The [current handoff](Mainland_Catalogue_Expansion_and_Attributes.md) starts after the regular app catalogue switch. It sets out the next municipal acquisition and review batch and the planned JSON datasets.
+
 ## Review checkpoint 2C before app integration
 
 **5 December 2026.** The 2A pilot is committed at `1b0aa7d` and the 2B reconciliation is committed at `6371b09`. The app still reads the original test catalogue.
