@@ -4,6 +4,38 @@
 (() => {
     "use strict";
     let nextInstance = 0;
+    const rainTiles = new Map();
+
+function rainTile(intensity, depth) {
+    const key = `${intensity}-${depth}`;
+    if (rainTiles.has(key)) return rainTiles.get(key);
+    const width = 144, height = 432;
+    const count = {drizzle:24, light:27, moderate:48, heavy:83}[intensity];
+    const drizzle = intensity === "drizzle";
+    let seed = depth === "near" ? 347 : 593;
+    const random = () => {
+        seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+        return seed/4294967296;
+    };
+    const strokes = [];
+    for (let i=0; i<count; i++) {
+        const x = 1+Math.floor(random()*(width-1)), y = 1+Math.floor(random()*(height-1));
+        const length = drizzle ? 3+random()*5 : 6+random()*(depth === "near" ? 21 : 12);
+        const dx = length/3;
+        const opacity = (.12+random()*(depth === "near" ? .46 : .28)).toFixed(2);
+        const strokeWidth = (.55+random()*(drizzle ? .25 : .65)).toFixed(2);
+        // Wrap drops that cross the right or bottom edge of the repeating tile.
+        const columns = x+dx+1 >= width ? [0,-width] : [0];
+        const rows = y+length+1 >= height ? [0,-height] : [0];
+        for (const column of columns) for (const row of rows) {
+            strokes.push(`<path d="M${x+column} ${y+row}l${dx.toFixed(2)} ${length.toFixed(2)}" opacity="${opacity}" stroke-width="${strokeWidth}"/>`);
+        }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><g fill="none" stroke="#dcecff" stroke-linecap="round">${strokes.join("")}</g></svg>`;
+    const image = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    rainTiles.set(key,image);
+    return image;
+}
 
 // Keep the warmest colors low in the sky and below the solar rise/set level.
 const clearHorizonPalettes = [
@@ -352,7 +384,10 @@ function cloudTile(svg,fill,mode) {
                         <g class="preview-sky-tier" filter="url(#${id}-${tier}-blur)"></g>
                     </g>
                 </svg>`).join("")}
-            <div class="preview-sky-rain" hidden></div>
+            <div class="preview-sky-rain" hidden>
+                <div class="preview-rain-field"></div>
+                <div class="preview-rain-field"></div>
+            </div>
             <div class="preview-sky-snow" hidden></div>`;
         const groups = Object.fromEntries(["high", "mid", "low"].map(tier =>
             [tier, root.querySelector(`[data-tier="${tier}"] .preview-sky-tier`)]));
@@ -485,6 +520,11 @@ function cloudTile(svg,fill,mode) {
                 snow.hidden = condition.precipitation !== "snow";
                 rain.dataset.intensity = snow.dataset.intensity = condition.intensity || "light";
                 rain.dataset.drizzle = String(!!condition.drizzle);
+                if (!rain.hidden) {
+                    const intensity = condition.drizzle ? "drizzle" : rain.dataset.intensity;
+                    rain.style.setProperty("--rain-far",rainTile(intensity,"far"));
+                    rain.style.setProperty("--rain-near",rainTile(intensity,"near"));
+                }
                 root.dataset.beachId = beach.id;
                 root.dataset.locationKey = locationKey;
                 root.dataset.solarElevation = String(elevation);
