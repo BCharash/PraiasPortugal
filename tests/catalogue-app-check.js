@@ -81,6 +81,11 @@ async function checkCatalogue() {
 
     assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getAreas("Lisboa").map(area => area.id))')),
         ["ericeira", "cascais", "oeiras"]);
+    assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getBeaches("oeiras").map(beach => beach.name))')), [
+        "Praia da Torre", "Praia da Laje", "Praia de Santo Amaro de Oeiras", "Praia das Fontainhas",
+        "Praia de Paço de Arcos", "Praia Velha", "Praia da Giribita", "Praia de Caxias",
+        "Praia de São Bruno", "Praia da Cruz Quebrada", "Praia do Dafundo", "Praia de Algés"
+    ]);
     assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getAreas("Algarve").map(area => area.id))')),
         ["quarteira", "olhao"]);
     assert.equal(app.evaluate(`getRegions().every(region => getAreas(region).every(area => {
