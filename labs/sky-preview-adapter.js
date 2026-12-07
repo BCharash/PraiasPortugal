@@ -56,7 +56,11 @@
     };
     const unschedule = timer => { clearTimeout(timer); timers.delete(timer); };
     const evaluationTime = () => RealDate.parse(fixtures.civilTime(fixtureKey) + ":00Z") + ageOffset;
-    const sky = createSkyBackground({creditLabel:"Synthetic fixtures · Illustrative sky · Weather provider for future live data:"});
+    const sky = createSkyBackground({
+        creditLabel:"Synthetic fixtures · Illustrative sky · Weather provider for future live data:",
+        maxAnimationSpeed:8,
+        independentCloudDrift:true
+    });
     sky.setEnabled(true);
     const status = document.createElement("div");
     status.className = "preview-weather-status";
@@ -150,6 +154,7 @@
         get weatherRequests() { return weatherRequests; },
         get fixtureKey() { return fixtureKey; },
         setSkyEnabled: enabled => sky.setEnabled(enabled),
+        setCloudSpeed: speed => sky.setAnimationSpeed(speed),
         setMotionEnabled(enabled) {
             sky.setMotionEnabled(enabled);
             if (controller.state) inputsReadout.update(sky.getInputs(),controller.state.status,controller.state.ageMs);

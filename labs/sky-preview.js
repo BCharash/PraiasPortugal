@@ -9,6 +9,7 @@
     const status = document.getElementById("previewStatus");
     const skyEnabled = document.getElementById("skyEnabled");
     const skyMotion = document.getElementById("skyMotion");
+    const cloudSpeed = document.getElementById("cloudSpeed");
     const panelOpacity = document.getElementById("panelOpacity");
     const panelOpacityValue = document.getElementById("panelOpacityValue");
     let loading = false;
@@ -45,6 +46,7 @@
             frame.contentWindow.skyPreview.setRendering(document.getElementById("skyRendering").value);
             frame.contentWindow.skyPreview.setSkyEnabled(skyEnabled.checked);
             frame.contentWindow.skyPreview.setMotionEnabled(skyMotion.checked);
+            frame.contentWindow.skyPreview.setCloudSpeed(Number(cloudSpeed.value));
             frame.contentWindow.skyPreview.setPanelOpacity(Number(panelOpacity.value) / 100);
             select.disabled = scenarioSelect.disabled = advanceAge.disabled = reset.disabled = false;
         } catch (error) {
@@ -80,6 +82,9 @@
     });
     skyMotion.addEventListener("change", () => {
         frame.contentWindow.skyPreview?.setMotionEnabled(skyMotion.checked);
+    });
+    cloudSpeed.addEventListener("change", () => {
+        frame.contentWindow.skyPreview?.setCloudSpeed(Number(cloudSpeed.value));
     });
     panelOpacity.addEventListener("input", () => {
         panelOpacityValue.value = `${panelOpacity.value}%`;

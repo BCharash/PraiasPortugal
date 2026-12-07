@@ -222,13 +222,16 @@ function renderSkyClouds(group,tier,cover,opacity,id,inPane){
     }
   }
   const amount=Number.isFinite(cover) ? Math.max(0,Math.min(100,cover))/100 : 0;
+  // Patches spread as coverage rises, as well as becoming more numerous.
+  // Low clouds are already broad, while high clouds have no continuous deck.
+  const spread=1+amount*({high:1.2,mid:.55,low:.35}[tier]);
   group.setAttribute("opacity",opacity.toFixed(2));
   Array.from(group.children).forEach((outer,i)=>{
     const rank=(i*layout.step+layout.offset)%count;
     const growth=Math.max(0,Math.min(1,amount*count-rank));
     const patch=outer.firstElementChild;
     patch.style.opacity=String(growth);
-    patch.style.transform=`scale(${growth ? 0.3+0.85*growth : 0})`;
+    patch.style.transform=`scale(${growth ? (0.3+0.85*growth)*spread : 0})`;
   });
 }
 
@@ -305,8 +308,15 @@ function cloudTile(svg,fill,mode) {
     return `url("data:image/svg+xml,${encodeURIComponent(xml)}")`;
 }
 
-    window.createSkyBackground = function ({creditLabel = "Illustrative sky · Weather data:", mount = null, creditMount = document.body} = {}) {
+    window.createSkyBackground = function ({
+        creditLabel = "Illustrative sky · Weather data:",
+        mount = null,
+        creditMount = document.body,
+        maxAnimationSpeed = mount === null ? 1 : 2,
+        independentCloudDrift = mount !== null
+    } = {}) {
         const inPane = mount !== null;
+        const cloudDriftRates = independentCloudDrift ? {high:.8,mid:1,low:1.25} : null;
         const viewBoxHeight = inPane ? 300 : 900;
         const viewBoxTop = (900-viewBoxHeight)/2;
         const id = `preview-sky-${++nextInstance}`;
@@ -386,6 +396,7 @@ function cloudTile(svg,fill,mode) {
         mobileClouds.className="sky-mobile-clouds";
         const mobileLayers=["high","mid","low"].map(tier=>{
             const layer=document.createElement("div");layer.className="sky-mobile-layer";
+            layer.dataset.tier=tier;
             mobileClouds.append(layer);return {tier,layer};
         });
         root.insertBefore(mobileClouds,rain);
@@ -419,8 +430,10 @@ function cloudTile(svg,fill,mode) {
             for (const animation of root.getAnimations({subtree:true})) {
                 // Keep weather transitions at five seconds regardless of drift speed.
                 if (animation instanceof CSSAnimation &&
-                    (!inPane || ["individualCloudDrift","mobileCloudDrift"].includes(animation.animationName))) {
-                    animation.updatePlaybackRate(animationSpeed);
+                    ["individualCloudDrift","mobileCloudDrift"].includes(animation.animationName)) {
+                    const tier=animation.effect?.target?.closest("[data-tier]")?.dataset.tier;
+                    const driftRate=cloudDriftRates?.[tier] ?? 1;
+                    animation.updatePlaybackRate(animationSpeed*driftRate);
                 }
             }
         }
@@ -484,7 +497,7 @@ function cloudTile(svg,fill,mode) {
             },
             setAnimationSpeed(value) {
                 if (destroyed || !Number.isFinite(value)) return;
-                animationSpeed = Math.max(0,Math.min(inPane ? 2 : 1,value));
+                animationSpeed = Math.max(0,Math.min(maxAnimationSpeed,value));
                 applyAnimationSpeed();
             },
             setRendering(value) {

@@ -46,15 +46,15 @@ body[data-sky-preview] { isolation: isolate; }
   z-index:1;
   opacity:.42;
   background-image:
-    repeating-linear-gradient(108deg, transparent, transparent var(--rain-gap, 18px), rgba(255,255,255,.4) calc(var(--rain-gap, 18px) + 1px), transparent calc(var(--rain-gap, 18px) + 2px)),
-    repeating-linear-gradient(108deg, transparent, transparent 38px, rgba(255,255,255,.28) 39px, transparent 40px);
+    repeating-linear-gradient(72deg, transparent, transparent var(--rain-gap, 18px), rgba(255,255,255,.4) calc(var(--rain-gap, 18px) + 1px), transparent calc(var(--rain-gap, 18px) + 2px)),
+    repeating-linear-gradient(72deg, transparent, transparent 38px, rgba(255,255,255,.28) 39px, transparent 40px);
   background-size:60px 100px;
   animation:previewSkyRainFall .75s linear infinite
 }
 
 @keyframes previewSkyRainFall{
   0%{ background-position:0 0, 0 0 }
-  100%{ background-position:-20px 100px, -15px 100px }
+  100%{ background-position:32.5px 100px, 32.5px 100px }
 }
 
 .preview-sky .preview-sky-snow{
