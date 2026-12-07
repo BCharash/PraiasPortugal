@@ -10,13 +10,14 @@
 }
 body[data-live-sky="enabled"] #celestialSky {
     isolation: isolate;
+    background-color: #10192d;
 }
 body[data-live-sky="enabled"] #celestialSky::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: #10192d var(--live-sky-gradient) top / 100% calc(100% - var(--sky-horizon-inset, 70px)) no-repeat;
+    background: var(--live-sky-gradient) top / 100% calc(100% - var(--sky-horizon-inset, 70px)) no-repeat;
     opacity: var(--live-sky-scene-opacity, 1);
 }
 #liveSkyScene {
@@ -60,6 +61,9 @@ body[data-live-sky="enabled"] {
 }
 body[data-live-sky="enabled"] :is(.dashboard-widget,.settings-section) {
     background: rgba(27,39,71,var(--live-sky-panel-opacity,.45));
+}
+body[data-live-sky="enabled"] #conditionsWidget {
+    background: rgb(16 25 45 / calc(1 - var(--live-sky-scene-opacity, 1)));
 }
 body[data-live-sky="enabled"] :is(#applicationHeader,#dashboardPage,#beachesPage,#settingsPage) {
     text-shadow: 0 1px 3px #000, 0 0 4px #000;

@@ -32,7 +32,7 @@ const appState = {
         skyAnimation: true,
         skyAnimationSpeed: .2,
         skyPanelOpacity: 45,
-        skySceneOpacity: 100,
+        skySceneOpacity: 0,
         skyGraphOpacity: 85,
         skyRendering: "revised"
 
@@ -78,7 +78,7 @@ function normalizeSkySettings() {
     settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
     settings.skyPanelOpacity=Number.isFinite(settings.skyPanelOpacity) ? Math.max(0,Math.min(100,settings.skyPanelOpacity)) : 45;
     settings.skyGraphOpacity=Number.isFinite(settings.skyGraphOpacity) ? Math.max(0,Math.min(100,settings.skyGraphOpacity)) : 85;
-    settings.skySceneOpacity=Number.isFinite(settings.skySceneOpacity) ? Math.max(0,Math.min(100,settings.skySceneOpacity)) : 100;
+    settings.skySceneOpacity=Number.isFinite(settings.skySceneOpacity) ? Math.max(0,Math.min(100,settings.skySceneOpacity)) : 0;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
 }
 function syncSkyControls() {

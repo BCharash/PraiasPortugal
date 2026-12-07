@@ -116,7 +116,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
             renderer.setAnimationSpeed(options.skyAnimationSpeed);
             document.body.style.setProperty("--live-sky-panel-opacity",String(options.skyPanelOpacity/100));
             document.body.style.setProperty("--live-sky-graph-opacity",String(options.skyGraphOpacity/100));
-            document.body.style.setProperty("--live-sky-scene-opacity",String(options.skySceneOpacity/100));
+            document.body.style.setProperty("--live-sky-scene-opacity",String((100-options.skySceneOpacity)/100));
             if (!unsubscribe) unsubscribe = subscribe(update);
             else update(state);
         },
