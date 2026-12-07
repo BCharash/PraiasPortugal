@@ -189,7 +189,7 @@ function updateDashboardDirection(id, degrees) {
     arrow.setAttribute("aria-hidden", "true");
     arrow.style.setProperty("--bearing", `${bearing}deg`);
     if (current) arrow.textContent = "↑";
-    else arrow.innerHTML = '<svg viewBox="0 0 12 12" focusable="false"><path d="M6 1 11 11 6 8 1 11Z"/></svg>';
+    else arrow.innerHTML = '<svg viewBox="0 0 12 12" focusable="false"><path d="M6 1 10.25 11 6 7.2 1.75 11Z"/></svg>';
     node.title = `${Math.round(bearing) % 360}°`;
     node.replaceChildren(arrow, `${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`);
 }
