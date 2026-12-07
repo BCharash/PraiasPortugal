@@ -156,3 +156,8 @@ panels retain their existing opacity setting. Graph weather symbols increased
 from 20 to 24 SVG pixels, with their baseline adjusted to preserve top padding
 and separation from wind arrows. The dashboard check covers opacity independence,
 persistence and icon bounds, with a 375px graph screenshot for review.
+
+
+Both opacity sliders now live in Settings → Opacity, immediately below Language
+and above Units. Their saved values, ranges and behavior are unchanged; Live sky
+retains its enable, animation, speed and cloud-style controls.

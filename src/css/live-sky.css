@@ -45,8 +45,8 @@ body[data-live-sky="enabled"] #conditionsOverlay {
     gap: 5px 12px;
 }
 #liveSkyDetails dd { margin: 0; overflow-wrap: anywhere; }
-#liveSkySettings input[type="range"] { max-width: 160px; width: 100%; }
-#liveSkySettings output { min-width: 3em; display: inline-block; }
+:is(#liveSkySettings, #opacitySettings) input[type="range"] { max-width: 160px; width: 100%; }
+:is(#liveSkySettings, #opacitySettings) output { min-width: 3em; display: inline-block; }
 body[data-live-sky="enabled"] {
     background: var(--live-sky-gradient) fixed;
 }

@@ -508,7 +508,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-05.41</p>
+            <p>Praias de Portugal build 2026-12-07.42</p>
             <span id="liveSkyAttribution"></span>
             <p class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
                 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·
@@ -771,6 +771,16 @@
 
         </section>
 
+        <section id="opacitySettings" class="settings-section" aria-labelledby="opacitySettingsHeading">
+            <h3 id="opacitySettingsHeading" data-i18n="opacitySettings">Opacity</h3>
+            <div><label for="skyOpacitySlider" data-i18n="skyOpacity">Panel opacity</label>
+                <input id="skyOpacitySlider" type="range" min="0" max="100" step="5" value="45">
+                <output id="skyOpacityValue" for="skyOpacitySlider">45%</output></div>
+            <div><label for="skyGraphOpacitySlider" data-i18n="skyGraphOpacity">Graph opacity</label>
+                <input id="skyGraphOpacitySlider" type="range" min="0" max="100" step="5" value="85">
+                <output id="skyGraphOpacityValue" for="skyGraphOpacitySlider">85%</output></div>
+        </section>
+
         <section id="unitSettings"
                  class="settings-section">
 
@@ -875,12 +885,6 @@
             <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–2)</label>
                 <input id="skySpeedSlider" type="range" min="0" max="2" step="0.05" value="0.2">
                 <output id="skySpeedValue" for="skySpeedSlider">0.2</output></div>
-            <div><label for="skyOpacitySlider" data-i18n="skyOpacity">Panel opacity</label>
-                <input id="skyOpacitySlider" type="range" min="0" max="100" step="5" value="45">
-                <output id="skyOpacityValue" for="skyOpacitySlider">45%</output></div>
-            <div><label for="skyGraphOpacitySlider" data-i18n="skyGraphOpacity">Graph opacity</label>
-                <input id="skyGraphOpacitySlider" type="range" min="0" max="100" step="5" value="85">
-                <output id="skyGraphOpacityValue" for="skyGraphOpacitySlider">85%</output></div>
             <div><label for="skyRenderingSelect" data-i18n="skyStyle">Cloud style</label>
                 <select id="skyRenderingSelect">
                     <option value="revised" data-i18n="skyComposite">Composite</option>
