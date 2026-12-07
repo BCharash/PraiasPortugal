@@ -69,8 +69,11 @@ async function checkCatalogue() {
     assert.deepEqual([...app.stored], stableStorage);
 
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
-    assert.equal(browse.length, 45);
-    assert.equal(new Set(browse.map(beach => beach.id)).size, 45);
+    assert.equal(browse.length, 48);
+    assert.equal(new Set(browse.map(beach => beach.id)).size, 48);
+    const figueira = JSON.parse(app.evaluate('JSON.stringify(getBeaches("figueira-da-foz"))'));
+    assert.equal(figueira.length, 4);
+    assert.ok(figueira.some(beach => beach.id === "851ff906-a062-4eec-bf95-eedbcaaca52d"));
     const ericeira = JSON.parse(app.evaluate('JSON.stringify(getBeaches("ericeira"))'));
     assert.equal(ericeira.length, 6);
     const coxos = ericeira.find(beach => beach.name === "Praia dos Coxos");

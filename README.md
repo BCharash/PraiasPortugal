@@ -4,7 +4,7 @@ PraiasPortugal is a web application that provides weather, marine conditions, ti
 
 ## Documentation and current plan
 
-The app's mainland catalogue contains 45 beaches, including six under **Lisboa → Ericeira**. The expansion handoff records the two deferred destinations and the next catalogue and finder checkpoints. [Catalogue handoff](docs/Mainland_Catalogue_Expansion_and_Attributes.md) · [Beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md)
+The app's mainland catalogue contains 48 beaches, including six under **Lisboa → Ericeira** and three recent additions under **Centro → Figueira da Foz**. The expansion handoff records the mainland-wide review and the next finder checkpoints. [Catalogue handoff](docs/Mainland_Catalogue_Expansion_and_Attributes.md) · [Beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md)
 
 See the [documentation index](docs/README.md) for architecture, specialist plans, research, and verification records.
 

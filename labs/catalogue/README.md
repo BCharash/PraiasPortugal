@@ -25,7 +25,7 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Measured result
 
-The [generated result](pilot-result.json) now contains **45 identities**, **34 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the six Ericeira additions and counterparts for all 35 legacy selections. [Ericeira batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#standalone-batch-and-remaining-review)
+The [generated result](pilot-result.json) now contains **48 identities**, **37 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the six Ericeira additions, the three Figueira da Foz additions, and counterparts for all 35 legacy selections. [Batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md)
 
 | Case | Outcome |
 |---|---|
@@ -88,6 +88,58 @@ The report keeps printed designation codes, APA water codes, APA beach site IDs 
 The controlled test uses temporary copies. It checks a rename and season change, an annual omission, moved sampling and source site points, APA site additions and omissions, a section move, a printed-code conflict, and retention of reviewed points and permanent IDs. Two runs of the same changed inputs produce identical output.
 
 ## Mainland destination point review
+
+### Municipal batch review
+
+Open [municipal-pin-review.html](municipal-pin-review.html) with Live Server to
+review the [Figueira da Foz report](figueira-review.json). The map shows the APA
+beach site, the associated bathing-water sampling point and any existing
+catalogue destination. The dropdown groups candidates, retained places and
+exceptions. A generated report for another municipality in this directory can be
+selected with `?report=filename.json`.
+
+With the same WGS84 GeoJSON used for the shoreline comparison, run from the
+repository root:
+
+```powershell
+& ./labs/catalogue/Build-MunicipalReview.ps1 -Municipality 'Figueira da Foz' `
+    -AreaId 'figueira-da-foz' -ShorelineFile ./shoreline.geojson `
+    -OutputFile ./labs/catalogue/figueira-review.json
+```
+
+The initial rule considers only unique name-and-polygon matches with one APA
+site for the designation. It flags site and sampling points within five metres
+as coincident so coordinate rounding cannot slip into the batch as independent
+evidence. Existing links keep their registry IDs and points. Fresh draft IDs
+are stable on repeat generation from the same APA site. On acceptance, persist
+the chosen permanent ID in the registry. The report's `batch` contains proposed
+registry additions for standalone builds, pending review and source provenance
+checks. The generator writes to the specified review file outside app data.
+
+Figueira da Foz has three candidates (Cova–Gala, Leirosa and Murtinheira), one
+retained place (Cabedelo) and ten exceptions. Costa de Lavos was an initial name
+and geometry match, but its APA site and sampling coordinates are less than one
+metre apart. Two builds of the review were byte-identical. The standalone
+catalogue build verifies the additions against the 2026 Annex without changing
+the live catalogue. [Report](figueira-review.json)
+
+The user preferred the proposed APA beach-site pin for all three candidates.
+At Murtinheira it is near the parking lot. At Cova–Gala the sampling point
+also looked reasonable, while at Leirosa the beach-site point was clearly
+preferable. The generator carries each observation into the report when the
+site, water code and coordinates match. Vehicle access remains a separate
+record. [Saved feedback](municipal-pin-feedback.json)
+
+### Mainland-wide review
+
+Open `labs/catalogue/municipal-pin-review.html?report=mainland-pin-review.json` in Live Server. Filter by municipality to review the strong candidates, provisional shoreline pins, retained matches and exceptions. The map shows the location sources separately. The [JSON report](mainland-pin-review.json) includes the exception counts and the grouped APA–shoreline label disagreements for alias and section review.
+
+```powershell
+& ./labs/catalogue/Build-MunicipalReview.ps1 -Mainland -ShorelineFile ./shoreline.geojson `
+    -OutputFile ./labs/catalogue/mainland-pin-review.json
+```
+
+For a unique nearby name match, the generator can suggest an interior point if the designation has a single site, the municipality matches, the polygon has one name-matched claimant and an interior point lies within 500 m of the APA site. The point must fall exclusively inside the matching OpenStreetMap polygon. The preview has no import batch. Its provisional points remain outside app selection, routing and tide assignments. The distance limit is a pilot heuristic and can be evaluated against the sampled results. [OpenStreetMap attribution and licence](https://www.openstreetmap.org/copyright)
 
 ```powershell
 $baseline = Join-Path ([IO.Path]::GetTempPath()) 'praias-catalogue-2b'

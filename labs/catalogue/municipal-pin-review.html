@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Municipal beach review</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+    <style>
+        body { margin: 0; color: #172936; background: #f3f6f7; font: 1rem/1.5 system-ui, sans-serif; }
+        main { max-width: 62rem; margin: auto; padding: 1rem; }
+        h1 { margin: 0; font-size: 1.65rem; }
+        label { display: inline-block; margin-right: .4rem; }
+        select { font: inherit; max-width: 100%; min-height: 2.75rem; }
+        #map { height: clamp(18rem, 55vh, 36rem); margin-block: .75rem; background: #e5eef1; }
+        #details { background: white; border-radius: .5rem; padding: .8rem 1rem; }
+        a { color: #035575; }
+    </style>
+</head>
+<body>
+<main>
+    <h1 id="heading">Municipal beach review</h1>
+    <p id="status" role="status">Loading the review…</p>
+    <span id="municipality-filter" hidden>
+        <label for="municipality">Municipality</label><select id="municipality"></select>
+    </span>
+    <label for="beach">Beach</label><select id="beach" disabled></select>
+    <details id="exceptions" hidden><summary>Exceptions by reason</summary><ul></ul></details>
+    <div id="map" aria-label="Beach review map" hidden></div>
+    <section id="details" aria-live="polite"></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+<script>
+    const select = document.querySelector('#beach');
+    const status = document.querySelector('#status');
+    const details = document.querySelector('#details');
+    const mapElement = document.querySelector('#map');
+    const municipality = document.querySelector('#municipality');
+    const labels = {
+        candidate: 'Candidate',
+        geometry: 'Provisional shoreline pin',
+        retained: 'Existing catalogue pin',
+        review: 'Needs review'
+    };
+
+    function pointList(entry) {
+        const points = [];
+        for (const beach of entry.existing) {
+            const point = beach.representativePoint;
+            if (point) points.push(['Existing catalogue pin', [point.latitude, point.longitude], '#673ba0']);
+        }
+        if (entry.apaSite) {
+            const label = entry.candidate ? 'Proposed pin · APA beach site' : 'APA beach site';
+            points.push([label, entry.apaSite, '#006d78']);
+        }
+        if (entry.sampling) points.push(['Bathing-water sampling point', entry.sampling, '#a53619']);
+        if (entry.provisionalPoint) points.push(['Provisional pin · OpenStreetMap shoreline', entry.provisionalPoint, '#287223']);
+        return points;
+    }
+
+    async function initialize() {
+        const filename = new URLSearchParams(location.search).get('report') ?? 'figueira-review.json';
+        if (!/^[\w-]+\.json$/.test(filename)) throw new Error('Choose a local review JSON filename.');
+        const response = await fetch(filename);
+        if (!response.ok) throw new Error('The review file could not be loaded.');
+        const report = await response.json();
+        document.querySelector('#heading').textContent = `${report.municipality} beach review`;
+        const provisional = report.counts.provisionalGeometryPins ? ` · ${report.counts.provisionalGeometryPins} provisional shoreline pins` : '';
+        const summary = `${report.counts.candidates} candidates${provisional} · ${report.counts.retained} retained matches · ${report.counts.review} exceptions`;
+        status.textContent = window.L ? summary : `${summary}. Use the coordinate links to open the points on a map.`;
+        if (report.exceptionGroups?.length) {
+            const exceptions = document.querySelector('#exceptions');
+            exceptions.hidden = false;
+            for (const {reason, sites} of report.exceptionGroups) {
+                const item = document.createElement('li');
+                item.textContent = `${sites} · ${reason.replaceAll('-', ' ')}`;
+                exceptions.querySelector('ul').append(item);
+            }
+        }
+
+        let map;
+        let markers;
+        if (window.L) {
+            mapElement.hidden = false;
+            map = L.map(mapElement, { scrollWheelZoom: false });
+            markers = L.layerGroup().addTo(map);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+            }).addTo(map).on('tileerror', () => {
+                status.textContent = `${summary}. Map tiles are unavailable. Use the coordinate links below.`;
+            });
+        }
+
+        function showBeach() {
+            const entry = report.cases[Number(select.value)];
+            const heading = document.createElement('strong');
+            heading.textContent = `${entry.candidate?.preferredName ?? entry.name} · ${entry.waterCode}`;
+            const note = document.createElement('p');
+            note.textContent = `${labels[entry.status]} · ${entry.reason.replaceAll('-', ' ')}`;
+            const list = document.createElement('ul');
+            const points = pointList(entry);
+            markers?.clearLayers();
+            for (const [label, coordinates, color] of points) {
+                const item = document.createElement('li');
+                const link = document.createElement('a');
+                const position = coordinates.map(value => value.toFixed(6)).join(', ');
+                link.textContent = position;
+                link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(position)}`;
+                item.append(`${label} · `, link);
+                list.append(item);
+                if (markers) {
+                    L.circleMarker(coordinates, { radius: 7, color: 'white', weight: 2, fillColor: color, fillOpacity: 1 })
+                        .addTo(markers).bindTooltip(label);
+                }
+            }
+            details.replaceChildren(heading, note, list);
+            if (entry.reviewNote) {
+                const feedback = document.createElement('p');
+                feedback.textContent = entry.reviewNote;
+                details.insertBefore(feedback, list);
+            }
+            if (map && points.length) map.fitBounds(points.map(([, coordinates]) => coordinates), { padding: [40, 40], maxZoom: 17 });
+        }
+
+        function populateBeaches() {
+            select.replaceChildren();
+            for (const [kind, label] of Object.entries(labels)) {
+                const group = document.createElement('optgroup');
+                group.label = label;
+                report.cases.forEach((entry, index) => {
+                    if (entry.status !== kind || (municipality.value && entry.municipality !== municipality.value)) return;
+                    const name = entry.candidate?.preferredName ?? entry.name;
+                    const location = municipality.options.length && !municipality.value ? ` · ${entry.municipality}` : '';
+                    group.append(new Option(name + location, index));
+                });
+                if (group.children.length) select.append(group);
+            }
+            showBeach();
+        }
+        const municipalities = [...new Set(report.cases.map(entry => entry.municipality).filter(Boolean))];
+        if (municipalities.length > 1) {
+            document.querySelector('#municipality-filter').hidden = false;
+            municipality.add(new Option('All municipalities', ''));
+            municipalities.sort((a, b) => a.localeCompare(b, 'pt')).forEach(name => municipality.add(new Option(name, name)));
+            municipality.addEventListener('change', populateBeaches);
+        }
+        select.disabled = false;
+        select.addEventListener('change', showBeach);
+        populateBeaches();
+    }
+
+    initialize().catch(error => {
+        status.textContent = `${error.message} Open this page with Live Server.`;
+    });
+</script>
+</body>
+</html>

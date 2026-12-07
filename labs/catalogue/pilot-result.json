@@ -3,9 +3,9 @@
     "scope":  "mainland-pilot",
     "sourceYear":  2026,
     "counts":  {
-                   "identities":  45,
-                   "discoverable":  45,
-                   "matchedWaterLinks":  34,
+                   "identities":  48,
+                   "discoverable":  48,
+                   "matchedWaterLinks":  37,
                    "reviewItems":  0
                },
     "areas":  [
@@ -151,6 +151,38 @@
                                                        "latitude":  39.13648,
                                                        "longitude":  -9.38185,
                                                        "source":  "docs/Mainland_Catalogue_Integration_Review.md#cascais-expansion-and-centro-aerial-check",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "17c199dd-0241-8e71-878b-7ef18e6aab6d",
+                           "preferredName":  "Praia da Leirosa",
+                           "placeKind":  "beach",
+                           "areaId":  "figueira-da-foz",
+                           "municipality":  "Figueira da Foz",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  40.057609999070571,
+                                                       "longitude":  -8.8908769999999322,
+                                                       "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "247f0fb6-b6c4-88d7-819b-0e16b490a517",
+                           "preferredName":  "Praia da Cova-Gala",
+                           "placeKind":  "beach",
+                           "areaId":  "figueira-da-foz",
+                           "municipality":  "Figueira da Foz",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  40.125299999070165,
+                                                       "longitude":  -8.8642409999999359,
+                                                       "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -684,6 +716,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "c69ba7d8-81ae-8566-86f0-84785616172a",
+                           "preferredName":  "Praia da Murtinheira",
+                           "placeKind":  "beach",
+                           "areaId":  "figueira-da-foz",
+                           "municipality":  "Figueira da Foz",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  40.209856999069721,
+                                                       "longitude":  -8.8976289999999381,
+                                                       "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
                            "preferredName":  "Praia de Porto Novo",
                            "placeKind":  "beach",
@@ -899,6 +947,52 @@
                                                "candidate_parent_row":  "",
                                                "bathing_water_name":  "Centro-Santa Cruz",
                                                "named_bathing_beach":  "Centro-Santa Cruz",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "17c199dd-0241-8e71-878b-7ef18e6aab6d",
+                           "code":  "PTCQ9U",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "141",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Figueira da Foz",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCQ9U",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Leirosa",
+                                               "named_bathing_beach":  "Leirosa",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "247f0fb6-b6c4-88d7-819b-0e16b490a517",
+                           "code":  "PTCJ7T",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "137",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Figueira da Foz",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCJ7T",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Cova-Gala",
+                                               "named_bathing_beach":  "Cova-Gala",
                                                "season_start":  "2026-06-13",
                                                "season_end":  "2026-09-13",
                                                "limited_use_name":  "",
@@ -1481,6 +1575,29 @@
                                            },
                            "printedCode":  "PTCV7",
                            "codeCorrectionSource":  "https://apambiente.pt/apa/arh-do-tejo-e-oeste"
+                       },
+                       {
+                           "beachId":  "c69ba7d8-81ae-8566-86f0-84785616172a",
+                           "code":  "PTCW8K",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "142",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Figueira da Foz",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCW8K",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Murtinheira",
+                                               "named_bathing_beach":  "Murtinheira",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
                        },
                        {
                            "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
