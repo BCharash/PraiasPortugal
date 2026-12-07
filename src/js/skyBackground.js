@@ -428,8 +428,7 @@ function cloudTile(svg,fill,mode) {
         return {
             root,
             credits,
-            getInputs: () => inputs && Object.freeze({...inputs,motionEnabled:root.dataset.motion === "on",
-                reducedMotion:window.matchMedia("(prefers-reduced-motion: reduce)").matches}),
+            getInputs: () => inputs && Object.freeze({...inputs,motionEnabled:root.dataset.motion === "on"}),
             update(beach, weather, options = {}) {
                 if (destroyed) return;
                 lastUpdate = {beach,weather,options};
@@ -485,7 +484,7 @@ function cloudTile(svg,fill,mode) {
             },
             setAnimationSpeed(value) {
                 if (destroyed || !Number.isFinite(value)) return;
-                animationSpeed = Math.max(0,Math.min(inPane ? 1.5 : 1,value));
+                animationSpeed = Math.max(0,Math.min(inPane ? 2 : 1,value));
                 applyAnimationSpeed();
             },
             setRendering(value) {

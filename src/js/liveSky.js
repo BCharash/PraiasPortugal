@@ -38,7 +38,8 @@ function skyTextContrast(stops, top, bottom) {
             (Math.max(ink[i], value) + .05) / (Math.min(ink[i], value) + .05))));
     };
     const dark = contrast(SKY_CONTROL_INKS[0]), light = contrast(SKY_CONTROL_INKS[1]);
-    return dark >= 4.5 && dark >= light ? "dark" : "light";
+    // Prefer the shadowed light ink a little sooner on medium-bright skies.
+    return dark >= 5.0 && dark >= light ? "dark" : "light";
 }
 
 function createLiveSkyController({subscribe, onState = () => {}}) {
@@ -114,6 +115,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
             renderer.setMotionEnabled(options.skyAnimation);
             renderer.setAnimationSpeed(options.skyAnimationSpeed);
             document.body.style.setProperty("--live-sky-panel-opacity",String(options.skyPanelOpacity/100));
+            document.body.style.setProperty("--live-sky-graph-opacity",String(options.skyGraphOpacity/100));
             if (!unsubscribe) unsubscribe = subscribe(update);
             else update(state);
         },

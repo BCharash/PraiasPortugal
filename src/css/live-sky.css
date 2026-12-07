@@ -64,3 +64,19 @@ body[data-live-sky="enabled"] .preview-sky-credits {
     background: rgba(11,21,48,var(--live-sky-panel-opacity,.45));
     text-shadow: 0 1px 3px #000;
 }
+
+#liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#liveSkySettings .sky-toggle-row h3, #liveSkySettings .sky-toggle-row label { margin: 0; }
+#liveSkySettings .sky-toggle-row input[type="checkbox"] { flex: 0 0 auto; width: auto; margin: 0; }
+
+/* One adjustable surface per panel; opaque/stacked wrappers hid the slider. */
+body[data-live-sky="enabled"] :is(#dashboardDataCards, #dashboardDataCards > .environment-section, #dashboardForecastCharts) {
+    background: transparent;
+}
+body[data-live-sky="enabled"] :is(.dashboard-data-card, #cloudSunCard) {
+    background: rgba(27,39,71,var(--live-sky-panel-opacity,.45));
+}
+
+body[data-live-sky="enabled"] .forecast-chart-card {
+    background: rgba(27,39,71,var(--live-sky-graph-opacity,.85));
+}

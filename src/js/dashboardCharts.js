@@ -435,7 +435,7 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
             <path class="forecast-wind-arrow" d="M 0 -3.5 L 2.8 2.8 L 0 .7 L -2.8 2.8 Z"
                 transform="translate(${position} 34) rotate(${windBearing})"
                 role="img" aria-label="${translate("windLabel")} ${translate("directionFrom").toLocaleLowerCase()} ${getCompassDirection(windBearing)} ${Math.round(windBearing) % 360}°"/>` : "";
-        return `<text class="forecast-weather-icon" x="${position}" y="20" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>${arrow}`;
+        return `<text class="forecast-weather-icon" x="${position}" y="24" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>${arrow}`;
     }).join("");
     const nightBands = (dashboardChartData?.weather?.hourly?.time ?? []).map((civil, i) => {
         const weather = dashboardChartData.weather;

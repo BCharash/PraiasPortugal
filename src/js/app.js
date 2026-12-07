@@ -32,6 +32,7 @@ const appState = {
         skyAnimation: true,
         skyAnimationSpeed: .2,
         skyPanelOpacity: 45,
+        skyGraphOpacity: 85,
         skyRendering: "revised"
 
     }
@@ -65,14 +66,16 @@ let liveSkyController = null;
 const skyControlMap = {
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
+    skyGraphOpacitySlider:["skyGraphOpacity","number"],
     skyRenderingSelect:["skyRendering","value"]
 };
 function normalizeSkySettings() {
     const settings=appState.settings;
     settings.skyEnabled=settings.skyEnabled === true;
     settings.skyAnimation=typeof settings.skyAnimation === "boolean" ? settings.skyAnimation : true;
-    settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(1.5,settings.skyAnimationSpeed)) : .2;
+    settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
     settings.skyPanelOpacity=Number.isFinite(settings.skyPanelOpacity) ? Math.max(0,Math.min(100,settings.skyPanelOpacity)) : 45;
+    settings.skyGraphOpacity=Number.isFinite(settings.skyGraphOpacity) ? Math.max(0,Math.min(100,settings.skyGraphOpacity)) : 85;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
 }
 function syncSkyControls() {
@@ -83,6 +86,8 @@ function syncSkyControls() {
     }
     const speed=document.getElementById("skySpeedValue"), opacity=document.getElementById("skyOpacityValue");
     if (speed) speed.value=String(appState.settings.skyAnimationSpeed);
+    const graphOpacity=document.getElementById("skyGraphOpacityValue");
+    if (graphOpacity) graphOpacity.value=`${appState.settings.skyGraphOpacity}%`;
     if (opacity) opacity.value=`${appState.settings.skyPanelOpacity}%`;
 }
 function updateLiveSkyDetails(state,inputs) {
@@ -285,12 +290,12 @@ const translations = {
         skySun: "Sun elevation",
         skyFreshness: "Data status",
         skyAnimation: "Animate clouds",
-        skySpeed: "Animation speed (0–1.5)",
+        skySpeed: "Animation speed (0–2)",
         skyOpacity: "Panel opacity",
+        skyGraphOpacity: "Graph opacity",
         skyStyle: "Cloud style",
         skyComposite: "Composite",
         skyPatches: "Individual patches",
-        skyMotionNote: "System Reduce Motion disables sky animation.",
         weatherFresh: "Fresh",
         skyMinutesOld: "min old",
 
@@ -559,12 +564,12 @@ const translations = {
         skySun: "Elevação solar",
         skyFreshness: "Estado dos dados",
         skyAnimation: "Animar nuvens",
-        skySpeed: "Velocidade da animação (0–1,5)",
+        skySpeed: "Velocidade da animação (0–2)",
         skyOpacity: "Opacidade dos painéis",
+        skyGraphOpacity: "Opacidade dos gráficos",
         skyStyle: "Estilo das nuvens",
         skyComposite: "Composto",
         skyPatches: "Nuvens individuais",
-        skyMotionNote: "A opção Reduzir movimento do sistema desativa a animação do céu.",
         weatherFresh: "Atual",
         skyMinutesOld: "min de idade",
 

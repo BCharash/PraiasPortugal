@@ -54,6 +54,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     check_air_temperature_layout(client)
     check_surf_readings(client)
     check_direction_heads(client)
+    check_settings_refinements(client, wait_for)
     check_slider_drag(client)
     rows=[]
     for width in [320,375,390,1280]:
@@ -74,6 +75,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
             pressure_header=client.evaluate("""(()=>{const summary=document.querySelector('#pressureCard > summary'), values=summary.querySelector('.pressure-summary-values'), gauge=summary.querySelector('svg'), line=parseFloat(getComputedStyle(summary).lineHeight);return {summary:summary.getBoundingClientRect().height,values:values.getBoundingClientRect().height,gauge:gauge.getBoundingClientRect().height,twoLines:2*line}})()""")
             assert pressure_header['summary']<=pressure_header['twoLines']+1,(width,size,pressure_header)
             assert pressure_header['gauge']<=pressure_header['twoLines']+1,(width,size,pressure_header)
+            assert client.evaluate("(()=>{const a=getComputedStyle(document.getElementById('dashboardDaylight')),b=getComputedStyle(document.getElementById('dashboardVisibility'));return a.fontSize===b.fontSize && a.fontFamily===b.fontFamily && a.fontWeight===b.fontWeight && a.lineHeight===b.lineHeight})()"), ('Daylight/visibility typography',width,size)
             check_row_heights(client)
             check_refresh_layout(client)
             if width==375 and size==16:
@@ -201,6 +203,8 @@ def check_cloud_layout_and_controls(client):
     assert client.evaluate("document.getElementById('dashboardCloudUv').textContent===document.getElementById('dashboardUVValue').textContent")
     assert client.evaluate("document.getElementById('dashboardCloudUvRisk').textContent===document.getElementById('dashboardUVRisk').textContent")
     assert client.evaluate("document.getElementById('dashboardCloudUvPeak').textContent==='4' && document.getElementById('dashboardCloudUvClearSky').textContent===document.getElementById('dashboardUVScaleMax').textContent")
+    assert client.evaluate("(()=>{const rows=selector=>[...document.querySelectorAll(selector)].filter(n=>getComputedStyle(n).display!=='none').map(n=>n.getBoundingClientRect());const cloud=rows('.cloud-detail-column > div'),sun=rows('.sun-detail-column > div');return cloud.every((r,i)=>Math.abs(r.top-sun[i].top)<1)})()"), 'Cloud and solar row tops differ'
+    assert client.evaluate("(()=>{const high=document.getElementById('liveSkyCloudHigh').parentElement.getBoundingClientRect(),source=document.getElementById('dashboardCloudSource').getBoundingClientRect();return source.top>=high.bottom && source.top-high.bottom<8})()"), 'Cloud source is separated from High cloud'
     check_row_heights(client)
     clip=client.evaluate("(()=>{const r=document.getElementById('cloudSunCard').getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()")
     image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})
@@ -280,6 +284,9 @@ def check_pressure_panel(client):
     assert client.evaluate("document.querySelector('.pressure-tooltip:not([hidden])').style.getPropertyValue('--pressure-tooltip-x')==='62.5%'")
     client.evaluate("document.body.click()")
     assert client.evaluate("!document.querySelector('.pressure-tooltip:not([hidden])')")
+    # Keyboard focus can scroll the bar under a stationary mouse pointer and
+    # trigger a different row's hover tooltip; park the pointer outside first.
+    client.call('Input.dispatchMouseEvent', {'type':'mouseMoved','x':0,'y':0})
     client.evaluate("document.querySelectorAll('.pressure-bar-row')[3].focus()")
     assert client.evaluate("document.querySelector('.pressure-tooltip:not([hidden])')?.textContent==='-4.0 hPa'")
     client.evaluate("document.getElementById('pressureCard').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
@@ -303,3 +310,41 @@ def check_pressure_panel(client):
     assert client.evaluate("document.querySelectorAll('.pressure-overflow').length>=1 && document.getElementById('dashboardPressureTrend').textContent==='↓↓↓'")
     client.evaluate("cleanupFixture.weather=pressureSavedWeather;appState.settings.pressureUnit='hPa';appState.settings.language='en';document.getElementById('pressureCard').open=false;updateDashboard(cleanupFixture);scrollTo(0,0)")
     print('PASS: pressure example, disclosure/bar interaction, Escape dismissal, units/locales, missing data, overflow and integer visibility')
+
+
+def check_settings_refinements(client, wait_for):
+    client.evaluate("showSettings()")
+    assert client.evaluate("document.querySelector('#settingsPage > .settings-section').id==='languageSettings' && !document.querySelector('[data-i18n=skyMotionNote]')")
+    for width in [320,375,390,1280]:
+        client.call('Emulation.setDeviceMetricsOverride', {'width':width,'height':1000,'deviceScaleFactor':1,'mobile':True})
+        assert client.evaluate("[...document.querySelectorAll('.sky-toggle-row')].every(row=>{const a=row.firstElementChild.getBoundingClientRect(),b=row.lastElementChild.getBoundingClientRect();return b.left>=a.right && Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<1})"), ('Sky toggle wraps',width)
+    client.evaluate("skySpeedSlider.value='2';skySpeedSlider.dispatchEvent(new Event('input'))")
+    assert client.evaluate("appState.settings.skyAnimationSpeed===2 && skySpeedSlider.max==='2' && document.getElementById('skySpeedValue').value==='2'")
+    client.evaluate("if(!liveSkyToggle.checked)liveSkyToggle.click();showDashboard();scrollTo(0,0)")
+    for width in [1280,375]:
+        client.call('Emulation.setDeviceMetricsOverride', {'width':width,'height':1000,'deviceScaleFactor':1,'mobile':True})
+        client.evaluate("applyLiveSkySettings();new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+        wait_for(client,"(()=>{const animations=document.querySelector('#liveSkyScene .preview-sky').getAnimations({subtree:true}).filter(a=>a instanceof CSSAnimation && ['individualCloudDrift','mobileCloudDrift'].includes(a.animationName));return animations.length>0 && animations.every(a=>a.playbackRate===2)})()")
+    for percent in [0,45,100]:
+        client.evaluate(f"skyOpacitySlider.value='{percent}';skyOpacitySlider.dispatchEvent(new Event('input'))")
+        assert client.evaluate(f"(()=>{{const alpha=node=>{{const c=getComputedStyle(node).backgroundColor.match(/[\d.]+/g).map(Number);return c.length===4?c[3]:1}};return [...document.querySelectorAll('.dashboard-data-card,#cloudSunCard,.settings-section')].every(node=>Math.abs(alpha(node)-{percent}/100)<.01) && [...document.querySelectorAll('#dashboardDataCards,#dashboardDataCards > .environment-section,#dashboardForecastCharts')].every(node=>alpha(node)===0)}})()"), ('Panel opacity not applied consistently',percent)
+    assert client.evaluate("appState.settings.skyGraphOpacity===85 && document.getElementById('skyGraphOpacityValue').value==='85%'")
+    for percent in [0,85,100]:
+        client.evaluate(f"document.getElementById('skyGraphOpacitySlider').value='{percent}';document.getElementById('skyGraphOpacitySlider').dispatchEvent(new Event('input'))")
+        assert client.evaluate(f"(()=>{{const alpha=node=>{{const c=getComputedStyle(node).backgroundColor.match(/[\d.]+/g).map(Number);return c.length===4?c[3]:1}};return [...document.querySelectorAll('.forecast-chart-card')].every(node=>Math.abs(alpha(node)-{percent}/100)<.01) && [...document.querySelectorAll('.dashboard-data-card')].every(node=>alpha(node)===1)}})()"), ('Graph opacity not independent',percent)
+    client.evaluate("document.getElementById('skyGraphOpacitySlider').value='85';document.getElementById('skyGraphOpacitySlider').dispatchEvent(new Event('input'))")
+    assert client.evaluate("JSON.parse(localStorage.getItem('praiasDePortugalSettings')).skyGraphOpacity===85"), 'Graph opacity not persisted'
+    client.evaluate("skyOpacitySlider.value='45';skyOpacitySlider.dispatchEvent(new Event('input'))")
+    assert client.evaluate("(()=>{const icons=[...document.querySelectorAll('.forecast-weather-icon')];return icons.length>0 && icons.every(icon=>{const box=icon.getBBox();return box.y>=0 && box.y+box.height<30.5})})()"), 'Weather icons clip or crowd wind arrows'
+    client.evaluate("document.querySelector('.forecast-chart-card').open=true;document.querySelector('.forecast-chart-card').scrollIntoView();new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    graph_clip=client.evaluate("(()=>{const r=document.querySelector('.forecast-chart-card').getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()")
+    graph_capture=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':graph_clip})
+    Path('/tmp/praias-graph-opacity-375.png').write_bytes(base64.b64decode(graph_capture['data']))
+    client.evaluate("showSettings();document.getElementById('liveSkySettings').scrollIntoView();new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    clip=client.evaluate("(()=>{const r=document.getElementById('liveSkySettings').getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()")
+    capture=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})
+    Path('/tmp/praias-settings-sky-375.png').write_bytes(base64.b64decode(capture['data']))
+    client.evaluate("liveSkyToggle.click()")
+    assert client.evaluate("skyTextContrast([{position:0,rgb:[.533,.533,.533]},{position:1,rgb:[.533,.533,.533]}],0,1)==='light' && skyTextContrast(skyGradientStops('linear-gradient(180deg, #ffffff 0%, #ffffff 100%)'),0,1)==='dark' && skyTextContrast(skyGradientStops('linear-gradient(180deg, #020617 0%, #020617 100%)'),0,1)==='light'")
+    client.evaluate("skySpeedSlider.value='0.2';skySpeedSlider.dispatchEvent(new Event('input'));showDashboard();scrollTo(0,0)")
+    print('PASS: Language first, compact sky toggles, no motion notice, speed 2 and shifted sky contrast')

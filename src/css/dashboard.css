@@ -496,7 +496,7 @@
 .forecast-grid { stroke: #455875; stroke-width: 1; }
 .forecast-axis { stroke: #98afc9; stroke-width: 1; }
 .forecast-now-line { stroke: #f8fbff; stroke-width: 1.2; stroke-dasharray: 3 3; }
-.forecast-chart-plot .forecast-weather-icon { fill: #f7e0a1; font-size: 20px; }
+.forecast-chart-plot .forecast-weather-icon { fill: #f7e0a1; font-size: 24px; }
 .forecast-wind-arrow {
     fill: #82ddf4;
     stroke: none;
@@ -780,3 +780,34 @@
 }
 
 #dashboardCloudSource { grid-column: 1 / -1; margin: 0; font-size: .68rem; line-height: 1.25; overflow-wrap: anywhere; }
+
+/* Shared typography for the three readings placed directly on the sky. */
+#dashboardCurrentConditions { font-size: .79rem; }
+#dashboardCurrentConditions .current-conditions-reading { font-size: inherit; }
+#dashboardVisibility { font-weight: inherit; }
+
+/* Start both detail columns together. Shared tracks accommodate wrapped values. */
+#cloudSunCard #liveSkyDetails .environment-metrics { align-content: start; }
+@supports (grid-template-rows: subgrid) {
+    #cloudSunCard #liveSkyDetails { grid-template-rows: repeat(5, auto); row-gap: 3px; }
+    #cloudSunCard #liveSkyDetails .environment-metrics { grid-row: 1 / span 5; grid-template-rows: subgrid; }
+    #cloudSunCard #liveSkyDetails .cloud-detail-column { grid-column: 1; }
+    #cloudSunCard #liveSkyDetails .sun-detail-column { grid-column: 2; }
+    #cloudSunCard #liveSkyDetails:has(> dl[hidden]) { grid-template-rows: none; }
+    #cloudSunCard #liveSkyDetails:has(> dl[hidden]) .environment-metrics { grid-column: 1; grid-row: auto; grid-template-rows: none; }
+    @container (width < 16rem) {
+        #cloudSunCard #liveSkyDetails { grid-template-rows: none; }
+        #cloudSunCard #liveSkyDetails .environment-metrics { grid-column: 1; grid-row: auto; grid-template-rows: none; }
+    }
+}
+
+/* The credit follows High cloud instead of waiting for the longer solar column. */
+@supports (grid-template-rows: subgrid) {
+    #dashboardCloudSource { grid-column: 1; grid-row: 4; align-self: start; }
+    #cloudSunCard #liveSkyDetails:has(> dl[hidden]) #dashboardCloudSource { grid-row: auto; }
+    @container (width < 16rem) {
+        #cloudSunCard #liveSkyDetails .cloud-detail-column { grid-row: 1; }
+        #cloudSunCard #liveSkyDetails .sun-detail-column { grid-row: 3; }
+        #dashboardCloudSource { grid-row: 2; }
+    }
+}

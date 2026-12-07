@@ -738,6 +738,39 @@
              Units
         ======================================================= -->
 
+        <section id="languageSettings"
+                 class="settings-section">
+
+            <h3 data-i18n="language">
+                Language
+            </h3>
+
+
+            <div>
+
+                <label for="languageSelect"
+                       data-i18n="language">
+                    Language:
+                </label>
+
+                <select id="languageSelect">
+
+                    <option value="en"
+                            data-i18n="english">
+                        English
+                    </option>
+
+                    <option value="pt"
+                            data-i18n="portuguese">
+                        Português
+                    </option>
+
+                </select>
+
+            </div>
+
+        </section>
+
         <section id="unitSettings"
                  class="settings-section">
 
@@ -835,23 +868,24 @@
         </section>
 
         <section id="liveSkySettings" class="settings-section">
-            <h3 data-i18n="liveSky">Live sky</h3>
-            <div><label for="liveSkyToggle" data-i18n="enableLiveSky">Enable Live sky</label>
-                <input id="liveSkyToggle" type="checkbox"></div>
-            <div><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
+            <div class="sky-toggle-row"><h3 id="liveSkySettingsHeading" data-i18n="liveSky">Live sky</h3>
+                <input id="liveSkyToggle" type="checkbox" aria-labelledby="liveSkySettingsHeading"></div>
+            <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
                 <input id="skyAnimationToggle" type="checkbox" checked></div>
-            <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–1.5)</label>
-                <input id="skySpeedSlider" type="range" min="0" max="1.5" step="0.05" value="0.2">
+            <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–2)</label>
+                <input id="skySpeedSlider" type="range" min="0" max="2" step="0.05" value="0.2">
                 <output id="skySpeedValue" for="skySpeedSlider">0.2</output></div>
             <div><label for="skyOpacitySlider" data-i18n="skyOpacity">Panel opacity</label>
                 <input id="skyOpacitySlider" type="range" min="0" max="100" step="5" value="45">
                 <output id="skyOpacityValue" for="skyOpacitySlider">45%</output></div>
+            <div><label for="skyGraphOpacitySlider" data-i18n="skyGraphOpacity">Graph opacity</label>
+                <input id="skyGraphOpacitySlider" type="range" min="0" max="100" step="5" value="85">
+                <output id="skyGraphOpacityValue" for="skyGraphOpacitySlider">85%</output></div>
             <div><label for="skyRenderingSelect" data-i18n="skyStyle">Cloud style</label>
                 <select id="skyRenderingSelect">
                     <option value="revised" data-i18n="skyComposite">Composite</option>
                     <option value="baseline" data-i18n="skyPatches">Individual patches</option>
                 </select></div>
-            <p data-i18n="skyMotionNote">System Reduce Motion disables sky animation.</p>
         </section>
         <section id="dashboardReadingsSettings" class="settings-section">
             <h3 data-i18n="dashboardReadings">Dashboard readings</h3>
@@ -944,38 +978,7 @@
              Language
         ======================================================= -->
 
-        <section id="languageSettings"
-                 class="settings-section">
 
-            <h3 data-i18n="language">
-                Language
-            </h3>
-
-
-            <div>
-
-                <label for="languageSelect"
-                       data-i18n="language">
-                    Language:
-                </label>
-
-                <select id="languageSelect">
-
-                    <option value="en"
-                            data-i18n="english">
-                        English
-                    </option>
-
-                    <option value="pt"
-                            data-i18n="portuguese">
-                        Português
-                    </option>
-
-                </select>
-
-            </div>
-
-        </section>
 
     </main>
 

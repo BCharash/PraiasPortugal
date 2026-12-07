@@ -21,7 +21,7 @@ the original background and opaque panels. The preference is saved locally.
 In Settings → Live sky:
 
 - Animate clouds: on/off. System Reduce Motion remains authoritative.
-- Animation speed: 0–1 (default 0.2; 0 freezes movement, 1 is the earlier full speed), independently of five-second weather transitions.
+- Animation speed: 0–2 (default 0.2; 0 freezes movement, 1 is the earlier full speed, 2 doubles it), independently of five-second weather transitions.
 - Panel opacity: 0–100%, default 45%, with text shadows to retain readability.
 - Cloud style: revised Composite or previous Individual patches.
 
@@ -122,3 +122,37 @@ individual-cloud renderer remains unchanged. Speed, pause, Reduce Motion and
 freshness clearing still use existing controls/state. No weather requests were
 added. Actual iPhone smoothness and composition are pending user testing; no lab
 or browser suite was run. Clock/celestial files remain untouched. No commit yet.
+
+
+## Presentation refinements — 7 December 2026
+
+Language is now the first Settings section. Live sky has its checkbox at the
+right of its heading; Animate clouds has a checkbox on the same row as its label.
+The static Reduce Motion notice was removed without introducing a runtime status
+check; system motion preferences continue to apply through the existing behavior.
+The animation-speed slider, stored-setting validation and embedded renderer now
+accept 0–2, retaining the 0.2 default and independent weather transitions.
+
+Daylight and visibility share midpoint-sized typography, including weight and
+line height. Cloud and solar details share row tracks where supported, with
+content-start alignment as the fallback. The dark-text contrast cutoff changed
+from 4.5 to 5.0, preferring shadowed light text sooner on intermediate backgrounds.
+
+Dashboard verification covers compact checkbox rows, section order, removed
+notice, actual animation playback at speed 2 on desktop and phone layouts,
+matching reading typography, aligned detail rows and the contrast transition.
+Physical iPhone acceptance remains pending.
+
+The cloud source credit now sits immediately beneath High cloud, independently
+of the longer solar column. Panel opacity also controls Cloud cover, Air/Sea
+cards and forecast cards; their outer wrappers are transparent to avoid stacked
+opacity. Dashboard checks verify the credit gap and panel alpha at 0%, 45% and
+100%, alongside the existing mobile layouts.
+
+
+Forecast graphs now have a separate Graph opacity slider (0–100%, default 85%)
+in Live sky Settings, persisted independently of Panel opacity. Other dashboard
+panels retain their existing opacity setting. Graph weather symbols increased
+from 20 to 24 SVG pixels, with their baseline adjusted to preserve top padding
+and separation from wind arrows. The dashboard check covers opacity independence,
+persistence and icon bounds, with a 375px graph screenshot for review.
