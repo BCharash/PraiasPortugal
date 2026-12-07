@@ -4,7 +4,8 @@ const DASHBOARD_READING_GROUPS = [
         ["daylight", "daylightDuration"], ["conditions", "currentConditions"], ["visibility", "visibilityLabel"], ["fog", "coastalFogLabel"], ["rainChance", "chartRainChance"]
     ]},
     {pane:"skyView", title:"skyView", readings:[
-        ["temperatureGauge", "airTemperature"], ["uvGauge", "uvGaugeLabel"], ["sunPath", "sunTrajectory"], ["moonPath", "moonTrajectory"]
+        ["temperatureGauge", "airTemperature"], ["uvGauge", "uvGaugeLabel"], ["sunPath", "sunTrajectory"], ["moonPath", "moonTrajectory"],
+        ["sunRiseSet", "sunRiseSet"], ["moonRiseSet", "moonRiseSet"], ["solarMeridian", "solarMeridian"], ["lunarMeridian", "lunarMeridian"]
     ]},
     {pane:"airTemperature", title:"airTemperature", readings:[
         ["airTemperature", "currentTemperature"], ["airRange", "temperatureRangeLabel"], ["feelsLike", "feelsLikeLabel"],

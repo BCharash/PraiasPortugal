@@ -205,7 +205,7 @@ function getHorizonTimeLabel(civil, roundedCivil, currentDate) {
 }
 
 function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
-    if (!moon?.position) return {markup:"", parkedDisc:null};
+    if (!moon?.position) return {markup:"", riseSetMarkup:"", parkedDisc:null};
 
     const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
     const visibleRadius = radius * MOON_VISIBLE_RADIUS_RATIO;
@@ -249,9 +249,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         ${hasTrack ? `
             <line class="moon-return-track" x1="${projectX(rise.azimuth)}" x2="${projectX(set.azimuth)}"
                   y1="${trackY}" y2="${trackY}" mask="url(#celestialReturnTrackMask)" stroke="#cfdef4" stroke-width="1.5"
-                  stroke-dasharray="3 5" opacity=".4"/>
-            ${moonTime("dashboardMoonrise", rise, "Moonrise")}
-            ${moonTime("dashboardMoonset", set, "Moonset", displayedSet)}` : ""}
+                  stroke-dasharray="3 5" opacity=".4"/>` : ""}
         <g class="moon-position" opacity="${moon.isVisible ? 1 : .6}"${moon.isVisible
             ? ' clip-path="url(#celestialAboveHorizonClip)"' : ''}>
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
@@ -261,7 +259,10 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         ${showOutline ? `<circle class="moon-faint-outline" cx="${x}" cy="${y}" r="${visibleRadius}"
             fill="none" stroke="#464646" stroke-width="1" vector-effect="non-scaling-stroke"
             pointer-events="none" aria-hidden="true"/>` : ""}`;
-    return {markup, parkedDisc:moon.isVisible ? null : {x, y, radius:visibleRadius}};
+    const riseSetMarkup = hasTrack ? `
+        ${moonTime("dashboardMoonrise", rise, "Moonrise")}
+        ${moonTime("dashboardMoonset", set, "Moonset", displayedSet)}` : "";
+    return {markup, riseSetMarkup, parkedDisc:moon.isVisible ? null : {x, y, radius:visibleRadius}};
 }
 
 function renderCelestialGraphic(
@@ -440,13 +441,16 @@ function renderCelestialGraphic(
                     opacity="0.65"
                 />
 
-                <g data-dashboard-reading="moonPath">
-                    ${moonGraphic.markup}
+                <g data-dashboard-reading="moonPath">${moonGraphic.markup}</g>
+                <g data-dashboard-reading="moonRiseSet">${moonGraphic.riseSetMarkup}</g>
+                <g data-dashboard-reading="lunarMeridian">
                     ${renderHorizonTime("dashboardMoonTransit", width / 2, horizonY + 65, width, transitTime(transit?.moon), transit?.moonLower ? "Moon lower transit" : "Moon upper transit")}
                 </g>
-                <g data-dashboard-reading="sunPath">
+                <g data-dashboard-reading="sunRiseSet">
                     ${sunTime("dashboardSunrise", sunriseX, displayedSunrise, "Sunrise")}
                     ${sunTime("dashboardSunset", sunsetX, displayedSunset, "Sunset")}
+                </g>
+                <g data-dashboard-reading="solarMeridian">
                     ${renderHorizonTime("dashboardSunTransit", width / 2, horizonY + 51, width, transitTime(transit?.sun), transit?.sunLower ? "Sun lower transit" : "Sun upper transit")}
                 </g>
 
