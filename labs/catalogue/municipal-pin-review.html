@@ -99,6 +99,9 @@
             heading.textContent = `${entry.candidate?.preferredName ?? entry.name} · ${entry.waterCode}`;
             const note = document.createElement('p');
             note.textContent = `${labels[entry.status]} · ${entry.reason.replaceAll('-', ' ')}`;
+            if (Number.isFinite(entry.samplingDistanceMetres)) {
+                note.textContent += ` · APA site to sampling point ${entry.samplingDistanceMetres.toLocaleString()} m`;
+            }
             const list = document.createElement('ul');
             const points = pointList(entry);
             markers?.clearLayers();

@@ -17,6 +17,23 @@ function Get-DistanceSquared($First, $Second) {
     $north * $north + $east * $east
 }
 
+function Get-LabelWords([string]$Label) {
+    $words = ($Label.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '').ToLowerInvariant()
+    $words = $words -replace '\bst[.]?\s+', 'santo ' -replace '\bs[.]\s*', 'sao '
+    $words = ($words -replace '[^a-z0-9]+', ' ').Trim()
+    $words -replace '^praia\s+(?:(?:da|das|de|do|dos)\s+)?', ''
+}
+
+function Get-LabelReviewGroup([string]$Name, [string]$Label) {
+    $apa = Get-LabelWords $Name
+    $shoreline = Get-LabelWords $Label
+    if ($apa -eq $shoreline) { return 'same-name-after-normalization' }
+    if (($apa -replace ' (norte|sul|nascente|poente|centro)$', '') -eq $shoreline) {
+        return 'named-section-with-whole-beach-label'
+    }
+    'distinct-label-needs-evidence'
+}
+
 function Get-InteriorPoint($Geometry, $Near) {
     $polygons = $Geometry.coordinates
     if ($Geometry.type -eq 'Polygon') { $polygons = ,$polygons }
@@ -123,10 +140,9 @@ try {
         if ($case.status -eq 'name-and-polygon-agree' -and !$clean) { $reason = 'site-or-designation-scope-needs-review' }
         $apaSite = $(if ($apa.sourceLatitude -and $apa.sourceLongitude) { @([double]$apa.sourceLatitude, [double]$apa.sourceLongitude) })
         $sampling = $(if ($water.sampling_latitude -and $water.sampling_longitude) { @([double]$water.sampling_latitude, [double]$water.sampling_longitude) })
-        $samePoint = $false
+        $samplingDistanceSquared = $null
         if ($apaSite -and $sampling) {
-            # Treat sub-five-metre discrepancies as coordinate rounding, not separate evidence.
-            $samePoint = (Get-DistanceSquared $apaSite $sampling) -lt 25
+            $samplingDistanceSquared = Get-DistanceSquared $apaSite $sampling
         }
         $status = 'review'
         $candidate = $null
@@ -138,8 +154,10 @@ try {
             if ($existing.Count -eq 1) {
                 $status = 'retained'
                 $reason = 'existing-registry-link'
-            } elseif ($samePoint) {
+            } elseif ($null -ne $samplingDistanceSquared -and $samplingDistanceSquared -lt 25) {
                 $reason = 'apa-site-and-sampling-point-coincide-within-five-metres'
+            } elseif ($Mainland -and $null -ne $samplingDistanceSquared -and $samplingDistanceSquared -gt 1000000) {
+                $reason = 'apa-site-and-sampling-point-separated-by-more-than-one-kilometre'
             } elseif (!$existing.Count -and !($registry.beaches | Where-Object { $_.preferredName -eq $case.apaPinLabels })) {
                 $status = 'candidate'
                 $reason = 'unique-named-polygon-and-single-apa-site'
@@ -193,6 +211,7 @@ try {
             municipality = $case.municipality; shorelineLabel = $case.apaPinLabels
             name = $case.name; status = $status; reason = $reason
             apaSite = $apaSite; sampling = $sampling
+            samplingDistanceMetres = $(if ($null -ne $samplingDistanceSquared) { [Math]::Round([Math]::Sqrt($samplingDistanceSquared)) } else { $null })
             existing = $existing
             shorelineId = $case.apaPinShorelineIds
             nearbyShorelineIds = $case.nearbySameNameIds
@@ -218,6 +237,7 @@ $labelConflicts = @($queue | Where-Object { $_.reason -eq 'inside-different-labe
         $example = $_.Group[0]
         [ordered]@{
             municipality = $example.municipality; apaName = $example.name; shorelineLabel = $example.shorelineLabel
+            reviewGroup = Get-LabelReviewGroup $example.name $example.shorelineLabel
             siteIds = @($_.Group | ForEach-Object { $_.siteId })
         }
     })
@@ -243,6 +263,10 @@ $report = [ordered]@{
     }
     exceptionGroups = $queueGroups
     possibleAliasOrSectionConflicts = $labelConflicts
+    labelConflictGroups = @($labelConflicts | Group-Object { $_.reviewGroup } | Sort-Object Name |
+        ForEach-Object {
+            [ordered]@{ reason = $_.Name; sites = @($_.Group | ForEach-Object { $_.siteIds }).Count }
+        })
     designationsWithoutSite = @($missing | ForEach-Object {
         [ordered]@{ waterCode = $_.gis_code; waterName = $_.bathing_water; municipality = $_.municipality }
     })

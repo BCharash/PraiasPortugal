@@ -132,6 +132,12 @@ record. [Saved feedback](municipal-pin-feedback.json)
 
 ### Mainland-wide review
 
+The [catalogue restart point](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
+records the current counts, confirmed decisions and the next review groups.
+The mainland JSON is generated. Keep source feedback in
+[`municipal-pin-feedback.json`](municipal-pin-feedback.json) and accepted
+catalogue changes in [`pilot-registry.json`](pilot-registry.json).
+
 Open `labs/catalogue/municipal-pin-review.html?report=mainland-pin-review.json` in Live Server. Filter by municipality to review the strong candidates, provisional shoreline pins, retained matches and exceptions. The map shows the location sources separately. The [JSON report](mainland-pin-review.json) includes the exception counts and the grouped APA–shoreline label disagreements for alias and section review.
 
 ```powershell

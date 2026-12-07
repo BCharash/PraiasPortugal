@@ -6,10 +6,10 @@
     "shorelineSha256":  "8C92A051D9D6D912A6A2489D7D227581BE528A07ED86351B95D94164165D3EF1",
     "counts":  {
                    "sites":  454,
-                   "candidates":  7,
+                   "candidates":  6,
                    "provisionalGeometryPins":  117,
                    "retained":  9,
-                   "review":  321,
+                   "review":  322,
                    "officialDesignations":  364,
                    "designationsWithSite":  364,
                    "designationsWithoutSite":  0,
@@ -54,6 +54,10 @@
                                 "sites":  2
                             },
                             {
+                                "reason":  "apa-site-and-sampling-point-separated-by-more-than-one-kilometre",
+                                "sites":  1
+                            },
+                            {
                                 "reason":  "proposed-point-intersects-another-shoreline-polygon",
                                 "sites":  1
                             }
@@ -63,6 +67,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Belharucas",
                                                 "shorelineLabel":  "Praia do Barranco das Belharucas",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629832"
                                                             ]
@@ -71,6 +76,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Castelo (Albufeira)",
                                                 "shorelineLabel":  "Praia do Castelo",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630212"
                                                             ]
@@ -79,6 +85,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Forte de São João",
                                                 "shorelineLabel":  "Praia dos Alemães",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731688"
                                                             ]
@@ -87,6 +94,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Inatel - Albufeira",
                                                 "shorelineLabel":  "Praia do Inatel",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630700"
                                                             ]
@@ -95,6 +103,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Poço Velho",
                                                 "shorelineLabel":  "Praia da Falésia",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629880"
                                                             ]
@@ -103,6 +112,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Rocha Baixinha - Nascente",
                                                 "shorelineLabel":  "Praia da Falésia",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630402"
                                                             ]
@@ -111,6 +121,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Rocha Baixinha - Poente",
                                                 "shorelineLabel":  "Praia dos Tomates",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629882"
                                                             ]
@@ -119,6 +130,7 @@
                                                 "municipality":  "Albufeira",
                                                 "apaName":  "Rocha Baixinha",
                                                 "shorelineLabel":  "Praia da Falésia",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630166"
                                                             ]
@@ -127,6 +139,7 @@
                                                 "municipality":  "Alcobaça",
                                                 "apaName":  "Paredes de Vitória Norte",
                                                 "shorelineLabel":  "Praia de Paredes de Vitória",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979630204"
                                                             ]
@@ -135,6 +148,7 @@
                                                 "municipality":  "Alcobaça",
                                                 "apaName":  "Paredes de Vitória Sul",
                                                 "shorelineLabel":  "Praia de Paredes de Vitória",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9636731674"
                                                             ]
@@ -143,6 +157,7 @@
                                                 "municipality":  "Alcobaça",
                                                 "apaName":  "S. Martinho do Porto Norte",
                                                 "shorelineLabel":  "Praia de São Martinho do Porto",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979630528"
                                                             ]
@@ -151,6 +166,7 @@
                                                 "municipality":  "Alcobaça",
                                                 "apaName":  "S. Martinho do Porto Sul",
                                                 "shorelineLabel":  "Praia de São Martinho do Porto",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9662972230"
                                                             ]
@@ -159,6 +175,7 @@
                                                 "municipality":  "Almada",
                                                 "apaName":  "Fonte da Telha Centro",
                                                 "shorelineLabel":  "Fonte da Telha",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9636731678"
                                                             ]
@@ -167,6 +184,7 @@
                                                 "municipality":  "Almada",
                                                 "apaName":  "Fonte da Telha Sul",
                                                 "shorelineLabel":  "Praia da Adiça (naturista)",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731680"
                                                             ]
@@ -175,6 +193,7 @@
                                                 "municipality":  "Almada",
                                                 "apaName":  "St. António",
                                                 "shorelineLabel":  "Praia de Santo António da Caparica",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630160"
                                                             ]
@@ -183,6 +202,7 @@
                                                 "municipality":  "Almada",
                                                 "apaName":  "Tarquinio - Paraíso",
                                                 "shorelineLabel":  "Praia do Paraíso",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630136"
                                                             ]
@@ -191,6 +211,7 @@
                                                 "municipality":  "Caminha",
                                                 "apaName":  "Moledo (Mergulho e Vapor)",
                                                 "shorelineLabel":  "Praia de Moledo",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731638"
                                                             ]
@@ -199,6 +220,7 @@
                                                 "municipality":  "Caminha",
                                                 "apaName":  "Moledo (Norte)",
                                                 "shorelineLabel":  "Praia de Moledo",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979629920"
                                                             ]
@@ -207,6 +229,7 @@
                                                 "municipality":  "Cascais",
                                                 "apaName":  "Carcavelos Nascente",
                                                 "shorelineLabel":  "Praia de Carcavelos",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979630472"
                                                             ]
@@ -215,6 +238,7 @@
                                                 "municipality":  "Cascais",
                                                 "apaName":  "Carcavelos Poente",
                                                 "shorelineLabel":  "Praia de Carcavelos",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9636731676"
                                                             ]
@@ -223,6 +247,7 @@
                                                 "municipality":  "Cascais",
                                                 "apaName":  "Guincho Norte",
                                                 "shorelineLabel":  "Praia do Guincho",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "11797921516"
                                                             ]
@@ -231,6 +256,7 @@
                                                 "municipality":  "Cascais",
                                                 "apaName":  "Guincho Sul",
                                                 "shorelineLabel":  "Praia do Guincho",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979630698"
                                                             ]
@@ -239,6 +265,7 @@
                                                 "municipality":  "Cascais",
                                                 "apaName":  "Rainha (Cascais)",
                                                 "shorelineLabel":  "Praia da Rainha",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629924"
                                                             ]
@@ -247,6 +274,7 @@
                                                 "municipality":  "Cascais",
                                                 "apaName":  "S. Pedro do Estoril",
                                                 "shorelineLabel":  "Praia de São Pedro do Estoril",
+                                                "reviewGroup":  "same-name-after-normalization",
                                                 "siteIds":  [
                                                                 "8979630036"
                                                             ]
@@ -255,6 +283,7 @@
                                                 "municipality":  "Espinho",
                                                 "apaName":  "Frente Azul Centro (Azul Norte e Azul Sul)",
                                                 "shorelineLabel":  "Praia de Espinho",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731642"
                                                             ]
@@ -263,6 +292,7 @@
                                                 "municipality":  "Espinho",
                                                 "apaName":  "Frente Azul Sul (Seca e Costa Verde)",
                                                 "shorelineLabel":  "Praia de Espinho",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630422"
                                                             ]
@@ -271,6 +301,7 @@
                                                 "municipality":  "Espinho",
                                                 "apaName":  "Seca (Marbelo, Pop Norte e Pop Sul)",
                                                 "shorelineLabel":  "Praia de Espinho",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630146"
                                                             ]
@@ -279,6 +310,7 @@
                                                 "municipality":  "Esposende",
                                                 "apaName":  "Apúlia (Couve Centro)",
                                                 "shorelineLabel":  "Praia da Apúlia",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731648"
                                                             ]
@@ -287,6 +319,7 @@
                                                 "municipality":  "Esposende",
                                                 "apaName":  "Apúlia (Couve Norte)",
                                                 "shorelineLabel":  "Praia da Apúlia",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630318"
                                                             ]
@@ -295,6 +328,7 @@
                                                 "municipality":  "Esposende",
                                                 "apaName":  "Apúlia (Couve Sul)",
                                                 "shorelineLabel":  "Praia da Apúlia",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731650"
                                                             ]
@@ -303,6 +337,7 @@
                                                 "municipality":  "Esposende",
                                                 "apaName":  "Suave Mar (Centro)",
                                                 "shorelineLabel":  "Praia Suave Mar (Sul)",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731656"
                                                             ]
@@ -311,6 +346,7 @@
                                                 "municipality":  "Faro",
                                                 "apaName":  "Faro - Mar Central",
                                                 "shorelineLabel":  "Praia da Ilha de Faro",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "10174971494"
                                                             ]
@@ -319,6 +355,7 @@
                                                 "municipality":  "Faro",
                                                 "apaName":  "Faro - Mar Nascente",
                                                 "shorelineLabel":  "Praia da Ilha de Faro",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731684"
                                                             ]
@@ -327,6 +364,7 @@
                                                 "municipality":  "Faro",
                                                 "apaName":  "Faro - Mar Poente",
                                                 "shorelineLabel":  "Praia da Ilha de Faro",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630412"
                                                             ]
@@ -335,6 +373,7 @@
                                                 "municipality":  "Faro",
                                                 "apaName":  "Ilha do Farol - Mar Nascente",
                                                 "shorelineLabel":  "Praia do Farol",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "10174971496"
                                                             ]
@@ -343,6 +382,7 @@
                                                 "municipality":  "Faro",
                                                 "apaName":  "Ilha do Farol - Mar Poente",
                                                 "shorelineLabel":  "Praia do Farol",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630712"
                                                             ]
@@ -351,6 +391,7 @@
                                                 "municipality":  "Figueira da Foz",
                                                 "apaName":  "Alto do Viso",
                                                 "shorelineLabel":  "Praia da Figueira da Foz",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630766"
                                                             ]
@@ -359,6 +400,7 @@
                                                 "municipality":  "Figueira da Foz",
                                                 "apaName":  "Buarcos",
                                                 "shorelineLabel":  "Praia da Figueira da Foz",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630548"
                                                             ]
@@ -367,6 +409,7 @@
                                                 "municipality":  "Figueira da Foz",
                                                 "apaName":  "Molhe Norte",
                                                 "shorelineLabel":  "Praia da Figueira da Foz",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630768"
                                                             ]
@@ -375,6 +418,7 @@
                                                 "municipality":  "Figueira da Foz",
                                                 "apaName":  "Relógio",
                                                 "shorelineLabel":  "Praia da Figueira da Foz",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630770"
                                                             ]
@@ -383,6 +427,7 @@
                                                 "municipality":  "Ílhavo",
                                                 "apaName":  "Meia Laranja",
                                                 "shorelineLabel":  "Praia da Barra",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630706"
                                                             ]
@@ -391,6 +436,7 @@
                                                 "municipality":  "Lagoa",
                                                 "apaName":  "Praia Nova da Senhora da Rocha",
                                                 "shorelineLabel":  "Praia Nova",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9636731690"
                                                             ]
@@ -399,6 +445,7 @@
                                                 "municipality":  "Loulé",
                                                 "apaName":  "Quarteira Central",
                                                 "shorelineLabel":  "Praia de Quarteira",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "10174971004"
                                                             ]
@@ -407,6 +454,7 @@
                                                 "municipality":  "Loulé",
                                                 "apaName":  "Quarteira Nascente",
                                                 "shorelineLabel":  "Praia de Quarteira",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979629966"
                                                             ]
@@ -415,6 +463,7 @@
                                                 "municipality":  "Loulé",
                                                 "apaName":  "Quarteira Poente",
                                                 "shorelineLabel":  "Praia de Quarteira",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9636731686"
                                                             ]
@@ -423,6 +472,7 @@
                                                 "municipality":  "Mafra",
                                                 "apaName":  "Algodio ou do Norte",
                                                 "shorelineLabel":  "Praia do Norte",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630778"
                                                             ]
@@ -431,6 +481,7 @@
                                                 "municipality":  "Mafra",
                                                 "apaName":  "Ribeira ou dos Pescadores",
                                                 "shorelineLabel":  "Praia dos Pescadores",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630078"
                                                             ]
@@ -439,6 +490,7 @@
                                                 "municipality":  "Marinha Grande",
                                                 "apaName":  "S. Pedro de Moel",
                                                 "shorelineLabel":  "Praia São Pedro de Moel",
+                                                "reviewGroup":  "same-name-after-normalization",
                                                 "siteIds":  [
                                                                 "8979630476"
                                                             ]
@@ -447,6 +499,7 @@
                                                 "municipality":  "Matosinhos",
                                                 "apaName":  "Agudela Sul",
                                                 "shorelineLabel":  "Praia de Pedras da Agudela",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "13182647188"
                                                             ]
@@ -455,6 +508,7 @@
                                                 "municipality":  "Matosinhos",
                                                 "apaName":  "Azul (Matosinhos)",
                                                 "shorelineLabel":  "Praia do Aterro",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630690"
                                                             ]
@@ -463,6 +517,7 @@
                                                 "municipality":  "Matosinhos",
                                                 "apaName":  "Cabo do Mundo",
                                                 "shorelineLabel":  "Praia do Paraíso",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629818"
                                                             ]
@@ -471,6 +526,7 @@
                                                 "municipality":  "Matosinhos",
                                                 "apaName":  "Leça da Palmeira - Meia Laranja",
                                                 "shorelineLabel":  "Praia de Leça",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "13182647190"
                                                             ]
@@ -479,6 +535,7 @@
                                                 "municipality":  "Matosinhos",
                                                 "apaName":  "Matosinhos (Centro)",
                                                 "shorelineLabel":  "Praia de Matosinhos",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9636731652"
                                                             ]
@@ -487,6 +544,7 @@
                                                 "municipality":  "Matosinhos",
                                                 "apaName":  "Matosinhos (Norte)",
                                                 "shorelineLabel":  "Praia de Matosinhos",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979630572"
                                                             ]
@@ -495,6 +553,7 @@
                                                 "municipality":  "Matosinhos",
                                                 "apaName":  "Matosinhos (Sul)",
                                                 "shorelineLabel":  "Praia de Matosinhos",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9636731654"
                                                             ]
@@ -503,6 +562,7 @@
                                                 "municipality":  "Nazaré",
                                                 "apaName":  "Nazaré Norte",
                                                 "shorelineLabel":  "Praia da Nazaré",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979630860"
                                                             ]
@@ -511,6 +571,7 @@
                                                 "municipality":  "Nazaré",
                                                 "apaName":  "Nazaré Sul",
                                                 "shorelineLabel":  "Praia da Nazaré",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "9636731682"
                                                             ]
@@ -519,6 +580,7 @@
                                                 "municipality":  "Óbidos",
                                                 "apaName":  "Rei do Cortiço",
                                                 "shorelineLabel":  "Praia Olho de Água",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630708"
                                                             ]
@@ -527,6 +589,7 @@
                                                 "municipality":  "Ovar",
                                                 "apaName":  "Areínho (Ria de Aveiro)",
                                                 "shorelineLabel":  "Praia Vela Areinho",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630492"
                                                             ]
@@ -535,6 +598,7 @@
                                                 "municipality":  "Póvoa de Varzim",
                                                 "apaName":  "Azul (Póvoa de Varzim)",
                                                 "shorelineLabel":  "Praia Azul",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629954"
                                                             ]
@@ -543,6 +607,7 @@
                                                 "municipality":  "Póvoa de Varzim",
                                                 "apaName":  "Lagoa",
                                                 "shorelineLabel":  "Praia de Lagoa I",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630754"
                                                             ]
@@ -551,6 +616,7 @@
                                                 "municipality":  "Póvoa de Varzim",
                                                 "apaName":  "Redonda",
                                                 "shorelineLabel":  "Praia de Loulé",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630790"
                                                             ]
@@ -559,6 +625,7 @@
                                                 "municipality":  "Póvoa de Varzim",
                                                 "apaName":  "Verde",
                                                 "shorelineLabel":  "Praia Azul",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629938"
                                                             ]
@@ -567,6 +634,7 @@
                                                 "municipality":  "Setúbal",
                                                 "apaName":  "Portinho da Arrábida",
                                                 "shorelineLabel":  "Praia do Creiro",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630736"
                                                             ]
@@ -575,6 +643,7 @@
                                                 "municipality":  "Sintra",
                                                 "apaName":  "Grande Norte",
                                                 "shorelineLabel":  "Praia Grande do Rodízio",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9724180225"
                                                             ]
@@ -583,6 +652,7 @@
                                                 "municipality":  "Tavira",
                                                 "apaName":  "Cabanas - Mar",
                                                 "shorelineLabel":  "Praia de Cabanas",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630270"
                                                             ]
@@ -591,6 +661,7 @@
                                                 "municipality":  "Tavira",
                                                 "apaName":  "Cabanas Poente",
                                                 "shorelineLabel":  "Praia de Cabanas",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979630272"
                                                             ]
@@ -599,6 +670,7 @@
                                                 "municipality":  "Tavira",
                                                 "apaName":  "Ilha de Tavira - Mar",
                                                 "shorelineLabel":  "Praia da Ilha de Tavira",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629948"
                                                             ]
@@ -607,6 +679,7 @@
                                                 "municipality":  "Tavira",
                                                 "apaName":  "Terra Estreita",
                                                 "shorelineLabel":  "Praia da Terra Estreita na Ilha de Tavira",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630488"
                                                             ]
@@ -615,6 +688,7 @@
                                                 "municipality":  "Viana do Castelo",
                                                 "apaName":  "Afife",
                                                 "shorelineLabel":  "Praia da Arda",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630290"
                                                             ]
@@ -623,6 +697,7 @@
                                                 "municipality":  "Viana do Castelo",
                                                 "apaName":  "Arda/Bico",
                                                 "shorelineLabel":  "Praia da Arda",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630602"
                                                             ]
@@ -631,6 +706,7 @@
                                                 "municipality":  "Viana do Castelo",
                                                 "apaName":  "Cabedelo/Luziamar",
                                                 "shorelineLabel":  "Praia do Cabedelo",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "9632354752"
                                                             ]
@@ -639,6 +715,7 @@
                                                 "municipality":  "Viana do Castelo",
                                                 "apaName":  "Paçô/Carreço",
                                                 "shorelineLabel":  "Praia de Paçô",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629792"
                                                             ]
@@ -647,6 +724,7 @@
                                                 "municipality":  "Viana do Castelo",
                                                 "apaName":  "Pedra Alta (Castelo de Neiva)",
                                                 "shorelineLabel":  "Praia de Castelo do Neiva",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630014"
                                                             ]
@@ -655,6 +733,7 @@
                                                 "municipality":  "Vila Nova de Gaia",
                                                 "apaName":  "Aguda",
                                                 "shorelineLabel":  "Praia da Areia Branca",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629910"
                                                             ]
@@ -663,6 +742,7 @@
                                                 "municipality":  "Vila Nova de Gaia",
                                                 "apaName":  "Boca Mar",
                                                 "shorelineLabel":  "Praia de São Félix da Marinha",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979630762"
                                                             ]
@@ -671,6 +751,7 @@
                                                 "municipality":  "Vila Nova de Gaia",
                                                 "apaName":  "Canide Norte",
                                                 "shorelineLabel":  "Praia Canide Sul",
+                                                "reviewGroup":  "distinct-label-needs-evidence",
                                                 "siteIds":  [
                                                                 "8979629888"
                                                             ]
@@ -679,11 +760,26 @@
                                                 "municipality":  "Vila Nova de Gaia",
                                                 "apaName":  "Miramar Sul",
                                                 "shorelineLabel":  "Praia de Miramar",
+                                                "reviewGroup":  "named-section-with-whole-beach-label",
                                                 "siteIds":  [
                                                                 "8979629836"
                                                             ]
                                             }
                                         ],
+    "labelConflictGroups":  [
+                                {
+                                    "reason":  "distinct-label-needs-evidence",
+                                    "sites":  57
+                                },
+                                {
+                                    "reason":  "named-section-with-whole-beach-label",
+                                    "sites":  19
+                                },
+                                {
+                                    "reason":  "same-name-after-normalization",
+                                    "sites":  2
+                                }
+                            ],
     "designationsWithoutSite":  [
 
                                 ],
@@ -706,6 +802,7 @@
                                        37.09062,
                                        -8.18341
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -732,6 +829,7 @@
                                        37.07831,
                                        -8.14249
                                    ],
+                      "samplingDistanceMetres":  658,
                       "existing":  [
 
                                    ],
@@ -758,6 +856,7 @@
                                        37.07831,
                                        -8.14249
                                    ],
+                      "samplingDistanceMetres":  3,
                       "existing":  [
 
                                    ],
@@ -784,6 +883,7 @@
                                        37.08512,
                                        -8.22265
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -810,6 +910,7 @@
                                        37.08335,
                                        -8.32086
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -836,6 +937,7 @@
                                        37.08845,
                                        -8.32939
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -862,6 +964,7 @@
                                        37.08589,
                                        -8.22614
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -891,6 +994,7 @@
                                        37.07592,
                                        -8.13506
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -917,6 +1021,7 @@
                                        37.07417,
                                        -8.30317
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -946,6 +1051,7 @@
                                        37.07327,
                                        -8.29875
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -972,6 +1078,7 @@
                                        37.08642,
                                        -8.25247
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -998,6 +1105,7 @@
                                        37.08353,
                                        -8.23114
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1024,6 +1132,7 @@
                                        37.08014,
                                        -8.31599
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1053,6 +1162,7 @@
                                        37.08589,
                                        -8.16815
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1082,6 +1192,7 @@
                                        37.0745,
                                        -8.13062
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1108,6 +1219,7 @@
                                        37.08335,
                                        -8.15912
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1134,6 +1246,7 @@
                                        37.07363,
                                        -8.29353
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1160,6 +1273,7 @@
                                        37.07595,
                                        -8.27733
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1189,6 +1303,7 @@
                                        37.08777,
                                        -8.21397
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1218,6 +1333,7 @@
                                        37.08398,
                                        -8.23791
                                    ],
+                      "samplingDistanceMetres":  109,
                       "existing":  [
 
                                    ],
@@ -1244,6 +1360,7 @@
                                        37.07461,
                                        -8.28079
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1273,6 +1390,7 @@
                                        37.08548,
                                        -8.24303
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1299,6 +1417,7 @@
                                        37.0864,
                                        -8.24907
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1325,6 +1444,7 @@
                                        37.08956,
                                        -8.19033
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1354,6 +1474,7 @@
                                        37.07646,
                                        -8.30966
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1383,6 +1504,7 @@
                                        37.08897,
                                        -8.20083
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1412,6 +1534,7 @@
                                        37.08398,
                                        -8.23791
                                    ],
+                      "samplingDistanceMetres":  201,
                       "existing":  [
 
                                    ],
@@ -1438,6 +1561,7 @@
                                        39.72597,
                                        -9.04717
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1464,6 +1588,7 @@
                                        39.65357,
                                        -9.06983
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1490,6 +1615,7 @@
                                        39.70168,
                                        -9.0514
                                    ],
+                      "samplingDistanceMetres":  180,
                       "existing":  [
 
                                    ],
@@ -1516,6 +1642,7 @@
                                        39.71628,
                                        -9.0499
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1545,6 +1672,7 @@
                                        39.51012,
                                        -9.1355
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1571,6 +1699,7 @@
                                        39.74012,
                                        -9.04043
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1600,6 +1729,7 @@
                                        39.70168,
                                        -9.0514
                                    ],
+                      "samplingDistanceMetres":  115,
                       "existing":  [
 
                                    ],
@@ -1626,6 +1756,7 @@
                                        39.51012,
                                        -9.1355
                                    ],
+                      "samplingDistanceMetres":  994,
                       "existing":  [
 
                                    ],
@@ -1652,6 +1783,7 @@
                                        37.38351,
                                        -8.82577
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1681,6 +1813,7 @@
                                        37.34395,
                                        -8.84021
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1707,6 +1840,7 @@
                                        37.19851,
                                        -8.90459
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1736,6 +1870,7 @@
                                        37.16698,
                                        -8.90345
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1762,6 +1897,7 @@
                                        37.2477,
                                        -8.86956
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1788,6 +1924,7 @@
                                        37.35213,
                                        -8.84501
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1814,6 +1951,7 @@
                                        37.44193,
                                        -8.79957
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1843,6 +1981,7 @@
                                        37.34241,
                                        -8.85382
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1872,6 +2011,7 @@
                                        37.29455,
                                        -8.86632
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1901,6 +2041,7 @@
                                        38.60882,
                                        -9.21506
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1930,6 +2071,7 @@
                                        38.62898,
                                        -9.22904
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -1959,6 +2101,7 @@
                                        38.61872,
                                        -9.22172
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -1988,6 +2131,7 @@
                                        38.60607,
                                        -9.21336
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2017,6 +2161,7 @@
                                        38.662,
                                        -9.25974
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2046,6 +2191,7 @@
                                        38.6593,
                                        -9.25541
                                    ],
+                      "samplingDistanceMetres":  1340,
                       "existing":  [
 
                                    ],
@@ -2072,6 +2218,7 @@
                                        38.6593,
                                        -9.25541
                                    ],
+                      "samplingDistanceMetres":  57,
                       "existing":  [
 
                                    ],
@@ -2098,6 +2245,7 @@
                                        38.64141,
                                        -9.23944
                                    ],
+                      "samplingDistanceMetres":  256,
                       "existing":  [
 
                                    ],
@@ -2124,6 +2272,7 @@
                                        38.64141,
                                        -9.23944
                                    ],
+                      "samplingDistanceMetres":  57,
                       "existing":  [
 
                                    ],
@@ -2150,6 +2299,7 @@
                                        38.64539,
                                        -9.24231
                                    ],
+                      "samplingDistanceMetres":  85,
                       "existing":  [
 
                                    ],
@@ -2176,6 +2326,7 @@
                                        38.64539,
                                        -9.24231
                                    ],
+                      "samplingDistanceMetres":  257,
                       "existing":  [
 
                                    ],
@@ -2202,6 +2353,7 @@
                                        38.59562,
                                        -9.20886
                                    ],
+                      "samplingDistanceMetres":  49,
                       "existing":  [
 
                                    ],
@@ -2228,6 +2380,7 @@
                                        38.59562,
                                        -9.20886
                                    ],
+                      "samplingDistanceMetres":  239,
                       "existing":  [
 
                                    ],
@@ -2254,6 +2407,7 @@
                                        38.62311,
                                        -9.22447
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2283,6 +2437,7 @@
                                        38.60137,
                                        -9.21095
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -2312,6 +2467,7 @@
                                        38.603,
                                        -9.21201
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2341,6 +2497,7 @@
                                        38.61292,
                                        -9.21721
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2367,6 +2524,7 @@
                                        38.59969,
                                        -9.21043
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -2396,6 +2554,7 @@
                                        38.61555,
                                        -9.21939
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -2422,6 +2581,7 @@
                                        38.63724,
                                        -9.23586
                                    ],
+                      "samplingDistanceMetres":  529,
                       "existing":  [
 
                                    ],
@@ -2448,6 +2608,7 @@
                                        38.63724,
                                        -9.23586
                                    ],
+                      "samplingDistanceMetres":  51,
                       "existing":  [
 
                                    ],
@@ -2474,6 +2635,7 @@
                                        38.57143,
                                        -9.19748
                                    ],
+                      "samplingDistanceMetres":  879,
                       "existing":  [
 
                                    ],
@@ -2500,6 +2662,7 @@
                                        38.57143,
                                        -9.19748
                                    ],
+                      "samplingDistanceMetres":  151,
                       "existing":  [
 
                                    ],
@@ -2526,6 +2689,7 @@
                                        38.57143,
                                        -9.19748
                                    ],
+                      "samplingDistanceMetres":  1050,
                       "existing":  [
 
                                    ],
@@ -2552,6 +2716,7 @@
                                        40.66944,
                                        -8.74722
                                    ],
+                      "samplingDistanceMetres":  77,
                       "existing":  [
 
                                    ],
@@ -2588,6 +2753,7 @@
                                        39.42855,
                                        -9.2235
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2614,6 +2780,7 @@
                                        39.434914,
                                        -9.22941
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2640,6 +2807,7 @@
                                        41.89059,
                                        -8.82548
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2669,6 +2837,7 @@
                                        41.84889,
                                        -8.86611
                                    ],
+                      "samplingDistanceMetres":  445,
                       "existing":  [
 
                                    ],
@@ -2695,6 +2864,7 @@
                                        41.81393,
                                        -8.86534
                                    ],
+                      "samplingDistanceMetres":  201,
                       "existing":  [
 
                                    ],
@@ -2724,6 +2894,7 @@
                                        41.86694,
                                        -8.86417
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2750,6 +2921,7 @@
                                        41.80056,
                                        -8.87111
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -2776,6 +2948,7 @@
                                        41.84889,
                                        -8.86611
                                    ],
+                      "samplingDistanceMetres":  122,
                       "existing":  [
 
                                    ],
@@ -2802,6 +2975,7 @@
                                        41.84889,
                                        -8.86611
                                    ],
+                      "samplingDistanceMetres":  148,
                       "existing":  [
 
                                    ],
@@ -2828,6 +3002,7 @@
                                        40.38802,
                                        -8.82637
                                    ],
+                      "samplingDistanceMetres":  2,
                       "existing":  [
 
                                    ],
@@ -2857,6 +3032,7 @@
                                        40.32944,
                                        -8.84556
                                    ],
+                      "samplingDistanceMetres":  12,
                       "existing":  [
 
                                    ],
@@ -2886,6 +3062,7 @@
                                        38.73067,
                                        -9.4749
                                    ],
+                      "samplingDistanceMetres":  664,
                       "existing":  [
                                        {
                                            "beachId":  "b73f1144-d7a1-492e-9962-31a311dbec9f",
@@ -2923,6 +3100,7 @@
                                        38.70166,
                                        -9.41
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "ad3f49b1-fef8-495e-b9c3-06c37cfcb198",
@@ -2960,6 +3138,7 @@
                                        38.69913,
                                        -9.41794
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "24c43c9e-2a1a-4b5e-bf7d-72e6939997ee",
@@ -2997,6 +3176,7 @@
                                        38.69317,
                                        -9.369
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "83b2f712-a573-4d6b-b856-fefde7113b81",
@@ -3034,6 +3214,7 @@
                                        38.70063,
                                        -9.38941
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "aae09d3c-7a54-4f16-a2af-781aebb9b211",
@@ -3071,6 +3252,7 @@
                                        38.7263,
                                        -9.47699
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
                                        {
                                            "beachId":  "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d",
@@ -3108,6 +3290,7 @@
                                        38.68552,
                                        -9.35362
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "e4eb4a53-b4c6-4bff-b42f-b60b5ea6e70c",
@@ -3145,6 +3328,7 @@
                                        38.70005,
                                        -9.41636
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "676a5735-95c8-450c-91db-ba2da9a37bb3",
@@ -3182,6 +3366,7 @@
                                        38.70193,
                                        -9.39204
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "761f90b3-dc26-4263-9137-9b8160994c08",
@@ -3219,6 +3404,7 @@
                                        38.67798,
                                        -9.33324
                                    ],
+                      "samplingDistanceMetres":  430,
                       "existing":  [
                                        {
                                            "beachId":  "1258e47a-f334-4599-970e-a13a88a6e5a3",
@@ -3256,6 +3442,7 @@
                                        38.70229,
                                        -9.39883
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "099ecf76-7147-48b1-8ca9-117975cf279c",
@@ -3293,6 +3480,7 @@
                                        38.70077,
                                        -9.41445
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "68c01dda-c35f-4d99-9b26-3cc3b3e36b48",
@@ -3330,6 +3518,7 @@
                                        38.73067,
                                        -9.4749
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "b73f1144-d7a1-492e-9962-31a311dbec9f",
@@ -3367,6 +3556,7 @@
                                        38.68775,
                                        -9.35993
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
                                        {
                                            "beachId":  "47d23dae-f5aa-43c8-bce8-f9814a6d6895",
@@ -3404,6 +3594,7 @@
                                        38.67798,
                                        -9.33324
                                    ],
+                      "samplingDistanceMetres":  99,
                       "existing":  [
                                        {
                                            "beachId":  "1258e47a-f334-4599-970e-a13a88a6e5a3",
@@ -3441,6 +3632,7 @@
                                        37.17329,
                                        -7.47962
                                    ],
+                      "samplingDistanceMetres":  18422,
                       "existing":  [
 
                                    ],
@@ -3467,6 +3659,7 @@
                                        37.16906,
                                        -7.49756
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3493,6 +3686,7 @@
                                        37.17479,
                                        -7.47198
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3522,6 +3716,7 @@
                                        37.17329,
                                        -7.47962
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3548,6 +3743,7 @@
                                        40.99028,
                                        -8.6475
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3574,6 +3770,7 @@
                                        41.01444,
                                        -8.64611
                                    ],
+                      "samplingDistanceMetres":  99,
                       "existing":  [
 
                                    ],
@@ -3600,6 +3797,7 @@
                                        41.00889,
                                        -8.64694
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3629,6 +3827,7 @@
                                        41.00139,
                                        -8.6475
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3655,6 +3854,7 @@
                                        40.97722,
                                        -8.64972
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3681,6 +3881,7 @@
                                        41.01194,
                                        -8.64694
                                    ],
+                      "samplingDistanceMetres":  165,
                       "existing":  [
 
                                    ],
@@ -3707,6 +3908,7 @@
                                        41.01194,
                                        -8.64694
                                    ],
+                      "samplingDistanceMetres":  148,
                       "existing":  [
 
                                    ],
@@ -3733,6 +3935,7 @@
                                        41.47389,
                                        -8.77639
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3762,6 +3965,7 @@
                                        41.56528,
                                        -8.79833
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3791,6 +3995,7 @@
                                        41.51722,
                                        -8.78778
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3820,6 +4025,7 @@
                                        41.48361,
                                        -8.77889
                                    ],
+                      "samplingDistanceMetres":  81,
                       "existing":  [
 
                                    ],
@@ -3846,6 +4052,7 @@
                                        41.48361,
                                        -8.77889
                                    ],
+                      "samplingDistanceMetres":  367,
                       "existing":  [
 
                                    ],
@@ -3872,6 +4079,7 @@
                                        41.55417,
                                        -8.79389
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -3901,6 +4109,7 @@
                                        41.54583,
                                        -8.79333
                                    ],
+                      "samplingDistanceMetres":  218,
                       "existing":  [
 
                                    ],
@@ -3927,6 +4136,7 @@
                                        41.48361,
                                        -8.77889
                                    ],
+                      "samplingDistanceMetres":  93,
                       "existing":  [
 
                                    ],
@@ -3953,6 +4163,7 @@
                                        41.48361,
                                        -8.77889
                                    ],
+                      "samplingDistanceMetres":  224,
                       "existing":  [
 
                                    ],
@@ -3979,6 +4190,7 @@
                                        41.54583,
                                        -8.79333
                                    ],
+                      "samplingDistanceMetres":  86,
                       "existing":  [
 
                                    ],
@@ -4005,6 +4217,7 @@
                                        41.54583,
                                        -8.79333
                                    ],
+                      "samplingDistanceMetres":  377,
                       "existing":  [
 
                                    ],
@@ -4031,6 +4244,7 @@
                                        37.00741,
                                        -7.99563
                                    ],
+                      "samplingDistanceMetres":  181,
                       "existing":  [
 
                                    ],
@@ -4057,6 +4271,7 @@
                                        36.97396,
                                        -7.86384
                                    ],
+                      "samplingDistanceMetres":  314,
                       "existing":  [
 
                                    ],
@@ -4083,6 +4298,7 @@
                                        36.98545,
                                        -7.83904
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -4109,6 +4325,7 @@
                                        36.964032,
                                        -7.872708
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -4135,6 +4352,7 @@
                                        37.00741,
                                        -7.99563
                                    ],
+                      "samplingDistanceMetres":  55,
                       "existing":  [
 
                                    ],
@@ -4161,6 +4379,7 @@
                                        36.97396,
                                        -7.86384
                                    ],
+                      "samplingDistanceMetres":  64,
                       "existing":  [
 
                                    ],
@@ -4187,6 +4406,7 @@
                                        37.00741,
                                        -7.99563
                                    ],
+                      "samplingDistanceMetres":  1024,
                       "existing":  [
 
                                    ],
@@ -4213,6 +4433,7 @@
                                        40.16583,
                                        -8.8825
                                    ],
+                      "samplingDistanceMetres":  402,
                       "existing":  [
 
                                    ],
@@ -4239,6 +4460,7 @@
                                        40.21833,
                                        -8.89389
                                    ],
+                      "samplingDistanceMetres":  176,
                       "existing":  [
 
                                    ],
@@ -4268,6 +4490,7 @@
                                        40.17265,
                                        -8.89387
                                    ],
+                      "samplingDistanceMetres":  365,
                       "existing":  [
 
                                    ],
@@ -4294,6 +4517,7 @@
                                        40.143749,
                                        -8.866468
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -4323,6 +4547,7 @@
                                        40.12639,
                                        -8.86389
                                    ],
+                      "samplingDistanceMetres":  125,
                       "existing":  [
                                        {
                                            "beachId":  "247f0fb6-b6c4-88d7-819b-0e16b490a517",
@@ -4359,6 +4584,7 @@
                                        40.09131,
                                        -8.8761
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -4385,6 +4611,7 @@
                                        40.13841,
                                        -8.86276
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "851ff906-a062-4eec-bf95-eedbcaaca52d",
@@ -4421,6 +4648,7 @@
                                        40.05778,
                                        -8.89194
                                    ],
+                      "samplingDistanceMetres":  92,
                       "existing":  [
                                        {
                                            "beachId":  "17c199dd-0241-8e71-878b-7ef18e6aab6d",
@@ -4457,6 +4685,7 @@
                                        40.16167,
                                        -8.87639
                                    ],
+                      "samplingDistanceMetres":  284,
                       "existing":  [
 
                                    ],
@@ -4483,6 +4712,7 @@
                                        40.15028,
                                        -8.87167
                                    ],
+                      "samplingDistanceMetres":  484,
                       "existing":  [
 
                                    ],
@@ -4509,6 +4739,7 @@
                                        40.15028,
                                        -8.87167
                                    ],
+                      "samplingDistanceMetres":  186,
                       "existing":  [
 
                                    ],
@@ -4535,6 +4766,7 @@
                                        40.15028,
                                        -8.87167
                                    ],
+                      "samplingDistanceMetres":  159,
                       "existing":  [
 
                                    ],
@@ -4561,6 +4793,7 @@
                                        40.14678,
                                        -8.86782
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -4587,6 +4820,7 @@
                                        40.205,
                                        -8.90028
                                    ],
+                      "samplingDistanceMetres":  585,
                       "existing":  [
                                        {
                                            "beachId":  "c69ba7d8-81ae-8566-86f0-84785616172a",
@@ -4623,6 +4857,7 @@
                                        38.29212,
                                        -8.77919
                                    ],
+                      "samplingDistanceMetres":  156,
                       "existing":  [
 
                                    ],
@@ -4652,6 +4887,7 @@
                                        38.20412,
                                        -8.77769
                                    ],
+                      "samplingDistanceMetres":  106,
                       "existing":  [
 
                                    ],
@@ -4681,6 +4917,7 @@
                                        38.4621563,
                                        -8.8786134
                                    ],
+                      "samplingDistanceMetres":  111,
                       "existing":  [
 
                                    ],
@@ -4707,6 +4944,7 @@
                                        38.1775,
                                        -8.78175
                                    ],
+                      "samplingDistanceMetres":  108,
                       "existing":  [
 
                                    ],
@@ -4736,6 +4974,7 @@
                                        38.30553,
                                        -8.78117
                                    ],
+                      "samplingDistanceMetres":  234,
                       "existing":  [
 
                                    ],
@@ -4765,6 +5004,7 @@
                                        38.48408,
                                        -8.90547
                                    ],
+                      "samplingDistanceMetres":  713,
                       "existing":  [
 
                                    ],
@@ -4794,6 +5034,7 @@
                                        38.47976,
                                        -8.90137
                                    ],
+                      "samplingDistanceMetres":  589,
                       "existing":  [
 
                                    ],
@@ -4823,6 +5064,7 @@
                                        38.45207,
                                        -8.86276
                                    ],
+                      "samplingDistanceMetres":  54,
                       "existing":  [
 
                                    ],
@@ -4852,6 +5094,7 @@
                                        38.12921,
                                        -8.7942
                                    ],
+                      "samplingDistanceMetres":  218,
                       "existing":  [
 
                                    ],
@@ -4881,6 +5124,7 @@
                                        38.49115,
                                        -8.90794
                                    ],
+                      "samplingDistanceMetres":  149,
                       "existing":  [
 
                                    ],
@@ -4907,6 +5151,7 @@
                                        38.38063,
                                        -8.80411
                                    ],
+                      "samplingDistanceMetres":  160,
                       "existing":  [
 
                                    ],
@@ -4936,6 +5181,7 @@
                                        40.640006,
                                        -8.750537
                                    ],
+                      "samplingDistanceMetres":  198,
                       "existing":  [
 
                                    ],
@@ -4962,6 +5208,7 @@
                                        40.64049,
                                        -8.72773
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -4988,6 +5235,7 @@
                                        40.61833,
                                        -8.75389
                                    ],
+                      "samplingDistanceMetres":  96,
                       "existing":  [
 
                                    ],
@@ -5014,6 +5262,7 @@
                                        40.61833,
                                        -8.75389
                                    ],
+                      "samplingDistanceMetres":  433,
                       "existing":  [
 
                                    ],
@@ -5040,6 +5289,7 @@
                                        40.641688,
                                        -8.74994
                                    ],
+                      "samplingDistanceMetres":  160,
                       "existing":  [
 
                                    ],
@@ -5066,6 +5316,7 @@
                                        37.09687,
                                        -8.38583
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5092,6 +5343,7 @@
                                        37.09858,
                                        -8.3799
                                    ],
+                      "samplingDistanceMetres":  2,
                       "existing":  [
 
                                    ],
@@ -5118,6 +5370,7 @@
                                        37.09858,
                                        -8.3799
                                    ],
+                      "samplingDistanceMetres":  286,
                       "existing":  [
 
                                    ],
@@ -5144,6 +5397,7 @@
                                        37.09617,
                                        -8.47227
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5170,6 +5424,7 @@
                                        37.10152,
                                        -8.36953
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5199,6 +5454,7 @@
                                        37.10779,
                                        -8.51897
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5228,6 +5484,7 @@
                                        37.11728,
                                        -8.52182
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5254,6 +5511,7 @@
                                        37.10486,
                                        -8.514
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5283,6 +5541,7 @@
                                        37.09122,
                                        -8.4556
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5309,6 +5568,7 @@
                                        37.08958,
                                        -8.41284
                                    ],
+                      "samplingDistanceMetres":  1151,
                       "existing":  [
 
                                    ],
@@ -5335,6 +5595,7 @@
                                        37.08958,
                                        -8.41284
                                    ],
+                      "samplingDistanceMetres":  2,
                       "existing":  [
 
                                    ],
@@ -5361,6 +5622,7 @@
                                        37.08715,
                                        -8.42636
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5387,6 +5649,7 @@
                                        37.09687,
                                        -8.38583
                                    ],
+                      "samplingDistanceMetres":  254,
                       "existing":  [
 
                                    ],
@@ -5413,6 +5676,7 @@
                                        37.08635,
                                        -8.72638
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5439,6 +5703,7 @@
                                        37.0916,
                                        -8.669
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5465,6 +5730,7 @@
                                        37.09797,
                                        -8.66777
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5491,6 +5757,7 @@
                                        37.08736,
                                        -8.66839
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5517,6 +5784,7 @@
                                        37.10978,
                                        -8.65972
                                    ],
+                      "samplingDistanceMetres":  869,
                       "existing":  [
 
                                    ],
@@ -5543,6 +5811,7 @@
                                        37.0852,
                                        -8.68868
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5569,6 +5838,7 @@
                                        37.10978,
                                        -8.65972
                                    ],
+                      "samplingDistanceMetres":  740,
                       "existing":  [
 
                                    ],
@@ -5595,6 +5865,7 @@
                                        39.91472,
                                        -8.955
                                    ],
+                      "samplingDistanceMetres":  367,
                       "existing":  [
 
                                    ],
@@ -5624,6 +5895,7 @@
                                        39.92194,
                                        -8.95333
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5650,6 +5922,7 @@
                                        37.06535,
                                        -8.09999
                                    ],
+                      "samplingDistanceMetres":  124,
                       "existing":  [
 
                                    ],
@@ -5676,6 +5949,7 @@
                                        37.06203,
                                        -8.09016
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5705,6 +5979,7 @@
                                        37.07188,
                                        -8.11896
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5731,6 +6006,7 @@
                                        37.06535,
                                        -8.09999
                                    ],
+                      "samplingDistanceMetres":  718,
                       "existing":  [
 
                                    ],
@@ -5757,6 +6033,7 @@
                                        37.03992,
                                        -8.05149
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5783,6 +6060,7 @@
                                        37.04328,
                                        -8.05713
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5809,6 +6087,7 @@
                                        37.05838,
                                        -8.08353
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5838,6 +6117,7 @@
                                        37.05554,
                                        -8.07816
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5867,6 +6147,7 @@
                                        37.04759,
                                        -8.06476
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5896,6 +6177,7 @@
                                        37.025,
                                        -8.0258
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5925,6 +6207,7 @@
                                        37.03215,
                                        -8.03852
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -5954,6 +6237,7 @@
                                        37.06535,
                                        -8.09999
                                    ],
+                      "samplingDistanceMetres":  438,
                       "existing":  [
 
                                    ],
@@ -5980,6 +6264,7 @@
                                        39.263633,
                                        -9.336295
                                    ],
+                      "samplingDistanceMetres":  49,
                       "existing":  [
 
                                    ],
@@ -6006,6 +6291,7 @@
                                        39.24562,
                                        -9.34199
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -6035,6 +6321,7 @@
                                        39.25931,
                                        -9.33849
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6064,6 +6351,7 @@
                                        39.20139,
                                        -9.34752
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6093,6 +6381,7 @@
                                        39.26687,
                                        -9.33684
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6122,6 +6411,7 @@
                                        39.21413,
                                        -9.3448
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6151,6 +6441,7 @@
                                        38.9424,
                                        -9.41646
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "25b088b3-435c-4865-aed2-7eac68ba83e3",
@@ -6187,6 +6478,7 @@
                                        38.96408,
                                        -9.41889
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
                                        {
                                            "beachId":  "8cd36392-5742-4152-8629-a1f7ba95d28e",
@@ -6223,6 +6515,7 @@
                                        39.004415,
                                        -9.425843
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "388fc714-bf32-4ec7-ad46-228102bffe44",
@@ -6259,6 +6552,7 @@
                                        39.01207,
                                        -9.42202
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "3b1ef6f1-a506-4f3a-8d15-85617f2dc64d",
@@ -6295,6 +6589,7 @@
                                        38.98746,
                                        -9.41962
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6321,6 +6616,7 @@
                                        38.967,
                                        -9.42027
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "f0064512-eee0-4e8c-ae2e-4acb5f3793a5",
@@ -6357,6 +6653,7 @@
                                        38.95616,
                                        -9.41616
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
                                        {
                                            "beachId":  "6c3a3e1c-f5f9-4474-a661-c6c56deeed1f",
@@ -6393,6 +6690,7 @@
                                        39.77153,
                                        -9.02823
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6422,6 +6720,7 @@
                                        39.75574,
                                        -9.03245
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6448,6 +6747,7 @@
                                        39.87528,
                                        -8.97333
                                    ],
+                      "samplingDistanceMetres":  179,
                       "existing":  [
 
                                    ],
@@ -6484,6 +6784,7 @@
                                        41.24139,
                                        -8.72778
                                    ],
+                      "samplingDistanceMetres":  80,
                       "existing":  [
 
                                    ],
@@ -6510,6 +6811,7 @@
                                        41.19083,
                                        -8.70694
                                    ],
+                      "samplingDistanceMetres":  294,
                       "existing":  [
 
                                    ],
@@ -6536,6 +6838,7 @@
                                        41.22306,
                                        -8.71611
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6562,6 +6865,7 @@
                                        41.23972,
                                        -8.72611
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6591,6 +6895,7 @@
                                        41.235,
                                        -8.72361
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6617,6 +6922,7 @@
                                        41.20173,
                                        -8.71378
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6643,6 +6949,7 @@
                                        41.20611,
                                        -8.71667
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6669,6 +6976,7 @@
                                        41.24139,
                                        -8.72778
                                    ],
+                      "samplingDistanceMetres":  38,
                       "existing":  [
 
                                    ],
@@ -6695,6 +7003,7 @@
                                        41.24139,
                                        -8.72778
                                    ],
+                      "samplingDistanceMetres":  235,
                       "existing":  [
 
                                    ],
@@ -6721,6 +7030,7 @@
                                        41.19604,
                                        -8.71005
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6747,6 +7057,7 @@
                                        41.26528,
                                        -8.72861
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6773,6 +7084,7 @@
                                        41.23056,
                                        -8.72194
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6799,6 +7111,7 @@
                                        41.25944,
                                        -8.725
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6828,6 +7141,7 @@
                                        41.17722,
                                        -8.69389
                                    ],
+                      "samplingDistanceMetres":  240,
                       "existing":  [
 
                                    ],
@@ -6854,6 +7168,7 @@
                                        41.26944,
                                        -8.72778
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6880,6 +7195,7 @@
                                        41.20778,
                                        -8.71615
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6906,6 +7222,7 @@
                                        41.25333,
                                        -8.72472
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6932,6 +7249,7 @@
                                        41.24889,
                                        -8.72583
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6958,6 +7276,7 @@
                                        41.19083,
                                        -8.70694
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -6984,6 +7303,7 @@
                                        41.17722,
                                        -8.69389
                                    ],
+                      "samplingDistanceMetres":  161,
                       "existing":  [
 
                                    ],
@@ -7010,6 +7330,7 @@
                                        41.17722,
                                        -8.69389
                                    ],
+                      "samplingDistanceMetres":  438,
                       "existing":  [
 
                                    ],
@@ -7036,6 +7357,7 @@
                                        40.45583,
                                        -8.80444
                                    ],
+                      "samplingDistanceMetres":  1035,
                       "existing":  [
 
                                    ],
@@ -7062,6 +7384,7 @@
                                        40.49028,
                                        -8.79306
                                    ],
+                      "samplingDistanceMetres":  74,
                       "existing":  [
 
                                    ],
@@ -7091,6 +7414,7 @@
                                        40.45583,
                                        -8.80444
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7117,6 +7441,7 @@
                                        40.75389,
                                        -8.70139
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7143,6 +7468,7 @@
                                        40.72993,
                                        -8.64999
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7172,6 +7498,7 @@
                                        40.76194,
                                        -8.71417
                                    ],
+                      "samplingDistanceMetres":  51,
                       "existing":  [
 
                                    ],
@@ -7208,6 +7535,7 @@
                                        39.61233,
                                        -9.08665
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7234,6 +7562,7 @@
                                        39.54808,
                                        -9.11192
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7263,6 +7592,7 @@
                                        39.60158,
                                        -9.07548
                                    ],
+                      "samplingDistanceMetres":  134,
                       "existing":  [
 
                                    ],
@@ -7289,6 +7619,7 @@
                                        39.60158,
                                        -9.07548
                                    ],
+                      "samplingDistanceMetres":  761,
                       "existing":  [
 
                                    ],
@@ -7315,6 +7646,7 @@
                                        39.42537,
                                        -9.23518
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7344,6 +7676,7 @@
                                        39.4207,
                                        -9.24705
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7370,6 +7703,7 @@
                                        39.40045,
                                        -9.27762
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7396,6 +7730,7 @@
                                        37.78559,
                                        -8.8029
                                    ],
+                      "samplingDistanceMetres":  236,
                       "existing":  [
 
                                    ],
@@ -7422,6 +7757,7 @@
                                        37.78559,
                                        -8.8029
                                    ],
+                      "samplingDistanceMetres":  602,
                       "existing":  [
 
                                    ],
@@ -7448,6 +7784,7 @@
                                        37.65251,
                                        -8.80239
                                    ],
+                      "samplingDistanceMetres":  43,
                       "existing":  [
 
                                    ],
@@ -7474,6 +7811,7 @@
                                        37.65251,
                                        -8.80239
                                    ],
+                      "samplingDistanceMetres":  484,
                       "existing":  [
 
                                    ],
@@ -7500,6 +7838,7 @@
                                        37.5008,
                                        -8.79301
                                    ],
+                      "samplingDistanceMetres":  229,
                       "existing":  [
 
                                    ],
@@ -7526,6 +7865,7 @@
                                        37.52354,
                                        -8.78794
                                    ],
+                      "samplingDistanceMetres":  124,
                       "existing":  [
 
                                    ],
@@ -7555,6 +7895,7 @@
                                        37.72216,
                                        -8.78719
                                    ],
+                      "samplingDistanceMetres":  74,
                       "existing":  [
 
                                    ],
@@ -7584,6 +7925,7 @@
                                        37.71769,
                                        -8.78743
                                    ],
+                      "samplingDistanceMetres":  324,
                       "existing":  [
 
                                    ],
@@ -7610,6 +7952,7 @@
                                        37.71966,
                                        -8.7886
                                    ],
+                      "samplingDistanceMetres":  70,
                       "existing":  [
 
                                    ],
@@ -7639,6 +7982,7 @@
                                        37.51835,
                                        -8.78953
                                    ],
+                      "samplingDistanceMetres":  216,
                       "existing":  [
 
                                    ],
@@ -7668,6 +8012,7 @@
                                        37.719864,
                                        -8.78211
                                    ],
+                      "samplingDistanceMetres":  159,
                       "existing":  [
 
                                    ],
@@ -7694,6 +8039,7 @@
                                        38.689984,
                                        -9.297083
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "92573b51-a712-41e2-a0cc-8b75b9841d89",
@@ -7731,6 +8077,7 @@
                                        38.67549,
                                        -9.323
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc",
@@ -7768,6 +8115,7 @@
                                        38.684326,
                                        -9.311949
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "8205659e-dcdc-428e-b28a-763615043df4",
@@ -7805,6 +8153,7 @@
                                        38.69802,
                                        -9.273829
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "277fb4e1-fd63-4937-8526-43a71e5547a5",
@@ -7854,6 +8203,7 @@
                                        37.04226,
                                        -7.74434
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7883,6 +8233,7 @@
                                        37.05063,
                                        -7.74356
                                    ],
+                      "samplingDistanceMetres":  127,
                       "existing":  [
 
                                    ],
@@ -7912,6 +8263,7 @@
                                        37.01399,
                                        -7.79384
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -7938,6 +8290,7 @@
                                        37.03825,
                                        -7.79133
                                    ],
+                      "samplingDistanceMetres":  416,
                       "existing":  [
 
                                    ],
@@ -7974,6 +8327,7 @@
                                        37.02336,
                                        -7.80635
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8003,6 +8357,7 @@
                                        40.865929,
                                        -8.67851
                                    ],
+                      "samplingDistanceMetres":  59,
                       "existing":  [
                                        {
                                            "beachId":  "7e4d4461-7748-4103-b105-f76576cd3469",
@@ -8039,6 +8394,7 @@
                                        40.950505,
                                        -8.65812
                                    ],
+                      "samplingDistanceMetres":  108,
                       "existing":  [
 
                                    ],
@@ -8065,6 +8421,7 @@
                                        40.930173,
                                        -8.659395
                                    ],
+                      "samplingDistanceMetres":  583,
                       "existing":  [
 
                                    ],
@@ -8091,6 +8448,7 @@
                                        40.82889,
                                        -8.69167
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8117,6 +8475,7 @@
                                        40.95861,
                                        -8.65639
                                    ],
+                      "samplingDistanceMetres":  555,
                       "existing":  [
 
                                    ],
@@ -8143,6 +8502,7 @@
                                        40.92042,
                                        -8.66329
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8172,6 +8532,7 @@
                                        40.939583,
                                        -8.658591
                                    ],
+                      "samplingDistanceMetres":  56,
                       "existing":  [
 
                                    ],
@@ -8198,6 +8559,7 @@
                                        40.84583,
                                        -8.66194
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8224,6 +8586,7 @@
                                        40.87667,
                                        -8.67639
                                    ],
+                      "samplingDistanceMetres":  344,
                       "existing":  [
 
                                    ],
@@ -8250,6 +8613,7 @@
                                        39.3535,
                                        -9.38878
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8276,6 +8640,7 @@
                                        39.36752,
                                        -9.34012
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8302,6 +8667,7 @@
                                        39.36099,
                                        -9.36263
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8328,6 +8694,7 @@
                                        39.34536,
                                        -9.36441
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -8354,6 +8721,7 @@
                                        39.31125,
                                        -9.3469
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8380,6 +8748,7 @@
                                        39.3714,
                                        -9.33902
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8406,6 +8775,7 @@
                                        39.36228,
                                        -9.36835
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8432,6 +8802,7 @@
                                        39.32696,
                                        -9.35977
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8461,6 +8832,7 @@
                                        39.36465,
                                        -9.37247
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8487,6 +8859,7 @@
                                        39.32934,
                                        -9.35947
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -8513,6 +8886,7 @@
                                        39.3738,
                                        -9.33713
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "e749d730-299c-4cb7-b6cd-7819e9689fbb",
@@ -8549,6 +8923,7 @@
                                        39.350008,
                                        -9.368004
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8575,6 +8950,7 @@
                                        40.00306,
                                        -8.91389
                                    ],
+                      "samplingDistanceMetres":  92,
                       "existing":  [
 
                                    ],
@@ -8604,6 +8980,7 @@
                                        37.12218,
                                        -8.59724
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8633,6 +9010,7 @@
                                        37.11941,
                                        -8.55814
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8662,6 +9040,7 @@
                                        37.11605,
                                        -8.53737
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8691,6 +9070,7 @@
                                        37.11504,
                                        -8.52807
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8717,6 +9097,7 @@
                                        37.11871,
                                        -8.55499
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8743,6 +9124,7 @@
                                        37.11997,
                                        -8.5836
                                    ],
+                      "samplingDistanceMetres":  277,
                       "existing":  [
 
                                    ],
@@ -8769,6 +9151,7 @@
                                        37.11938,
                                        -8.56381
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8798,6 +9181,7 @@
                                        37.1176,
                                        -8.5483
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8827,6 +9211,7 @@
                                        37.11997,
                                        -8.5836
                                    ],
+                      "samplingDistanceMetres":  168,
                       "existing":  [
 
                                    ],
@@ -8853,6 +9238,7 @@
                                        41.16056,
                                        -8.68639
                                    ],
+                      "samplingDistanceMetres":  173,
                       "existing":  [
 
                                    ],
@@ -8879,6 +9265,7 @@
                                        41.16806,
                                        -8.69028
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8908,6 +9295,7 @@
                                        41.16056,
                                        -8.68639
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -8934,6 +9322,7 @@
                                        41.15639,
                                        -8.68139
                                    ],
+                      "samplingDistanceMetres":  41,
                       "existing":  [
 
                                    ],
@@ -8960,6 +9349,7 @@
                                        41.15639,
                                        -8.68139
                                    ],
+                      "samplingDistanceMetres":  272,
                       "existing":  [
 
                                    ],
@@ -8986,6 +9376,7 @@
                                        41.15,
                                        -8.67694
                                    ],
+                      "samplingDistanceMetres":  146,
                       "existing":  [
 
                                    ],
@@ -9012,6 +9403,7 @@
                                        41.15,
                                        -8.67694
                                    ],
+                      "samplingDistanceMetres":  233,
                       "existing":  [
 
                                    ],
@@ -9038,6 +9430,7 @@
                                        41.15,
                                        -8.67694
                                    ],
+                      "samplingDistanceMetres":  385,
                       "existing":  [
 
                                    ],
@@ -9064,6 +9457,7 @@
                                        41.15,
                                        -8.67694
                                    ],
+                      "samplingDistanceMetres":  7,
                       "existing":  [
 
                                    ],
@@ -9090,6 +9484,7 @@
                                        41.15,
                                        -8.67694
                                    ],
+                      "samplingDistanceMetres":  327,
                       "existing":  [
 
                                    ],
@@ -9116,6 +9511,7 @@
                                        41.41646,
                                        -8.78853
                                    ],
+                      "samplingDistanceMetres":  1890,
                       "existing":  [
 
                                    ],
@@ -9142,6 +9538,7 @@
                                        41.41646,
                                        -8.78853
                                    ],
+                      "samplingDistanceMetres":  988,
                       "existing":  [
 
                                    ],
@@ -9168,6 +9565,7 @@
                                        41.41644,
                                        -8.78772
                                    ],
+                      "samplingDistanceMetres":  6,
                       "existing":  [
 
                                    ],
@@ -9194,6 +9592,7 @@
                                        41.43167,
                                        -8.78417
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9220,6 +9619,7 @@
                                        41.43806,
                                        -8.78139
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9246,6 +9646,7 @@
                                        41.387608,
                                        -8.775502
                                    ],
+                      "samplingDistanceMetres":  45,
                       "existing":  [
 
                                    ],
@@ -9272,6 +9673,7 @@
                                        41.387608,
                                        -8.775502
                                    ],
+                      "samplingDistanceMetres":  469,
                       "existing":  [
 
                                    ],
@@ -9298,6 +9700,7 @@
                                        41.387608,
                                        -8.775502
                                    ],
+                      "samplingDistanceMetres":  172,
                       "existing":  [
 
                                    ],
@@ -9324,6 +9727,7 @@
                                        41.387608,
                                        -8.775502
                                    ],
+                      "samplingDistanceMetres":  92,
                       "existing":  [
 
                                    ],
@@ -9350,6 +9754,7 @@
                                        41.387608,
                                        -8.775502
                                    ],
+                      "samplingDistanceMetres":  345,
                       "existing":  [
 
                                    ],
@@ -9376,6 +9781,7 @@
                                        41.387608,
                                        -8.775502
                                    ],
+                      "samplingDistanceMetres":  260,
                       "existing":  [
 
                                    ],
@@ -9402,6 +9808,7 @@
                                        41.38478,
                                        -8.77277
                                    ],
+                      "samplingDistanceMetres":  44,
                       "existing":  [
 
                                    ],
@@ -9428,6 +9835,7 @@
                                        41.38478,
                                        -8.77277
                                    ],
+                      "samplingDistanceMetres":  489,
                       "existing":  [
 
                                    ],
@@ -9454,6 +9862,7 @@
                                        41.38478,
                                        -8.77277
                                    ],
+                      "samplingDistanceMetres":  282,
                       "existing":  [
 
                                    ],
@@ -9480,6 +9889,7 @@
                                        41.44306,
                                        -8.77972
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9506,6 +9916,7 @@
                                        41.3975,
                                        -8.77944
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9532,6 +9943,7 @@
                                        41.39028,
                                        -8.77472
                                    ],
+                      "samplingDistanceMetres":  488,
                       "existing":  [
 
                                    ],
@@ -9558,6 +9970,7 @@
                                        41.39028,
                                        -8.77472
                                    ],
+                      "samplingDistanceMetres":  365,
                       "existing":  [
 
                                    ],
@@ -9584,6 +9997,7 @@
                                        41.39028,
                                        -8.77472
                                    ],
+                      "samplingDistanceMetres":  425,
                       "existing":  [
 
                                    ],
@@ -9610,6 +10024,7 @@
                                        41.37942,
                                        -8.76941
                                    ],
+                      "samplingDistanceMetres":  86,
                       "existing":  [
 
                                    ],
@@ -9636,6 +10051,7 @@
                                        41.37942,
                                        -8.76941
                                    ],
+                      "samplingDistanceMetres":  11,
                       "existing":  [
 
                                    ],
@@ -9662,6 +10078,7 @@
                                        41.37942,
                                        -8.76941
                                    ],
+                      "samplingDistanceMetres":  159,
                       "existing":  [
 
                                    ],
@@ -9688,6 +10105,7 @@
                                        38.08185,
                                        -8.811468
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9714,6 +10132,7 @@
                                        38.05612,
                                        -8.82226
                                    ],
+                      "samplingDistanceMetres":  175,
                       "existing":  [
 
                                    ],
@@ -9743,6 +10162,7 @@
                                        38.114519,
                                        -8.799305
                                    ],
+                      "samplingDistanceMetres":  254,
                       "existing":  [
 
                                    ],
@@ -9772,6 +10192,7 @@
                                        38.50647,
                                        -9.18337
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9798,6 +10219,7 @@
                                        38.50897,
                                        -9.1767
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9827,6 +10249,7 @@
                                        38.4636,
                                        -9.19353
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9856,6 +10279,7 @@
                                        38.48969,
                                        -9.18458
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -9882,6 +10306,7 @@
                                        38.44221,
                                        -9.09913
                                    ],
+                      "samplingDistanceMetres":  20,
                       "existing":  [
 
                                    ],
@@ -9911,6 +10336,7 @@
                                        38.44229,
                                        -9.10847
                                    ],
+                      "samplingDistanceMetres":  181,
                       "existing":  [
 
                                    ],
@@ -9947,6 +10373,7 @@
                                        38.51036,
                                        -8.91487
                                    ],
+                      "samplingDistanceMetres":  101,
                       "existing":  [
 
                                    ],
@@ -9976,6 +10403,7 @@
                                        38.48377,
                                        -8.94406
                                    ],
+                      "samplingDistanceMetres":  150,
                       "existing":  [
 
                                    ],
@@ -10005,6 +10433,7 @@
                                        38.48439,
                                        -8.96406
                                    ],
+                      "samplingDistanceMetres":  57,
                       "existing":  [
 
                                    ],
@@ -10041,6 +10470,7 @@
                                        38.48017,
                                        -8.97689
                                    ],
+                      "samplingDistanceMetres":  84,
                       "existing":  [
 
                                    ],
@@ -10067,6 +10497,7 @@
                                        38.48377,
                                        -8.96799
                                    ],
+                      "samplingDistanceMetres":  75,
                       "existing":  [
                                        {
                                            "beachId":  "b531b54e-4dda-4b15-9ecc-2faf12cfeeb9",
@@ -10103,6 +10534,7 @@
                                        37.09685,
                                        -8.34783
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10129,6 +10561,7 @@
                                        37.10146,
                                        -8.36603
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10158,6 +10591,7 @@
                                        37.09255,
                                        -8.33814
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10184,6 +10618,7 @@
                                        37.09981,
                                        -8.35697
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10210,6 +10645,7 @@
                                        37.85756,
                                        -8.79453
                                    ],
+                      "samplingDistanceMetres":  216,
                       "existing":  [
 
                                    ],
@@ -10239,6 +10675,7 @@
                                        37.83213,
                                        -8.79322
                                    ],
+                      "samplingDistanceMetres":  399,
                       "existing":  [
 
                                    ],
@@ -10268,6 +10705,7 @@
                                        37.89662,
                                        -8.79897
                                    ],
+                      "samplingDistanceMetres":  229,
                       "existing":  [
 
                                    ],
@@ -10297,6 +10735,7 @@
                                        37.907788,
                                        -8.800454
                                    ],
+                      "samplingDistanceMetres":  176,
                       "existing":  [
 
                                    ],
@@ -10326,6 +10765,7 @@
                                        37.9529,
                                        -8.86527
                                    ],
+                      "samplingDistanceMetres":  60,
                       "existing":  [
 
                                    ],
@@ -10355,6 +10795,7 @@
                                        37.92596,
                                        -8.80857
                                    ],
+                      "samplingDistanceMetres":  193,
                       "existing":  [
 
                                    ],
@@ -10384,6 +10825,7 @@
                                        38.84049,
                                        -9.46254
                                    ],
+                      "samplingDistanceMetres":  65,
                       "existing":  [
 
                                    ],
@@ -10410,6 +10852,7 @@
                                        38.93213,
                                        -9.42016
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10436,6 +10879,7 @@
                                        38.82576,
                                        -9.4705
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10462,6 +10906,7 @@
                                        38.80352,
                                        -9.48569
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10491,6 +10936,7 @@
                                        38.86361,
                                        -9.44957
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10520,6 +10966,7 @@
                                        38.81335,
                                        -9.47964
                                    ],
+                      "samplingDistanceMetres":  197,
                       "existing":  [
 
                                    ],
@@ -10546,6 +10993,7 @@
                                        38.81335,
                                        -9.47964
                                    ],
+                      "samplingDistanceMetres":  249,
                       "existing":  [
 
                                    ],
@@ -10572,6 +11020,7 @@
                                        37.10979,
                                        -7.61985
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10598,6 +11047,7 @@
                                        37.13345,
                                        -7.58965
                                    ],
+                      "samplingDistanceMetres":  2,
                       "existing":  [
 
                                    ],
@@ -10624,6 +11074,7 @@
                                        37.13345,
                                        -7.58965
                                    ],
+                      "samplingDistanceMetres":  1104,
                       "existing":  [
 
                                    ],
@@ -10650,6 +11101,7 @@
                                        37.08582,
                                        -7.66145
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10676,6 +11128,7 @@
                                        37.09767,
                                        -7.64062
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10702,6 +11155,7 @@
                                        39.11436,
                                        -9.39379
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10728,6 +11182,7 @@
                                        39.14908,
                                        -9.37337
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10754,6 +11209,7 @@
                                        39.1037,
                                        -9.40125
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10780,6 +11236,7 @@
                                        39.13786,
                                        -9.38243
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "14cd52a4-dd84-421a-9327-6656d2613c95",
@@ -10817,6 +11274,7 @@
                                        39.13529,
                                        -9.38364
                                    ],
+                      "samplingDistanceMetres":  127,
                       "existing":  [
 
                                    ],
@@ -10846,6 +11304,7 @@
                                        39.1429,
                                        -9.37731
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -10872,6 +11331,7 @@
                                        39.17449,
                                        -9.35856
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
@@ -10909,6 +11369,7 @@
                                        39.13931,
                                        -9.38084
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "fb020fed-222e-42cf-9c3d-df36f239c1b4",
@@ -10946,6 +11407,7 @@
                                        39.14587,
                                        -9.3754
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -10975,6 +11437,7 @@
                                        39.17783,
                                        -9.35685
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
@@ -11012,6 +11475,7 @@
                                        39.17145,
                                        -9.36011
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
                                        {
                                            "beachId":  "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4",
@@ -11049,6 +11513,7 @@
                                        39.14071,
                                        -9.37964
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11075,6 +11540,7 @@
                                        39.13178,
                                        -9.38569
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
                                        {
                                            "beachId":  "0716f8ef-527a-4aea-ac4f-5a14723f3116",
@@ -11112,6 +11578,7 @@
                                        40.52111,
                                        -8.78222
                                    ],
+                      "samplingDistanceMetres":  110,
                       "existing":  [
 
                                    ],
@@ -11141,6 +11608,7 @@
                                        40.55187,
                                        -8.7746
                                    ],
+                      "samplingDistanceMetres":  1,
                       "existing":  [
 
                                    ],
@@ -11167,6 +11635,7 @@
                                        40.56417,
                                        -8.76972
                                    ],
+                      "samplingDistanceMetres":  308,
                       "existing":  [
 
                                    ],
@@ -11193,6 +11662,7 @@
                                        40.56417,
                                        -8.76972
                                    ],
+                      "samplingDistanceMetres":  85,
                       "existing":  [
 
                                    ],
@@ -11219,6 +11689,7 @@
                                        40.56417,
                                        -8.76972
                                    ],
+                      "samplingDistanceMetres":  619,
                       "existing":  [
 
                                    ],
@@ -11245,6 +11716,7 @@
                                        41.78556,
                                        -8.87139
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11271,6 +11743,7 @@
                                        41.682607,
                                        -8.834192
                                    ],
+                      "samplingDistanceMetres":  41,
                       "existing":  [
 
                                    ],
@@ -11297,6 +11770,7 @@
                                        41.66669,
                                        -8.82626
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11323,6 +11797,7 @@
                                        41.75972,
                                        -8.87806
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11349,6 +11824,7 @@
                                        41.74139,
                                        -8.87722
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11378,6 +11854,7 @@
                                        41.62528,
                                        -8.81722
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11404,6 +11881,7 @@
                                        41.69611,
                                        -8.85028
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11430,6 +11908,7 @@
                                        41.78083,
                                        -8.87139
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11456,6 +11935,7 @@
                                        41.68,
                                        -8.83556
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11482,6 +11962,7 @@
                                        41.77028,
                                        -8.87417
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11508,6 +11989,7 @@
                                        41.64694,
                                        -8.825
                                    ],
+                      "samplingDistanceMetres":  85,
                       "existing":  [
 
                                    ],
@@ -11534,6 +12016,7 @@
                                        41.64694,
                                        -8.825
                                    ],
+                      "samplingDistanceMetres":  347,
                       "existing":  [
 
                                    ],
@@ -11560,6 +12043,7 @@
                                        41.68,
                                        -8.83556
                                    ],
+                      "samplingDistanceMetres":  433,
                       "existing":  [
 
                                    ],
@@ -11586,6 +12070,7 @@
                                        37.10942,
                                        -8.93782
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11615,6 +12100,7 @@
                                        37.00703,
                                        -8.9484
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11644,6 +12130,7 @@
                                        37.10015,
                                        -8.94575
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11670,6 +12157,7 @@
                                        37.04208,
                                        -8.89473
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11699,6 +12187,7 @@
                                        37.06639,
                                        -8.80833
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11725,6 +12214,7 @@
                                        37.04616,
                                        -8.87903
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11754,6 +12244,7 @@
                                        37.04615,
                                        -8.87158
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11783,6 +12274,7 @@
                                        37.055,
                                        -8.85444
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11809,6 +12301,7 @@
                                        37.01978,
                                        -8.92467
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11838,6 +12331,7 @@
                                        37.06278,
                                        -8.79167
                                    ],
+                      "samplingDistanceMetres":  393,
                       "existing":  [
 
                                    ],
@@ -11864,6 +12358,7 @@
                                        37.06476,
                                        -8.82482
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11890,6 +12385,7 @@
                                        37.02529,
                                        -8.96411
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11919,6 +12415,7 @@
                                        37.0716,
                                        -8.77521
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11945,6 +12442,7 @@
                                        37.00503,
                                        -8.93986
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -11974,6 +12472,7 @@
                                        41.27444,
                                        -8.72861
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12000,6 +12499,7 @@
                                        41.35833,
                                        -8.75694
                                    ],
+                      "samplingDistanceMetres":  469,
                       "existing":  [
 
                                    ],
@@ -12026,6 +12526,7 @@
                                        41.35833,
                                        -8.75694
                                    ],
+                      "samplingDistanceMetres":  69,
                       "existing":  [
 
                                    ],
@@ -12052,6 +12553,7 @@
                                        41.35833,
                                        -8.75694
                                    ],
+                      "samplingDistanceMetres":  302,
                       "existing":  [
 
                                    ],
@@ -12078,6 +12580,7 @@
                                        41.35833,
                                        -8.75694
                                    ],
+                      "samplingDistanceMetres":  402,
                       "existing":  [
 
                                    ],
@@ -12104,6 +12607,7 @@
                                        41.35833,
                                        -8.75694
                                    ],
+                      "samplingDistanceMetres":  82,
                       "existing":  [
 
                                    ],
@@ -12130,6 +12634,7 @@
                                        41.34667,
                                        -8.75417
                                    ],
+                      "samplingDistanceMetres":  484,
                       "existing":  [
 
                                    ],
@@ -12156,6 +12661,7 @@
                                        41.34667,
                                        -8.75417
                                    ],
+                      "samplingDistanceMetres":  259,
                       "existing":  [
 
                                    ],
@@ -12182,6 +12688,7 @@
                                        41.34667,
                                        -8.75417
                                    ],
+                      "samplingDistanceMetres":  705,
                       "existing":  [
 
                                    ],
@@ -12208,6 +12715,7 @@
                                        41.34667,
                                        -8.75417
                                    ],
+                      "samplingDistanceMetres":  566,
                       "existing":  [
 
                                    ],
@@ -12234,6 +12742,7 @@
                                        41.34667,
                                        -8.75417
                                    ],
+                      "samplingDistanceMetres":  197,
                       "existing":  [
 
                                    ],
@@ -12260,6 +12769,7 @@
                                        41.34667,
                                        -8.75417
                                    ],
+                      "samplingDistanceMetres":  422,
                       "existing":  [
 
                                    ],
@@ -12286,6 +12796,7 @@
                                        41.29,
                                        -8.73306
                                    ],
+                      "samplingDistanceMetres":  622,
                       "existing":  [
 
                                    ],
@@ -12312,6 +12823,7 @@
                                        41.29,
                                        -8.73306
                                    ],
+                      "samplingDistanceMetres":  187,
                       "existing":  [
 
                                    ],
@@ -12338,6 +12850,7 @@
                                        41.29,
                                        -8.73306
                                    ],
+                      "samplingDistanceMetres":  765,
                       "existing":  [
 
                                    ],
@@ -12364,6 +12877,7 @@
                                        41.29,
                                        -8.73306
                                    ],
+                      "samplingDistanceMetres":  10,
                       "existing":  [
 
                                    ],
@@ -12390,6 +12904,7 @@
                                        41.309549,
                                        -8.740651
                                    ],
+                      "samplingDistanceMetres":  1010,
                       "existing":  [
 
                                    ],
@@ -12416,6 +12931,7 @@
                                        41.309549,
                                        -8.740651
                                    ],
+                      "samplingDistanceMetres":  24,
                       "existing":  [
 
                                    ],
@@ -12442,6 +12958,7 @@
                                        41.309549,
                                        -8.740651
                                    ],
+                      "samplingDistanceMetres":  709,
                       "existing":  [
 
                                    ],
@@ -12468,6 +12985,7 @@
                                        41.33031,
                                        -8.74007
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12494,6 +13012,7 @@
                                        41.309549,
                                        -8.740651
                                    ],
+                      "samplingDistanceMetres":  1298,
                       "existing":  [
 
                                    ],
@@ -12520,6 +13039,7 @@
                                        41.06667,
                                        -8.6575
                                    ],
+                      "samplingDistanceMetres":  111,
                       "existing":  [
 
                                    ],
@@ -12546,6 +13066,7 @@
                                        41.06667,
                                        -8.6575
                                    ],
+                      "samplingDistanceMetres":  57,
                       "existing":  [
 
                                    ],
@@ -12572,6 +13093,7 @@
                                        41.07556,
                                        -8.6575
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12598,6 +13120,7 @@
                                        41.11694,
                                        -8.66444
                                    ],
+                      "samplingDistanceMetres":  186,
                       "existing":  [
 
                                    ],
@@ -12624,6 +13147,7 @@
                                        41.11694,
                                        -8.66444
                                    ],
+                      "samplingDistanceMetres":  31,
                       "existing":  [
 
                                    ],
@@ -12650,6 +13174,7 @@
                                        41.05083,
                                        -8.65583
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12676,6 +13201,7 @@
                                        41.05833,
                                        -8.65694
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12702,6 +13228,7 @@
                                        41.08917,
                                        -8.65722
                                    ],
+                      "samplingDistanceMetres":  429,
                       "existing":  [
 
                                    ],
@@ -12728,6 +13255,7 @@
                                        41.08917,
                                        -8.65722
                                    ],
+                      "samplingDistanceMetres":  22,
                       "existing":  [
 
                                    ],
@@ -12754,6 +13282,7 @@
                                        41.06917,
                                        -8.65861
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12780,6 +13309,7 @@
                                        41.0825,
                                        -8.65694
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12806,6 +13336,7 @@
                                        41.09972,
                                        -8.66083
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -12832,6 +13363,7 @@
                                        41.12083,
                                        -8.66639
                                    ],
+                      "samplingDistanceMetres":  214,
                       "existing":  [
 
                                    ],
@@ -12858,6 +13390,7 @@
                                        41.12083,
                                        -8.66639
                                    ],
+                      "samplingDistanceMetres":  131,
                       "existing":  [
 
                                    ],
@@ -12874,8 +13407,8 @@
                       "municipality":  "Vila Nova de Gaia",
                       "shorelineLabel":  "Praia de Marbelo",
                       "name":  "Marbelo",
-                      "status":  "candidate",
-                      "reason":  "unique-named-polygon-and-single-apa-site",
+                      "status":  "review",
+                      "reason":  "apa-site-and-sampling-point-separated-by-more-than-one-kilometre",
                       "apaSite":  [
                                       41.106047999065311,
                                       -8.6626909999999384
@@ -12884,6 +13417,7 @@
                                        41.02556,
                                        -8.64556
                                    ],
+                      "samplingDistanceMetres":  9064,
                       "existing":  [
 
                                    ],
@@ -12891,17 +13425,7 @@
                       "nearbyShorelineIds":  "293994750",
                       "reviewNote":  null,
                       "provisionalPoint":  null,
-                      "candidate":  {
-                                        "beachId":  null,
-                                        "preferredName":  "Praia de Marbelo",
-                                        "placeKind":  "beach",
-                                        "areaId":  "",
-                                        "representativePoint":  {
-                                                                    "latitude":  41.106047999065311,
-                                                                    "longitude":  -8.6626909999999384,
-                                                                    "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
-                                                                }
-                                    }
+                      "candidate":  null
                   },
                   {
                       "siteId":  "8979630480",
@@ -12920,6 +13444,7 @@
                                        41.12861,
                                        -8.66833
                                    ],
+                      "samplingDistanceMetres":  14,
                       "existing":  [
 
                                    ],
@@ -12946,6 +13471,7 @@
                                        41.12861,
                                        -8.66833
                                    ],
+                      "samplingDistanceMetres":  256,
                       "existing":  [
 
                                    ],
@@ -12972,6 +13498,7 @@
                                        41.09194,
                                        -8.65806
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13001,6 +13528,7 @@
                                        41.08,
                                        -8.65722
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13027,6 +13555,7 @@
                                        41.04,
                                        -8.65028
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13053,6 +13582,7 @@
                                        41.03056,
                                        -8.64639
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13079,6 +13609,7 @@
                                        41.0725,
                                        -8.65833
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13105,6 +13636,7 @@
                                        41.10306,
                                        -8.66222
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13134,6 +13666,7 @@
                                        41.11194,
                                        -8.66361
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13163,6 +13696,7 @@
                                        37.14833,
                                        -7.55111
                                    ],
+                      "samplingDistanceMetres":  110,
                       "existing":  [
 
                                    ],
@@ -13189,6 +13723,7 @@
                                        37.17694,
                                        -7.45194
                                    ],
+                      "samplingDistanceMetres":  398,
                       "existing":  [
 
                                    ],
@@ -13215,6 +13750,7 @@
                                        37.16333,
                                        -7.5175
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13241,6 +13777,7 @@
                                        37.17417,
                                        -7.42583
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13270,6 +13807,7 @@
                                        37.16528,
                                        -7.51333
                                    ],
+                      "samplingDistanceMetres":  0,
                       "existing":  [
 
                                    ],
@@ -13296,6 +13834,7 @@
                                        37.17694,
                                        -7.45194
                                    ],
+                      "samplingDistanceMetres":  58,
                       "existing":  [
 
                                    ],
@@ -13322,6 +13861,7 @@
                                        37.17694,
                                        -7.45194
                                    ],
+                      "samplingDistanceMetres":  268,
                       "existing":  [
 
                                    ],
