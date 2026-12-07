@@ -54,7 +54,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     client.evaluate("appState.settings.fontSize='extra-large';applyTextSize()")
     assert client.evaluate("appState.settings.fontSize===18")
     assert client.evaluate("document.querySelectorAll('.forecast-night').length>0")
-    assert client.evaluate("!document.getElementById('forecastChartRange').getClientRects().length")
+    assert client.evaluate("document.getElementById('forecastChartNow').textContent.startsWith(translate('chartNow'))")
     assert client.evaluate("(()=>{const a={instantMs:Date.parse('2026-11-08T10:00Z'),height:1,kind:'high'};return !formatTideEvent(a,'Europe/Lisbon',false).includes('Nov') && formatTideEvent(a,'Europe/Lisbon',true).includes('Nov')})()")
     check_pressure_panel(client)
     check_disclosures(client)

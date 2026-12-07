@@ -382,7 +382,6 @@
 
 .forecast-chart-controls button:disabled { opacity: .5; }
 .forecast-chart-range { margin: 4px 0; font-size: .8rem; color: #cfdef4; }
-.forecast-chart-controls .forecast-chart-range { margin: 0; white-space: nowrap; }
 
 @media (max-width: 430px) {
     :is(#forecastChartPrevious, #forecastChartNext, #forecastChartPreviousBottom, #forecastChartNextBottom) {
@@ -514,7 +513,16 @@
 .forecast-chart-plot:focus-visible { outline: 2px solid #82ddf4; }
 .forecast-chart-plot svg { display: block; width: 100%; height: auto; }
 .forecast-chart-plot text { fill: currentColor; font-size: 10px; }
-.forecast-chart-plot :is(.forecast-y-tick, .forecast-y-unit) { font-size: 12px; }
+.forecast-chart-surface { position: relative; }
+.forecast-y-labels { position: absolute; inset: 0; pointer-events: none; }
+.forecast-y-label {
+    position: absolute;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateY(-50%);
+}
+.forecast-y-label[data-axis="left"] { transform: translate(-100%, -50%); }
 .forecast-chart-plot .forecast-x-tick { font-size: 11px; }
 .forecast-grid { stroke: #455875; stroke-width: 1; }
 .forecast-axis { stroke: #98afc9; stroke-width: 1; }
