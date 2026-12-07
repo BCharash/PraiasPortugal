@@ -69,8 +69,13 @@ async function checkCatalogue() {
     assert.deepEqual([...app.stored], stableStorage);
 
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
-    assert.equal(browse.length, 48);
-    assert.equal(new Set(browse.map(beach => beach.id)).size, 48);
+    assert.equal(browse.length, 53);
+    assert.equal(new Set(browse.map(beach => beach.id)).size, 53);
+    const wholeBeachBatch = loadJson("labs/catalogue/whole-beach-candidate-batch.json");
+    for (const {areaId, beachId, preferredName} of wholeBeachBatch.beaches) {
+        const area = JSON.parse(app.evaluate(`JSON.stringify(getBeaches(${JSON.stringify(areaId)}))`));
+        assert.ok(area.some(beach => beach.id === beachId && beach.name === preferredName), preferredName);
+    }
     const figueira = JSON.parse(app.evaluate('JSON.stringify(getBeaches("figueira-da-foz"))'));
     assert.equal(figueira.length, 4);
     assert.ok(figueira.some(beach => beach.id === "851ff906-a062-4eec-bf95-eedbcaaca52d"));
@@ -78,8 +83,11 @@ async function checkCatalogue() {
     assert.equal(ericeira.length, 6);
     const coxos = ericeira.find(beach => beach.name === "Praia dos Coxos");
     assert.ok(coxos);
-    app.evaluate(`appState.favorites.push(${JSON.stringify(coxos.id)}); saveFavorites(); loadFavorites()`);
-    assert.ok(JSON.parse(app.stored.get(favoritesKey)).includes(coxos.id));
+    const newFavorite = wholeBeachBatch.beaches.find(beach => beach.areaId === "nazare").beachId;
+    for (const id of [coxos.id, newFavorite]) {
+        app.evaluate(`appState.favorites.push(${JSON.stringify(id)}); saveFavorites(); loadFavorites()`);
+        assert.ok(JSON.parse(app.stored.get(favoritesKey)).includes(id));
+    }
     for (const old of legacy) assert.ok(browse.some(beach => beach.id === expected.get(old.id)), old.id);
     for (const {id, name, latitude, longitude} of browse) {
         await app.evaluate(`saveSelectedBeach(${JSON.stringify(id)}); displayBeach(${JSON.stringify(id)})`);

@@ -26,6 +26,22 @@
                       "district":  "Coimbra"
                   },
                   {
+                      "areaId":  "matosinhos",
+                      "name":  "Matosinhos",
+                      "regionId":  "norte",
+                      "region":  "Norte",
+                      "municipality":  "Matosinhos",
+                      "district":  "Porto"
+                  },
+                  {
+                      "areaId":  "nazare",
+                      "name":  "Nazaré",
+                      "regionId":  "oeste",
+                      "region":  "Oeste",
+                      "municipality":  "Nazaré",
+                      "district":  "Leiria"
+                  },
+                  {
                       "areaId":  "oeiras",
                       "name":  "Oeiras",
                       "regionId":  "lisboa",
@@ -58,6 +74,14 @@
                       "district":  "Lisboa"
                   },
                   {
+                      "areaId":  "quarteira",
+                      "name":  "Quarteira",
+                      "regionId":  "algarve",
+                      "region":  "Algarve",
+                      "municipality":  "Loulé",
+                      "district":  "Faro"
+                  },
+                  {
                       "areaId":  "santa-cruz",
                       "name":  "Santa Cruz",
                       "regionId":  "oeste",
@@ -72,6 +96,14 @@
                       "region":  "Oeste",
                       "municipality":  "Torres Vedras",
                       "district":  "Lisboa"
+                  },
+                  {
+                      "areaId":  "sesimbra",
+                      "name":  "Sesimbra",
+                      "regionId":  "setubal",
+                      "region":  "Setúbal",
+                      "municipality":  "Sesimbra",
+                      "district":  "Setúbal"
                   },
                   {
                       "areaId":  "setubal",
@@ -148,6 +180,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "14f4d728-a719-49cd-8df1-9cbd3a9f11c6",
+                           "preferredName":  "Praia da Nazaré",
+                           "placeKind":  "beach",
+                           "areaId":  "nazare",
+                           "municipality":  "Nazaré",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  39.600774,
+                                                       "longitude":  -9.074317,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "17c199dd-0241-8e71-878b-7ef18e6aab6d",
                            "preferredName":  "Praia da Leirosa",
                            "placeKind":  "beach",
@@ -159,6 +207,22 @@
                                                        "latitude":  40.057609999070571,
                                                        "longitude":  -8.8908769999999322,
                                                        "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "1df5cdd4-1c62-4ccb-9eed-27d05946b04f",
+                           "preferredName":  "Praia de Matosinhos",
+                           "placeKind":  "beach",
+                           "areaId":  "matosinhos",
+                           "municipality":  "Matosinhos",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  41.178008,
+                                                       "longitude":  -8.693447,
+                                                       "source":  "https://bandeiraazul.abaae.pt/plataforma/index.php?id=451\u0026p=beaches\u0026s=beach",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -191,6 +255,22 @@
                                                        "latitude":  38.699149,
                                                        "longitude":  -9.41812,
                                                        "source":  "docs/Mainland_Catalogue_Integration_Review.md#cascais-expansion-and-centro-aerial-check",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "25655771-538b-4ad2-a31a-61c2e068d5cc",
+                           "preferredName":  "Praia de Galápos",
+                           "placeKind":  "beach",
+                           "areaId":  "setubal",
+                           "municipality":  "Setúbal",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  38.484623,
+                                                       "longitude":  -8.964641,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -255,6 +335,22 @@
                                                        "latitude":  38.69747,
                                                        "longitude":  -9.23809,
                                                        "source":  "https://mapcarta.com/pt/W98742809",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "32b98254-43cc-4394-82fe-51fea066c2d5",
+                           "preferredName":  "Praia de Quarteira",
+                           "placeKind":  "beach",
+                           "areaId":  "quarteira",
+                           "municipality":  "Loulé",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  37.0652,
+                                                       "longitude":  -8.0986,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -735,6 +831,22 @@
                                                        "latitude":  39.17751,
                                                        "longitude":  -9.35603,
                                                        "source":  "https://www.openstreetmap.org/way/130301682",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "e124e82a-d5d6-4c3d-bc00-21a4baab1a55",
+                           "preferredName":  "Praia do Ouro",
+                           "placeKind":  "beach",
+                           "areaId":  "sesimbra",
+                           "municipality":  "Sesimbra",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  38.443076,
+                                                       "longitude":  -9.10665,
+                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630496",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true

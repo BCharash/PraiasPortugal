@@ -6,16 +6,16 @@
     "shorelineSha256":  "8C92A051D9D6D912A6A2489D7D227581BE528A07ED86351B95D94164165D3EF1",
     "counts":  {
                    "sites":  454,
-                   "candidates":  6,
+                   "candidates":  4,
                    "provisionalGeometryPins":  117,
                    "reviewedLabelMatches":  2,
-                   "retained":  10,
+                   "retained":  12,
                    "review":  321,
                    "officialDesignations":  364,
                    "designationsWithSite":  364,
                    "designationsWithoutSite":  0,
-                   "designationsLinkedInRegistry":  36,
-                   "appBeachCount":  48
+                   "designationsLinkedInRegistry":  41,
+                   "appBeachCount":  53
                },
     "exceptionGroups":  [
                             {
@@ -6092,7 +6092,17 @@
                                    ],
                       "samplingDistanceMetres":  124,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "32b98254-43cc-4394-82fe-51fea066c2d5",
+                                           "preferredName":  "Praia de Quarteira",
+                                           "placeKind":  "beach",
+                                           "areaId":  "quarteira",
+                                           "representativePoint":  {
+                                                                       "latitude":  37.0652,
+                                                                       "longitude":  -8.0986,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "142594780",
                       "nearbyShorelineIds":  "",
@@ -6179,7 +6189,17 @@
                                    ],
                       "samplingDistanceMetres":  718,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "32b98254-43cc-4394-82fe-51fea066c2d5",
+                                           "preferredName":  "Praia de Quarteira",
+                                           "placeKind":  "beach",
+                                           "areaId":  "quarteira",
+                                           "representativePoint":  {
+                                                                       "latitude":  37.0652,
+                                                                       "longitude":  -8.0986,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "142594780",
                       "nearbyShorelineIds":  "",
@@ -6418,7 +6438,17 @@
                                    ],
                       "samplingDistanceMetres":  438,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "32b98254-43cc-4394-82fe-51fea066c2d5",
+                                           "preferredName":  "Praia de Quarteira",
+                                           "placeKind":  "beach",
+                                           "areaId":  "quarteira",
+                                           "representativePoint":  {
+                                                                       "latitude":  37.0652,
+                                                                       "longitude":  -8.0986,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "142594780",
                       "nearbyShorelineIds":  "",
@@ -7366,7 +7396,17 @@
                                    ],
                       "samplingDistanceMetres":  240,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "1df5cdd4-1c62-4ccb-9eed-27d05946b04f",
+                                           "preferredName":  "Praia de Matosinhos",
+                                           "placeKind":  "beach",
+                                           "areaId":  "matosinhos",
+                                           "representativePoint":  {
+                                                                       "latitude":  41.178008,
+                                                                       "longitude":  -8.693447,
+                                                                       "source":  "https://bandeiraazul.abaae.pt/plataforma/index.php?id=451\u0026p=beaches\u0026s=beach"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "338635402",
                       "nearbyShorelineIds":  "",
@@ -7534,7 +7574,17 @@
                                    ],
                       "samplingDistanceMetres":  161,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "1df5cdd4-1c62-4ccb-9eed-27d05946b04f",
+                                           "preferredName":  "Praia de Matosinhos",
+                                           "placeKind":  "beach",
+                                           "areaId":  "matosinhos",
+                                           "representativePoint":  {
+                                                                       "latitude":  41.178008,
+                                                                       "longitude":  -8.693447,
+                                                                       "source":  "https://bandeiraazul.abaae.pt/plataforma/index.php?id=451\u0026p=beaches\u0026s=beach"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "338635402",
                       "nearbyShorelineIds":  "",
@@ -7562,7 +7612,17 @@
                                    ],
                       "samplingDistanceMetres":  438,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "1df5cdd4-1c62-4ccb-9eed-27d05946b04f",
+                                           "preferredName":  "Praia de Matosinhos",
+                                           "placeKind":  "beach",
+                                           "areaId":  "matosinhos",
+                                           "representativePoint":  {
+                                                                       "latitude":  41.178008,
+                                                                       "longitude":  -8.693447,
+                                                                       "source":  "https://bandeiraazul.abaae.pt/plataforma/index.php?id=451\u0026p=beaches\u0026s=beach"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "338635402",
                       "nearbyShorelineIds":  "",
@@ -7833,7 +7893,17 @@
                                    ],
                       "samplingDistanceMetres":  134,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "14f4d728-a719-49cd-8df1-9cbd3a9f11c6",
+                                           "preferredName":  "Praia da Nazaré",
+                                           "placeKind":  "beach",
+                                           "areaId":  "nazare",
+                                           "representativePoint":  {
+                                                                       "latitude":  39.600774,
+                                                                       "longitude":  -9.074317,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "6143763",
                       "nearbyShorelineIds":  "",
@@ -7861,7 +7931,17 @@
                                    ],
                       "samplingDistanceMetres":  761,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "14f4d728-a719-49cd-8df1-9cbd3a9f11c6",
+                                           "preferredName":  "Praia da Nazaré",
+                                           "placeKind":  "beach",
+                                           "areaId":  "nazare",
+                                           "representativePoint":  {
+                                                                       "latitude":  39.600774,
+                                                                       "longitude":  -9.074317,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "6143763",
                       "nearbyShorelineIds":  "",
@@ -10661,8 +10741,8 @@
                       "municipality":  "Sesimbra",
                       "shorelineLabel":  "Praia do Ouro",
                       "name":  "Ouro",
-                      "status":  "candidate",
-                      "reason":  "unique-named-polygon-and-single-apa-site",
+                      "status":  "retained",
+                      "reason":  "existing-registry-link",
                       "apaSite":  [
                                       38.443075999081088,
                                       -9.1066499999999451
@@ -10673,24 +10753,24 @@
                                    ],
                       "samplingDistanceMetres":  181,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "e124e82a-d5d6-4c3d-bc00-21a4baab1a55",
+                                           "preferredName":  "Praia do Ouro",
+                                           "placeKind":  "beach",
+                                           "areaId":  "sesimbra",
+                                           "representativePoint":  {
+                                                                       "latitude":  38.443076,
+                                                                       "longitude":  -9.10665,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630496"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "450408045",
                       "nearbyShorelineIds":  "450408045",
                       "reviewNote":  null,
                       "identityReview":  null,
                       "provisionalPoint":  null,
-                      "candidate":  {
-                                        "beachId":  null,
-                                        "preferredName":  "Praia do Ouro",
-                                        "placeKind":  "beach",
-                                        "areaId":  "",
-                                        "representativePoint":  {
-                                                                    "latitude":  38.443075999081088,
-                                                                    "longitude":  -9.1066499999999451,
-                                                                    "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
-                                                                }
-                                    }
+                      "candidate":  null
                   },
                   {
                       "siteId":  "8979630022",
@@ -10761,8 +10841,8 @@
                       "municipality":  "Setúbal",
                       "shorelineLabel":  "Praia de Galápos",
                       "name":  "Galapos",
-                      "status":  "candidate",
-                      "reason":  "unique-named-polygon-and-single-apa-site",
+                      "status":  "retained",
+                      "reason":  "existing-registry-link",
                       "apaSite":  [
                                       38.484622999080777,
                                       -8.9646409999999737
@@ -10773,24 +10853,24 @@
                                    ],
                       "samplingDistanceMetres":  57,
                       "existing":  [
-
+                                       {
+                                           "beachId":  "25655771-538b-4ad2-a31a-61c2e068d5cc",
+                                           "preferredName":  "Praia de Galápos",
+                                           "placeKind":  "beach",
+                                           "areaId":  "setubal",
+                                           "representativePoint":  {
+                                                                       "latitude":  38.484623,
+                                                                       "longitude":  -8.964641,
+                                                                       "source":  "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554"
+                                                                   }
+                                       }
                                    ],
                       "shorelineId":  "208966174",
                       "nearbyShorelineIds":  "208966174",
                       "reviewNote":  null,
                       "identityReview":  null,
                       "provisionalPoint":  null,
-                      "candidate":  {
-                                        "beachId":  null,
-                                        "preferredName":  "Praia de Galápos",
-                                        "placeKind":  "beach",
-                                        "areaId":  "",
-                                        "representativePoint":  {
-                                                                    "latitude":  38.484622999080777,
-                                                                    "longitude":  -8.9646409999999737,
-                                                                    "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
-                                                                }
-                                    }
+                      "candidate":  null
                   },
                   {
                       "siteId":  "8979630736",

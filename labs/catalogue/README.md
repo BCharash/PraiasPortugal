@@ -25,7 +25,7 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Measured result
 
-The [generated result](pilot-result.json) now contains **48 identities**, **37 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the six Ericeira additions, the three Figueira da Foz additions, and counterparts for all 35 legacy selections. [Batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md)
+The [generated result](pilot-result.json) now contains **53 identities**, **42 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the five latest additions and counterparts for all 35 legacy selections. [Batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#five-beach-standalone-batch)
 
 | Case | Outcome |
 |---|---|
