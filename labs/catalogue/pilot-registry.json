@@ -296,6 +296,30 @@
       "placeKind": "beach",
       "areaId": "cascais",
       "representativePoint": { "latitude": 38.741466, "longitude": -9.472234, "source": "https://www.outdooractive.com/en/poi/cascaisl/praia-do-abano/802960497/" }
+    },
+    {
+      "beachId": "277fb4e1-fd63-4937-8526-43a71e5547a5",
+      "legacyId": "praia-de-caxias",
+      "preferredName": "Praia de Caxias",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.698499, "longitude": -9.277526, "source": "https://www.playocean.net/en/portugal/oeiras/beaches/praia-de-caxias-beach" }
+    },
+    {
+      "beachId": "61a27330-417c-46a2-8844-951b667e684c",
+      "legacyId": "praia-de-sao-bruno",
+      "preferredName": "Praia de São Bruno",
+      "placeKind": "section",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.69829, "longitude": -9.27396, "source": "https://www.playocean.net/portugal/oeiras/praias/praia-de-sao-bruno" }
+    },
+    {
+      "beachId": "b73f1144-d7a1-492e-9962-31a311dbec9f",
+      "legacyId": "praia-grande-do-guincho",
+      "preferredName": "Praia Grande do Guincho",
+      "placeKind": "beach",
+      "areaId": "cascais",
+      "representativePoint": { "latitude": 38.73075, "longitude": -9.474059, "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-do-guincho" }
     }
   ],
   "waterLinks": [
@@ -323,7 +347,10 @@
     { "beachId": "aae09d3c-7a54-4f16-a2af-781aebb9b211", "code": "PTCJ9K", "expectedName": "Azarujinha", "scope": "named-beach" },
     { "beachId": "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d", "code": "PTCL8D", "expectedName": "Crismina", "scope": "named-beach" },
     { "beachId": "24c43c9e-2a1a-4b5e-bf7d-72e6939997ee", "code": "PTCF2Q", "expectedName": "Rainha (Cascais)", "scope": "named-beach" },
-    { "beachId": "83b2f712-a573-4d6b-b856-fefde7113b81", "code": "PTCH2W", "expectedName": "S. Pedro do Estoril", "scope": "named-beach" }
+    { "beachId": "83b2f712-a573-4d6b-b856-fefde7113b81", "code": "PTCH2W", "expectedName": "S. Pedro do Estoril", "scope": "named-beach" },
+    { "beachId": "277fb4e1-fd63-4937-8526-43a71e5547a5", "code": "PTCQ9L", "expectedName": "Caxias", "scope": "shared-bathing-water" },
+    { "beachId": "61a27330-417c-46a2-8844-951b667e684c", "code": "PTCQ9L", "expectedName": "Caxias", "scope": "shared-bathing-water" },
+    { "beachId": "b73f1144-d7a1-492e-9962-31a311dbec9f", "code": "PTCV7Q", "expectedName": "Guincho", "scope": "whole-beach" }
   ],
   "samplingPoints": [
     {
@@ -336,22 +363,5 @@
       "source": "https://apambiente.pt/sites/default/files/_SNIAMB_A_APA/Comunicacao/Epoca_balnear/PerfisAB/ARH_TejoOeste/PerfisAguasBalneares/TORRES_VEDRAS/SantaRitaSul_PTCW2K.pdf"
     }
   ],
-  "identityReviews": [
-    {
-      "caseId": "caxias-scope",
-      "legacyIds": ["praia-de-caxias", "praia-de-sao-bruno"],
-      "candidateWaterCodes": ["PTCQ9L"],
-      "candidates": ["Praia Grande de Caxias", "Golfinhos", "São Bruno"],
-      "reason": "Verify separate shoreline points and decide the scope of the generic Caxias record before assigning IDs.",
-      "source": "https://www.amn.pt/DGAM/Capitanias/Lisboa/Documentos_AMN/EDITAL_27_2026_PIS_Caxias_Atl%C3%A2ntico_signed.pdf#page=2"
-    },
-    {
-      "caseId": "guincho-code-and-sections",
-      "legacyIds": ["praia-grande-do-guincho"],
-      "candidateWaterCodes": ["PTCV7", "PTCV7Q"],
-      "candidates": ["Guincho Norte", "Guincho Sul"],
-      "reason": "Annex I prints PTCV7. APA lists PTCV7Q. Resolve the code and the scope of the legacy pin before assigning IDs.",
-      "source": "https://apambiente.pt/apa/arh-do-tejo-e-oeste"
-    }
-  ]
+  "identityReviews": []
 }

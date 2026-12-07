@@ -86,24 +86,33 @@ $identities = @(foreach ($beach in ($registry.beaches | Sort-Object beachId)) {
 })
 
 $seenLinks = @{}
+$codeCorrections = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'mainland-review.json') -Raw -Encoding utf8 | ConvertFrom-Json).codeCorrections
 $waterLinks = @(foreach ($link in ($registry.waterLinks | Sort-Object beachId, code)) {
     $identity = $identityById[$link.beachId]
     if (!$identity -or !$link.code -or !$link.expectedName -or !$link.scope) {
         throw "Invalid reviewed bathing-water link for $($link.beachId)."
     }
     $seenLinks.Add("$($link.beachId)/$($link.code)", $true)
+    $correction = $codeCorrections | Where-Object { $_.gis -ceq $link.code -and $_.municipality -ceq $identity.municipality }
     $row = $waterByCode[$link.code]
+    $usedCorrection = !$row -and $correction -and $waterByCode.ContainsKey($correction.printed)
+    if ($usedCorrection) { $row = $waterByCode[$correction.printed] }
     $status = if (!$row) { 'missing-from-source' }
         elseif ($row.bathing_water_name -cne $link.expectedName -or $row.municipality -cne $identity.municipality) { 'source-conflict' }
         else { 'matched' }
     if ($status -ne 'matched') {
         $review.Add([ordered]@{ type = $status; beachId = $link.beachId; code = $link.code })
     }
-    [ordered]@{
+    $resultLink = [ordered]@{
         beachId = $link.beachId; code = $link.code; year = $registry.sourceYear
         source = 'https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728'
         scope = $link.scope; status = $status; observation = $row
     }
+    if ($usedCorrection) {
+        $resultLink.printedCode = $correction.printed
+        $resultLink.codeCorrectionSource = $correction.source
+    }
+    $resultLink
 })
 
 $caseIds = @{}

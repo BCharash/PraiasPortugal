@@ -148,6 +148,18 @@ The user visually checked all ten locations in this batch and confirmed the pins
 | Lisboa → Cascais | Ribeira de Cascais and Santa Marta | Municipal destinations match the legacy coordinates. The shoreline extract uses the shorter name Praia da Ribeira where the first pin falls. Santa Marta has two nearby polygons with the same label and remains one entry. [Ribeira](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-ribeira-cascais) · [Santa Marta](https://360.cascais.pt/pt/visitar/praia-de-santa-marta) |
 | Lisboa → Cascais | Abano | Used **38.741466, −9.472234**, a published point inside the beach polygon. The municipal map point matches the legacy pin and falls outside that polygon. The municipal beach description confirms the named cove beside Guincho. [Municipal page](https://ambiente.cascais.pt/pt/espacos/praias/praia-do-abano) · [Alternate destination](https://www.outdooractive.com/en/poi/cascaisl/praia-do-abano/802960497/) |
 
-**Caxias, São Bruno and Guincho** still need identity decisions. The Caxias and São Bruno legacy pins fall within overlapping polygons labelled Caxias, so coordinate proximity cannot resolve which named shoreline unit each represents. Guincho’s legacy pin represents the broader beach group and needs an explicit decision about how to present the two named sections. These choices do not affect the current 35-beach list.
+### Caxias, São Bruno and Guincho
+
+The preview now covers **all 35 current app selections** and has **39 beaches**. The regular entry point still uses the original JSON.
+
+| Browse area | Beach | Preview decision |
+|---|---|---|
+| Lisboa → Oeiras | Praia de Caxias | Use **38.698499, −9.277526** on the long western stretch, west of the Ribeira de Barcarena. The old Caxias pin was on the same side of the stream as the São Bruno pin. [Named destination](https://www.playocean.net/en/portugal/oeiras/beaches/praia-de-caxias-beach) |
+| Lisboa → Oeiras | Praia de São Bruno | Use **38.698290, −9.273960** on the eastern stretch. The maritime plan places São Bruno east of the Praia Grande and Golfinhos units. [Named destination](https://www.playocean.net/portugal/oeiras/praias/praia-de-sao-bruno) · [Maritime plan](https://www.amn.pt/DGAM/Capitanias/Lisboa/Documentos_AMN/EDITAL_27_2026_PIS_Caxias_Atl%C3%A2ntico_signed.pdf#page=2) |
+| Lisboa → Cascais | Praia Grande do Guincho | Keep the whole beach selectable at the existing municipal point **38.73075, −9.474059**. Norte and Sul remain documented sections for future finder work. [Municipal destination](https://ambiente.cascais.pt/pt/espacos/praias/praia-do-guincho) · [Coastal plan](https://www.amn.pt/DGAM/Capitanias/Cascais/PublishingImages/Lists/ListaAccordion/AllItems/CS-P4-P5%20GuinchoNorte%20-%20GuinchoSul.pdf#page=2) |
+
+The two Caxias-area pins sit on separate sandy stretches on the aerial image and share the area-level water link `PTCQ9L`. The point for Praia de Caxias represents the broad western beach. Golfinhos remains a named operational unit in the evidence. The Guincho link stores APA’s `PTCV7Q` and preserves the 2026 Annex’s printed `PTCV7` with the reviewed crosswalk. [Caxias aerial check](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-9.2794,38.6960,-9.2724,38.7004&bboxSR=4326&imageSR=4326&size=1050,660&format=png&f=image) · [APA codes](https://apambiente.pt/apa/arh-do-tejo-e-oeste)
+
+Spot-check Caxias and São Bruno in Live Server, then review the default catalogue switch as a separate checkpoint. Guincho uses the same location as the regular app.
 
 [App data loader](../src/js/data.js) · [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) · [Maintenance report](inventory/mainland-maintenance-report.json)

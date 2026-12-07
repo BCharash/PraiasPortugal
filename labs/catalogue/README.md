@@ -17,7 +17,7 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Measured result
 
-The [generated result](pilot-result.json) now contains **36 preview identities**, **25 matched bathing-water links**, **one historical sampling point**, and **two unresolved identity cases**. Open the app with `?catalogue=preview` to browse the 36 locations. [Latest preview batch and pin evidence](../../docs/Mainland_Catalogue_Integration_Review.md#oeiras-and-cascais-legacy-batch)
+The [generated result](pilot-result.json) now contains **39 preview identities**, **28 matched bathing-water links**, and **one historical sampling point**. Open the app with `?catalogue=preview` to browse the 39 locations, including counterparts for all 35 legacy selections. [Latest preview batch and pin evidence](../../docs/Mainland_Catalogue_Integration_Review.md#caxias-são-bruno-and-guincho)
 
 | Case | Outcome |
 |---|---|
@@ -26,8 +26,8 @@ The [generated result](pilot-result.json) now contains **36 preview identities**
 | Santa Rita Norte and Sul | Two IDs and two annual links. APA’s historical shared sampling point appears separately. Each beach still needs a verified representative point. |
 | Baleal Norte | New mainland identity, annual link and independently reviewed map point. |
 | Conceição | Permanent identity, municipal map point and annual link. |
-| Caxias and São Bruno | Named candidates and evidence remain queued for scope and point review. |
-| Guincho | Both printed and candidate codes remain in the queue while the named sections and legacy pin are reviewed. |
+| Caxias and São Bruno | Separate destination pins on the west and east sides of the stream with a shared water designation. |
+| Guincho | Whole beach destination, with the printed code and reviewed APA correction retained. |
 
 Point evidence for Duquesa and Bafureira comes from the municipal beach map pages. The [source inspection](../../docs/Mainland_Catalogue_Source_Inspection.md) documents the remaining place and sampling evidence. [Duquesa](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa) · [Bafureira](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira)
 

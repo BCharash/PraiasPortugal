@@ -3,10 +3,10 @@
     "scope":  "mainland-pilot",
     "sourceYear":  2026,
     "counts":  {
-                   "identities":  36,
-                   "discoverable":  36,
-                   "matchedWaterLinks":  25,
-                   "reviewItems":  2
+                   "identities":  39,
+                   "discoverable":  39,
+                   "matchedWaterLinks":  28,
+                   "reviewItems":  0
                },
     "areas":  [
                   {
@@ -164,6 +164,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "277fb4e1-fd63-4937-8526-43a71e5547a5",
+                           "preferredName":  "Praia de Caxias",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-caxias",
+                           "representativePoint":  {
+                                                       "latitude":  38.698499,
+                                                       "longitude":  -9.277526,
+                                                       "source":  "https://www.playocean.net/en/portugal/oeiras/beaches/praia-de-caxias-beach",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
                            "preferredName":  "Praia de Santa Rita Norte",
                            "placeKind":  "section",
@@ -239,6 +255,22 @@
                                                        "latitude":  38.68825,
                                                        "longitude":  -9.360312,
                                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-das-avencas",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "61a27330-417c-46a2-8844-951b667e684c",
+                           "preferredName":  "Praia de São Bruno",
+                           "placeKind":  "section",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-sao-bruno",
+                           "representativePoint":  {
+                                                       "latitude":  38.69829,
+                                                       "longitude":  -9.27396,
+                                                       "source":  "https://www.playocean.net/portugal/oeiras/praias/praia-de-sao-bruno",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -548,6 +580,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "b73f1144-d7a1-492e-9962-31a311dbec9f",
+                           "preferredName":  "Praia Grande do Guincho",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-grande-do-guincho",
+                           "representativePoint":  {
+                                                       "latitude":  38.73075,
+                                                       "longitude":  -9.474059,
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-do-guincho",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
                            "preferredName":  "Praia de Porto Novo",
                            "placeKind":  "beach",
@@ -777,6 +825,29 @@
                                            }
                        },
                        {
+                           "beachId":  "277fb4e1-fd63-4937-8526-43a71e5547a5",
+                           "code":  "PTCQ9L",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "shared-bathing-water",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "240",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Oeiras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCQ9L",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Caxias",
+                                               "named_bathing_beach":  "Caxias",
+                                               "season_start":  "2026-06-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
                            "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
                            "code":  "PTCP2E",
                            "year":  2026,
@@ -817,6 +888,29 @@
                                                "bathing_water_name":  "Avencas",
                                                "named_bathing_beach":  "Avencas",
                                                "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "61a27330-417c-46a2-8844-951b667e684c",
+                           "code":  "PTCQ9L",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "shared-bathing-water",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "240",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Oeiras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCQ9L",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Caxias",
+                                               "named_bathing_beach":  "Caxias",
+                                               "season_start":  "2026-06-01",
                                                "season_end":  "2026-09-30",
                                                "limited_use_name":  "",
                                                "review_status":  "shoreline_identity_review"
@@ -1145,6 +1239,31 @@
                                            }
                        },
                        {
+                           "beachId":  "b73f1144-d7a1-492e-9962-31a311dbec9f",
+                           "code":  "PTCV7Q",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "whole-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "213",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCV7",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Guincho",
+                                               "named_bathing_beach":  "Guincho Norte",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "printed_code_conflict"
+                                           },
+                           "printedCode":  "PTCV7",
+                           "codeCorrectionSource":  "https://apambiente.pt/apa/arh-do-tejo-e-oeste"
+                       },
+                       {
                            "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
                            "code":  "PTCT8Q",
                            "year":  2026,
@@ -1252,40 +1371,6 @@
                            }
                        ],
     "review":  [
-                   {
-                       "type":  "identity",
-                       "caseId":  "caxias-scope",
-                       "legacyIds":  [
-                                         "praia-de-caxias",
-                                         "praia-de-sao-bruno"
-                                     ],
-                       "candidateWaterCodes":  [
-                                                   "PTCQ9L"
-                                               ],
-                       "candidates":  [
-                                          "Praia Grande de Caxias",
-                                          "Golfinhos",
-                                          "São Bruno"
-                                      ],
-                       "reason":  "Verify separate shoreline points and decide the scope of the generic Caxias record before assigning IDs.",
-                       "source":  "https://www.amn.pt/DGAM/Capitanias/Lisboa/Documentos_AMN/EDITAL_27_2026_PIS_Caxias_Atl%C3%A2ntico_signed.pdf#page=2"
-                   },
-                   {
-                       "type":  "identity",
-                       "caseId":  "guincho-code-and-sections",
-                       "legacyIds":  [
-                                         "praia-grande-do-guincho"
-                                     ],
-                       "candidateWaterCodes":  [
-                                                   "PTCV7",
-                                                   "PTCV7Q"
-                                               ],
-                       "candidates":  [
-                                          "Guincho Norte",
-                                          "Guincho Sul"
-                                      ],
-                       "reason":  "Annex I prints PTCV7. APA lists PTCV7Q. Resolve the code and the scope of the legacy pin before assigning IDs.",
-                       "source":  "https://apambiente.pt/apa/arh-do-tejo-e-oeste"
-                   }
+
                ]
 }

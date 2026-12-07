@@ -19,13 +19,14 @@ try {
     if ((Get-FileHash -LiteralPath $output).Hash -ne $initialHash) {
         throw 'Identical inputs did not reproduce the same result.'
     }
-    if ($initial.counts.identities -ne 36 -or $initial.counts.discoverable -ne 36 -or
-        $initial.counts.matchedWaterLinks -ne 25 -or $initial.counts.reviewItems -ne 2) {
+    if ($initial.counts.identities -ne 39 -or $initial.counts.discoverable -ne 39 -or
+        $initial.counts.matchedWaterLinks -ne 28 -or $initial.counts.reviewItems -ne 0) {
         throw 'Unexpected pilot coverage.'
     }
-    if (@($initial.review | Where-Object type -eq 'identity').Count -ne 2 -or
-        @($initial.samplingPoints).Count -ne 1 -or $initial.samplingPoints[0].waterCodes.Count -ne 2) {
-        throw 'The ambiguous identities or shared sampling evidence were lost.'
+    $guincho = $initial.waterLinks | Where-Object code -eq 'PTCV7Q'
+    if (@($initial.samplingPoints).Count -ne 1 -or $initial.samplingPoints[0].waterCodes.Count -ne 2 -or
+        $guincho.printedCode -ne 'PTCV7' -or !$guincho.codeCorrectionSource) {
+        throw 'Historical sampling evidence or the reviewed code correction was lost.'
     }
 
     $registry = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'pilot-registry.json') -Raw -Encoding utf8 | ConvertFrom-Json
