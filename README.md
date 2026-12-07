@@ -4,7 +4,7 @@ PraiasPortugal is a web application that provides weather, marine conditions, ti
 
 ## Documentation and current plan
 
-The app's mainland catalogue contains 57 beaches, including the latest additions at São Jacinto, Vieira, Torreira and Cavacos. The catalogue handoff records the current decisions and where to resume. [Resume catalogue work](docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) · [Beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md)
+The app's mainland catalogue contains 57 beaches, including the latest additions at São Jacinto, Vieira, Torreira and Cavacos. The catalogue handoff records the current decisions and where to resume. [Resume catalogue work](docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) · [Move to another computer](labs/catalogue/README.md#resume-on-another-computer) · [Beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md)
 
 See the [documentation index](docs/README.md) for architecture, specialist plans, research, and verification records.
 

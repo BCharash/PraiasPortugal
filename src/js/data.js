@@ -115,7 +115,7 @@ function getRegions() {
 
 
 /*
- * Return the areas in a region, north to south by their northernmost beach.
+ * Return the areas in coastal order using their first beach in that direction.
  *
  * Parameters:
  *     region - The region to search.
@@ -125,21 +125,38 @@ function getRegions() {
  */
 
 function getAreas(region) {
-    return areas.filter(area => area.region === region)
-        .map(area => ({area, latitude: getBeaches(area.id)[0]?.latitude}))
-        .sort((first, second) =>
-            latitudeForSorting(second.latitude) - latitudeForSorting(first.latitude) ||
-            first.area.name.localeCompare(second.area.name, "pt")
-        )
-        .map(({area}) => area);
+    const regionAreas = areas.filter(area => area.region === region);
+    if (region === "Algarve") return sortCoastalAreas(regionAreas, true);
+
+    const northToSouth = sortCoastalAreas(regionAreas, false);
+    // Keep north–south areas in their positions while ordering the south-facing coast west–east.
+    const coastalAreas = sortCoastalAreas(northToSouth.filter(area => ordersWestToEast(area)), true);
+    let coastalIndex = 0;
+    return northToSouth.map(area => ordersWestToEast(area) ? coastalAreas[coastalIndex++] : area);
 }
 
-function latitudeForSorting(latitude) {
-    return Number.isFinite(latitude) ? latitude : -Infinity;
+function ordersWestToEast(area) {
+    return area.region === "Algarve" || area.municipality === "Cascais" || area.municipality === "Oeiras";
+}
+
+function coastPosition(beach, westToEast) {
+    const position = westToEast ? beach?.longitude : -beach?.latitude;
+    return Number.isFinite(position) ? position : Infinity;
+}
+
+function sortCoastalAreas(regionAreas, westToEast) {
+    return regionAreas.map(area => {
+        const firstPoint = getBeaches(area.id).reduce((first, beach) =>
+            Math.min(first, coastPosition(beach, westToEast)), Infinity
+        );
+        return {area, firstPoint};
+    }).sort((first, second) => first.firstPoint - second.firstPoint ||
+        first.area.name.localeCompare(second.area.name, "pt")
+    ).map(({area}) => area);
 }
 
 /*
- * Return the beaches belonging to an area, north to south.
+ * Return the beaches belonging to an area in coastal order.
  *
  * Parameters:
  *     areaId - The area to search.
@@ -157,7 +174,7 @@ function getBeaches(areaId) {
     if (!area)
         return [];
 
-
+    const westToEast = ordersWestToEast(area);
     return area.beaches
         .map(
             beachId =>
@@ -168,7 +185,7 @@ function getBeaches(areaId) {
                 beach !== undefined
         )
         .sort((first, second) =>
-            latitudeForSorting(second.latitude) - latitudeForSorting(first.latitude) ||
+            coastPosition(first, westToEast) - coastPosition(second, westToEast) ||
             first.name.localeCompare(second.name, "pt")
         );
 

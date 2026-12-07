@@ -81,12 +81,27 @@ async function checkCatalogue() {
 
     assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getAreas("Lisboa").map(area => area.id))')),
         ["ericeira", "cascais", "oeiras"]);
-    assert.equal(app.evaluate(`getRegions().every(region => {
-        const areaBeaches = getAreas(region).map(area => getBeaches(area.id));
-        return areaBeaches.every((group, i) =>
-            (i === 0 || areaBeaches[i - 1][0].latitude >= group[0].latitude) &&
-            group.every((beach, j) => j === 0 || group[j - 1].latitude >= beach.latitude));
-    })`), true);
+    assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getAreas("Algarve").map(area => area.id))')),
+        ["quarteira", "olhao"]);
+    assert.equal(app.evaluate(`getRegions().every(region => getAreas(region).every(area => {
+        const group = getBeaches(area.id);
+        const westToEast = region === "Algarve" || ["Cascais", "Oeiras"].includes(area.municipality);
+        return group.every((beach, j) => j === 0 || (westToEast
+            ? group[j - 1].longitude <= beach.longitude
+            : group[j - 1].latitude >= beach.latitude));
+    }))`), true);
+    assert.deepEqual(JSON.parse(app.evaluate(`(() => {
+        const added = [
+            {id:"tavira-test", region:"Algarve", name:"Tavira", beaches:["tavira-test"]},
+            {id:"sagres-test", region:"Algarve", name:"Sagres", beaches:["sagres-test"]}
+        ];
+        areas.push(...added);
+        beaches.push({id:"tavira-test", longitude:-7.65}, {id:"sagres-test", longitude:-8.92});
+        const order = getAreas("Algarve").map(area => area.id);
+        areas.splice(-2);
+        beaches.splice(-2);
+        return JSON.stringify(order);
+    })()`)), ["sagres-test", "quarteira", "olhao", "tavira-test"]);
 
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
     assert.equal(browse.length, 57);

@@ -23,6 +23,42 @@ node ./tests/catalogue-app-check.js
 
 The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local experiments. The destination directory must exist. The tests use temporary inputs and output, leaving the reviewed registry and app data intact. The pilot requires PowerShell and runs without packages or network access.
 
+## Resume on another computer
+
+1. Open a checkout that includes this handoff. Run commands from the repository root. The app, catalogue, review reports, and recorded decisions are in the checkout. The catalogue has 57 beaches. The Region selector runs north to south, while Area and Beach use west-to-east order for the Cascais–Oeiras coast and the Algarve.
+2. Open `index.html` with VS Code Live Server to run the app. For the mainland review, open `labs/catalogue/municipal-pin-review.html` with Live Server and append `?report=mainland-pin-review.json` to the URL. The checked-in report is ready to browse. An internet connection loads the review map tiles, and the coordinate links are available from the report even if the tiles fail.
+3. Use PowerShell for the catalogue build and Node.js for the app check. These commands exercise the checked-in catalogue with local fixtures. Neither requires the temporary source snapshots.
+
+```powershell
+& ./labs/catalogue/Test-PilotCatalogue.ps1
+node ./tests/catalogue-app-check.js
+```
+
+### Transfer the original source snapshots
+
+Copy `%TEMP%/praias-osm-shoreline.geojson` from the original Windows computer before retiring it. Keep it in a local data directory on the new computer and pass that path with `-ShorelineFile` when regenerating the mainland review. Its SHA-256 is `8C92A051D9D6D912A6A2489D7D227581BE528A07ED86351B95D94164165D3EF1`. Copy the four raw files in `%TEMP%/praias-catalogue-2b` as well if you plan to rerun the original APA baseline or compare it with a new acquisition. The exact filenames and fingerprints are recorded in the [baseline report](../../docs/inventory/mainland-baseline-report.json).
+
+On the new computer, set `$shorelineFile` to the path you copied the GeoJSON to, then verify the hash and generate a temporary review for comparison:
+
+```powershell
+$shorelineFile = 'C:/CatalogueSnapshots/praias-osm-shoreline.geojson'
+Get-FileHash -LiteralPath $shorelineFile
+$reviewOutput = Join-Path ([IO.Path]::GetTempPath()) 'mainland-pin-review-replay.json'
+& ./labs/catalogue/Build-MunicipalReview.ps1 -Mainland -ShorelineFile $shorelineFile -OutputFile $reviewOutput
+Get-FileHash $reviewOutput, ./labs/catalogue/mainland-pin-review.json
+```
+
+If a fresh checkout fails the point-review hash check, Git may have changed the CSV line endings. On a clean checkout, restore the original UTF-8 BOM and CRLF representation and compare the resulting hash against `pointReviewSha256` in the [shoreline comparison summary](../../docs/inventory/mainland-shoreline-comparison-summary.json):
+
+```powershell
+$pointCsv = (Resolve-Path ./docs/inventory/mainland-point-review.csv).Path
+$pointText = [IO.File]::ReadAllText($pointCsv) -replace '\r?\n', "`r`n"
+[IO.File]::WriteAllText($pointCsv, $pointText, [Text.UTF8Encoding]::new($true))
+Get-FileHash -LiteralPath $pointCsv
+```
+
+If the original GeoJSON is unavailable, the committed report still supports review. For a fresh geometry run, use the [dated archive and extraction instructions](#bulk-shoreline-comparison). A new export may differ in bytes due to the GDAL version or output formatting. In that case regenerate the shoreline comparison and its summary from the same export before running the municipal or mainland review. Treat current APA downloads as a new dated snapshot.
+
 ## Measured result
 
 The [generated result](pilot-result.json) now contains **57 identities**, **46 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the four latest additions and counterparts for all 35 legacy selections. [Batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#four-strong-pin-candidates)
