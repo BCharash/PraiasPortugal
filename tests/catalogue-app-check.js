@@ -79,6 +79,15 @@ async function checkCatalogue() {
         return JSON.stringify(regions);
     })()`)), ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Alentejo", "Algarve"]);
 
+    assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getAreas("Lisboa").map(area => area.id))')),
+        ["ericeira", "cascais", "oeiras"]);
+    assert.equal(app.evaluate(`getRegions().every(region => {
+        const areaBeaches = getAreas(region).map(area => getBeaches(area.id));
+        return areaBeaches.every((group, i) =>
+            (i === 0 || areaBeaches[i - 1][0].latitude >= group[0].latitude) &&
+            group.every((beach, j) => j === 0 || group[j - 1].latitude >= beach.latitude));
+    })`), true);
+
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
     assert.equal(browse.length, 57);
     assert.equal(new Set(browse.map(beach => beach.id)).size, 57);

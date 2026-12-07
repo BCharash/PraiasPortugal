@@ -115,7 +115,7 @@ function getRegions() {
 
 
 /*
- * Return the areas in a region.
+ * Return the areas in a region, north to south by their northernmost beach.
  *
  * Parameters:
  *     region - The region to search.
@@ -125,16 +125,21 @@ function getRegions() {
  */
 
 function getAreas(region) {
-
-    return areas.filter(
-        area => area.region === region
-    );
-
+    return areas.filter(area => area.region === region)
+        .map(area => ({area, latitude: getBeaches(area.id)[0]?.latitude}))
+        .sort((first, second) =>
+            latitudeForSorting(second.latitude) - latitudeForSorting(first.latitude) ||
+            first.area.name.localeCompare(second.area.name, "pt")
+        )
+        .map(({area}) => area);
 }
 
+function latitudeForSorting(latitude) {
+    return Number.isFinite(latitude) ? latitude : -Infinity;
+}
 
 /*
- * Return the beaches belonging to an area.
+ * Return the beaches belonging to an area, north to south.
  *
  * Parameters:
  *     areaId - The area to search.
@@ -161,6 +166,10 @@ function getBeaches(areaId) {
         .filter(
             beach =>
                 beach !== undefined
+        )
+        .sort((first, second) =>
+            latitudeForSorting(second.latitude) - latitudeForSorting(first.latitude) ||
+            first.name.localeCompare(second.name, "pt")
         );
 
 }
