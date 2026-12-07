@@ -259,7 +259,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
             </image>
         </g>
         ${showOutline ? `<circle class="moon-faint-outline" cx="${x}" cy="${y}" r="${visibleRadius}"
-            fill="none" stroke="#3c3c3c" stroke-width="1" vector-effect="non-scaling-stroke"
+            fill="none" stroke="#464646" stroke-width="1" vector-effect="non-scaling-stroke"
             pointer-events="none" aria-hidden="true"/>` : ""}`;
 }
 
