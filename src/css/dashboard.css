@@ -667,7 +667,6 @@
 .dashboard-data-card :is(.environment-line, .environment-metrics) { font-size: inherit; }
 .dashboard-data-card :is(.environment-line strong, .pressure-summary-values strong) { font-size: .9rem; }
 .dashboard-data-card.reading-disclosure > summary { font-weight: 400; }
-#dashboardWindDirection .environment-direction-head svg { width: 72%; height: 72%; }
 .reading-disclosure { display: block; }
 .reading-disclosure > summary {
     position: relative;
