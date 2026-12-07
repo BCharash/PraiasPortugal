@@ -4,6 +4,31 @@
   "codeCorrections": [
     { "printed": "PTCV7", "gis": "PTCV7Q", "municipality": "Cascais", "source": "https://apambiente.pt/apa/arh-do-tejo-e-oeste" }
   ],
+  "siteIdentityReviews": [
+    {
+      "siteId": "8979630036",
+      "waterCode": "PTCH2W",
+      "municipality": "Cascais",
+      "apaName": "S. Pedro do Estoril",
+      "shorelineId": "103471037",
+      "shorelineLabel": "Praia de São Pedro do Estoril",
+      "source": "https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-do-estoril/",
+      "referencePoint": [38.6936, -9.36927],
+      "note": "The expanded shoreline name matches the existing catalogue identity. The current Blue Flag pin is inside the named beach polygon."
+    },
+    {
+      "siteId": "8979630476",
+      "waterCode": "PTCQ9K",
+      "municipality": "Marinha Grande",
+      "apaName": "S. Pedro de Moel",
+      "shorelineId": "208735252",
+      "shorelineLabel": "Praia São Pedro de Moel",
+      "source": "https://apambiente.pt/en/node/1002",
+      "referenceSource": "https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-de-moel/",
+      "referencePoint": [39.75636137, -9.03206286],
+      "note": "APA confirms the expanded name and the same bathing-water code. The APA beach-site and sampling points coincide at the precision of the snapshot. The Blue Flag reference falls outside the named beach polygon, so the destination still needs review."
+    }
+  ],
   "mapPointReviews": [
     { "name": "Praia da Duquesa", "municipality": "Cascais", "code": "PTCU7D", "latitude": 38.70087, "longitude": -9.414853, "status": "representative-point-reviewed", "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa" },
     { "name": "Praia da Conceição", "municipality": "Cascais", "code": "PTCP7K", "latitude": 38.70035, "longitude": -9.416531, "status": "representative-point-reviewed", "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-conceicao" },

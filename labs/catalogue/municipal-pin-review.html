@@ -55,6 +55,10 @@
             points.push([label, entry.apaSite, '#006d78']);
         }
         if (entry.sampling) points.push(['Bathing-water sampling point', entry.sampling, '#a53619']);
+        const reference = entry.identityReview?.referencePoint;
+        if (reference && !points.some(([, point]) => point[0] === reference[0] && point[1] === reference[1])) {
+            points.push(['Published beach reference', reference, '#706020']);
+        }
         if (entry.provisionalPoint) points.push(['Provisional pin · OpenStreetMap shoreline', entry.provisionalPoint, '#287223']);
         return points;
     }
@@ -123,6 +127,14 @@
                 const feedback = document.createElement('p');
                 feedback.textContent = entry.reviewNote;
                 details.insertBefore(feedback, list);
+            }
+            if (entry.identityReview) {
+                const evidence = document.createElement('p');
+                const source = document.createElement('a');
+                source.href = entry.identityReview.source;
+                source.textContent = 'Identity evidence';
+                evidence.append(entry.identityReview.note + ' ', source);
+                details.insertBefore(evidence, list);
             }
             if (map && points.length) map.fitBounds(points.map(([, coordinates]) => coordinates), { padding: [40, 40], maxZoom: 17 });
         }

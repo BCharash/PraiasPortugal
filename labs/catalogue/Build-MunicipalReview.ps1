@@ -85,6 +85,9 @@ if ((Get-FileHash -LiteralPath $pointFile).Hash -ne $summary.pointReviewSha256) 
 }
 $registry = Get-Content (Join-Path $PSScriptRoot 'pilot-registry.json') -Raw -Encoding utf8 | ConvertFrom-Json
 $feedbackBySite = Get-Content (Join-Path $PSScriptRoot 'municipal-pin-feedback.json') -Raw -Encoding utf8 | ConvertFrom-Json
+$identityReviews = Get-Content (Join-Path $PSScriptRoot 'mainland-review.json') -Raw -Encoding utf8 | ConvertFrom-Json
+$identityBySite = @{}
+foreach ($decision in $identityReviews.siteIdentityReviews) { $identityBySite.Add($decision.siteId, $decision) }
 $area = $registry.areas | Where-Object areaId -eq $AreaId
 if (!$Mainland -and (!$area -or $area.municipality -ne $Municipality)) { throw 'Choose a matching registry area and municipality.' }
 $waters = @{}
@@ -134,9 +137,16 @@ try {
         $water = $waters[$case.waterCode]
         $apa = $points[$case.siteId]
         $links = @($registry.waterLinks | Where-Object code -eq $case.waterCode)
-        $clean = $case.status -eq 'name-and-polygon-agree' -and $water.apa_beach_sites -eq '1' -and
-            $water.municipality -eq $case.municipality -and $case.apaPinShorelineIds -eq $case.nearbySameNameIds
+        $identity = $identityBySite[$case.siteId]
+        $identityMatched = $identity -and $case.status -eq 'inside-different-label' -and
+            $identity.waterCode -eq $case.waterCode -and $identity.municipality -eq $case.municipality -and
+            $identity.apaName -ceq $case.name -and $identity.shorelineId -eq $case.apaPinShorelineIds -and
+            $identity.shorelineLabel -ceq $case.apaPinLabels
+        $automaticMatch = $case.status -eq 'name-and-polygon-agree' -and $case.apaPinShorelineIds -eq $case.nearbySameNameIds
+        $clean = ($automaticMatch -or $identityMatched) -and $water.apa_beach_sites -eq '1' -and
+            $water.municipality -eq $case.municipality
         $reason = $case.status
+        if ($identity -and !$identityMatched) { $reason = 'reviewed-identity-source-evidence-changed' }
         if ($case.status -eq 'name-and-polygon-agree' -and !$clean) { $reason = 'site-or-designation-scope-needs-review' }
         $apaSite = $(if ($apa.sourceLatitude -and $apa.sourceLongitude) { @([double]$apa.sourceLatitude, [double]$apa.sourceLongitude) })
         $sampling = $(if ($water.sampling_latitude -and $water.sampling_longitude) { @([double]$water.sampling_latitude, [double]$water.sampling_longitude) })
@@ -216,6 +226,7 @@ try {
             shorelineId = $case.apaPinShorelineIds
             nearbyShorelineIds = $case.nearbySameNameIds
             reviewNote = $reviewNote
+            identityReview = $(if ($identityMatched) { $identity } else { $null })
             provisionalPoint = $provisionalPoint
             candidate = $candidate
         }
@@ -253,6 +264,7 @@ $report = [ordered]@{
     counts = [ordered]@{
         sites = $review.Count; candidates = $candidates.Count
         provisionalGeometryPins = @($review | Where-Object { $_.status -eq 'geometry' }).Count
+        reviewedLabelMatches = @($review | Where-Object { $_.identityReview }).Count
         retained = @($review | Where-Object { $_.status -eq 'retained' }).Count
         review = $queue.Count
         officialDesignations = $scopeWaters.Count

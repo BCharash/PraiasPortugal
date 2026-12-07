@@ -137,6 +137,10 @@ records the current counts, confirmed decisions and the next review groups.
 The mainland JSON is generated. Keep source feedback in
 [`municipal-pin-feedback.json`](municipal-pin-feedback.json) and accepted
 catalogue changes in [`pilot-registry.json`](pilot-registry.json).
+Reviewed source-name matches live in [`mainland-review.json`](mainland-review.json)
+under `siteIdentityReviews`. They apply to the specified site, designation,
+municipality, source name and shoreline polygon. Destination checks still apply
+after a name match is resolved.
 
 Open `labs/catalogue/municipal-pin-review.html?report=mainland-pin-review.json` in Live Server. Filter by municipality to review the strong candidates, provisional shoreline pins, retained matches and exceptions. The map shows the location sources separately. The [JSON report](mainland-pin-review.json) includes the exception counts and the grouped APA–shoreline label disagreements for alias and section review.
 
