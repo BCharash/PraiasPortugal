@@ -17,7 +17,7 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Measured result
 
-The [generated result](pilot-result.json) now contains **26 preview identities**, **25 matched bathing-water links**, **one historical sampling point**, and **two unresolved identity cases**. Open the app with `?catalogue=preview` to browse the 26 locations. [Latest preview batch and pin evidence](../../docs/Mainland_Catalogue_Integration_Review.md#cascais-expansion-and-centro-aerial-check)
+The [generated result](pilot-result.json) now contains **36 preview identities**, **25 matched bathing-water links**, **one historical sampling point**, and **two unresolved identity cases**. Open the app with `?catalogue=preview` to browse the 36 locations. [Latest preview batch and pin evidence](../../docs/Mainland_Catalogue_Integration_Review.md#oeiras-and-cascais-legacy-batch)
 
 | Case | Outcome |
 |---|---|

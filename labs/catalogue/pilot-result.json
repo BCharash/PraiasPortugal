@@ -3,8 +3,8 @@
     "scope":  "mainland-pilot",
     "sourceYear":  2026,
     "counts":  {
-                   "identities":  26,
-                   "discoverable":  26,
+                   "identities":  36,
+                   "discoverable":  36,
                    "matchedWaterLinks":  25,
                    "reviewItems":  2
                },
@@ -180,6 +180,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "31870be3-40a1-4602-958a-d27adc0fd537",
+                           "preferredName":  "Praia do Dafundo",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-do-dafundo",
+                           "representativePoint":  {
+                                                       "latitude":  38.69747,
+                                                       "longitude":  -9.23809,
+                                                       "source":  "https://mapcarta.com/pt/W98742809",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "3452e5b3-be89-4ad7-99d7-d7743fb5025d",
                            "preferredName":  "Praia da Bafureira",
                            "placeKind":  "beach",
@@ -191,6 +207,22 @@
                                                        "latitude":  38.69196,
                                                        "longitude":  -9.36565,
                                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "3bc9c76b-5bb7-45d6-bc4d-9827527da3b1",
+                           "preferredName":  "Praia da Ribeira de Cascais",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-ribeira-de-cascais",
+                           "representativePoint":  {
+                                                       "latitude":  38.69666,
+                                                       "longitude":  -9.419863,
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-ribeira-cascais",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -244,6 +276,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "6b225703-84e2-4860-a7fe-25d81fd652f0",
+                           "preferredName":  "Praia de Algés",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-alges",
+                           "representativePoint":  {
+                                                       "latitude":  38.695701,
+                                                       "longitude":  -9.230929,
+                                                       "source":  "https://www.openstreetmap.org/way/971986160",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc",
                            "preferredName":  "Praia da Torre",
                            "placeKind":  "beach",
@@ -260,6 +308,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "70268edc-582f-4dcf-ac4b-6e4dddf7f33b",
+                           "preferredName":  "Praia da Giribita",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-giribita",
+                           "representativePoint":  {
+                                                       "latitude":  38.69717,
+                                                       "longitude":  -9.283516,
+                                                       "source":  "https://www.openstreetmap.org/way/98821025",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "761f90b3-dc26-4263-9137-9b8160994c08",
                            "preferredName":  "Praia da Poça",
                            "placeKind":  "beach",
@@ -271,6 +335,22 @@
                                                        "latitude":  38.701932,
                                                        "longitude":  -9.392043,
                                                        "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "76b0efc4-e775-44b8-a278-c450e0a6f611",
+                           "preferredName":  "Praia das Fontainhas",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-das-fontainhas",
+                           "representativePoint":  {
+                                                       "latitude":  38.68713,
+                                                       "longitude":  -9.30154,
+                                                       "source":  "https://www.openstreetmap.org/way/479745970",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -356,6 +436,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "85d66d36-452e-476f-9331-50916ed31ef9",
+                           "preferredName":  "Praia da Cruz Quebrada",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-cruz-quebrada",
+                           "representativePoint":  {
+                                                       "latitude":  38.699354,
+                                                       "longitude":  -9.251568,
+                                                       "source":  "https://www.playocean.net/portugal/oeiras/praias/praia-da-cruz-quebrada",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d",
                            "preferredName":  "Praia da Cresmina",
                            "placeKind":  "beach",
@@ -436,6 +532,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "b73c6b21-f662-4160-8f60-d56383923b87",
+                           "preferredName":  "Praia Velha",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-velha",
+                           "representativePoint":  {
+                                                       "latitude":  38.693116,
+                                                       "longitude":  -9.291449,
+                                                       "source":  "https://www.openstreetmap.org/way/98821153",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
                            "preferredName":  "Praia de Porto Novo",
                            "placeKind":  "beach",
@@ -479,6 +591,54 @@
                                                        "latitude":  39.373654,
                                                        "longitude":  -9.338815,
                                                        "source":  "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "f1898760-12c2-457d-b6c3-65a2ae680532",
+                           "preferredName":  "Praia do Abano",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-do-abano",
+                           "representativePoint":  {
+                                                       "latitude":  38.741466,
+                                                       "longitude":  -9.472234,
+                                                       "source":  "https://www.outdooractive.com/en/poi/cascaisl/praia-do-abano/802960497/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "f34d0c14-dd1f-485f-a19a-e5e1afce568f",
+                           "preferredName":  "Praia de Santa Marta",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-santa-marta",
+                           "representativePoint":  {
+                                                       "latitude":  38.691885,
+                                                       "longitude":  -9.422182,
+                                                       "source":  "https://360.cascais.pt/pt/visitar/praia-de-santa-marta",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "f4021811-8a52-41c9-8ee3-d6952eef9630",
+                           "preferredName":  "Praia da Laje",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-laje",
+                           "representativePoint":  {
+                                                       "latitude":  38.68343,
+                                                       "longitude":  -9.31415,
+                                                       "source":  "https://www.openstreetmap.org/way/98821039",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true

@@ -19,7 +19,7 @@ try {
     if ((Get-FileHash -LiteralPath $output).Hash -ne $initialHash) {
         throw 'Identical inputs did not reproduce the same result.'
     }
-    if ($initial.counts.identities -ne 26 -or $initial.counts.discoverable -ne 26 -or
+    if ($initial.counts.identities -ne 36 -or $initial.counts.discoverable -ne 36 -or
         $initial.counts.matchedWaterLinks -ne 25 -or $initial.counts.reviewItems -ne 2) {
         throw 'Unexpected pilot coverage.'
     }

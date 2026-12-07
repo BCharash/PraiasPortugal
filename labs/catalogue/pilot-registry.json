@@ -216,6 +216,86 @@
       "placeKind": "beach",
       "areaId": "cascais",
       "representativePoint": { "latitude": 38.6936, "longitude": -9.36927, "source": "https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-do-estoril/" }
+    },
+    {
+      "beachId": "6b225703-84e2-4860-a7fe-25d81fd652f0",
+      "legacyId": "praia-de-alges",
+      "preferredName": "Praia de Algés",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.695701, "longitude": -9.230929, "source": "https://www.openstreetmap.org/way/971986160" }
+    },
+    {
+      "beachId": "31870be3-40a1-4602-958a-d27adc0fd537",
+      "legacyId": "praia-do-dafundo",
+      "preferredName": "Praia do Dafundo",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.69747, "longitude": -9.23809, "source": "https://mapcarta.com/pt/W98742809" }
+    },
+    {
+      "beachId": "85d66d36-452e-476f-9331-50916ed31ef9",
+      "legacyId": "praia-da-cruz-quebrada",
+      "preferredName": "Praia da Cruz Quebrada",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.699354, "longitude": -9.251568, "source": "https://www.playocean.net/portugal/oeiras/praias/praia-da-cruz-quebrada" }
+    },
+    {
+      "beachId": "70268edc-582f-4dcf-ac4b-6e4dddf7f33b",
+      "legacyId": "praia-da-giribita",
+      "preferredName": "Praia da Giribita",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.69717, "longitude": -9.283516, "source": "https://www.openstreetmap.org/way/98821025" }
+    },
+    {
+      "beachId": "b73c6b21-f662-4160-8f60-d56383923b87",
+      "legacyId": "praia-velha",
+      "preferredName": "Praia Velha",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.693116, "longitude": -9.291449, "source": "https://www.openstreetmap.org/way/98821153" }
+    },
+    {
+      "beachId": "76b0efc4-e775-44b8-a278-c450e0a6f611",
+      "legacyId": "praia-das-fontainhas",
+      "preferredName": "Praia das Fontainhas",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.68713, "longitude": -9.30154, "source": "https://www.openstreetmap.org/way/479745970" }
+    },
+    {
+      "beachId": "f4021811-8a52-41c9-8ee3-d6952eef9630",
+      "legacyId": "praia-da-laje",
+      "preferredName": "Praia da Laje",
+      "placeKind": "beach",
+      "areaId": "oeiras",
+      "representativePoint": { "latitude": 38.68343, "longitude": -9.31415, "source": "https://www.openstreetmap.org/way/98821039" }
+    },
+    {
+      "beachId": "3bc9c76b-5bb7-45d6-bc4d-9827527da3b1",
+      "legacyId": "praia-da-ribeira-de-cascais",
+      "preferredName": "Praia da Ribeira de Cascais",
+      "placeKind": "beach",
+      "areaId": "cascais",
+      "representativePoint": { "latitude": 38.69666, "longitude": -9.419863, "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-ribeira-cascais" }
+    },
+    {
+      "beachId": "f34d0c14-dd1f-485f-a19a-e5e1afce568f",
+      "legacyId": "praia-de-santa-marta",
+      "preferredName": "Praia de Santa Marta",
+      "placeKind": "beach",
+      "areaId": "cascais",
+      "representativePoint": { "latitude": 38.691885, "longitude": -9.422182, "source": "https://360.cascais.pt/pt/visitar/praia-de-santa-marta" }
+    },
+    {
+      "beachId": "f1898760-12c2-457d-b6c3-65a2ae680532",
+      "legacyId": "praia-do-abano",
+      "preferredName": "Praia do Abano",
+      "placeKind": "beach",
+      "areaId": "cascais",
+      "representativePoint": { "latitude": 38.741466, "longitude": -9.472234, "source": "https://www.outdooractive.com/en/poi/cascaisl/praia-do-abano/802960497/" }
     }
   ],
   "waterLinks": [

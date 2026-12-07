@@ -114,6 +114,8 @@ The user located the Google Maps label for Praia do Centro at **39.136257, −9.
 
 The preview uses **39.13648, −9.38185** for Praia do Centro. On the aerial image the point is on sand about 27 m from the user’s road reference, across the promenade. The imagery confirms the surface and its proximity to the reference. OpenStreetMap labels this point Santa Helena, so the exact Centro boundary remains open. Use the aerial pin in the preview for a targeted spot check before any default catalogue switch. [Aerial view used for the check](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-9.3830,39.1354,-9.3805,39.1379&bboxSR=4326&imageSR=4326&size=800,800&format=png&f=image)
 
+The user’s Live Server spot check found the aerial pin to be a better location. Retain it in the preview and keep the OpenStreetMap boundary disagreement in the evidence.
+
 Five existing app beaches were added under **Lisboa → Cascais**. The preview has **26 beaches**, including **22 of the 35 current selections**.
 
 | Beach | Pin decision |
@@ -123,5 +125,29 @@ Five existing app beaches were added under **Lisboa → Cascais**. The preview h
 | Rainha | Keep the legacy pin inside the small cove labelled Rainha. The municipal map’s point falls inside the polygon labelled Conceição. [Rainha cove](https://www.openstreetmap.org/way/19868610) · [Municipal beach page](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-rainha) |
 | São Pedro do Estoril | Use the Blue Flag destination inside the named beach area. The legacy pin falls outside that polygon. [Blue Flag record](https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-do-estoril/) |
 | Moitas | Blue Flag and PlayOcean point to the same named beach area. OpenStreetMap has two nearby polygons with this name. The preview uses the Blue Flag point; the two shapes remain one selectable beach. [Blue Flag record](https://bandeiraazul.abaae.pt/plataforma/index.php?id=336&p=beaches&s=beach) · [PlayOcean](https://www.playocean.net/portugal/cascais/praias/praia-das-moitas) |
+
+### Remaining legacy coverage
+
+The preview checkpoint is committed at `d27fdb8`. Thirteen current app entries still need a disposition before the default catalogue switches:
+
+- **Oeiras:** Algés, Dafundo, Cruz Quebrada, São Bruno, Caxias, Giribita, Praia Velha, Fontainhas and Laje.
+- **Cascais:** Ribeira de Cascais, Santa Marta, Guincho and Abano.
+
+Confirm distinct named destinations and representative points in the next review batch. Keep the existing scope questions for Caxias and São Bruno, and for the Guincho group and its named sections, in the identity review.
+
+### Oeiras and Cascais legacy batch
+
+The preview now covers **32 of the 35 existing selections** and has **36 selectable beaches**. Ten legacy locations were added. Their current annual designation remains unassigned in the preview.
+
+The user visually checked all ten locations in this batch and confirmed the pins, including the revised Cruz Quebrada and Abano points.
+
+| Browse area | Added | Evidence |
+|---|---|---|
+| Lisboa → Oeiras | Algés, Dafundo, Giribita, Praia Velha, Fontainhas and Laje | Kept each legacy pin where it falls inside a matching labelled beach. Dafundo has two nearby polygons labelled Dafundo and remains one entry at the legacy point. [Oeiras coastal assessment](https://oeirasinterativa.oeiras.pt/dadosabertos/dataset/b218cba7-ef5e-4bfb-beb0-36800eaf7752/resource/1daff332-fe1c-4160-8c6b-a76b2d1ec8cd/download/201909_cadernosectorial_pmaaco_setor_orlaribeirinha.pdf#page=17) · [Oeiras beach map](https://www.playocean.net/portugal/oeiras/mapa-de-praias) · [Dafundo map](https://mapcarta.com/pt/W98742809) |
+| Lisboa → Oeiras | Cruz Quebrada | Used the published point at **38.699354, −9.251568**, inside the beach west of the Jamor mouth. The legacy pin falls outside the mapped polygon. [Beach location](https://www.playocean.net/portugal/oeiras/praias/praia-da-cruz-quebrada) |
+| Lisboa → Cascais | Ribeira de Cascais and Santa Marta | Municipal destinations match the legacy coordinates. The shoreline extract uses the shorter name Praia da Ribeira where the first pin falls. Santa Marta has two nearby polygons with the same label and remains one entry. [Ribeira](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-ribeira-cascais) · [Santa Marta](https://360.cascais.pt/pt/visitar/praia-de-santa-marta) |
+| Lisboa → Cascais | Abano | Used **38.741466, −9.472234**, a published point inside the beach polygon. The municipal map point matches the legacy pin and falls outside that polygon. The municipal beach description confirms the named cove beside Guincho. [Municipal page](https://ambiente.cascais.pt/pt/espacos/praias/praia-do-abano) · [Alternate destination](https://www.outdooractive.com/en/poi/cascaisl/praia-do-abano/802960497/) |
+
+**Caxias, São Bruno and Guincho** still need identity decisions. The Caxias and São Bruno legacy pins fall within overlapping polygons labelled Caxias, so coordinate proximity cannot resolve which named shoreline unit each represents. Guincho’s legacy pin represents the broader beach group and needs an explicit decision about how to present the two named sections. These choices do not affect the current 35-beach list.
 
 [App data loader](../src/js/data.js) · [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) · [Maintenance report](inventory/mainland-maintenance-report.json)
