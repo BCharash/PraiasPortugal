@@ -91,6 +91,7 @@ Assert (($diff.changes | Where-Object record -eq "site:$removedId").action -eq '
 Assert (($diff.reviewQueue | Where-Object record -eq "section:$($section.municipality)|$($section.named_bathing_beach)").reason -eq 'source-relationship-changed') 'Section move was missed.'
 Assert (($diff.reviewQueue | Where-Object record -eq 'crosswalk:PTCV7').reason -eq 'source-code-conflict') 'Published code conflict was missed.'
 Assert (($original.candidateReviewedPoints | ConvertTo-Json -Depth 8) -ceq ($diff.candidateReviewedPoints | ConvertTo-Json -Depth 8)) 'Reviewed points were overwritten.'
-Assert ($diff.retainedPilotIdentities.Count -eq 5 -and $diff.retainedPilotLinks.Count -eq 4) 'Pilot registry records were lost.'
+$registry = Read-Json (Join-Path $PSScriptRoot 'pilot-registry.json')
+Assert ($diff.retainedPilotIdentities.Count -eq $registry.beaches.Count -and $diff.retainedPilotLinks.Count -eq $registry.waterLinks.Count) 'Pilot registry records were lost.'
 Assert (($original.retainedPilotIdentities.beachId -join '|') -ceq ($diff.retainedPilotIdentities.beachId -join '|')) 'Permanent pilot IDs changed.'
 Write-Output "Mainland maintenance checks passed. Reports: $work"

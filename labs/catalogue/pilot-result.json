@@ -3,32 +3,166 @@
     "scope":  "mainland-pilot",
     "sourceYear":  2026,
     "counts":  {
-                   "identities":  5,
-                   "discoverable":  2,
-                   "matchedWaterLinks":  4,
-                   "reviewItems":  5
+                   "identities":  26,
+                   "discoverable":  26,
+                   "matchedWaterLinks":  25,
+                   "reviewItems":  2
                },
     "areas":  [
                   {
                       "areaId":  "cascais",
                       "name":  "Cascais",
                       "regionId":  "lisboa",
-                      "municipality":  "Cascais"
+                      "region":  "Lisboa",
+                      "municipality":  "Cascais",
+                      "district":  "Lisboa"
+                  },
+                  {
+                      "areaId":  "figueira-da-foz",
+                      "name":  "Figueira da Foz",
+                      "regionId":  "centro",
+                      "region":  "Centro",
+                      "municipality":  "Figueira da Foz",
+                      "district":  "Coimbra"
+                  },
+                  {
+                      "areaId":  "oeiras",
+                      "name":  "Oeiras",
+                      "regionId":  "lisboa",
+                      "region":  "Lisboa",
+                      "municipality":  "Oeiras",
+                      "district":  "Lisboa"
+                  },
+                  {
+                      "areaId":  "ovar",
+                      "name":  "Ovar",
+                      "regionId":  "centro",
+                      "region":  "Centro",
+                      "municipality":  "Ovar",
+                      "district":  "Aveiro"
                   },
                   {
                       "areaId":  "peniche",
                       "name":  "Peniche",
                       "regionId":  "oeste",
-                      "municipality":  "Peniche"
+                      "region":  "Oeste",
+                      "municipality":  "Peniche",
+                      "district":  "Leiria"
+                  },
+                  {
+                      "areaId":  "porto-novo",
+                      "name":  "Porto Novo",
+                      "regionId":  "oeste",
+                      "region":  "Oeste",
+                      "municipality":  "Torres Vedras",
+                      "district":  "Lisboa"
+                  },
+                  {
+                      "areaId":  "santa-cruz",
+                      "name":  "Santa Cruz",
+                      "regionId":  "oeste",
+                      "region":  "Oeste",
+                      "municipality":  "Torres Vedras",
+                      "district":  "Lisboa"
                   },
                   {
                       "areaId":  "santa-rita",
                       "name":  "Santa Rita",
                       "regionId":  "oeste",
-                      "municipality":  "Torres Vedras"
+                      "region":  "Oeste",
+                      "municipality":  "Torres Vedras",
+                      "district":  "Lisboa"
+                  },
+                  {
+                      "areaId":  "setubal",
+                      "name":  "Setúbal",
+                      "regionId":  "setubal",
+                      "region":  "Setúbal",
+                      "municipality":  "Setúbal",
+                      "district":  "Setúbal"
                   }
               ],
     "identities":  [
+                       {
+                           "beachId":  "0716f8ef-527a-4aea-ac4f-5a14723f3116",
+                           "preferredName":  "Praia Formosa",
+                           "placeKind":  "beach",
+                           "areaId":  "santa-cruz",
+                           "municipality":  "Torres Vedras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-formosa",
+                           "representativePoint":  {
+                                                       "latitude":  39.131918,
+                                                       "longitude":  -9.385224,
+                                                       "source":  "https://bandeiraazul.abaae.pt/local-galardoado/formosa/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "099ecf76-7147-48b1-8ca9-117975cf279c",
+                           "preferredName":  "Praia do Tamariz",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-do-tamariz",
+                           "representativePoint":  {
+                                                       "latitude":  38.70275,
+                                                       "longitude":  -9.399355,
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-do-tamariz",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "1258e47a-f334-4599-970e-a13a88a6e5a3",
+                           "preferredName":  "Praia de Carcavelos",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-carcavelos",
+                           "representativePoint":  {
+                                                       "latitude":  38.67983,
+                                                       "longitude":  -9.335344,
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-carcavelos",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "14cd52a4-dd84-421a-9327-6656d2613c95",
+                           "preferredName":  "Praia do Centro",
+                           "placeKind":  "beach",
+                           "areaId":  "santa-cruz",
+                           "municipality":  "Torres Vedras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-do-centro",
+                           "representativePoint":  {
+                                                       "latitude":  39.13648,
+                                                       "longitude":  -9.38185,
+                                                       "source":  "docs/Mainland_Catalogue_Integration_Review.md#cascais-expansion-and-centro-aerial-check",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "24c43c9e-2a1a-4b5e-bf7d-72e6939997ee",
+                           "preferredName":  "Praia da Rainha",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-rainha",
+                           "representativePoint":  {
+                                                       "latitude":  38.699149,
+                                                       "longitude":  -9.41812,
+                                                       "source":  "docs/Mainland_Catalogue_Integration_Review.md#cascais-expansion-and-centro-aerial-check",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
                        {
                            "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
                            "preferredName":  "Praia de Santa Rita Norte",
@@ -37,8 +171,13 @@
                            "municipality":  "Torres Vedras",
                            "timeZone":  "Europe/Lisbon",
                            "legacyId":  "praia-de-santa-rita-norte",
-                           "representativePoint":  null,
-                           "discoverable":  false
+                           "representativePoint":  {
+                                                       "latitude":  39.17294,
+                                                       "longitude":  -9.35816,
+                                                       "source":  "https://bandeiraazul.abaae.pt/local-galardoado/santa-rita-norte/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
                        },
                        {
                            "beachId":  "3452e5b3-be89-4ad7-99d7-d7743fb5025d",
@@ -51,7 +190,40 @@
                            "representativePoint":  {
                                                        "latitude":  38.69196,
                                                        "longitude":  -9.36565,
-                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira"
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "47d23dae-f5aa-43c8-bce8-f9814a6d6895",
+                           "preferredName":  "Praia das Avencas",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-das-avencas",
+                           "representativePoint":  {
+                                                       "latitude":  38.68825,
+                                                       "longitude":  -9.360312,
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-das-avencas",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "676a5735-95c8-450c-91db-ba2da9a37bb3",
+                           "preferredName":  "Praia da Conceição",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-conceicao",
+                           "representativePoint":  {
+                                                       "latitude":  38.70035,
+                                                       "longitude":  -9.416531,
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-conceicao",
+                                                       "role":  "representative-beach"
                                                    },
                            "discoverable":  true
                        },
@@ -66,7 +238,56 @@
                            "representativePoint":  {
                                                        "latitude":  38.70087,
                                                        "longitude":  -9.414853,
-                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa"
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc",
+                           "preferredName":  "Praia da Torre",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-torre",
+                           "representativePoint":  {
+                                                       "latitude":  38.6757,
+                                                       "longitude":  -9.32299,
+                                                       "source":  "https://praias.pt/lisboa-e-oeste/oeiras/praia-da-torre/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "761f90b3-dc26-4263-9137-9b8160994c08",
+                           "preferredName":  "Praia da Poça",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-poca",
+                           "representativePoint":  {
+                                                       "latitude":  38.701932,
+                                                       "longitude":  -9.392043,
+                                                       "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "7e4d4461-7748-4103-b105-f76576cd3469",
+                           "preferredName":  "Praia do Furadouro Sul",
+                           "placeKind":  "section",
+                           "areaId":  "ovar",
+                           "municipality":  "Ovar",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  40.86594,
+                                                       "longitude":  -8.67781,
+                                                       "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
                                                    },
                            "discoverable":  true
                        },
@@ -78,8 +299,173 @@
                            "municipality":  "Torres Vedras",
                            "timeZone":  "Europe/Lisbon",
                            "legacyId":  "praia-de-santa-rita-sul",
-                           "representativePoint":  null,
-                           "discoverable":  false
+                           "representativePoint":  {
+                                                       "latitude":  39.17118,
+                                                       "longitude":  -9.35859,
+                                                       "source":  "docs/Mainland_Catalogue_Integration_Review.md#santa-rita-sul-local-review",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "8205659e-dcdc-428e-b28a-763615043df4",
+                           "preferredName":  "Praia de Santo Amaro de Oeiras",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-santo-amaro-de-oeiras",
+                           "representativePoint":  {
+                                                       "latitude":  38.685151,
+                                                       "longitude":  -9.311088,
+                                                       "source":  "https://bandeiraazul.abaae.pt/local-galardoado/santo-amaro/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "83b2f712-a573-4d6b-b856-fefde7113b81",
+                           "preferredName":  "Praia de São Pedro do Estoril",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-sao-pedro-do-estoril",
+                           "representativePoint":  {
+                                                       "latitude":  38.6936,
+                                                       "longitude":  -9.36927,
+                                                       "source":  "https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-do-estoril/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "851ff906-a062-4eec-bf95-eedbcaaca52d",
+                           "preferredName":  "Praia do Cabedelo",
+                           "placeKind":  "beach",
+                           "areaId":  "figueira-da-foz",
+                           "municipality":  "Figueira da Foz",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  40.138408,
+                                                       "longitude":  -8.862755,
+                                                       "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d",
+                           "preferredName":  "Praia da Cresmina",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-cresmina",
+                           "representativePoint":  {
+                                                       "latitude":  38.72506,
+                                                       "longitude":  -9.476661,
+                                                       "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-cresmina",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "92573b51-a712-41e2-a0cc-8b75b9841d89",
+                           "preferredName":  "Praia de Paço de Arcos",
+                           "placeKind":  "beach",
+                           "areaId":  "oeiras",
+                           "municipality":  "Oeiras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-paco-de-arcos",
+                           "representativePoint":  {
+                                                       "latitude":  38.69045,
+                                                       "longitude":  -9.29684,
+                                                       "source":  "docs/Mainland_Catalogue_Integration_Review.md#oeiras-cascais-and-centro-preview-batch",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "aae09d3c-7a54-4f16-a2af-781aebb9b211",
+                           "preferredName":  "Praia da Azarujinha",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-azarujinha",
+                           "representativePoint":  {
+                                                       "latitude":  38.70066,
+                                                       "longitude":  -9.38934,
+                                                       "source":  "https://360.cascais.pt/en/visit/azarujinha-beach",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "ad3f49b1-fef8-495e-b9c3-06c37cfcb198",
+                           "preferredName":  "Praia das Moitas",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-das-moitas",
+                           "representativePoint":  {
+                                                       "latitude":  38.702036,
+                                                       "longitude":  -9.409051,
+                                                       "source":  "https://bandeiraazul.abaae.pt/plataforma/index.php?id=336\u0026p=beaches\u0026s=beach",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "b531b54e-4dda-4b15-9ecc-2faf12cfeeb9",
+                           "preferredName":  "Praia de Galapinhos",
+                           "placeKind":  "beach",
+                           "areaId":  "setubal",
+                           "municipality":  "Setúbal",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  38.48377,
+                                                       "longitude":  -8.968847,
+                                                       "source":  "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
+                           "preferredName":  "Praia de Porto Novo",
+                           "placeKind":  "beach",
+                           "areaId":  "porto-novo",
+                           "municipality":  "Torres Vedras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-de-porto-novo",
+                           "representativePoint":  {
+                                                       "latitude":  39.17751,
+                                                       "longitude":  -9.35603,
+                                                       "source":  "https://www.openstreetmap.org/way/130301682",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "e4eb4a53-b4c6-4bff-b42f-b60b5ea6e70c",
+                           "preferredName":  "Praia da Parede",
+                           "placeKind":  "beach",
+                           "areaId":  "cascais",
+                           "municipality":  "Cascais",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-parede",
+                           "representativePoint":  {
+                                                       "latitude":  38.685768,
+                                                       "longitude":  -9.353609,
+                                                       "source":  "docs/Mainland_Catalogue_Integration_Review.md#oeiras-cascais-and-centro-preview-batch",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
                        },
                        {
                            "beachId":  "e749d730-299c-4cb7-b6cd-7819e9689fbb",
@@ -89,11 +475,147 @@
                            "municipality":  "Peniche",
                            "timeZone":  "Europe/Lisbon",
                            "legacyId":  null,
-                           "representativePoint":  null,
-                           "discoverable":  false
+                           "representativePoint":  {
+                                                       "latitude":  39.373654,
+                                                       "longitude":  -9.338815,
+                                                       "source":  "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "fb020fed-222e-42cf-9c3d-df36f239c1b4",
+                           "preferredName":  "Praia da Física",
+                           "placeKind":  "beach",
+                           "areaId":  "santa-cruz",
+                           "municipality":  "Torres Vedras",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  "praia-da-fisica",
+                           "representativePoint":  {
+                                                       "latitude":  39.13865,
+                                                       "longitude":  -9.37952,
+                                                       "source":  "https://www.openstreetmap.org/way/739595652",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
                        }
                    ],
     "waterLinks":  [
+                       {
+                           "beachId":  "0716f8ef-527a-4aea-ac4f-5a14723f3116",
+                           "code":  "PTCX7W",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "270",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Torres Vedras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCX7W",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Formosa",
+                                               "named_bathing_beach":  "Formosa",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "Formosa",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "099ecf76-7147-48b1-8ca9-117975cf279c",
+                           "code":  "PTCT9J",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "220",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCT9J",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Tamariz",
+                                               "named_bathing_beach":  "Tamariz",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "1258e47a-f334-4599-970e-a13a88a6e5a3",
+                           "code":  "PTCQ8X",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "209",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCQ8X",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Carcavelos",
+                                               "named_bathing_beach":  "Carcavelos",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "14cd52a4-dd84-421a-9327-6656d2613c95",
+                           "code":  "PTCJ2E",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "268",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Torres Vedras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCJ2E",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Centro-Santa Cruz",
+                                               "named_bathing_beach":  "Centro-Santa Cruz",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "24c43c9e-2a1a-4b5e-bf7d-72e6939997ee",
+                           "code":  "PTCF2Q",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "218",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCF2Q",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Rainha (Cascais)",
+                                               "named_bathing_beach":  "Rainha (Cascais)",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
                        {
                            "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
                            "code":  "PTCP2E",
@@ -113,6 +635,52 @@
                                                "named_bathing_beach":  "Santa Rita-Norte",
                                                "season_start":  "2026-06-13",
                                                "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "47d23dae-f5aa-43c8-bce8-f9814a6d6895",
+                           "code":  "PTCV9K",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "207",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCV9K",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Avencas",
+                                               "named_bathing_beach":  "Avencas",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "676a5735-95c8-450c-91db-ba2da9a37bb3",
+                           "code":  "PTCP7K",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "210",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCP7K",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Conceição",
+                                               "named_bathing_beach":  "Conceição",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
                                                "limited_use_name":  "",
                                                "review_status":  "shoreline_identity_review"
                                            }
@@ -141,6 +709,75 @@
                                            }
                        },
                        {
+                           "beachId":  "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc",
+                           "code":  "PTCE9T",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "243",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Oeiras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCE9T",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Torre",
+                                               "named_bathing_beach":  "Torre",
+                                               "season_start":  "2026-06-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "761f90b3-dc26-4263-9137-9b8160994c08",
+                           "code":  "PTCQ8D",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "217",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCQ8D",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Poça",
+                                               "named_bathing_beach":  "Poça",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "7e4d4461-7748-4103-b105-f76576cd3469",
+                           "code":  "PTCW9U",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-section",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "166",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Ovar",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCW9U",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Furadouro Sul",
+                                               "named_bathing_beach":  "Furadouro Sul",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-15",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
                            "beachId":  "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4",
                            "code":  "PTCW2K",
                            "year":  2026,
@@ -159,6 +796,236 @@
                                                "named_bathing_beach":  "Santa Rita-Sul",
                                                "season_start":  "2026-06-13",
                                                "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "8205659e-dcdc-428e-b28a-763615043df4",
+                           "code":  "PTCQ8P",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "242",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Oeiras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCQ8P",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "St. Amaro",
+                                               "named_bathing_beach":  "St. Amaro",
+                                               "season_start":  "2026-06-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "83b2f712-a573-4d6b-b856-fefde7113b81",
+                           "code":  "PTCH2W",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "219",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCH2W",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "S. Pedro do Estoril",
+                                               "named_bathing_beach":  "S. Pedro do Estoril",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "851ff906-a062-4eec-bf95-eedbcaaca52d",
+                           "code":  "PTCN7L",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "134",
+                                               "apa_region":  "Centro",
+                                               "municipality":  "Figueira da Foz",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCN7L",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Cabedelo Sul",
+                                               "named_bathing_beach":  "Cabedelo",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d",
+                           "code":  "PTCL8D",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "211",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCL8D",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Crismina",
+                                               "named_bathing_beach":  "Crismina",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "92573b51-a712-41e2-a0cc-8b75b9841d89",
+                           "code":  "PTCE8W",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "241",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Oeiras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCE8W",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Paço d’Arcos",
+                                               "named_bathing_beach":  "Paço d’Arcos",
+                                               "season_start":  "2026-06-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "aae09d3c-7a54-4f16-a2af-781aebb9b211",
+                           "code":  "PTCJ9K",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "208",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCJ9K",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Azarujinha",
+                                               "named_bathing_beach":  "Azarujinha",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "ad3f49b1-fef8-495e-b9c3-06c37cfcb198",
+                           "code":  "PTCE9F",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "215",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCE9F",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Moitas",
+                                               "named_bathing_beach":  "Moitas",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "b531b54e-4dda-4b15-9ecc-2faf12cfeeb9",
+                           "code":  "PTCW7E",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "308",
+                                               "apa_region":  "Alentejo",
+                                               "municipality":  "Setúbal",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCW7E",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Galapinhos",
+                                               "named_bathing_beach":  "Galapinhos",
+                                               "season_start":  "2026-06-04",
+                                               "season_end":  "2026-09-15",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "ccdaae37-dc17-4956-b33e-039a7cb89fec",
+                           "code":  "PTCT8Q",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "275",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Torres Vedras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCT8Q",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Porto Novo",
+                                               "named_bathing_beach":  "Porto Novo",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
+                       },
+                       {
+                           "beachId":  "e4eb4a53-b4c6-4bff-b42f-b60b5ea6e70c",
+                           "code":  "PTCP2T",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "216",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Cascais",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCP2T",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Parede",
+                                               "named_bathing_beach":  "Parede",
+                                               "season_start":  "2026-05-01",
+                                               "season_end":  "2026-09-30",
                                                "limited_use_name":  "",
                                                "review_status":  "shoreline_identity_review"
                                            }
@@ -185,6 +1052,29 @@
                                                "limited_use_name":  "",
                                                "review_status":  "shoreline_identity_review"
                                            }
+                       },
+                       {
+                           "beachId":  "fb020fed-222e-42cf-9c3d-df36f239c1b4",
+                           "code":  "PTCQ3K",
+                           "year":  2026,
+                           "source":  "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728",
+                           "scope":  "named-beach",
+                           "status":  "matched",
+                           "observation":  {
+                                               "annex_i_row":  "269",
+                                               "apa_region":  "Tejo e Oeste",
+                                               "municipality":  "Torres Vedras",
+                                               "row_type":  "coded_water",
+                                               "printed_water_code":  "PTCQ3K",
+                                               "candidate_parent_code":  "",
+                                               "candidate_parent_row":  "",
+                                               "bathing_water_name":  "Física-Santa Cruz",
+                                               "named_bathing_beach":  "Física-Santa Cruz",
+                                               "season_start":  "2026-06-13",
+                                               "season_end":  "2026-09-13",
+                                               "limited_use_name":  "",
+                                               "review_status":  "shoreline_identity_review"
+                                           }
                        }
                    ],
     "samplingPoints":  [
@@ -202,21 +1092,6 @@
                            }
                        ],
     "review":  [
-                   {
-                       "type":  "representative-point",
-                       "beachId":  "2e0d75d4-f777-4920-9da8-63ff1495aa1e",
-                       "reason":  "Verify a representative beach pin before enabling discovery."
-                   },
-                   {
-                       "type":  "representative-point",
-                       "beachId":  "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4",
-                       "reason":  "Verify a representative beach pin before enabling discovery."
-                   },
-                   {
-                       "type":  "representative-point",
-                       "beachId":  "e749d730-299c-4cb7-b6cd-7819e9689fbb",
-                       "reason":  "Verify a representative beach pin before enabling discovery."
-                   },
                    {
                        "type":  "identity",
                        "caseId":  "caxias-scope",

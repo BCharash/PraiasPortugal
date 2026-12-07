@@ -1,6 +1,6 @@
 # PraiasPortugal documentation
 
-Resume at the [mainland catalogue integration review](Mainland_Beach_Discovery_and_Tide_Plan.md#review-checkpoint-2c-before-app-integration). The baseline GIS reconciliation and standalone maintenance report are complete. The documents below cover the earlier review decisions, specialist designs, and measured evidence.
+Resume at the [mainland catalogue integration review](Mainland_Catalogue_Integration_Review.md). The baseline GIS reconciliation and standalone maintenance report are complete. The review identifies the four beaches for the first opt-in integration preview.
 
 ## Catalogue, finder, routing, and tides
 

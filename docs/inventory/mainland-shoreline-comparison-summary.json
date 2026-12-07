@@ -1,0 +1,69 @@
+{
+    "attribution":  "OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright",
+    "shorelineSha256":  "8C92A051D9D6D912A6A2489D7D227581BE528A07ED86351B95D94164165D3EF1",
+    "pointReviewSha256":  "861013FD03A73FA0D2FC215098D0875A835A008E6E2F1713A448FB2608DEE87D",
+    "labelledPolygons":  894,
+    "sites":  454,
+    "statuses":  [
+                     {
+                         "status":  "disputed-destination",
+                         "count":  2
+                     },
+                     {
+                         "status":  "inside-different-label",
+                         "count":  78
+                     },
+                     {
+                         "status":  "multiple-nearby-name-matches",
+                         "count":  13
+                     },
+                     {
+                         "status":  "name-agrees-source-is-sampling-point",
+                         "count":  36
+                     },
+                     {
+                         "status":  "name-and-polygon-agree",
+                         "count":  42
+                     },
+                     {
+                         "status":  "nearby-name-match-outside-polygon",
+                         "count":  148
+                     },
+                     {
+                         "status":  "no-local-name-match",
+                         "count":  132
+                     },
+                     {
+                         "status":  "overlapping-labels",
+                         "count":  3
+                     }
+                 ],
+    "disputes":  [
+                     {
+                         "siteId":  "8979630378",
+                         "waterCode":  "PTCP7K",
+                         "municipality":  "Cascais",
+                         "name":  "Conceição",
+                         "status":  "disputed-destination",
+                         "apaPinLabels":  "Praia da Conceição",
+                         "apaPinShorelineIds":  "544205149",
+                         "nearbySameNameIds":  "544205149",
+                         "reviewedPinLabels":  "Praia da Conceição",
+                         "reviewedPinShorelineIds":  "544205149",
+                         "sourceFlags":  "destination-disputed"
+                     },
+                     {
+                         "siteId":  "8979630600",
+                         "waterCode":  "PTCU7D",
+                         "municipality":  "Cascais",
+                         "name":  "Duquesa",
+                         "status":  "disputed-destination",
+                         "apaPinLabels":  "Praia da Duquesa",
+                         "apaPinShorelineIds":  "544205152",
+                         "nearbySameNameIds":  "544205152",
+                         "reviewedPinLabels":  "Praia da Duquesa",
+                         "reviewedPinShorelineIds":  "544205152",
+                         "sourceFlags":  "destination-disputed"
+                     }
+                 ]
+}

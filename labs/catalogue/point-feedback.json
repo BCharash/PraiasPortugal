@@ -1,0 +1,6 @@
+{
+  "observations": [
+    { "waterCode": "PTCP7K", "latitude": 38.70035, "longitude": -9.416531, "source": "Live Server map review, 2026-12-07", "detail": "Pin appears at Praia da Duquesa." },
+    { "waterCode": "PTCU7D", "latitude": 38.70087, "longitude": -9.414853, "source": "Live Server map review, 2026-12-07", "detail": "Pin appears at the east end of Praia da Ribeira de Cascais." }
+  ]
+}

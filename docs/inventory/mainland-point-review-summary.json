@@ -1,0 +1,48 @@
+{
+    "schemaVersion":  1,
+    "baselineDate":  "2026-12-05",
+    "evidenceSha256":  "6C2C16CEC7942C08DF8E58C3623623B61738A1A9CC5E9AF66D38DD5CE7354FE1",
+    "feedbackSha256":  "85F0B341166F935347BDD31DC9172DD26722774FBC29687721BDE74F61D5DE47",
+    "sites":  454,
+    "eligible":  1,
+    "needsReview":  453,
+    "flagCounts":  [
+                       {
+                           "flag":  "destination-disputed",
+                           "count":  2
+                       },
+                       {
+                           "flag":  "no-independent-destination",
+                           "count":  451
+                       },
+                       {
+                           "flag":  "shared-bathing-water",
+                           "count":  147
+                       },
+                       {
+                           "flag":  "source-point-is-sampling-point",
+                           "count":  171
+                       }
+                   ],
+    "disputed":  [
+                     {
+                         "siteId":  8979630378,
+                         "waterCode":  "PTCP7K",
+                         "name":  "Conceição",
+                         "feedback":  "Pin appears at Praia da Duquesa."
+                     },
+                     {
+                         "siteId":  8979630600,
+                         "waterCode":  "PTCU7D",
+                         "name":  "Duquesa",
+                         "feedback":  "Pin appears at the east end of Praia da Ribeira de Cascais."
+                     }
+                 ],
+    "reviewedOutsideBaseline":  [
+                                    {
+                                        "name":  "Praia da Bafureira",
+                                        "municipality":  "Cascais",
+                                        "status":  "representative-point-reviewed"
+                                    }
+                                ]
+}

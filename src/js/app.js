@@ -262,10 +262,10 @@ const SETTINGS_STORAGE_KEY =
     "praiasDePortugalSettings";
 
 const BEACH_STORAGE_KEY =
-    "praiasDePortugalSelectedBeach";
+    useCataloguePreview ? "praiasDePortugalCataloguePreviewSelectedBeach" : "praiasDePortugalSelectedBeach";
 
 const FAVORITES_STORAGE_KEY =
-    "praiasDePortugalFavorites";
+    useCataloguePreview ? "praiasDePortugalCataloguePreviewFavorites" : "praiasDePortugalFavorites";
 
 
 //==================================================

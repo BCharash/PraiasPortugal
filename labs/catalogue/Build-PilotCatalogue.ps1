@@ -75,6 +75,12 @@ $identities = @(foreach ($beach in ($registry.beaches | Sort-Object beachId)) {
         areaId = $area.areaId; municipality = $area.municipality; timeZone = 'Europe/Lisbon'
         legacyId = $beach.legacyId; representativePoint = $point; discoverable = [bool]$point
     }
+    if ($point) {
+        $identity.representativePoint = [ordered]@{
+            latitude = $point.latitude; longitude = $point.longitude
+            source = $point.source; role = 'representative-beach'
+        }
+    }
     $identityById.Add("$id", $identity)
     $identity
 })

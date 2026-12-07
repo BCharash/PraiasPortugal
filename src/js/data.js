@@ -4,6 +4,7 @@
 
 let areas = [];
 let beaches = [];
+const useCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "preview";
 
 
 //--------------------------------------------------
@@ -11,6 +12,10 @@ let beaches = [];
 //--------------------------------------------------
 
 async function initializeData() {
+    if (useCataloguePreview) {
+        await initializeCataloguePreview();
+        return;
+    }
 
     const areaResponse =
         await fetch("data/areas.json");
@@ -27,6 +32,38 @@ async function initializeData() {
 
 }
 
+async function initializeCataloguePreview() {
+    const response = await fetch("labs/catalogue/pilot-result.json");
+    if (!response.ok) throw new Error("Unable to load the beach catalogue preview.");
+    const catalogue = await response.json();
+    const areaById = new Map(catalogue.areas.map(area => [area.areaId, {
+        id: area.areaId,
+        name: area.name,
+        region: area.region,
+        municipality: area.municipality,
+        district: area.district,
+        beaches: []
+    }]));
+    const previewBeaches = catalogue.identities.filter(beach => beach.discoverable).map(beach => {
+        const area = areaById.get(beach.areaId);
+        const point = beach.representativePoint;
+        if (!area?.region || !Number.isFinite(point?.latitude) || !Number.isFinite(point?.longitude)) {
+            throw new Error(`Invalid beach catalogue preview record: ${beach.beachId}`);
+        }
+        area.beaches.push(beach.beachId);
+        return {
+            id: beach.beachId,
+            name: beach.preferredName,
+            region: area.region,
+            municipality: area.municipality,
+            district: area.district,
+            latitude: point.latitude,
+            longitude: point.longitude
+        };
+    });
+    beaches = previewBeaches;
+    areas = [...areaById.values()].filter(area => area.beaches.length);
+}
 
 //--------------------------------------------------
 // Domain Lookup

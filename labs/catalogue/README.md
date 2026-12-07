@@ -17,14 +17,15 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Measured result
 
-The [generated result](pilot-result.json) contains **five identities**, of which **two pass the pilot discovery gate**, **four matched bathing-water links**, **one historical sampling point**, and **five review items**.
+The [generated result](pilot-result.json) now contains **26 preview identities**, **25 matched bathing-water links**, **one historical sampling point**, and **two unresolved identity cases**. Open the app with `?catalogue=preview` to browse the 26 locations. [Latest preview batch and pin evidence](../../docs/Mainland_Catalogue_Integration_Review.md#cascais-expansion-and-centro-aerial-check)
 
 | Case | Outcome |
 |---|---|
 | Duquesa | Accepted pilot identity, annual bathing-water link, and municipal map point. |
 | Bafureira | Accepted pilot identity and municipal map point. There is no direct 2026 Annex I code assigned. Current restrictions and vehicle access are outside the pilot. |
 | Santa Rita Norte and Sul | Two IDs and two annual links. APA’s historical shared sampling point appears separately. Each beach still needs a verified representative point. |
-| Baleal Norte | New mainland identity and annual link. Its map point still needs verification. |
+| Baleal Norte | New mainland identity, annual link and independently reviewed map point. |
+| Conceição | Permanent identity, municipal map point and annual link. |
 | Caxias and São Bruno | Named candidates and evidence remain queued for scope and point review. |
 | Guincho | Both printed and candidate codes remain in the queue while the named sections and legacy pin are reviewed. |
 
@@ -77,3 +78,31 @@ For an update, keep the original files and download the four APA responses into 
 The report keeps printed designation codes, APA water codes, APA beach site IDs and reviewed destination points distinct. A named Annex continuation is matched by municipality and name. An ambiguous key stops the comparison, and a section rename appears as an addition and an omission for review. Section moves and site reassignment are flagged as relationship changes. A source omission does not retire a beach. The retained UUIDs and links come from the pilot registry. Route access and tide points are outside the inputs for this checkpoint.
 
 The controlled test uses temporary copies. It checks a rename and season change, an annual omission, moved sampling and source site points, APA site additions and omissions, a section move, a printed-code conflict, and retention of reviewed points and permanent IDs. Two runs of the same changed inputs produce identical output.
+
+## Mainland destination point review
+
+```powershell
+$baseline = Join-Path ([IO.Path]::GetTempPath()) 'praias-catalogue-2b'
+& ./labs/catalogue/Review-MainlandPoints.ps1 -SnapshotDirectory $baseline -OutputDirectory ./docs/inventory
+```
+
+The [review CSV](../../docs/inventory/mainland-point-review.csv) classifies all 454 APA beach-site records. The [summary](../../docs/inventory/mainland-point-review-summary.json) records the inputs and flag counts. The script matches an independently reviewed point by water code, normalized beach name and municipality. Proximity is only a check after identity matching. A gap over 250 m triggers review. A source point identical to a sampling point is flagged, and a distinct independently reviewed destination can still qualify. Distinct identities sharing a point and matching feedback that disputes a destination both block that point from passing.
+
+Use `-ReviewedPointsFile` to compare additional independent point evidence in the same format as `mainland-review.json`. Each approved entry needs the named place, municipality, code, coordinates, source and review status. Keep the existing [feedback](point-feedback.json) so a disputed coordinate is flagged if it recurs. Keep area or group pins out of named beach assignments.
+
+Baleal Norte passes from the baseline. Duquesa and Conceição are disputed, and 451 baseline records have no matching independent destination evidence in the inputs. Bafureira is documented separately and is outside this APA baseline. The audit outputs are for review and are separate from the preview and live catalogue.
+
+## Bulk shoreline comparison
+
+The 7 December run used 894 named beach area features from the `gis_osm_natural_a_free_1` layer of the 30 November 2026 Portugal extract. It used the archive’s central directory and the byte range `464191172–464901759` to retrieve just that layer. The ZIP entries passed CRC and size checks. [Dated Geofabrik archive](https://download.geofabrik.de/europe/portugal/portugal-261130-free.shp.zip) · [Data © OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright)
+
+To reproduce with GDAL, extract the `gis_osm_natural_a_free_1` shapefile and its companion files from the same archive, then run:
+
+```powershell
+ogr2ogr -f GeoJSON shoreline.geojson gis_osm_natural_a_free_1.shp -t_srs EPSG:4326 `
+    -spat -9.60 36.90 -7.10 42.18 -where "fclass = 'beach' AND name IS NOT NULL AND name <> ''"
+& ./labs/catalogue/Compare-ShorelineGeometry.ps1 -ShorelineFile ./shoreline.geojson `
+    -OutputDirectory ./docs/inventory
+```
+
+The comparison checks all 454 APA pins against named polygons and records which labels contain each pin. A clean match requires the same normalized name, one containing polygon and a unique nearby name match. Named alternatives outside the polygon remain candidates for review. Sampling pins, shared polygons and recorded disputes remain separate outcomes. The run did not assign replacement coordinates. [Status totals](../../docs/inventory/mainland-shoreline-comparison-summary.json) · [Per-site comparison](../../docs/inventory/mainland-shoreline-comparison.csv)
