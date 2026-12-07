@@ -34,6 +34,7 @@ Resume at [checkpoint 2C in the mainland delivery plan](Mainland_Beach_Discovery
 | Document | Use it for |
 |---|---|
 | [Main-app Live Sky](main-live-sky.md), [shared environment context](environment-context.md) | Live renderer integration, selected location, and the Lisbon clock. |
+| [Sky rendering review and handoff](Sky_Rendering_Review_and_Handoff.md) | Algorithm findings, proposed improvements, validation and cross-computer resume instructions; no rendering changes authorized. |
 | [Sky integration checkpoints](sky-live-integration-plan.md), [preview guide](sky-live-preview.md), [dense-cloud comparison](cloud-composite-comparison.md) | Implementation history, laboratory previews, and visual evidence. |
 | [Weather contract](weather-service-contract.md), [request ownership](weather-request-ownership.md), [display](weather-display.md), [refresh and lifecycle](weather-refresh-lifecycle.md) | Weather data, request ownership, display, and refresh checkpoints. |
 | [Celestial popovers](Praias_de_Portugal_Celestial_Popovers_Handoff.md), [Pressure panel](Praias_de_Portugal_Pressure_Panel_Handoff.md) | Sky View reading preferences, astronomy conventions, pressure calculation, and panel interaction. |
