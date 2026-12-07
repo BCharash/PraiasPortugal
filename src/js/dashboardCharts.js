@@ -290,7 +290,7 @@ function getForecastChartConditions(weather, start, end) {
         const condition = weatherState.condition(weather.hourly.weather_code?.[i]);
         if (!condition.translationKey) return [];
         const night = end - start <= 2 * FORECAST_DAY_MS && weather.hourly.is_day?.[i] === 0;
-        const icon = night && ["clear", "mainly-clear"].includes(condition.icon) ? "✦"
+        const icon = night && ["clear", "mainly-clear"].includes(condition.icon) ? "clear-night"
             : night && condition.icon === "partly-cloudy" ? "☁" : icons[condition.icon];
         const wind = weather.hourly.wind_direction_10m?.[i];
         const windBearing = Number.isFinite(wind) && wind >= 0 && wind <= 360 ? wind % 360 : null;
@@ -443,7 +443,15 @@ function renderForecastChart({plot, legend, title}, series, frame, conditions = 
             <path class="forecast-wind-arrow" d="M 0 -3.5 L 2.35 2.8 L 0 .2 L -2.35 2.8 Z"
                 transform="translate(${position} 34) rotate(${windBearing}) scale(1.4)"
                 role="img" aria-label="${translate("windLabel")} ${translate("directionFrom").toLocaleLowerCase()} ${getCompassDirection(windBearing)} ${Math.round(windBearing) % 360}°"/>` : "";
-        return `<text class="forecast-weather-icon" x="${position}" y="24" text-anchor="middle">${icon}<title>${timeFormat.format(time)} · ${label}</title></text>${arrow}`;
+        const title = `<title>${timeFormat.format(time)} · ${label}</title>`;
+        const weatherIcon = icon === "clear-night"
+            ? `<g class="forecast-weather-icon forecast-clear-night-icon" transform="translate(${position} 0)">${title}
+                <path d="M -5 5 L -3.2 11.2 L 2 13 L -3.2 14.8 L -5 21 L -6.8 14.8 L -12 13 L -6.8 11.2 Z"/>
+                <path d="M 7 11 L 8.3 14.7 L 12 16 L 8.3 17.3 L 7 21 L 5.7 17.3 L 2 16 L 5.7 14.7 Z"/>
+                <path d="M 5 3 L 6 5.5 L 8.5 6.5 L 6 7.5 L 5 10 L 4 7.5 L 1.5 6.5 L 4 5.5 Z"/>
+            </g>`
+            : `<text class="forecast-weather-icon" x="${position}" y="24" text-anchor="middle">${icon}${title}</text>`;
+        return weatherIcon + arrow;
     }).join("");
     const nightBands = (dashboardChartData?.weather?.hourly?.time ?? []).map((civil, i) => {
         const weather = dashboardChartData.weather;

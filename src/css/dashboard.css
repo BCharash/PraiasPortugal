@@ -528,6 +528,7 @@
 .forecast-axis { stroke: #98afc9; stroke-width: 1; }
 .forecast-now-line { stroke: #f8fbff; stroke-width: 1.2; stroke-dasharray: 3 3; }
 .forecast-chart-plot .forecast-weather-icon { fill: #f7e0a1; font-size: 24px; }
+.forecast-chart-plot .forecast-clear-night-icon { fill: #edf2ff; }
 .forecast-wind-arrow {
     fill: #82ddf4;
     stroke: none;
