@@ -57,7 +57,16 @@ body[data-live-sky="enabled"] #conditionsOverlay {
 :is(#liveSkySettings, #opacitySettings) input[type="range"] { max-width: 160px; width: 100%; }
 :is(#liveSkySettings, #opacitySettings) output { min-width: 3em; display: inline-block; }
 body[data-live-sky="enabled"] {
-    background: var(--live-sky-gradient) fixed;
+    isolation: isolate;
+}
+/* A viewport layer keeps the gradient anchored while scrolling on iOS Safari. */
+body[data-live-sky="enabled"]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--live-sky-gradient);
 }
 body[data-live-sky="enabled"] :is(.dashboard-widget,.settings-section) {
     background: rgba(27,39,71,var(--live-sky-panel-opacity,.45));
