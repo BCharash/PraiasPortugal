@@ -741,11 +741,6 @@
         <section id="languageSettings"
                  class="settings-section">
 
-            <h3 data-i18n="language">
-                Language
-            </h3>
-
-
             <div>
 
                 <label for="languageSelect"
@@ -771,11 +766,13 @@
 
         </section>
 
-        <section id="opacitySettings" class="settings-section" aria-labelledby="opacitySettingsHeading">
-            <h3 id="opacitySettingsHeading" data-i18n="opacitySettings">Opacity</h3>
+        <section id="opacitySettings" class="settings-section" data-i18n-aria="opacitySettings" aria-label="Opacity">
             <div><label for="skyOpacitySlider" data-i18n="skyOpacity">Panel opacity</label>
                 <input id="skyOpacitySlider" type="range" min="0" max="100" step="5" value="45">
                 <output id="skyOpacityValue" for="skyOpacitySlider">45%</output></div>
+            <div><label for="skySceneOpacitySlider" data-i18n="skySceneOpacity">Sky panel opacity</label>
+                <input id="skySceneOpacitySlider" type="range" min="0" max="100" step="5" value="100">
+                <output id="skySceneOpacityValue" for="skySceneOpacitySlider">100%</output></div>
             <div><label for="skyGraphOpacitySlider" data-i18n="skyGraphOpacity">Graph opacity</label>
                 <input id="skyGraphOpacitySlider" type="range" min="0" max="100" step="5" value="85">
                 <output id="skyGraphOpacityValue" for="skyGraphOpacitySlider">85%</output></div>

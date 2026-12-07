@@ -32,6 +32,7 @@ const appState = {
         skyAnimation: true,
         skyAnimationSpeed: .2,
         skyPanelOpacity: 45,
+        skySceneOpacity: 100,
         skyGraphOpacity: 85,
         skyRendering: "revised"
 
@@ -67,6 +68,7 @@ const skyControlMap = {
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
     skyGraphOpacitySlider:["skyGraphOpacity","number"],
+    skySceneOpacitySlider:["skySceneOpacity","number"],
     skyRenderingSelect:["skyRendering","value"]
 };
 function normalizeSkySettings() {
@@ -76,6 +78,7 @@ function normalizeSkySettings() {
     settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
     settings.skyPanelOpacity=Number.isFinite(settings.skyPanelOpacity) ? Math.max(0,Math.min(100,settings.skyPanelOpacity)) : 45;
     settings.skyGraphOpacity=Number.isFinite(settings.skyGraphOpacity) ? Math.max(0,Math.min(100,settings.skyGraphOpacity)) : 85;
+    settings.skySceneOpacity=Number.isFinite(settings.skySceneOpacity) ? Math.max(0,Math.min(100,settings.skySceneOpacity)) : 100;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
 }
 function syncSkyControls() {
@@ -88,6 +91,8 @@ function syncSkyControls() {
     if (speed) speed.value=String(appState.settings.skyAnimationSpeed);
     const graphOpacity=document.getElementById("skyGraphOpacityValue");
     if (graphOpacity) graphOpacity.value=`${appState.settings.skyGraphOpacity}%`;
+    const sceneOpacity=document.getElementById("skySceneOpacityValue");
+    if (sceneOpacity) sceneOpacity.value=`${appState.settings.skySceneOpacity}%`;
     if (opacity) opacity.value=`${appState.settings.skyPanelOpacity}%`;
 }
 function updateLiveSkyDetails(state,inputs) {
@@ -293,6 +298,7 @@ const translations = {
         skySpeed: "Animation speed (0–2)",
         opacitySettings: "Opacity",
         skyOpacity: "Panel opacity",
+        skySceneOpacity: "Sky panel opacity",
         skyGraphOpacity: "Graph opacity",
         skyStyle: "Cloud style",
         skyComposite: "Composite",
@@ -568,6 +574,7 @@ const translations = {
         skySpeed: "Velocidade da animação (0–2)",
         opacitySettings: "Opacidade",
         skyOpacity: "Opacidade dos painéis",
+        skySceneOpacity: "Opacidade do painel do céu",
         skyGraphOpacity: "Opacidade dos gráficos",
         skyStyle: "Estilo das nuvens",
         skyComposite: "Composto",

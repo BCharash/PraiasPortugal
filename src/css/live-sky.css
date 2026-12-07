@@ -10,7 +10,14 @@
 }
 body[data-live-sky="enabled"] #celestialSky {
     isolation: isolate;
+}
+body[data-live-sky="enabled"] #celestialSky::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     background: #10192d var(--live-sky-gradient) top / 100% calc(100% - var(--sky-horizon-inset, 70px)) no-repeat;
+    opacity: var(--live-sky-scene-opacity, 1);
 }
 #liveSkyScene {
     position: absolute;
@@ -23,6 +30,7 @@ body[data-live-sky="enabled"] #celestialSky {
     position: absolute;
     z-index: 0;
     background: none;
+    opacity: var(--live-sky-scene-opacity, 1);
 }
 body[data-live-sky="enabled"] #conditionsOverlay {
     z-index: 2;

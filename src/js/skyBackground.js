@@ -23,7 +23,7 @@ function rainTile(intensity, depth) {
         const length = drizzle ? 3+random()*5 : 6+random()*(depth === "near" ? 21 : 12);
         const dx = length/3;
         const opacity = (.12+random()*(depth === "near" ? .46 : .28)).toFixed(2);
-        const strokeWidth = (.55+random()*(drizzle ? .25 : .65)).toFixed(2);
+        const strokeWidth = ((depth === "near" ? .85 : .55)+random()*(drizzle ? .25 : .65)).toFixed(2);
         // Wrap drops that cross the right or bottom edge of the repeating tile.
         const columns = x+dx+1 >= width ? [0,-width] : [0];
         const rows = y+length+1 >= height ? [0,-height] : [0];
@@ -281,6 +281,10 @@ function createCloudDeck(svg,tier,id,width) {
             <feTurbulence type="fractalNoise" baseFrequency=".004 .007" numOctaves="2" seed="${tier === "low" ? 37 : 71}"/>
             <feColorMatrix type="saturate" values="0"/>
         </filter>
+        <filter id="${id}-${tier}-rain-texture" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".002 .012" numOctaves="3" seed="${tier === "low" ? 37 : 71}"/>
+            <feColorMatrix type="saturate" values="0"/>
+        </filter>
         <mask id="${id}-${tier}-deck-mask" maskUnits="userSpaceOnUse" x="-300" y="-300" width="${width+600}" height="1500" style="mask-type:luminance">
             <rect x="-300" y="-300" width="${width+600}" height="1500" fill="white"/>
             <g class="sky-deck-openings" fill="black" filter="url(#${id}-${tier}-edge)"></g>
@@ -308,7 +312,7 @@ function createCloudDeck(svg,tier,id,width) {
     deck.innerHTML=`<rect x="-300" y="-300" width="${width+600}" height="1500" fill="var(--cloud-${tier}-fill)"/>
         <rect x="-300" y="-300" width="${width+600}" height="1500" filter="url(#${id}-${tier}-texture)" opacity=".22" style="mix-blend-mode:multiply"/>`;
     svg.querySelector(".preview-sky-drift").prepend(deck);
-    return {deck,openings};
+    return {deck,openings,texture:deck.lastElementChild};
 }
 
 // Phone clouds are painted once into image tiles. Only the HTML image layers
@@ -446,7 +450,7 @@ function cloudTile(svg,fill,mode) {
             mobileClouds.hidden=!inputs.hasWeather || ![inputs.low,inputs.mid,inputs.high].some(value=>Number.isFinite(value) && value>0);
             if (mobileClouds.hidden) return;
             const fill=root.style.getPropertyValue("--cloud-high-fill");
-            const key=JSON.stringify([width,inputs.total,inputs.low,inputs.mid,inputs.high,inputs.rendering,fill]);
+            const key=JSON.stringify([width,inputs.total,inputs.low,inputs.mid,inputs.high,inputs.rendering,inputs.precipitation,fill]);
             if (key===mobileKey) return;
             mobileKey=key;
             const tileWidth=Math.round(width*1.4);
@@ -496,27 +500,31 @@ function cloudTile(svg,fill,mode) {
                     mid: cover(weather?.cloudCoverMid), high: cover(weather?.cloudCoverHigh), weatherCode: weather?.weatherCode
                 };
                 const elevation = position?.altitude ?? -12;
+                const condition = weatherState.condition(normalized.weatherCode);
+                const raining = condition.precipitation === "rain";
                 const palette = getSkyPalette(elevation, normalized,root.dataset.rendering === "revised");
                 root.style.setProperty("--sky-gradient", palette.gradient);
                 for (const tier of ["high", "mid", "low"]) {
                     root.style.setProperty(`--cloud-${tier}-fill`, palette.cloudHighFill);
                     const cover = normalized[tier] ?? 0;
-                    const progress = Math.max(0,Math.min(1,(cover-60)/30));
+                    const deckStart = raining ? 40 : 60;
+                    const progress = Math.max(0,Math.min(1,(cover-deckStart)/(90-deckStart)));
                     const blend = root.dataset.rendering === "revised" && decks[tier] ? progress*progress*(3-2*progress) : 0;
                     renderSkyClouds(groups[tier], tier, normalized[tier], palette[`${tier}Opacity`]*(1-.95*blend), id, inPane);
                     if (decks[tier]) {
                         decks[tier].deck.style.opacity=String(blend*.96);
+                        decks[tier].texture.setAttribute("filter",`url(#${id}-${tier}-${raining ? "rain-texture" : "texture"})`);
                         for (const hole of decks[tier].openings.querySelectorAll(".sky-deck-hole")) {
-                            hole.style.transform=`scale(${1.25*Math.sqrt(1-cover/100)})`;
+                            const gap = 1.25*Math.sqrt(1-cover/100);
+                            hole.style.transform=raining ? `scale(${gap*1.35},${gap*.55})` : `scale(${gap})`;
                         }
                     }
                 }
                 stars.toggleAttribute("hidden", !(elevation < -4 && normalized.total !== null && normalized.total < 85));
-                const condition = weatherState.condition(normalized.weatherCode);
                 inputs = Object.freeze({...normalized,hasWeather:!!weather,solarElevation:elevation,
                     palette:palette.label,rendering:root.dataset.rendering,condition:condition.label,precipitation:condition.precipitation,
                     intensity:condition.intensity ?? null});
-                rain.hidden = condition.precipitation !== "rain";
+                rain.hidden = !raining;
                 snow.hidden = condition.precipitation !== "snow";
                 rain.dataset.intensity = snow.dataset.intensity = condition.intensity || "light";
                 rain.dataset.drizzle = String(!!condition.drizzle);

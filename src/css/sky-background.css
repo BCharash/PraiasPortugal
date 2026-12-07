@@ -57,6 +57,9 @@ body[data-sky-preview] { isolation: isolate; }
   background-image:var(--rain-near);
   animation-duration:.85s;
 }
+.preview-sky[data-sky-layout="phone"] .preview-rain-field:first-child {
+    display:none;
+}
 
 @keyframes previewSkyRainFall{
   to { transform:translate3d(144px,432px,0); }
