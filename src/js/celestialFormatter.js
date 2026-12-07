@@ -226,6 +226,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     const {azimuth, upperLimbAltitude, angularRadius} = moon.position;
     const phase = typeof getMoonDisplayPhase === "function"
         ? getMoonDisplayPhase(moon.instantMs, moon.position.phase) : moon.position.phase;
+    const showOutline = !moon.isVisible && Number.isFinite(phase) && calculateMoonIllumination(phase) < .2;
     const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
     const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
     const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
@@ -256,7 +257,10 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
                 <title>${getMoonPhaseName(phase)}</title>
             </image>
-        </g>`;
+        </g>
+        ${showOutline ? `<circle class="moon-faint-outline" cx="${x}" cy="${y}" r="${visibleRadius}"
+            fill="none" stroke="#3c3c3c" stroke-width="1" vector-effect="non-scaling-stroke"
+            pointer-events="none" aria-hidden="true"/>` : ""}`;
 }
 
 function renderCelestialGraphic(
