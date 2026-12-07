@@ -382,9 +382,10 @@
 
 .forecast-chart-controls button:disabled { opacity: .5; }
 .forecast-chart-range { margin: 4px 0; font-size: .8rem; color: #cfdef4; }
+.forecast-chart-controls .forecast-chart-range { margin: 0; white-space: nowrap; }
 
 @media (max-width: 430px) {
-    :is(#forecastChartPrevious, #forecastChartNext) {
+    :is(#forecastChartPrevious, #forecastChartNext, #forecastChartPreviousBottom, #forecastChartNextBottom) {
         position: relative;
         min-width: 34px;
         font-size: 1.1rem;
@@ -468,6 +469,24 @@
     accent-color: #82ddf4;
 }
 
+@media (hover: none) and (pointer: coarse) {
+    .forecast-chart-legend input {
+        -webkit-appearance: none;
+        appearance: none;
+        flex: 0 0 14px;
+        width: 14px;
+        height: 14px;
+        border: 1px solid #a9c9e8;
+        border-radius: 3px;
+        background: #182942;
+    }
+    .forecast-chart-legend input:checked {
+        border-color: #fff;
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7l2.5 2.5L11 4' fill='none' stroke='%23102b56' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .forecast-chart-legend input:focus-visible { outline: 2px solid #82ddf4; outline-offset: 2px; }
+}
+
 .forecast-chart-legend span::before {
     content: "";
     display: inline-block;
@@ -489,10 +508,14 @@
     color: #cfdef4;
     font-size: .8rem;
     touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 .forecast-chart-plot:focus-visible { outline: 2px solid #82ddf4; }
-.forecast-chart-plot svg { display: block; width: 100%; }
+.forecast-chart-plot svg { display: block; width: 100%; height: auto; }
 .forecast-chart-plot text { fill: currentColor; font-size: 10px; }
+.forecast-chart-plot :is(.forecast-y-tick, .forecast-y-unit) { font-size: 12px; }
+.forecast-chart-plot .forecast-x-tick { font-size: 11px; }
 .forecast-grid { stroke: #455875; stroke-width: 1; }
 .forecast-axis { stroke: #98afc9; stroke-width: 1; }
 .forecast-now-line { stroke: #f8fbff; stroke-width: 1.2; stroke-dasharray: 3 3; }
@@ -640,8 +663,11 @@
 @container (width < 19rem) {
     .environment-panels, #dashboardSeaHeading ~ .environment-panels { grid-template-columns: minmax(0, 1fr); }
 }
-.dashboard-data-card .environment-line { font-size: .8rem; line-height: 1.3; }
-.dashboard-data-card .environment-line strong { font-size: .9rem; }
+.dashboard-data-card { font-size: .8rem; line-height: 1.3; }
+.dashboard-data-card :is(.environment-line, .environment-metrics) { font-size: inherit; }
+.dashboard-data-card :is(.environment-line strong, .pressure-summary-values strong) { font-size: .9rem; }
+.dashboard-data-card.reading-disclosure > summary { font-weight: 400; }
+#dashboardWindDirection .environment-direction-head svg { width: 72%; height: 72%; }
 .reading-disclosure { display: block; }
 .reading-disclosure > summary {
     position: relative;
@@ -746,15 +772,18 @@
 #dashboardPressureTrend { flex: 0 0 auto; }
 .pressure-details { margin-top: .6rem; }
 .pressure-chart-signs { display: flex; justify-content: space-between; margin-left: 3rem; margin-right: 3.5rem; }
-.pressure-boundary { position: relative; font-size: .75em; height: 1.1rem; line-height: 1.1rem; }
+.pressure-boundary { position: relative; font-size: .75em; height: .22rem; }
+.pressure-boundary:first-of-type { margin-top: .45rem; }
+.pressure-boundary:last-child { margin-bottom: .45rem; }
+.pressure-boundary > span { position: absolute; top: 50%; left: 0; transform: translateY(-50%); white-space: nowrap; }
 .pressure-boundary::after { content: ''; position: absolute; left: calc(3rem + (100% - 6.5rem) / 2); top: 0; bottom: 0; border-left: 1px solid currentColor; opacity: .6; }
 .pressure-now { border-top: 1px solid currentColor; font-weight: bold; }
 #pressureCard .pressure-bar-row { position: relative; display: flex; align-items: center; width: calc(100% - 3rem); margin-left: 3rem; min-height: 1.5rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 0; }
 .pressure-bar-track { position: relative; display: block; flex: 1; height: 1.5rem; }
 .pressure-bar-track::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid currentColor; opacity: .6; }
-.pressure-bar-fill { position: absolute; top: .25rem; height: 1rem; background: currentColor; min-width: 1px; }
+.pressure-bar-fill { position: absolute; top: .05rem; height: 1.4rem; background: currentColor; min-width: 1px; }
 .pressure-forecast .pressure-bar-fill { background: repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px); outline: 1px solid currentColor; outline-offset: -1px; }
-.pressure-bar-fill.pressure-tiny { background: transparent; outline: none; transform: translateX(-50%); line-height: 1rem; }
+.pressure-bar-fill.pressure-tiny { background: transparent; outline: none; transform: translateX(-50%); line-height: 1.4rem; }
 .pressure-inline { width: 3.5rem; text-align: right; font-size: .8em; }
 .pressure-overflow { position: absolute; top: 0; }
 .pressure-tooltip {

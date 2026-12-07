@@ -402,9 +402,9 @@
                                 </div><div class="environment-line"><span id="dashboardWaterCurrent" data-dashboard-reading="currentSpeed">--</span>
                                 <span data-dashboard-reading="currentDirection"><b id="dashboardCurrentDirection">--</b></span></div>
                         </section>
-                        <details id="surfCard" class="dashboard-data-card reading-disclosure" aria-labelledby="surfHeading" data-dashboard-pane="surf">
+                        <details id="surfCard" class="dashboard-data-card reading-disclosure" aria-label="Surf" data-i18n-aria="surfLabel" data-dashboard-pane="surf">
                             <summary>
-                            <div class="environment-line"><span id="surfHeading" data-i18n="surfLabel">Surf</span> <strong id="dashboardSurf" data-dashboard-reading="surfHeight">--</strong>
+                            <div class="environment-line"><span aria-hidden="true">🏄</span> <strong id="dashboardSurf" data-dashboard-reading="surfHeight">--</strong>
                                 </div><div class="environment-line"><span data-dashboard-reading="surfPeriod"> <b id="dashboardSurfPeriod">--</b></span>
                                 <span data-dashboard-reading="surfDirection"><b id="dashboardSurfDirection">--</b></span></div>
                             </summary>
@@ -464,8 +464,8 @@
                     <button id="forecastChartNext" type="button" disabled>
                         <span class="forecast-step-label" data-i18n="chartNext">Next day</span> <span aria-hidden="true">›</span>
                     </button>
+                    <span id="forecastChartRange" class="forecast-chart-range" hidden></span>
                 </div>
-                <p id="forecastChartRange" hidden></p>
                 <p id="forecastChartNow" class="forecast-chart-range"></p>
                 <details class="forecast-chart-card" open>
                     <summary>

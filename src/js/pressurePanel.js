@@ -40,7 +40,9 @@ function updateDashboardPressure(weather) {
     const boundary = i => {
         const node = document.createElement("div");
         node.className = `pressure-boundary${i === 4 ? " pressure-now" : ""}`;
-        node.textContent = i === 4 ? translate("chartNow") : `${i < 4 ? "−" : "+"}${Math.abs(i - 4) * 3}h`;
+        const label = document.createElement("span");
+        label.textContent = i === 4 ? translate("chartNow") : `${i < 4 ? "−" : "+"}${Math.abs(i - 4) * 3}h`;
+        node.append(label);
         histogram.append(node);
     };
     model.bars.forEach((bar, i) => {
