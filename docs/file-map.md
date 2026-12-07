@@ -85,6 +85,16 @@ PraiasPortugal/
 │   ├── beaches.json               # Legacy sky lab fixtures and migration baseline
 │   └── mainland-catalogue.json     # Generated catalogue for the regular app
 │
+├── labs/
+│   └── catalogue/
+│       ├── README.md               # Catalogue build, review and verification
+│       ├── Build-PilotCatalogue.ps1 # Generates the review and app catalogues
+│       ├── Test-PilotCatalogue.ps1  # Build stability and source-change checks
+│       ├── pilot-registry.json      # Maintained beach IDs and point evidence
+│       ├── pilot-result.json        # Generated review and source links
+│       ├── mafra-candidate-batch.json # Snapshot of the six reviewed additions
+│       └── mafra-pin-review.html    # Standalone map for the Mafra point review
+│
 ├── docs/
 │   ├── application-navigation.md
 │   ├── application-state.md

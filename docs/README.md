@@ -1,6 +1,6 @@
 # PraiasPortugal documentation
 
-The [regular app now uses the mainland catalogue](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch). The [expansion and attributes handoff](Mainland_Catalogue_Expansion_and_Attributes.md) records the current files, the next municipal batch, and the staged finder work.
+The regular app has 45 mainland beaches, including six under **Lisboa → Ericeira**. The expansion handoff tracks remaining catalogue review and staged finder work. [Expansion handoff](Mainland_Catalogue_Expansion_and_Attributes.md) · [7 December changes](Changes_2026-12-07.md)
 
 ## Catalogue, finder, routing, and tides
 
@@ -13,6 +13,7 @@ The [regular app now uses the mainland catalogue](Mainland_Catalogue_Integration
 | [Mainland beach catalogue data contract](Mainland_Beach_Catalogue_Data_Contract.md) | Core and optional records, attribute evidence, coordinate roles, and four sample cases. |
 | [Mainland catalogue draft inventory](Mainland_Catalogue_Draft_Inventory.md) | Complete 2026 Annex I draft, 35-beach test crosswalk, and unresolved geography, identity, access, and tide cases. |
 | [Standalone pilot catalogue](../labs/catalogue/README.md) | Generator, pilot registry, reproducibility checks, and 2A output. |
+| [Mafra pin review](../labs/catalogue/mafra-pin-review.html) | Standalone comparison of APA points, municipal references and the reviewed Baleia pin. Open with Live Server. |
 | [Mainland baseline reconciliation](Mainland_Catalogue_Baseline_Reconciliation.md) | 2B GIS joins, source counts, coordinate-role checks, and remaining review cases. |
 | [National catalogue audit](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md) | Source inventory, attribute registry, evidence model, and catalogue acquisition. National research informs the mainland-first release. |
 | [Beach finder and Atmora](Beach_Finder_Atmora_and_Cloud_Loading_Plan.md) | Finder interaction, shared map lifecycle, layer controls, and cloud loading. |
@@ -40,4 +41,4 @@ The [regular app now uses the mainland catalogue](Mainland_Catalogue_Integration
 | [Weather contract](weather-service-contract.md), [request ownership](weather-request-ownership.md), [display](weather-display.md), [refresh and lifecycle](weather-refresh-lifecycle.md) | Weather data, request ownership, display, and refresh checkpoints. |
 | [Celestial popovers](Praias_de_Portugal_Celestial_Popovers_Handoff.md), [Pressure panel](Praias_de_Portugal_Pressure_Panel_Handoff.md) | Sky View reading preferences, astronomy conventions, pressure calculation, and panel interaction. |
 | [Lightning plan](Lightning_Integration_Plan.md), [IPMA coastal stations](IPMA_Coastal_Stations_Codex_Handoff.md) | Provider assessments and feature-specific handoffs. |
-| [6 December dashboard changes](Changes_2026-12-06.md), [4 December dashboard changes](Changes_2026-12-04.md), [lab operating guide](../labs/README.md), [sky preview acceptance](../labs/ACCEPTANCE.md) | Dated changes, ways to run diagnostics, and evidence from past acceptance checks. |
+| [7 December changes](Changes_2026-12-07.md), [6 December dashboard changes](Changes_2026-12-06.md), [4 December dashboard changes](Changes_2026-12-04.md), [lab operating guide](../labs/README.md), [sky preview acceptance](../labs/ACCEPTANCE.md) | Dated changes, ways to run diagnostics, and evidence from past acceptance checks. |

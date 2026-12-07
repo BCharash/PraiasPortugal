@@ -10,7 +10,7 @@ The [reviewed registry](../labs/catalogue/pilot-registry.json) is the source for
 
 The 2026 mainland baseline reconciles **364 bathing-water designations** with **454 linked APA beach-site records**, including distinct sections and records with shared sampling locations. These are source records, so the final number of selectable beaches will be determined by the identity review. The shoreline comparison found 42 unique name-and-polygon agreements and another 36 spatial agreements at sampling points. These results prioritize review. A matching polygon alone cannot establish the role of a point. [Baseline reconciliation](Mainland_Catalogue_Baseline_Reconciliation.md) · [Shoreline results](inventory/mainland-shoreline-comparison-summary.json)
 
-## Next checkpoint · Test a municipal batch workflow
+## Municipal batch workflow · Mafra pilot
 
 Begin with the official mainland coastal and transitional inventory. Use the existing Cascais and Oeiras cases as controls and select one additional municipality with a usable bulk map or destination dataset. Evaluate the source and build the batch outside the live app data.
 
@@ -109,4 +109,4 @@ For each filter condition, **Include** requires confirmed true, **Exclude** requ
 4. **Attribute search.** Run the first evidenced attribute set through Include / Indifferent / Exclude on desktop and iPhone. Expand the definitions and coverage in batches and add date-aware rules where reliable.
 5. **Harmonic tides.** Continue mainland reference qualification in parallel. Compare predicted timing with accepted station predictions and compare measured water levels separately, with the height datum identified. Assign methods by beach and water body, then enable tide filters only where the local timing is qualified. [Tide qualification plan](Tide_Production_Implementation_Plan.md)
 
-The next work is the **municipal source batch at breakpoint A**. Basic finder work can proceed on the current catalogue without waiting for full mainland coverage. [Overall delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
+The six-beach Mafra pilot is integrated. The remaining release check is physical iPhone browsing, Dashboard display and favourite persistence. The next catalogue work is to verify the two deferred frontages and apply the batch workflow to another municipality with a documented reusable source. Basic finder work can proceed on the 45-beach catalogue in parallel. [Overall delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)

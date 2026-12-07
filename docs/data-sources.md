@@ -1,6 +1,6 @@
 # Data Sources
 
-The [mainland catalogue audit](Mainland_Beach_Discovery_and_Tide_Plan.md#1-audit-coverage-and-design-beach-identity) will establish verified sources and coverage before catalogue generation. The [national source inventory](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md) lists candidate datasets and open acquisition questions.
+The app loads the generated mainland catalogue for beach browsing and representative coordinates. The reviewed registry supplies permanent IDs and links to point sources. APA site and sampling data inform the review, and OpenStreetMap shoreline polygons support corroboration. Legacy beach and area files serve the sky labs, with the original beach list also used to verify saved-ID migration. [Current catalogue and sources](Mainland_Catalogue_Expansion_and_Attributes.md) · [National source inventory](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md)
 
 ## Proposed harmonic tide source — not integrated
 

@@ -6,11 +6,11 @@ Build a mainland-first beach catalogue that supports several ways to find the sa
 
 This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. See the [1A scope review](Mainland_Catalogue_Scope_and_Integrity_Review.md), [1B source inspection](Mainland_Catalogue_Source_Inspection.md), [1C identity policy](Mainland_Beach_Identity_Policy.md), [1D data contract](Mainland_Beach_Catalogue_Data_Contract.md), and [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md).
 
-The [current handoff](Mainland_Catalogue_Expansion_and_Attributes.md) starts after the regular app catalogue switch. It sets out the next municipal acquisition and review batch and the planned JSON datasets.
+The current handoff records the six-beach Ericeira integration, the remaining Mafra and Sintra review, and the planned JSON datasets. [Current handoff](Mainland_Catalogue_Expansion_and_Attributes.md)
 
 ## Review checkpoint 2C before app integration
 
-**5 December 2026.** The 2A pilot is committed at `1b0aa7d` and the 2B reconciliation is committed at `6371b09`. The app still reads the original test catalogue.
+**5 December 2026 checkpoint.** The 2A pilot was committed at `1b0aa7d` and the 2B reconciliation at `6371b09`. At that checkpoint the app read the original test catalogue.
 
 - Use the [2B baseline report](inventory/mainland-baseline-report.json) and its reconciliation tables as the first comparison snapshot. All 364 Annex I codes matched the source layers after the documented Guincho crosswalk. The 454 linked APA beach records remain review candidates. The 171 source points that coincide with water-quality sampling locations need independent destination evidence.
 - The raw APA responses were downloaded into the local temp directory under `praias-catalogue-2b`. Keep that snapshot if available. The [lab instructions](../labs/catalogue/README.md#mainland-baseline-reconciliation) list the queries and how to rebuild. A refreshed download is a new comparison input, with its own date and fingerprints.
@@ -19,7 +19,7 @@ The [current handoff](Mainland_Catalogue_Expansion_and_Attributes.md) starts aft
 
 ## 1. Audit coverage and design beach identity
 
-The current test catalogue contains 35 beaches in five areas. Its IDs can be replaced during the initial catalogue redesign, and test favourites can be recreated. The new IDs must survive future catalogue updates.
+The original test catalogue contained 35 beaches in five areas. The regular app now resolves those saved IDs to permanent UUIDs, which must survive future catalogue updates.
 
 | Breakpoint | Work | Review deliverable |
 |---|---|---|
@@ -51,7 +51,7 @@ The [2A pilot](../labs/catalogue/README.md) verified stable identity and review 
 
 ## 3. Deliver the basic finder
 
-The regular app uses the 39-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Continue with the finder work below. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch)
+The regular app uses the 45-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Basic finder work can proceed alongside additional municipal batches. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch) · [Ericeira integration](Mainland_Catalogue_Integration_Review.md#ericeira-batch)
 
 - **3A. Unify selection.** Every finder mode opens the same beach and updates the same Dashboard selection. A passive marker preview leaves the selection and recents alone.
 - **3B. Add recents and favourites.** Keep five unique recently opened beaches, newest first. Make favourites easy to add, remove, and open across finder views.

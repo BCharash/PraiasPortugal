@@ -124,3 +124,5 @@ The UI, 24-hour window, five absolute categories, tendency thresholds, fixed sca
 - Existing pressure/trend Settings switches remain effective. kPa was added to the pressure unit selector. Visibility now rounds to a whole number in its existing km/m display unit; underlying measurements are retained.
 - `python3 tests/sky-preview-check.py --dashboard-only` checks pressure thresholds, example series, interpolation, missing data, DST, units, locales, disclosure/bar interactions, overflow and integer visibility alongside existing service/request/dashboard contracts. Fixtures run in Lisbon, Los Angeles and Tokyo host time zones.
 - The original expanded panel was inspected at 320, 375 and 1280 pixels in Chrome emulation. Focused checks covered the later tooltip’s values, dismissal, and anchor. The final placement and touch behavior still need physical iPhone acceptance.
+
+The 7 December Dashboard polish reduced the histogram bar gap. The signed, unit-aware tooltip still follows the selected bar. [7 December changes](Changes_2026-12-07.md#dashboard)

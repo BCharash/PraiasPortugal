@@ -4,21 +4,21 @@ PraiasPortugal is a web application that provides weather, marine conditions, ti
 
 ## Documentation and current plan
 
-The [mainland beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md) covers the catalogue audit, durable beach IDs, finder modes, attribute filters, and mainland harmonic-tide qualification. Resume at [checkpoint 2C](docs/Mainland_Beach_Discovery_and_Tide_Plan.md#resume-at-checkpoint-2c) for the catalogue maintenance and change report.
+The app's mainland catalogue contains 45 beaches, including six under **Lisboa → Ericeira**. The expansion handoff records the two deferred destinations and the next catalogue and finder checkpoints. [Catalogue handoff](docs/Mainland_Catalogue_Expansion_and_Attributes.md) · [Beach discovery and tide plan](docs/Mainland_Beach_Discovery_and_Tide_Plan.md)
 
 See the [documentation index](docs/README.md) for architecture, specialist plans, research, and verification records.
 
 ## Recent work
 
-See [6 December 2026 dashboard changes](docs/Changes_2026-12-06.md),
+See [7 December 2026 changes](docs/Changes_2026-12-07.md), [6 December 2026 dashboard changes](docs/Changes_2026-12-06.md),
 [4 December 2026 dashboard changes](docs/Changes_2026-12-04.md), and the
 [lightning plan / Windows handoff](docs/Lightning_Integration_Plan.md).
 
 ## Live sky (development)
 
-Open `index.html` with Live Server. On Dashboard, check **Live sky** to enable the
-selected beach's weather background. Uncheck to restore the original appearance.
-Settings → Live sky provides animation, speed, panel opacity and cloud style.
+Open `index.html` with Live Server. Enable **Live sky** in Settings to apply the
+selected beach's weather background. The same section provides animation, speed
+and cloud style. The **Opacity** section contains the panel and graph controls.
 Preferences are saved; the background persists across all views. The Lisbon
 clock/sunrise/sunset fixes from the sky branch are retained.
 

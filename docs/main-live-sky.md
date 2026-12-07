@@ -161,3 +161,8 @@ persistence and icon bounds, with a 375px graph screenshot for review.
 Both opacity sliders now live in Settings → Opacity, immediately below Language
 and above Units. Their saved values, ranges and behavior are unchanged; Live sky
 retains its enable, animation, speed and cloud-style controls.
+
+On 7 December the app-wide gradient moved to a fixed viewport layer behind the
+page content. It shares the live palette with Sky View. The user confirmed that
+the app-wide sunset colours now appear on iPhone. The phone check covers this
+background change. [7 December verification](Changes_2026-12-07.md)

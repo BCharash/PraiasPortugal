@@ -2,7 +2,7 @@
 
 7 December 2026 · After checkpoint 2C
 
-This record follows the original four-beach preview through the switch to the 39-beach regular catalogue. For the next municipal batch and the planned attribute files, see the [current expansion handoff](Mainland_Catalogue_Expansion_and_Attributes.md).
+This record follows the original four-beach preview through the switch to the 39-beach regular catalogue and the six-beach Ericeira addition. The current handoff covers further municipal review and the planned attribute files. [Expansion handoff](Mainland_Catalogue_Expansion_and_Attributes.md)
 
 The current evidence supports a four-beach integration preview. A live replacement would reduce the existing 35-beach selection and leave several areas without verified destinations. Keep the current catalogue active while testing the new data path separately.
 
@@ -152,7 +152,7 @@ The user visually checked all ten locations in this batch and confirmed the pins
 
 ### Caxias, São Bruno and Guincho
 
-The preview now covers **all 35 current app selections** and has **39 beaches**. The regular entry point still uses the original JSON.
+At this checkpoint the preview covered **all 35 original app selections** and had **39 beaches**. The regular entry point still used the original JSON at the time.
 
 | Browse area | Beach | Preview decision |
 |---|---|---|
@@ -166,8 +166,12 @@ Spot-check Caxias and São Bruno in Live Server, then review the default catalog
 
 ## Regular catalogue switch
 
-The regular app now loads [the generated mainland catalogue](../data/mainland-catalogue.json). It contains the 39 reviewed preview locations and a permanent ID for every original selection. On startup the app upgrades the stored last beach, preferred startup beach and favourites from legacy slugs to UUIDs. If a favourite was stored under both forms, the app keeps its first occurrence. The optional `?catalogue=preview` URL reads the same data with separate selection and favourite keys. Sky lab fixtures still use the original JSON and its stable fixture coordinates.
+The switch moved the 39 reviewed preview locations into the regular app. The generated catalogue now also contains six Ericeira beaches. On startup the app upgrades the stored last beach, preferred startup beach and favourites from legacy slugs to UUIDs. If a favourite was stored under both forms, the app keeps its first occurrence. The optional `?catalogue=preview` URL reads the same data with separate selection and favourite keys. Sky lab fixtures still use the original JSON and its stable fixture coordinates. [Generated current catalogue](../data/mainland-catalogue.json)
 
-The Beaches tab uses equal spacing between Region, Area and Beach. The information panel shows the selected beach’s name. The headless catalogue check exercises all 39 browse and display paths and verifies the migrated choices.
+The Beaches tab uses equal spacing between Region, Area and Beach. The information panel shows the selected beach’s name.
+
+## Ericeira batch
+
+Commit `43b4571` added Praia do Algodio, Praia dos Coxos, Praia da Foz do Lizandro, Praia dos Pescadores, Praia de São Lourenço and Praia do Sul (Baleia) under **Lisboa → Ericeira**. The 45-beach headless check covers browsing, saved-choice migration, display and favourites. The physical iPhone check remains open. Ribeira d’Ilhas and São Julião remain in destination review. [Batch evidence and review queue](Mainland_Catalogue_Expansion_and_Attributes.md#standalone-batch-and-remaining-review)
 
 [App data loader](../src/js/data.js) · [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) · [Maintenance report](inventory/mainland-maintenance-report.json)

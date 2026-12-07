@@ -147,3 +147,5 @@ Use pure computation separate from DOM rendering. Return structured values in ca
 
 ## 10. Delivery sequence for Codex
 The implementation sequence was astronomy adapter, formatting and settings, then shared interaction. Continue acceptance against the checks above, including the independent ephemeris comparisons and physical device checks still outstanding. Preserve the underlying trajectories and time labels when refining placement or accessibility.
+
+The 7 December Sky View changes mask the return tracks behind both below-horizon discs and add a subtle outline to the below-horizon Moon under 20% illumination. The existing Sun/Moon target chooser continues to handle activation where the two targets overlap. [7 December changes](Changes_2026-12-07.md#sky-view-and-app-background)
