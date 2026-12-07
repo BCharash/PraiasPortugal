@@ -25,7 +25,7 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Measured result
 
-The [generated result](pilot-result.json) now contains **39 preview identities**, **28 matched bathing-water links**, and **one historical sampling point**. Open the app with `?catalogue=preview` to browse the 39 locations, including counterparts for all 35 legacy selections. [Latest preview batch and pin evidence](../../docs/Mainland_Catalogue_Integration_Review.md#caxias-são-bruno-and-guincho)
+The [generated result](pilot-result.json) now contains **45 identities**, **34 matched bathing-water links**, and **one historical sampling point**. The regular app and `?catalogue=preview` both include the six Ericeira additions and counterparts for all 35 legacy selections. [Ericeira batch evidence](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#standalone-batch-and-remaining-review)
 
 | Case | Outcome |
 |---|---|

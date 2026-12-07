@@ -10,6 +10,14 @@
                       "district":  "Lisboa"
                   },
                   {
+                      "areaId":  "ericeira",
+                      "name":  "Ericeira",
+                      "regionId":  "lisboa",
+                      "region":  "Lisboa",
+                      "municipality":  "Mafra",
+                      "district":  "Lisboa"
+                  },
+                  {
                       "areaId":  "figueira-da-foz",
                       "name":  "Figueira da Foz",
                       "regionId":  "centro",
@@ -156,6 +164,22 @@
                            "discoverable":  true
                        },
                        {
+                           "beachId":  "25b088b3-435c-4865-aed2-7eac68ba83e3",
+                           "preferredName":  "Praia da Foz do Lizandro",
+                           "placeKind":  "beach",
+                           "areaId":  "ericeira",
+                           "municipality":  "Mafra",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  38.942264,
+                                                       "longitude":  -9.415402,
+                                                       "source":  "https://www.cm-mafra.pt/pages/1112?poi_id=166",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
                            "beachId":  "277fb4e1-fd63-4937-8526-43a71e5547a5",
                            "preferredName":  "Praia de Caxias",
                            "placeKind":  "beach",
@@ -215,6 +239,38 @@
                                                        "latitude":  38.69196,
                                                        "longitude":  -9.36565,
                                                        "source":  "https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "388fc714-bf32-4ec7-ad46-228102bffe44",
+                           "preferredName":  "Praia dos Coxos",
+                           "placeKind":  "beach",
+                           "areaId":  "ericeira",
+                           "municipality":  "Mafra",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  39.0043,
+                                                       "longitude":  -9.425471,
+                                                       "source":  "https://www.cm-mafra.pt/pages/1112?poi_id=158",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "3b1ef6f1-a506-4f3a-8d15-85617f2dc64d",
+                           "preferredName":  "Praia de São Lourenço",
+                           "placeKind":  "beach",
+                           "areaId":  "ericeira",
+                           "municipality":  "Mafra",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  39.011816,
+                                                       "longitude":  -9.42135,
+                                                       "source":  "https://www.cm-mafra.pt/pages/1298?poi_id=157",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -327,6 +383,22 @@
                                                        "latitude":  38.6757,
                                                        "longitude":  -9.32299,
                                                        "source":  "https://praias.pt/lisboa-e-oeste/oeiras/praia-da-torre/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "6c3a3e1c-f5f9-4474-a661-c6c56deeed1f",
+                           "preferredName":  "Praia do Sul",
+                           "placeKind":  "beach",
+                           "areaId":  "ericeira",
+                           "municipality":  "Mafra",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  38.9568,
+                                                       "longitude":  -9.4157,
+                                                       "source":  "https://www.portalturismoportugal.com/praias/praia-da-baleia-praia-do-sul/",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -471,6 +543,22 @@
                                                        "latitude":  38.699354,
                                                        "longitude":  -9.251568,
                                                        "source":  "https://www.playocean.net/portugal/oeiras/praias/praia-da-cruz-quebrada",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "8cd36392-5742-4152-8629-a1f7ba95d28e",
+                           "preferredName":  "Praia dos Pescadores",
+                           "placeKind":  "beach",
+                           "areaId":  "ericeira",
+                           "municipality":  "Mafra",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  38.964069,
+                                                       "longitude":  -9.418503,
+                                                       "source":  "https://www.cm-mafra.pt/pages/1025?poi_id=164",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true
@@ -631,6 +719,22 @@
                                                        "latitude":  39.373654,
                                                        "longitude":  -9.338815,
                                                        "source":  "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/",
+                                                       "role":  "representative-beach"
+                                                   },
+                           "discoverable":  true
+                       },
+                       {
+                           "beachId":  "f0064512-eee0-4e8c-ae2e-4acb5f3793a5",
+                           "preferredName":  "Praia do Algodio",
+                           "placeKind":  "beach",
+                           "areaId":  "ericeira",
+                           "municipality":  "Mafra",
+                           "timeZone":  "Europe/Lisbon",
+                           "legacyId":  null,
+                           "representativePoint":  {
+                                                       "latitude":  38.967118,
+                                                       "longitude":  -9.41989,
+                                                       "source":  "https://www.cm-mafra.pt/pages/1301?poi_id=163",
                                                        "role":  "representative-beach"
                                                    },
                            "discoverable":  true

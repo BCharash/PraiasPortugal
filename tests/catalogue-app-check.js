@@ -69,8 +69,14 @@ async function checkCatalogue() {
     assert.deepEqual([...app.stored], stableStorage);
 
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
-    assert.equal(browse.length, 39);
-    assert.equal(new Set(browse.map(beach => beach.id)).size, 39);
+    assert.equal(browse.length, 45);
+    assert.equal(new Set(browse.map(beach => beach.id)).size, 45);
+    const ericeira = JSON.parse(app.evaluate('JSON.stringify(getBeaches("ericeira"))'));
+    assert.equal(ericeira.length, 6);
+    const coxos = ericeira.find(beach => beach.name === "Praia dos Coxos");
+    assert.ok(coxos);
+    app.evaluate(`appState.favorites.push(${JSON.stringify(coxos.id)}); saveFavorites(); loadFavorites()`);
+    assert.ok(JSON.parse(app.stored.get(favoritesKey)).includes(coxos.id));
     for (const old of legacy) assert.ok(browse.some(beach => beach.id === expected.get(old.id)), old.id);
     for (const {id, name, latitude, longitude} of browse) {
         await app.evaluate(`saveSelectedBeach(${JSON.stringify(id)}); displayBeach(${JSON.stringify(id)})`);
@@ -92,5 +98,5 @@ async function checkCatalogue() {
     assert.equal(lab.evaluate("beaches.length"), 35);
 }
 
-checkCatalogue().then(() => console.log("Catalogue migration, 39 browse and display paths, and preview compatibility passed."),
+checkCatalogue().then(() => console.log("Catalogue migration, browsing, favourites, Dashboard display, and preview compatibility passed."),
     error => { console.error(error); process.exitCode = 1; });

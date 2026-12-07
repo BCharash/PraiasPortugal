@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mafra beach pin review</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+    <style>
+        body { margin: 0; color: #172936; background: #f3f6f7; font: 1rem/1.5 system-ui, sans-serif; }
+        main { max-width: 62rem; margin: auto; padding: 1rem; }
+        h1 { margin: 0; font-size: 1.65rem; }
+        .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+        button, select { font: inherit; min-height: 2.75rem; }
+        #map { height: clamp(18rem, 55vh, 36rem); margin-block: .75rem; background: #e5eef1; }
+        #legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-block: .5rem; }
+        #legend span::before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .4rem; background: var(--point-color); }
+        #details { background: white; border-radius: .5rem; padding: .8rem 1rem; }
+        #details p { margin: .25rem 0; }
+        #details ul { padding-left: 1.25rem; }
+        a { color: #035575; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Mafra beach pin review</h1>
+    <p>Compare the published beach references with the APA points before choosing catalogue pins.</p>
+    <div class="controls">
+        <label for="beach">Beach</label>
+        <select id="beach"></select>
+        <button id="overview" type="button" disabled>Show all beaches</button>
+    </div>
+    <div id="legend"></div>
+    <p id="map-status" role="status">Loading the map…</p>
+    <div id="map" aria-label="Beach reference map" hidden></div>
+    <section id="details" aria-live="polite"></section>
+    <p><a href="../../docs/inventory/mainland-point-review.csv">APA point review data</a> ·
+        <a href="https://apambiente.pt/agua/poc-alcobaca-cabo-espichel-planos-de-intervencao-de-praia">APA beach plans</a></p>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+<script>
+    const municipal = '#006d78';
+    const sampling = '#a53619';
+    const alternate = '#673ba0';
+    const beaches = [
+        { name: 'São Lourenço', code: 'PTCP7C', apa: [39.012073, -9.422018], council: [39.011816, -9.421350], poi: '1298?poi_id=157', note: 'Check the frontage near the Safarujo outlet.' },
+        { name: 'Coxos', code: 'PTCL8W', apa: [39.004415, -9.425843], council: [39.004300, -9.425471], poi: '1112?poi_id=158', note: 'Viewer review places the APA point in the water and the municipal point on the beach at the water’s edge. Mafra identifies the Coxos surf break in the next bay south.' },
+        { name: 'Ribeira d’Ilhas', code: 'PTCT3D', apa: [38.987464, -9.419619], council: [38.987500, -9.418056], page: 168, note: 'The 2024 nautical dossier provides this reference. The longitude on the visitor page has a missing separator.' },
+        { name: 'Algodio / Norte', code: 'PTCW8F', apa: [38.967000, -9.420266], council: [38.967118, -9.419890], poi: '1301?poi_id=163', note: 'The APA point falls inside the mapped Praia do Norte polygon.' },
+        { name: 'Pescadores', code: 'PTCH8X', apa: [38.964075, -9.418894], council: [38.964069, -9.418503], poi: '1025?poi_id=164', note: 'The APA point falls inside the mapped Praia dos Pescadores polygon.' },
+        { name: 'Baleia / Sul', code: 'PTCX3T', apa: [38.956155, -9.416158], council: [38.955477, -9.412390], poi: '1112?poi_id=165', other: [38.958333, -9.415278], otherPage: 172, candidate: [38.9568, -9.4157], note: 'Viewer review confirms the green candidate is on the beach near the Praia do Sul label. Mafra uses Sul and Baleia for the same beach. The other points remain source references.' },
+        { name: 'Foz do Lizandro', code: 'PTCF7H', apa: [38.942401, -9.416456], council: [38.942264, -9.415402], poi: '1112?poi_id=166', note: 'Check the ocean frontage, river mouth and boardwalk.' },
+        { name: 'São Julião', code: 'PTCE9W', apa: [38.932131, -9.420159], council: [38.931918, -9.420109], poi: '1299?poi_id=167', note: 'The beach spans Mafra and Sintra. Check the frontage and whether the sections have distinct visitor destinations.' }
+    ];
+
+    const select = document.querySelector('#beach');
+    const details = document.querySelector('#details');
+    const legend = document.querySelector('#legend');
+    const overview = document.querySelector('#overview');
+    const mapElement = document.querySelector('#map');
+    const mapStatus = document.querySelector('#map-status');
+    const map = window.L ? L.map(mapElement, { scrollWheelZoom: false }) : null;
+    const dossier = page => `https://www.cm-mafra.pt/cmmafra/uploads/document/file/17600/ata_n_o_4_2024___16_fevereiro.pdf#page=${page}`;
+
+    function pointsFor(beach) {
+        const councilSource = beach.poi ? `https://www.cm-mafra.pt/pages/${beach.poi}` : dossier(beach.page);
+        const points = [
+            { label: 'APA point', coordinates: beach.apa, color: sampling },
+            { label: 'Municipal reference', coordinates: beach.council, color: municipal, source: councilSource }
+        ];
+        if (beach.other) {
+            points.push({ label: 'Second municipal reference', coordinates: beach.other, color: alternate, source: dossier(beach.otherPage) });
+        }
+        if (beach.candidate) {
+            points.push({ label: 'Frontage candidate', coordinates: beach.candidate, color: '#287223', source: 'https://www.portalturismoportugal.com/praias/praia-da-baleia-praia-do-sul/' });
+        }
+        return points;
+    }
+
+    function link(label, url) {
+        const anchor = document.createElement('a');
+        anchor.textContent = label;
+        anchor.href = url;
+        return anchor;
+    }
+
+    function separation(first, second) {
+        const radians = Math.PI / 180;
+        const meanLatitude = (first[0] + second[0]) * radians / 2;
+        const north = (second[0] - first[0]) * radians;
+        const east = (second[1] - first[1]) * radians * Math.cos(meanLatitude);
+        return Math.round(6371000 * Math.hypot(north, east));
+    }
+
+    function showBeach() {
+        const beach = beaches[Number(select.value)];
+        const points = pointsFor(beach);
+        const heading = document.createElement('strong');
+        heading.textContent = `${beach.name} · ${beach.code}`;
+        const note = document.createElement('p');
+        note.textContent = beach.note;
+        const list = document.createElement('ul');
+        legend.replaceChildren();
+        for (const point of points) {
+            const key = document.createElement('span');
+            key.style.setProperty('--point-color', point.color);
+            key.textContent = point.label;
+            legend.append(key);
+            const coordinates = point.coordinates.map(value => value.toFixed(6)).join(', ');
+            const item = document.createElement('li');
+            item.textContent = `${point.label} · `;
+            item.append(link(coordinates, `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates)}`));
+            if (point.source) {
+                item.append(` · ${separation(beach.apa, point.coordinates)} m from APA · `, link('Source', point.source));
+            }
+            list.append(item);
+        }
+        details.replaceChildren(heading, note, list);
+        if (map) {
+            map.closePopup();
+            map.fitBounds(points.map(point => point.coordinates), { padding: [40, 40], maxZoom: 18, animate: false });
+        }
+    }
+
+    beaches.forEach((beach, index) => select.add(new Option(beach.name, index)));
+    select.value = String(beaches.findIndex(beach => beach.code === 'PTCX3T'));
+    select.addEventListener('change', showBeach);
+
+    if (map) {
+        mapElement.hidden = false;
+        mapStatus.hidden = true;
+        map.invalidateSize();
+        const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }).addTo(map);
+        tiles.on('tileerror', () => {
+            mapStatus.textContent = 'Map tiles are unavailable. Use the coordinate links below to see each point.';
+            mapStatus.hidden = false;
+        });
+        const allPoints = [];
+        beaches.forEach((beach, index) => {
+            const points = pointsFor(beach);
+            const coordinates = points.map(point => point.coordinates);
+            allPoints.push(...coordinates);
+            L.polyline(coordinates.slice(0, 2), { color: '#475569', dashArray: '4 5', interactive: false }).addTo(map);
+            if (beach.other) {
+                L.polyline([beach.apa, beach.other], { color: alternate, dashArray: '4 5', interactive: false }).addTo(map);
+            }
+            for (const point of points) {
+                L.circleMarker(point.coordinates, { radius: 7, color: 'white', weight: 2, fillColor: point.color, fillOpacity: 1 })
+                    .addTo(map).bindTooltip(`${beach.name} · ${point.label}`).on('click', () => {
+                        select.value = String(index);
+                        showBeach();
+                    });
+            }
+        });
+        overview.disabled = false;
+        overview.addEventListener('click', () => map.fitBounds(allPoints, { padding: [30, 30], animate: false }));
+    } else {
+        mapStatus.textContent = 'The map library is unavailable. Use the coordinate links below to see each point.';
+    }
+    showBeach();
+</script>
+</body>
+</html>

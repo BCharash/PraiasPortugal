@@ -1,0 +1,118 @@
+{
+  "areas": [
+    {
+      "areaId": "ericeira",
+      "name": "Ericeira",
+      "regionId": "lisboa",
+      "region": "Lisboa",
+      "municipality": "Mafra",
+      "district": "Lisboa"
+    }
+  ],
+  "beaches": [
+    {
+      "beachId": "6c3a3e1c-f5f9-4474-a661-c6c56deeed1f",
+      "preferredName": "Praia do Sul",
+      "placeKind": "beach",
+      "areaId": "ericeira",
+      "representativePoint": {
+        "latitude": 38.9568,
+        "longitude": -9.4157,
+        "source": "https://www.portalturismoportugal.com/praias/praia-da-baleia-praia-do-sul/"
+      }
+    },
+    {
+      "beachId": "f0064512-eee0-4e8c-ae2e-4acb5f3793a5",
+      "preferredName": "Praia do Algodio",
+      "placeKind": "beach",
+      "areaId": "ericeira",
+      "representativePoint": {
+        "latitude": 38.967118,
+        "longitude": -9.41989,
+        "source": "https://www.cm-mafra.pt/pages/1301?poi_id=163"
+      }
+    },
+    {
+      "beachId": "388fc714-bf32-4ec7-ad46-228102bffe44",
+      "preferredName": "Praia dos Coxos",
+      "placeKind": "beach",
+      "areaId": "ericeira",
+      "representativePoint": {
+        "latitude": 39.0043,
+        "longitude": -9.425471,
+        "source": "https://www.cm-mafra.pt/pages/1112?poi_id=158"
+      }
+    },
+    {
+      "beachId": "25b088b3-435c-4865-aed2-7eac68ba83e3",
+      "preferredName": "Praia da Foz do Lizandro",
+      "placeKind": "beach",
+      "areaId": "ericeira",
+      "representativePoint": {
+        "latitude": 38.942264,
+        "longitude": -9.415402,
+        "source": "https://www.cm-mafra.pt/pages/1112?poi_id=166"
+      }
+    },
+    {
+      "beachId": "8cd36392-5742-4152-8629-a1f7ba95d28e",
+      "preferredName": "Praia dos Pescadores",
+      "placeKind": "beach",
+      "areaId": "ericeira",
+      "representativePoint": {
+        "latitude": 38.964069,
+        "longitude": -9.418503,
+        "source": "https://www.cm-mafra.pt/pages/1025?poi_id=164"
+      }
+    },
+    {
+      "beachId": "3b1ef6f1-a506-4f3a-8d15-85617f2dc64d",
+      "preferredName": "Praia de São Lourenço",
+      "placeKind": "beach",
+      "areaId": "ericeira",
+      "representativePoint": {
+        "latitude": 39.011816,
+        "longitude": -9.42135,
+        "source": "https://www.cm-mafra.pt/pages/1298?poi_id=157"
+      }
+    }
+  ],
+  "waterLinks": [
+    {
+      "beachId": "6c3a3e1c-f5f9-4474-a661-c6c56deeed1f",
+      "code": "PTCX3T",
+      "expectedName": "Baleia ou do Sul",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "f0064512-eee0-4e8c-ae2e-4acb5f3793a5",
+      "code": "PTCW8F",
+      "expectedName": "Algodio ou do Norte",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "388fc714-bf32-4ec7-ad46-228102bffe44",
+      "code": "PTCL8W",
+      "expectedName": "Coxos",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "25b088b3-435c-4865-aed2-7eac68ba83e3",
+      "code": "PTCF7H",
+      "expectedName": "Foz do Lizandro-Mar",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "8cd36392-5742-4152-8629-a1f7ba95d28e",
+      "code": "PTCH8X",
+      "expectedName": "Ribeira ou dos Pescadores",
+      "scope": "named-beach"
+    },
+    {
+      "beachId": "3b1ef6f1-a506-4f3a-8d15-85617f2dc64d",
+      "code": "PTCP7C",
+      "expectedName": "S. Lourenço",
+      "scope": "named-beach"
+    }
+  ]
+}
