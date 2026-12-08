@@ -168,6 +168,12 @@ record. [Saved feedback](municipal-pin-feedback.json)
 
 ### Mainland-wide review
 
+For the provisional pin queue, open [beach-pin-review.html](beach-pin-review.html)
+with Live Server. Approve a pin, skip it, or paste a replacement as
+`38.723646, -9.124386`. You can also click the embedded map to fill the
+replacement field. Export decisions as JSON before switching computers.
+Review decisions are saved separately from the app catalogue.
+
 The [catalogue restart point](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 records the current counts, confirmed decisions and the next review groups.
 The mainland JSON is generated. Keep source feedback in

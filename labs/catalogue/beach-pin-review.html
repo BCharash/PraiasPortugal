@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beach pin review</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+    <style>
+        body { margin: 0; background: #f0f5f6; color: #172936; font: 1rem/1.5 system-ui, sans-serif; }
+        main { max-width: 60rem; margin: auto; padding: 1rem; }
+        h1 { font-size: 1.65rem; margin: 0 0 .4rem; }
+        h2 { font-size: 1.25rem; margin: .6rem 0 0; }
+        p { margin: .4rem 0; }
+        select { width: 100%; }
+        input, select, button { font: inherit; padding: .45rem .65rem; }
+        input, select { box-sizing: border-box; max-width: 100%; }
+        button, .map-link { border: 1px solid #6f858e; border-radius: .4rem; background: white; color: #172936; }
+        button { min-height: 2.75rem; cursor: pointer; }
+        button:disabled { cursor: default; opacity: .5; }
+        .primary { background: #006472; border-color: #006472; color: white; }
+        .map-link { display: inline-block; padding: .55rem .65rem; }
+        .row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-block: .6rem; }
+        .card { padding: .85rem; background: white; border-radius: .5rem; margin-block: .75rem; }
+        #map { height: clamp(16rem, 42vh, 30rem); background: #e0eaed; border-radius: .4rem; }
+        #notice { min-height: 1.5em; }
+        label { display: block; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Beach pin review</h1>
+    <p id="notice" role="status">Loading provisional beach pins…</p>
+    <div id="review" hidden>
+        <label for="beach">Beach</label>
+        <select id="beach"></select>
+        <div class="row">
+            <button type="button" id="previous">Previous</button>
+            <button type="button" id="next">Next</button>
+            <button type="button" id="reviewSkipped" disabled>Review skipped (0)</button>
+            <span id="progress"></span>
+        </div>
+        <section class="card" aria-labelledby="name">
+            <h2 id="name"></h2>
+            <p id="pin"></p>
+            <p id="decision"></p>
+            <div class="row">
+                <a class="map-link" id="google" target="_blank" rel="noopener noreferrer">Open proposed pin in Google Maps</a>
+            </div>
+            <div id="map" aria-label="Map for choosing a replacement pin" hidden></div>
+            <p id="mapHint" hidden>Click the map to place a replacement pin.</p>
+            <form id="replacement">
+                <label for="coordinates">Replacement coordinates</label>
+                <div class="row">
+                    <input id="coordinates" type="text" placeholder="38.723646, -9.124386" size="26" autocomplete="off" spellcheck="false">
+                    <button class="primary" type="submit">Save replacement</button>
+                </div>
+            </form>
+            <div class="row">
+                <button class="primary" type="button" id="approve">Approve proposed pin</button>
+                <button type="button" id="skip">Skip for now</button>
+            </div>
+        </section>
+        <div class="row">
+            <button type="button" id="export">Export decisions</button>
+            <label for="import">Import decisions</label>
+            <input id="import" type="file" accept=".json,application/json">
+        </div>
+    </div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+<script>
+    const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(element => [element.id, element]));
+    const storageKey = 'praiasPortugalBeachPinReview';
+    const decisionLabels = {approved: 'Approved', replaced: 'Replacement saved', skipped: 'Skipped'};
+
+    function validPoint(point) {
+        return Array.isArray(point) && point.length === 2 && point.every(Number.isFinite) &&
+            Math.abs(point[0]) <= 90 && Math.abs(point[1]) <= 180;
+    }
+
+    function parseCoordinates(value) {
+        const parts = value.split(',').map(part => part.trim());
+        const decimal = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/;
+        const point = parts.map(Number);
+        return parts.every(part => decimal.test(part)) && validPoint(point) ? point : null;
+    }
+
+    function formatCoordinates(point) {
+        return point.map(value => value.toFixed(6)).join(', ');
+    }
+
+    async function initialize() {
+        const response = await fetch('mainland-pin-review.json');
+        if (!response.ok) throw new Error('Open this page with Live Server from the repository.');
+        const report = await response.json();
+        const queue = report.cases.filter(entry => entry.status === 'geometry' && validPoint(entry.provisionalPoint));
+        if (!queue.length) throw new Error('The review report has no provisional pins.');
+        const bySite = new Map(queue.map(entry => [entry.siteId, entry]));
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(storageKey)) ?? {};
+        } catch {
+            ui.notice.textContent = 'Local storage could not be read. You can import an exported review.';
+        }
+        const decisions = new Map();
+        const current = () => queue[Number(ui.beach.value)];
+
+        function merge(payload) {
+            if (payload?.schemaVersion !== 1 || !Array.isArray(payload.decisions)) return 0;
+            let count = 0;
+            for (const decision of payload.decisions) {
+                const entry = bySite.get(decision?.siteId);
+                if (!entry || !Object.hasOwn(decisionLabels, decision.status) ||
+                    decision.waterCode !== entry.waterCode ||
+                    !validPoint(decision.proposedPoint) ||
+                    !entry.provisionalPoint.every((value, index) => value === decision.proposedPoint[index]) ||
+                    (decision.status !== 'skipped' && !validPoint(decision.point))) continue;
+                decisions.set(entry.siteId, decision);
+                count++;
+            }
+            return count;
+        }
+
+        merge(saved);
+        const payload = () => ({schemaVersion: 1, sourceYear: report.sourceYear,
+            shorelineSha256: report.shorelineSha256, currentSiteId: current().siteId,
+            decisions: [...decisions.values()]});
+        function persist(message) {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(payload()));
+                ui.notice.textContent = message;
+            } catch {
+                ui.notice.textContent = 'Local save unavailable. Export decisions before closing this page.';
+            }
+        }
+
+        queue.forEach((entry, index) => ui.beach.add(new Option(`${entry.municipality} — ${entry.name}`, index)));
+        const resumeIndex = queue.findIndex(entry => entry.siteId === saved.currentSiteId);
+        if (resumeIndex >= 0) ui.beach.value = String(resumeIndex);
+        ui.review.hidden = false;
+        if (ui.notice.textContent.startsWith('Loading')) ui.notice.textContent = '';
+
+        let map, proposedMarker, replacementMarker;
+        if (window.L) {
+            ui.map.hidden = false;
+            ui.mapHint.hidden = false;
+            map = L.map(ui.map, {scrollWheelZoom: false});
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+            }).addTo(map);
+            map.on('click', ({latlng}) => {
+                ui.coordinates.value = formatCoordinates([latlng.lat, latlng.lng]);
+                showReplacement();
+            });
+        }
+
+        function showReplacement() {
+            replacementMarker?.remove();
+            const point = parseCoordinates(ui.coordinates.value);
+            if (map && point) {
+                replacementMarker = L.circleMarker(point, {radius: 8, color: '#81358c', fillOpacity: .8})
+                    .addTo(map).bindTooltip('Replacement pin');
+            }
+        }
+
+        function show() {
+            const entry = current();
+            const decision = decisions.get(entry.siteId);
+            const reviewed = [...decisions.values()].filter(item => item.status !== 'skipped').length;
+            const skipped = decisions.size - reviewed;
+            const index = Number(ui.beach.value);
+            ui.progress.textContent = `${index + 1} of ${queue.length} · ${reviewed} reviewed`;
+            ui.previous.disabled = index === 0;
+            ui.next.disabled = index === queue.length - 1;
+            ui.reviewSkipped.disabled = skipped === 0;
+            ui.reviewSkipped.textContent = `Review skipped (${skipped})`;
+            ui.name.textContent = `${entry.name} · ${entry.municipality}`;
+            const coordinates = formatCoordinates(entry.provisionalPoint);
+            ui.pin.textContent = `Proposed pin · ${coordinates}`;
+            ui.decision.textContent = decision ? decisionLabels[decision.status] : 'Pending review';
+            ui.google.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates)}`;
+            ui.coordinates.value = decision?.status === 'replaced' ? formatCoordinates(decision.point) : '';
+            if (map) {
+                map.setView(decision?.point ?? entry.provisionalPoint, 16, {animate: false});
+                proposedMarker?.remove();
+                proposedMarker = L.circleMarker(entry.provisionalPoint, {radius: 8, color: '#006472', fillOpacity: .8})
+                    .addTo(map).bindTooltip('Proposed pin');
+                showReplacement();
+            }
+        }
+
+        function advance(offset) {
+            const index = Number(ui.beach.value) + offset;
+            if (index >= 0 && index < queue.length) ui.beach.value = String(index);
+            show();
+        }
+
+        function record(status, point) {
+            const {siteId, waterCode, name, municipality, provisionalPoint} = current();
+            decisions.set(siteId, {siteId, waterCode, name, municipality, status, proposedPoint: provisionalPoint, point});
+            advance(1);
+            persist(`${name} · ${decisionLabels[status]}`);
+        }
+
+        ui.previous.onclick = () => { advance(-1); persist(''); };
+        ui.next.onclick = () => { advance(1); persist(''); };
+        ui.reviewSkipped.onclick = () => {
+            const currentIndex = Number(ui.beach.value);
+            const isSkipped = entry => decisions.get(entry.siteId)?.status === 'skipped';
+            const nextIndex = queue.findIndex((entry, index) => index > currentIndex && isSkipped(entry));
+            const target = nextIndex >= 0 ? nextIndex : queue.findIndex(isSkipped);
+            if (target < 0) return;
+            ui.beach.value = String(target);
+            show();
+            persist('');
+        };
+        ui.beach.onchange = () => { show(); persist(''); };
+        ui.approve.onclick = () => record('approved', current().provisionalPoint);
+        ui.skip.onclick = () => record('skipped', null);
+        ui.coordinates.oninput = showReplacement;
+        ui.replacement.onsubmit = event => {
+            event.preventDefault();
+            const point = parseCoordinates(ui.coordinates.value);
+            if (point) record('replaced', point);
+            else {
+                ui.notice.textContent = 'Enter decimal latitude and longitude separated by a comma, such as 38.723646, -9.124386.';
+                ui.coordinates.focus();
+            }
+        };
+        ui.export.onclick = () => {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(payload(), null, 2)], {type: 'application/json'}));
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = 'beach-pin-decisions.json';
+            anchor.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+        ui.import.onchange = async () => {
+            const file = ui.import.files[0];
+            if (!file) return;
+            try {
+                const imported = JSON.parse(await file.text());
+                const count = merge(imported);
+                const index = queue.findIndex(entry => entry.siteId === imported?.currentSiteId);
+                if (count && index >= 0) ui.beach.value = String(index);
+                show();
+                persist(count ? `Imported ${count} matching decisions.` : 'No decisions matched this review queue.');
+            } catch {
+                ui.notice.textContent = 'Could not read the decisions file.';
+            }
+            ui.import.value = '';
+        };
+        show();
+    }
+
+    initialize().catch(error => {
+        ui.notice.textContent = `Could not load the review. ${error.message}`;
+    });
+</script>
+</body>
+</html>
