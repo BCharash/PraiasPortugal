@@ -4,6 +4,8 @@
 
 ## Resume here
 
+- **Next integration checkpoint.** The 116 approved or corrected provisional pins are in a tested standalone batch. Quebrada stays in review. The live catalogue has 57 beaches and the standalone build has 173. [Reviewed batch and verification](#reviewed-provisional-pin-batch)
+
 - **App baseline.** The app has 57 selectable beaches and preserves all 35 original choices. The latest batch added São Jacinto, Vieira, Torreira and Cavacos. The previous 53 records were verified unchanged. [Four-beach batch](#four-strong-pin-candidates)
 - **Resume with the provisional pin groups.** The strong-match queue for this snapshot has been integrated. Sample the 117 shoreline-derived pins by coastline group, including neighbouring sections and a range of offsets. Where a repeated issue appears, adjust the matching rule and regenerate the affected batch. Keep outstanding boundary and access cases in review.
 - **Open review cases.** Ouro and Galápos are already selectable, and Galapinhos retains its own identity. Keep the Marbelo discrepancy open until the captured sampling coordinate can be reconciled against the official profile. Review the adjacent Tróia destinations together. The source links and offsets are in the [cross-municipality review](#first-cross-municipality-review).
@@ -201,3 +203,11 @@ An independent polygon comparison placed all five proposed points inside their r
 | Praia dos Cavacos | 37.036452, −7.795445 | The APA beach site falls within the named Cavacos shoreline polygon. The DGRM fishing-site point corroborates the locality, and the coastal plan identifies the named beach. Keep the fishing point and monitored water point as separate references. The 2026 APA table identifies the bathing water with no corresponding designated swimming beach in that column. The candidate represents the named shore, with no lifeguard or routing claim. [Coastal plan](https://diariodarepublica.pt/dr/detalhe/resolucao-conselho-ministros/103-2005-234096) · [DGRM fishing-site inventory](https://www.dgrm.pt/documents/20143/43971/Lista_Portos_Municipios_2025_PRGR.pdf/740b5ab3-45c7-0885-b024-f390bfceafbb#page=2) · [2026 APA listing](https://apambiente.pt/apa/arh-do-algarve) |
 
 The [reviewed batch](../labs/catalogue/strong-pin-candidate-batch.json) supplied four permanent IDs and four browse areas. An independent containment check confirmed each coordinate against its named polygon. The regular app now has 57 discoverable beaches and 46 matched bathing-water links, with all 35 legacy choices. Automated checks passed for north-to-south region ordering, browsing, favourites, Dashboard display and preview storage. Physical iPhone verification and vehicle entrances remain open.
+
+### Reviewed provisional pin batch
+
+The 8 December review export covered all 117 provisional records from the pinned 2026 snapshot. The [standalone batch](../labs/catalogue/reviewed-provisional-pin-batch.json) preserves 111 approved points, five replacements and the one skipped Quebrada case, together with the original APA site IDs, water codes and shoreline IDs. All five replacements fall inside their expected beach polygons. The intake checked for duplicate designation codes, names within a municipality, reused candidate polygons and pins within five metres of one another or a current catalogue pin. None blocked this batch.
+
+The candidate names use the matching shoreline labels. The batch reuses existing browse areas where a municipality has one, and proposes 29 new areas. These are browse assignments for the standalone build. The proposed pins represent beaches and have no vehicle-access role. [OpenStreetMap shoreline attribution](https://www.openstreetmap.org/copyright)
+
+Overlaying `areas`, `beaches` and `waterLinks` on a temporary copy of `labs/catalogue/pilot-registry.json` produced two byte-identical builds with 173 discoverable beaches, 162 matched links, zero builder review items and all 35 original choices retained. The standalone batch and its audit entries are checked in when this checkpoint is committed. The source export remains a separate backup. The regular app catalogue stayed byte-for-byte unchanged.
