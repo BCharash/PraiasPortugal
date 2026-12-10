@@ -86,6 +86,14 @@ function getNightProjectedX(azimuth, sunsetAzimuth, sunriseAzimuth) {
 const BELOW_HORIZON_TRACK_OFFSET = 21;
 const SKY_HORIZON_INSET = 70;
 const SUN_DISC_RADIUS = 12;
+
+function getSkyPixelsPerDegree(latitude, horizonY) {
+    const solsticeAltitude = 90 - Math.abs(latitude - 23.44);
+    return Math.max(0, Math.min(
+        (horizonY - SUN_DISC_RADIUS - 22) / solsticeAltitude,
+        (horizonY - MOON_GRAPHIC_RADIUS * (1 + MOON_VISIBLE_RADIUS_RATIO) - 1) / (solsticeAltitude + 5.3)
+    ));
+}
 function getSunGraphicState(sun, horizonY, pixelsPerDegree) {
     const crossing = getSunCrossing(sun);
     const rays = getSunRayWindow(sun);
@@ -206,7 +214,7 @@ function getHorizonTimeLabel(civil, roundedCivil, currentDate) {
     };
 }
 
-function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
+function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree, usePlanetProjection = false) {
     if (!moon?.position) return {markup:"", riseSetMarkup:"", parkedDisc:null};
 
     const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
@@ -237,7 +245,9 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
     const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
     const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
         : width * getNightProjectedX(azimuth, trackSet.azimuth, rise.azimuth) / 100;
-    const x = Math.max(radius, Math.min(width - radius, projectedX));
+    const aligned = moon.isVisible && usePlanetProjection;
+    const cropped = aligned && !isSkyAzimuthInFrame(azimuth);
+    const x = aligned ? projectedX : Math.max(radius, Math.min(width - radius, projectedX));
     const y = moon.isVisible ? projectY(upperLimbAltitude, angularRadius) : trackY;
     const currentDate = environmentContext.clock(moon.instantMs).civilTime.slice(0, 10);
     const moonTime = (id, point, label, event = point) => {
@@ -254,12 +264,12 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
             <line class="moon-return-track" x1="${projectX(rise.azimuth)}" x2="${projectX(trackSet.azimuth)}"
                   y1="${trackY}" y2="${trackY}" mask="url(#celestialReturnTrackMask)" stroke="#cfdef4" stroke-width="1.5"
                   stroke-dasharray="3 5" opacity=".4"/>` : ""}
-        <g class="moon-position" opacity="${moon.isVisible ? 1 : .6}"${moon.isVisible
+        ${cropped ? "" : `<g class="moon-position" opacity="${moon.isVisible ? 1 : .6}"${moon.isVisible
             ? ' clip-path="url(#celestialAboveHorizonClip)"' : ''}>
             <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
                 <title>${getMoonPhaseName(phase)}</title>
             </image>
-        </g>
+        </g>`}
         ${showOutline ? `<circle class="moon-faint-outline" cx="${x}" cy="${y}" r="${visibleRadius}"
             fill="none" stroke="#464646" stroke-width="1" vector-effect="non-scaling-stroke"
             pointer-events="none" aria-hidden="true"/>` : ""}`;
@@ -273,7 +283,8 @@ function renderCelestialGraphic(
     celestialState,
     weather,
     graphicWidth,
-    graphicHeight
+    graphicHeight,
+    extraHeight = 0
 ) {
 
     if (!celestialState)
@@ -304,11 +315,18 @@ function renderCelestialGraphic(
 
         const horizonY = Math.max(0, graphicHeight - SKY_HORIZON_INSET);
 
-        const solsticeAltitude = 90 - Math.abs(weather.latitude - 23.44);
-        const pixelsPerDegree = Math.max(0, Math.min(
-            (horizonY - SUN_DISC_RADIUS - 22) / solsticeAltitude,
-            (horizonY - MOON_GRAPHIC_RADIUS * (1 + MOON_VISIBLE_RADIUS_RATIO) - 1) / (solsticeAltitude + 5.3)
-        ));
+        const pixelsPerDegree = getSkyPixelsPerDegree(weather.latitude, horizonY - extraHeight);
+        const planetMarkers = (celestialState.planets ?? []).filter(planet => planet.inFrame).map(planet => {
+            const x = width * getAzimuthGraphicPosition(planet.azimuth) / 100;
+            const y = horizonY - planet.altitude * pixelsPerDegree;
+            const labelOnLeft = x > width - 18;
+            return `<g fill="${planet.color}">
+                <circle class="planet-position-${planet.id}" cx="${x}" cy="${y}" r="3" />
+                <text x="${x + (labelOnLeft ? -7 : 7)}" y="${y}"
+                    text-anchor="${labelOnLeft ? "end" : "start"}"
+                    dominant-baseline="central" font-size="12">${planet.glyph}</text>
+            </g>`;
+        }).join("");
 
         //--------------------------------------------------
         // Current Sun position
@@ -329,7 +347,8 @@ function renderCelestialGraphic(
         // Preserve the exact daytime arc away from the horizon while
         // using the visual horizon-transition state around sunrise/sunset.
         const {y, night, showRays} = getSunGraphicState(sun, horizonY, pixelsPerDegree);
-        const moonGraphic = renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree);
+        const moonGraphic = renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree,
+            Boolean(celestialState.planets));
         const parkedDiscs = [night ? {x, y, radius:SUN_DISC_RADIUS} : null, moonGraphic.parkedDisc];
         const trackCutouts = parkedDiscs.filter(Boolean).map(disc =>
             `<circle cx="${disc.x}" cy="${disc.y}" r="${disc.radius}" fill="black"/>`).join("");
@@ -474,6 +493,7 @@ function renderCelestialGraphic(
 
                 </defs>
 
+                <g aria-hidden="true" clip-path="url(#celestialAboveHorizonClip)">${planetMarkers}</g>
                 <g
                     data-dashboard-reading="sunPath"
                     opacity="${night ? .3 : 1}"

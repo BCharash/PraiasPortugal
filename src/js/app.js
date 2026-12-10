@@ -28,7 +28,8 @@ const appState = {
         
         language: "en",
         fontSize: "normal",
-        skyEnabled: false,
+        skyEnabled: true,
+        skyPlanets: true,
         skyAnimation: true,
         skyAnimationSpeed: .2,
         skyPanelOpacity: 45,
@@ -66,6 +67,7 @@ function subscribeApplicationEnvironment(listener) {
 let liveSkyController = null;
 const skyControlMap = {
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
+    skyPlanetsToggle:["skyPlanets","checked"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
     skyGraphOpacitySlider:["skyGraphOpacity","number"],
     skySceneOpacitySlider:["skySceneOpacity","number"],
@@ -73,7 +75,8 @@ const skyControlMap = {
 };
 function normalizeSkySettings() {
     const settings=appState.settings;
-    settings.skyEnabled=settings.skyEnabled === true;
+    settings.skyEnabled=settings.skyEnabled !== false;
+    settings.skyPlanets=settings.skyPlanets !== false;
     settings.skyAnimation=typeof settings.skyAnimation === "boolean" ? settings.skyAnimation : true;
     settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
     settings.skyPanelOpacity=Number.isFinite(settings.skyPanelOpacity) ? Math.max(0,Math.min(100,settings.skyPanelOpacity)) : 45;
@@ -127,6 +130,7 @@ function initializeLiveSky() {
         node.addEventListener(node.type === "range" ? "input" : "change",()=>{
             appState.settings[key]=type === "checked" ? node.checked : type === "number" ? Number(node.value) : node.value;
             normalizeSkySettings();saveSettings();applyLiveSkySettings();
+            if (key === "skyPlanets" && currentDashboardData) renderConditionsCelestial(currentDashboardData);
         });
     }
     applyLiveSkySettings();
@@ -280,6 +284,7 @@ const translations = {
 
     en: {
         liveSky: "Live sky",
+        showPlanets: "Show planets",
         enableLiveSky: "Enable Live sky",
         skyConditions: "Sky conditions",
         uvDailyPeak: "UV daily peak", uvClearSkyPeak: "UV clear-sky peak",
@@ -558,6 +563,7 @@ const translations = {
 
     pt: {
         liveSky: "Céu em tempo real",
+        showPlanets: "Mostrar planetas",
         enableLiveSky: "Ativar céu em tempo real",
         skyConditions: "Condições do céu",
         uvDailyPeak: "Máximo UV diário", uvClearSkyPeak: "Máximo UV com céu limpo",

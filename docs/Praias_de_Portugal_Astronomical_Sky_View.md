@@ -7,7 +7,13 @@ Extend the existing HTML PWA sky panel, which dynamically displays the Sun and M
 
 Also extend the panel with accurately positioned, unlabeled bright stars and optional unlabeled constellation figures.
 
-This is a proposed implementation handoff, not an audit of the existing source code. No code changes have been made.
+The decisions below supersede the corresponding proposals in the original handoff.
+
+- Sky View is visible by default. Live Sky and planets default on for fresh settings. Saved choices take precedence.
+- Keep the existing 250° azimuth window. When the Sun is below the horizon, plot above-horizon planets within that window. Include above-horizon planets outside the window in the list with altitude and compass direction.
+- Keep the existing vertical scale and add height only when an in-frame planet needs room. Keep the Moon disc on its own arc using the same altitude mapping for both, including the enlarged disc’s horizon crossing. The Sun and Moon retain their below-horizon tracks.
+- Reuse Astronomy Engine 2.1.19 and the shared celestial popover. The initial planet popover displays altitude and azimuth. The star catalogue, constellation overlay and additional observing details are later passes.
+- Draw each planet as a small circle, slightly larger than a star dot, with its symbol beside it in the same colour and no background. Use the expected apparent colours of the planets and derive star colours from the catalogue’s colour index.
 
 ## 1. Astronomical engine
 Recommend evaluating [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT license), a client-side JavaScript library with no external dependencies. Its stated positional accuracy is approximately one arcminute (0.017°); its minified bundle was previously estimated at 116 KB, but verify the actual selected release and bundle size. It supports atmospheric refraction, historical and future dates, and validation against reference astronomical models including JPL Horizons.
@@ -229,4 +235,4 @@ Catalogue preparation ~1 hour; coordinate transformation ~1 hour; star rendering
 
 Additional acceptance tests: compare Sirius, Polaris, Vega and representative constellation vertices with independent Stellarium or other reference positions for mainland Portugal, Madeira and Azores at known UTC instants; test northern/southern azimuths, horizon clipping, wraparound, twilight transitions, selected forecast time, midnight and DST. Verify constellation endpoints align with star positions, no labels appear by default, layers toggle independently, Sun/Moon/planet interactions remain intact, and all astronomical data works offline. Measure startup, redraw time and memory on iPhone 12 Pro Max and desktop. Confirm no redundant engine downloads, no runtime catalogue requests and no stale mixed-version assets. Record source licenses and measured catalogue counts/sizes in implementation notes.
 
-The expanded scope is a design handoff only. The user requested unlabeled stars/constellations; exact density defaults, line styling, weather dimming, star interaction and catalogue choice are recommendations pending implementation review. No application source code has been inspected or changed.
+Stars and constellation figures should be unlabeled. Density defaults, line styling, weather dimming, star interaction and catalogue choice are recommendations pending implementation review.

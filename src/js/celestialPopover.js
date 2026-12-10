@@ -303,6 +303,19 @@ function initializeCelestialPopovers() {
             item.controls.set(field, {input, caption});
         }
     }
+    for (const planet of SKY_PLANETS) {
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "celestial-popover-trigger";
+        trigger.setAttribute("aria-controls", panel.id);
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.hidden = true;
+        sky.append(trigger);
+        const choice = document.createElement("button");
+        choice.type = "button";
+        picker.append(choice);
+        bodies[planet.id] = {...planet, trigger, choice, selector:`.planet-position-${planet.id}`};
+    }
 
     let state, observer, active, mode, lastReading;
     let hoverDelay = 0, frame = 0;
@@ -339,14 +352,22 @@ function initializeCelestialPopovers() {
         const picking = mode === "choose";
         picker.hidden = !picking;
         content.hidden = picking;
-        title.textContent = picking ? text("Sun or Moon", "Sol ou Lua") : text(...item.titles);
+        title.textContent = picking ? text("Choose an object", "Escolher um astro") : text(...item.titles);
+        if (picking) {
+            const choices = overlappingBodies(active);
+            for (const [body, entry] of Object.entries(bodies)) entry.choice.hidden = !choices.includes(body);
+        }
         if (!picking) {
             const instantMs = state.moon.instantMs;
-            const key = `${active}:${instantMs}:${observer.latitude}:${observer.longitude}:${appState.settings.language}:${[...item.fields].join(",")}`;
+            const key = `${active}:${instantMs}:${observer.latitude}:${observer.longitude}:${appState.settings.language}:${[...(item.fields ?? [])].join(",")}`;
             if (key !== lastReading) {
-                const details = active === "sun" ? getSunDetails(state.sun.position, instantMs, observer, item.fields)
-                    : getMoonDetails(state.moon, observer, item.fields);
-                renderCelestialPopoverReadings(content, details, item.fields, portuguese(), active);
+                if (item.id) {
+                    content.textContent = planetPositionText(state.planets.find(planet => planet.id === active), portuguese());
+                } else {
+                    const details = active === "sun" ? getSunDetails(state.sun.position, instantMs, observer, item.fields)
+                        : getMoonDetails(state.moon, observer, item.fields);
+                    renderCelestialPopoverReadings(content, details, item.fields, portuguese(), active);
+                }
                 lastReading = key;
             }
         }
@@ -356,11 +377,14 @@ function initializeCelestialPopovers() {
         const rect = sky.getBoundingClientRect();
         for (const [body, item] of Object.entries(bodies)) {
             const trigger = item.trigger;
-            trigger.hidden = !state?.[body]?.position || !Number.isFinite(state.moon?.instantMs) ||
-                !item.fields.size || !rect.width || !rect.height;
-            if (trigger.hidden) continue;
             const imageRect = graphic.querySelector(item.selector)?.getBoundingClientRect();
             const visible = Boolean(imageRect?.width && imageRect.height);
+            const available = item.id ? visible && state?.planets?.some(planet => planet.id === body)
+                : state?.[body]?.position && Number.isFinite(state.moon?.instantMs) && item.fields.size &&
+                    (body !== "moon" || !state.planets || !state.moon.isVisible ||
+                        isSkyAzimuthInFrame(state.moon.position.azimuth));
+            trigger.hidden = !available || !rect.width || !rect.height;
+            if (trigger.hidden) continue;
             trigger.classList.toggle("celestial-popover-fallback", !visible);
             const x = visible ? imageRect.left + imageRect.width / 2 - rect.left : rect.width - (body === "sun" ? 66 : 22);
             const y = visible ? imageRect.top + imageRect.height / 2 - rect.top : rect.height - 22;
@@ -369,7 +393,7 @@ function initializeCelestialPopovers() {
         }
         if (!mode) return;
         if (bodies[active].trigger.hidden) { dismiss(); return; }
-        if (mode === "choose" && Object.values(bodies).some(item => item.trigger.hidden)) mode = "pinned";
+        if (mode === "choose" && overlappingBodies(active).length < 2) mode = "pinned";
         render();
     };
     const schedule = () => {
@@ -385,11 +409,14 @@ function initializeCelestialPopovers() {
         bodies[active].trigger.setAttribute("aria-expanded", "true");
         render();
     };
-    const overlap = () => {
-        const moon = bodies.moon.trigger, sun = bodies.sun.trigger;
-        if (moon.hidden || sun.hidden) return false;
-        const a = moon.getBoundingClientRect(), b = sun.getBoundingClientRect();
-        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const overlappingBodies = body => {
+        const a = bodies[body].trigger.getBoundingClientRect();
+        return Object.keys(bodies).filter(candidate => {
+            const trigger = bodies[candidate].trigger;
+            if (trigger.hidden) return false;
+            const b = trigger.getBoundingClientRect();
+            return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        });
     };
     const leave = event => {
         if (event.pointerType !== "mouse" || mode !== "preview") return;
@@ -411,7 +438,7 @@ function initializeCelestialPopovers() {
         });
         trigger.addEventListener("click", event => {
             if ((mode === "pinned" || mode === "choose") && active === body) dismiss();
-            else if (overlap()) {
+            else if (overlappingBodies(body).length > 1) {
                 show(body, "choose");
                 if (event.detail === 0) item.choice.focus({preventScroll:true});
             } else show(body, "pinned");
@@ -420,7 +447,7 @@ function initializeCelestialPopovers() {
             show(body, "pinned");
             if (event.detail === 0) close.focus({preventScroll:true});
         });
-        settings.addEventListener("change", event => {
+        settings?.addEventListener("change", event => {
             const field = event.target.value;
             if (!item.controls.has(field)) return;
             if (event.target.checked) item.fields.add(field);
@@ -463,6 +490,10 @@ function initializeCelestialPopovers() {
             bodies.moon.trigger.setAttribute("aria-label", text("Moon details", "Detalhes da Lua"));
             for (const item of Object.values(bodies)) {
                 item.choice.textContent = text(...item.titles);
+                if (item.id) {
+                    item.trigger.setAttribute("aria-label", text(...item.titles));
+                    continue;
+                }
                 for (const [field, en, pt] of item.readings) {
                     const {input, caption} = item.controls.get(field);
                     input.checked = item.fields.has(field);

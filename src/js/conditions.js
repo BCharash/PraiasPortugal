@@ -592,17 +592,25 @@ if (typeof document !== "undefined") {
 // Updates
 //--------------------------------------------------
 
-// Build the same selected-location/clock context used by the future sky consumer.
+let planetPlaybackExtraHeight = 0;
+
 function renderConditionsCelestial(data, simulationClock = null) {
     const context = environmentContext.create(data?.beach, data?.weather, simulationClock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
     if (!context) {
+        planetPlaybackExtraHeight = 0;
+        const sky = document.getElementById("celestialSky");
+        sky?.style.removeProperty("--sky-extra-height");
+        renderSkyPlanetList([]);
         celestialPopoverController?.update(null);
         return null;
     }
     const weather = context.celestialWeather;
     initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
     const celestial = getCelestialState(weather, simulationClock ?? context.clock);
+    if (celestial && !celestial.sun.isVisible && appState.settings.skyPlanets !== false) {
+        celestial.planets = getSkyPlanets(celestial.moon.instantMs, weather.latitude, weather.longitude);
+    }
     const sun = celestial?.sun.position;
     const moon = celestial?.moon.position;
     horizonTransitionNearby = (sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
@@ -621,9 +629,23 @@ function renderConditionsCelestial(data, simulationClock = null) {
     updateCelestialSimulatorControls(celestial);
     const graphic = document.getElementById("celestialGraphic");
     if (graphic) {
-        graphic.parentElement.style.setProperty("--sky-horizon-inset", `${SKY_HORIZON_INSET}px`);
-        graphic.innerHTML = celestial ? renderCelestialGraphic(celestial,weather,graphic.clientWidth,graphic.clientHeight) : "";
+        const sky = graphic.parentElement;
+        const previousHeight = parseFloat(sky.style.getPropertyValue("--sky-extra-height")) || 0;
+        const horizon = graphic.clientHeight - previousHeight - SKY_HORIZON_INSET;
+        const highestPlanet = Math.max(0, ...(celestial?.planets ?? [])
+            .filter(planet => planet.inFrame).map(planet => planet.altitude));
+        const needed = highestPlanet && horizon > 0
+            ? Math.max(0, Math.ceil(highestPlanet * getSkyPixelsPerDegree(weather.latitude, horizon) + 22 - horizon))
+            : 0;
+        planetPlaybackExtraHeight = celestialSimulatorRunning && celestial?.planets
+            ? Math.max(needed, planetPlaybackExtraHeight) : 0;
+        const extraHeight = Math.max(needed, planetPlaybackExtraHeight);
+        sky.style.setProperty("--sky-extra-height", `${extraHeight}px`);
+        sky.style.setProperty("--sky-horizon-inset", `${SKY_HORIZON_INSET}px`);
+        graphic.innerHTML = celestial ? renderCelestialGraphic(celestial, weather,
+            graphic.clientWidth, graphic.clientHeight, extraHeight) : "";
     }
+    renderSkyPlanetList(celestial?.planets ?? []);
     celestialPopoverController?.update(celestial, context.beach);
     return celestial;
 }

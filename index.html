@@ -312,6 +312,7 @@
 
 
                 </div>      <!-- celestialSky -->
+                <ul id="skyPlanetList" class="sky-planet-list" hidden></ul>
 
 
             </div>          <!-- conditionsWidget -->
@@ -869,6 +870,8 @@
         </section>
 
         <section id="liveSkySettings" class="settings-section">
+            <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
+                <input id="skyPlanetsToggle" type="checkbox"></label>
             <div class="sky-toggle-row"><h3 id="liveSkySettingsHeading" data-i18n="liveSky">Live sky</h3>
                 <input id="liveSkyToggle" type="checkbox" aria-labelledby="liveSkySettingsHeading"></div>
             <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
@@ -1010,6 +1013,7 @@
     <script src="src/vendor/astronomy-engine-2.1.19.min.js"></script>
     <script src="src/js/moonDetails.js"></script>
     <script src="src/js/sunDetails.js"></script>
+    <script src="src/js/planetDetails.js"></script>
 
     <script src="src/js/coastalConditions.js"></script>
 

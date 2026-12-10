@@ -11,13 +11,13 @@
 // Fixed Portuguese display envelope
 //--------------------------------------------------
 
-// The horizontal graphic uses a fixed east/west azimuth projection.
-// The projection is continuous for the full 360° azimuth circle, so
-// 0°/360° never creates a screen-coordinate discontinuity.
-// West is right, east is left; north and south project to the center.
-// The fixed horizontal scale is therefore the full east/west component
-// of azimuth rather than a date-dependent angular range.
+// The visible azimuth window is centred on south, with east on the left.
+// The legacy Sun and Moon tracks clamp positions to the window edges.
 const CELESTIAL_AZIMUTH_HALF_RANGE = 125;
+
+function isSkyAzimuthInFrame(azimuth) {
+    return Math.abs(getRelativeAzimuth(azimuth)) <= CELESTIAL_AZIMUTH_HALF_RANGE;
+}
 
 // Standard sea-level horizon refraction and mean solar semidiameter.
 const HORIZON_REFRACTION_DEGREES = 34 / 60;

@@ -52,7 +52,7 @@
         100%;
 
     height:
-        360px;
+        calc(360px + var(--sky-extra-height, 0px));
 
     box-sizing:
         border-box;
@@ -90,6 +90,20 @@
     height:
         auto;
 
+}
+
+.sky-planet-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    margin: .5rem 0;
+    padding: 0;
+    list-style: none;
+    font-size: .85rem;
+}
+
+.sky-planet-list[hidden] {
+    display: none;
 }
 
 .celestial-popover-trigger {
@@ -137,7 +151,7 @@
     font-size: 1.3rem;
     cursor: pointer;
 }
-.celestial-popover-picker:not([hidden]) { display: flex; gap: .5rem; }
+.celestial-popover-picker:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; }
 .celestial-popover-picker > button {
     flex: 1;
     min-height: 44px;
