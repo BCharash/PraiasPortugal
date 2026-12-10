@@ -869,11 +869,23 @@
 
         </section>
 
-        <section id="liveSkySettings" class="settings-section">
-            <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
-                <input id="skyPlanetsToggle" type="checkbox"></label>
+        <section id="liveSkySettings" class="settings-section" aria-labelledby="liveSkySettingsHeading">
             <div class="sky-toggle-row"><h3 id="liveSkySettingsHeading" data-i18n="liveSky">Live sky</h3>
                 <input id="liveSkyToggle" type="checkbox" aria-labelledby="liveSkySettingsHeading"></div>
+            <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
+                <input id="skyPlanetsToggle" type="checkbox"></label>
+            <hr>
+            <label class="sky-toggle-row"><span data-i18n="showStars">Show stars</span>
+                <input id="skyStarsToggle" type="checkbox"></label>
+            <label class="sky-toggle-row"><span data-i18n="starDensity">Star density</span>
+                <select id="skyStarDensitySelect">
+                    <option value="2.5" data-i18n="starDensitySparse">Sparse</option>
+                    <option value="3.5" data-i18n="starDensityNormal">Normal</option>
+                    <option value="4.5" data-i18n="starDensityDense">Dense</option>
+                    <option value="5" data-i18n="starDensityVeryDense">Very dense</option>
+                </select>
+            </label>
+            <hr>
             <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
                 <input id="skyAnimationToggle" type="checkbox" checked></div>
             <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–2)</label>
@@ -1014,6 +1026,8 @@
     <script src="src/js/moonDetails.js"></script>
     <script src="src/js/sunDetails.js"></script>
     <script src="src/js/planetDetails.js"></script>
+    <script src="data/astronomy/bright-stars.js"></script>
+    <script src="src/js/brightStarField.js"></script>
 
     <script src="src/js/coastalConditions.js"></script>
 

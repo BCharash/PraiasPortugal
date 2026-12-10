@@ -30,6 +30,8 @@ const appState = {
         fontSize: "normal",
         skyEnabled: true,
         skyPlanets: true,
+        skyStars: true,
+        skyStarMagnitude: "3.5",
         skyAnimation: true,
         skyAnimationSpeed: .2,
         skyPanelOpacity: 45,
@@ -68,6 +70,7 @@ let liveSkyController = null;
 const skyControlMap = {
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
     skyPlanetsToggle:["skyPlanets","checked"],
+    skyStarsToggle:["skyStars","checked"],skyStarDensitySelect:["skyStarMagnitude","value"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
     skyGraphOpacitySlider:["skyGraphOpacity","number"],
     skySceneOpacitySlider:["skySceneOpacity","number"],
@@ -77,6 +80,8 @@ function normalizeSkySettings() {
     const settings=appState.settings;
     settings.skyEnabled=settings.skyEnabled !== false;
     settings.skyPlanets=settings.skyPlanets !== false;
+    settings.skyStars=settings.skyStars !== false;
+    if (!["2.5","3.5","4.5","5"].includes(settings.skyStarMagnitude)) settings.skyStarMagnitude="3.5";
     settings.skyAnimation=typeof settings.skyAnimation === "boolean" ? settings.skyAnimation : true;
     settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
     settings.skyPanelOpacity=Number.isFinite(settings.skyPanelOpacity) ? Math.max(0,Math.min(100,settings.skyPanelOpacity)) : 45;
@@ -130,7 +135,8 @@ function initializeLiveSky() {
         node.addEventListener(node.type === "range" ? "input" : "change",()=>{
             appState.settings[key]=type === "checked" ? node.checked : type === "number" ? Number(node.value) : node.value;
             normalizeSkySettings();saveSettings();applyLiveSkySettings();
-            if (key === "skyPlanets" && currentDashboardData) renderConditionsCelestial(currentDashboardData);
+            if (["skyPlanets","skyStars","skyStarMagnitude"].includes(key) && currentDashboardData)
+                renderConditionsCelestial(currentDashboardData);
         });
     }
     applyLiveSkySettings();
@@ -285,6 +291,12 @@ const translations = {
     en: {
         liveSky: "Live sky",
         showPlanets: "Show planets",
+        showStars: "Show stars",
+        starDensity: "Star density",
+        starDensitySparse: "Sparse",
+        starDensityNormal: "Normal",
+        starDensityDense: "Dense",
+        starDensityVeryDense: "Very dense",
         enableLiveSky: "Enable Live sky",
         skyConditions: "Sky conditions",
         uvDailyPeak: "UV daily peak", uvClearSkyPeak: "UV clear-sky peak",
@@ -564,6 +576,12 @@ const translations = {
     pt: {
         liveSky: "Céu em tempo real",
         showPlanets: "Mostrar planetas",
+        showStars: "Mostrar estrelas",
+        starDensity: "Densidade de estrelas",
+        starDensitySparse: "Baixa",
+        starDensityNormal: "Normal",
+        starDensityDense: "Alta",
+        starDensityVeryDense: "Muito alta",
         enableLiveSky: "Ativar céu em tempo real",
         skyConditions: "Condições do céu",
         uvDailyPeak: "Máximo UV diário", uvClearSkyPeak: "Máximo UV com céu limpo",

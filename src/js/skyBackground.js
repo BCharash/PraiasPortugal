@@ -349,7 +349,8 @@ function cloudTile(svg,fill,mode) {
         mount = null,
         creditMount = document.body,
         maxAnimationSpeed = mount === null ? 1 : 2,
-        independentCloudDrift = mount !== null
+        independentCloudDrift = mount !== null,
+        decorativeStars = true
     } = {}) {
         const inPane = mount !== null;
         const cloudDriftRates = independentCloudDrift ? {high:.4,mid:1,low:2.4} : null;
@@ -362,9 +363,9 @@ function cloudTile(svg,fill,mode) {
         root.dataset.rendering = "revised";
         root.setAttribute("aria-hidden", "true");
         root.innerHTML = `
-            <svg class="preview-sky-stars" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" hidden>
+            ${decorativeStars ? `<svg class="preview-sky-stars" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" hidden>
                 ${Array.from({length: 48}, (_, i) => `<circle cx="${(i * 317 + 73) % 1400}" cy="${(i * 173 + 29) % 900}" r="${i % 3 === 0 ? 1.5 : 1}" fill="white" opacity=".6"/>`).join("")}
-            </svg>
+            </svg>` : ""}
             ${["high", "mid", "low"].map((tier, index) => `
                 <svg class="preview-sky-clouds" data-tier="${tier}" viewBox="0 ${viewBoxTop} ${[1400,1200,1300][index]} ${viewBoxHeight}" preserveAspectRatio="xMidYMid slice" fill="none">
                     <defs>
@@ -520,7 +521,7 @@ function cloudTile(svg,fill,mode) {
                         }
                     }
                 }
-                stars.toggleAttribute("hidden", !(elevation < -4 && normalized.total !== null && normalized.total < 85));
+                stars?.toggleAttribute("hidden", !(elevation < -4 && normalized.total !== null && normalized.total < 85));
                 inputs = Object.freeze({...normalized,hasWeather:!!weather,solarElevation:elevation,
                     palette:palette.label,rendering:root.dataset.rendering,condition:condition.label,precipitation:condition.precipitation,
                     intensity:condition.intensity ?? null});

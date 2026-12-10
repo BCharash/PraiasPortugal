@@ -316,6 +316,12 @@ function renderCelestialGraphic(
         const horizonY = Math.max(0, graphicHeight - SKY_HORIZON_INSET);
 
         const pixelsPerDegree = getSkyPixelsPerDegree(weather.latitude, horizonY - extraHeight);
+        const starMarkers = (celestialState.stars ?? []).map(star => {
+            const x = width * getAzimuthGraphicPosition(star.azimuth) / 100;
+            const y = horizonY - star.altitude * pixelsPerDegree;
+            return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${star.radius.toFixed(2)}"
+                fill="${star.color}" opacity="${star.opacity.toFixed(2)}"/>`;
+        }).join("");
         const planetMarkers = (celestialState.planets ?? []).filter(planet => planet.inFrame).map(planet => {
             const x = width * getAzimuthGraphicPosition(planet.azimuth) / 100;
             const y = horizonY - planet.altitude * pixelsPerDegree;
@@ -439,6 +445,8 @@ function renderCelestialGraphic(
                 preserveAspectRatio="none"
                 xmlns="http://www.w3.org/2000/svg"
             >
+                ${starMarkers ? `<g class="bright-star-field" aria-hidden="true" pointer-events="none"
+                    clip-path="url(#celestialAboveHorizonClip)">${starMarkers}</g>` : ""}
 
                 <path
                     data-dashboard-reading="sunPath"

@@ -106,7 +106,11 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
             options = next;
             if (!options.skyEnabled) {stop();onState(null);return;}
             if (!renderer) {
-                renderer = createSkyBackground({mount:scene, creditMount:document.getElementById("liveSkyAttribution")});
+                renderer = createSkyBackground({
+                    mount:scene,
+                    creditMount:document.getElementById("liveSkyAttribution"),
+                    decorativeStars:false
+                });
                 controls.forEach(control => contrastObserver.observe(control));
                 window.addEventListener("scroll", scheduleContrast, {passive:true});
                 window.addEventListener("resize", scheduleContrast);

@@ -23,7 +23,7 @@ body[data-live-sky="enabled"] #celestialSky::before {
 #liveSkyScene {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 0;
     pointer-events: none;
     clip-path: inset(0 0 var(--sky-horizon-inset, 70px) 0);
 }
@@ -32,6 +32,9 @@ body[data-live-sky="enabled"] #celestialSky::before {
     z-index: 0;
     background: none;
     opacity: var(--live-sky-scene-opacity, 1);
+}
+body[data-live-sky="enabled"] #celestialGraphic {
+    z-index: 1;
 }
 body[data-live-sky="enabled"] #conditionsOverlay {
     z-index: 2;
@@ -89,6 +92,7 @@ body[data-live-sky="enabled"] .preview-sky-credits {
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #liveSkySettings .sky-toggle-row h3, #liveSkySettings .sky-toggle-row label { margin: 0; }
 #liveSkySettings .sky-toggle-row input[type="checkbox"] { flex: 0 0 auto; width: auto; margin: 0; }
+#liveSkySettings hr { border: 0; border-top: 1px solid currentColor; margin: .65rem 0; opacity: .25; }
 
 /* One adjustable surface per panel; opaque/stacked wrappers hid the slider. */
 body[data-live-sky="enabled"] :is(#dashboardDataCards, #dashboardDataCards > .environment-section, #dashboardForecastCharts) {
