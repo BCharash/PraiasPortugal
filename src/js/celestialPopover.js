@@ -317,7 +317,7 @@ function initializeCelestialPopovers() {
         bodies[planet.id] = {...planet, trigger, choice, selector:`.planet-position-${planet.id}`};
     }
 
-    let state, observer, active, mode, lastReading;
+    let state, observer, active, mode, lastReading, planetPanel;
     let hoverDelay = 0, frame = 0;
     const portuguese = () => appState.settings.language === "pt";
     const text = (en, pt) => portuguese() ? pt : en;
@@ -363,19 +363,26 @@ function initializeCelestialPopovers() {
             if (key !== lastReading) {
                 if (item.id) {
                     const planet = state.planets.find(planet => planet.id === active);
-                    const position = document.createElement("div");
+                    if (planetPanel?.body !== active) {
+                        const position = document.createElement("div");
+                        const magnitude = document.createElement("div");
+                        const riseSet = document.createElement("div");
+                        const telescope = createPlanetTelescope(planet, schedule);
+                        planetPanel = {body:active, position, magnitude, riseSet, telescope};
+                        content.replaceChildren(position, magnitude, riseSet, telescope.element);
+                    }
+                    const {position, magnitude, riseSet, telescope} = planetPanel;
                     position.textContent = planetPositionText(planet, portuguese());
-                    const magnitude = document.createElement("div");
                     const value = new Intl.NumberFormat(portuguese() ? "pt-PT" : "en-GB",
                         {maximumFractionDigits:1}).format(planet.magnitude);
                     magnitude.textContent = `${text("Apparent magnitude", "Magnitude aparente")}: ${value}`;
                     const events = getPlanetRiseSet(active, instantMs, observer);
-                    const riseSet = document.createElement("div");
                     const rise = formatPlanetEventTime(events.rise, instantMs, portuguese());
                     const set = formatPlanetEventTime(events.set, instantMs, portuguese());
                     riseSet.textContent = `${text("Rise", "Nascer")}: ${rise} · ${text("Set", "Ocaso")}: ${set}`;
-                    content.replaceChildren(position, magnitude, riseSet);
+                    telescope.update(instantMs, observer, portuguese());
                 } else {
+                    planetPanel = undefined;
                     const details = active === "sun" ? getSunDetails(state.sun.position, instantMs, observer, item.fields)
                         : getMoonDetails(state.moon, observer, item.fields);
                     renderCelestialPopoverReadings(content, details, item.fields, portuguese(), active);

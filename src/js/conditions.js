@@ -601,7 +601,6 @@ function renderConditionsCelestial(data, simulationClock = null) {
         planetPlaybackExtraHeight = 0;
         const sky = document.getElementById("celestialSky");
         sky?.style.removeProperty("--sky-extra-height");
-        renderSkyPlanetList([]);
         celestialPopoverController?.update(null);
         return null;
     }
@@ -653,7 +652,6 @@ function renderConditionsCelestial(data, simulationClock = null) {
         graphic.innerHTML = celestial ? renderCelestialGraphic(celestial, weather,
             graphic.clientWidth, graphic.clientHeight, extraHeight) : "";
     }
-    renderSkyPlanetList(celestial?.planets ?? []);
     celestialPopoverController?.update(celestial, context.beach);
     return celestial;
 }

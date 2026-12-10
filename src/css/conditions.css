@@ -92,20 +92,6 @@
 
 }
 
-.sky-planet-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem 1rem;
-    margin: .5rem 0;
-    padding: 0;
-    list-style: none;
-    font-size: .85rem;
-}
-
-.sky-planet-list[hidden] {
-    display: none;
-}
-
 .celestial-popover-trigger {
     position: absolute;
     z-index: 3;
@@ -162,6 +148,33 @@
     cursor: pointer;
 }
 .celestial-popover dl, .celestial-popover dd { margin: 0; }
+.planet-telescope {
+    margin-top: .55rem;
+    border-top: 1px solid #fff3;
+}
+.planet-telescope summary {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: .65rem 0;
+    cursor: pointer;
+}
+.planet-telescope canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #070e1b;
+    border-radius: .3rem;
+}
+.planet-telescope canvas[hidden] { display: none; }
+.planet-telescope-caption, .planet-telescope-legend {
+    margin: .35rem 0;
+    font-size: .75rem;
+}
+.planet-telescope-legend:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem .65rem;
+}
 .celestial-reading {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);

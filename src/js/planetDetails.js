@@ -62,16 +62,3 @@ function planetPositionText(planet, portuguese) {
     const direction = getCompassDirection(planet.azimuth);
     return `${altitude}° · ${portuguese ? direction.replaceAll("W", "O") : direction} ${Math.round(planet.azimuth) % 360}°`;
 }
-
-function renderSkyPlanetList(planets) {
-    const list = document.getElementById("skyPlanetList");
-    if (!list) return;
-    const portuguese = appState.settings.language === "pt";
-    list.hidden = !planets.length;
-    list.replaceChildren(...planets.map(planet => {
-        const row = document.createElement("li");
-        const outside = portuguese ? "Fora da vista do céu" : "Outside sky view";
-        row.textContent = `${planet.glyph} ${planet.titles[Number(portuguese)]} · ${planetPositionText(planet, portuguese)}${planet.inFrame ? "" : ` · ${outside}`}`;
-        return row;
-    }));
-}
