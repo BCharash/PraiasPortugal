@@ -165,6 +165,22 @@
                 (day === today ? "" : ` · ${day.slice(8,10)}/${day.slice(5,7)}`);
         };
         const at = ms => skyAt(new Date(ms).toISOString());
+        for (let day = 9; day <= 20; day++) {
+            const pass = getMoonTrajectory(Date.UTC(2026, 11, day), beach.latitude, beach.longitude);
+            const completedSet = pass.at(-1);
+            const setX = 6 * getAzimuthGraphicPosition(completedSet.azimuth);
+            const positions = [1000, 60000, 5 * 60000, 20 * 60000].map(elapsed => {
+                moonSetLabelCache.clear();
+                const {state, svg} = at(completedSet.instantMs + elapsed);
+                const marker = svg.match(/class="moon-position"[^>]*>\s*<image [^>]+ x="([^"]+)"/);
+                assert(!state.moon.isVisible && marker, "Moon is on the return track after moonset");
+                return Number(marker[1]) + 17;
+            });
+            assert(Math.abs(positions[0] - setX) < 1 &&
+                positions.every((x, i) => i === 0 || x <= positions[i - 1]) &&
+                setX - positions.at(-1) < 25,
+                "December moonset starts at the completed set and moves toward moonrise without jumping");
+        }
         for (const seed of ['2026-12-04T00:00Z','2026-03-28T00:00Z','2026-10-24T00:00Z']) {
             const pass = getMoonTrajectory(Date.parse(seed), beach.latitude, beach.longitude);
             const completedSet = pass.at(-1);

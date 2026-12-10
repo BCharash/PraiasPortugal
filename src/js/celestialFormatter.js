@@ -73,7 +73,9 @@ function getNightProjectedX(azimuth, sunsetAzimuth, sunriseAzimuth) {
     // north instead of sending the Sun off the right edge and back onto
     // the left.  It is a projection of astronomical azimuth, not a
     // time-based interpolation.
-    const progress = Math.max(0, Math.min(1, traveled / totalArc));
+    // At a numerically rounded contact, clamp to the nearest end of the arc.
+    const justBeforeSet = traveled > totalArc && 360 - traveled < traveled - totalArc;
+    const progress = justBeforeSet ? 0 : Math.min(1, traveled / totalArc);
 
     const sunsetX = getAzimuthGraphicPosition(sunsetAzimuth);
     const sunriseX = getAzimuthGraphicPosition(sunriseAzimuth);
@@ -228,14 +230,16 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         ? getMoonDisplayPhase(moon.instantMs, moon.position.phase) : moon.position.phase;
     const showOutline = !moon.isVisible && Number.isFinite(phase) && calculateMoonIllumination(phase) < .2;
     const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
+    const displayedSet = moon.isVisible ? set : hasTrack
+        ? getPreviousMoonSet(moon.instantMs, weather.latitude, weather.longitude, rise.instantMs) : null;
+    // The daylight arc previews the next pass. The return track starts at the set just completed.
+    const trackSet = displayedSet ?? set;
     const trackY = horizonY + BELOW_HORIZON_TRACK_OFFSET;
     const projectedX = moon.isVisible || !hasTrack ? projectX(azimuth)
-        : width * getNightProjectedX(azimuth, set.azimuth, rise.azimuth) / 100;
+        : width * getNightProjectedX(azimuth, trackSet.azimuth, rise.azimuth) / 100;
     const x = Math.max(radius, Math.min(width - radius, projectedX));
     const y = moon.isVisible ? projectY(upperLimbAltitude, angularRadius) : trackY;
     const currentDate = environmentContext.clock(moon.instantMs).civilTime.slice(0, 10);
-    const displayedSet = moon.isVisible ? set : hasTrack
-        ? getPreviousMoonSet(moon.instantMs, weather.latitude, weather.longitude, rise.instantMs) : null;
     const moonTime = (id, point, label, event = point) => {
         if (!event || !Number.isFinite(event.instantMs)) return "";
         const civil = environmentContext.clock(event.instantMs).civilTime;
@@ -247,7 +251,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
         <path class="moon-trajectory" d="${path}" fill="none" stroke="#cfdef4"
               stroke-width="1.5" stroke-dasharray="3 5" opacity=".55"/>
         ${hasTrack ? `
-            <line class="moon-return-track" x1="${projectX(rise.azimuth)}" x2="${projectX(set.azimuth)}"
+            <line class="moon-return-track" x1="${projectX(rise.azimuth)}" x2="${projectX(trackSet.azimuth)}"
                   y1="${trackY}" y2="${trackY}" mask="url(#celestialReturnTrackMask)" stroke="#cfdef4" stroke-width="1.5"
                   stroke-dasharray="3 5" opacity=".4"/>` : ""}
         <g class="moon-position" opacity="${moon.isVisible ? 1 : .6}"${moon.isVisible
@@ -261,7 +265,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree) {
             pointer-events="none" aria-hidden="true"/>` : ""}`;
     const riseSetMarkup = hasTrack ? `
         ${moonTime("dashboardMoonrise", rise, "Moonrise")}
-        ${moonTime("dashboardMoonset", set, "Moonset", displayedSet)}` : "";
+        ${moonTime("dashboardMoonset", trackSet, "Moonset", displayedSet)}` : "";
     return {markup, riseSetMarkup, parkedDisc:moon.isVisible ? null : {x, y, radius:visibleRadius}};
 }
 
