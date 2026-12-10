@@ -8,7 +8,7 @@ Use qualified harmonic predictions as the proposed primary source of astronomica
 
 The recommended first delivery uses predictions generated ahead of time by the qualified scientific engine, delivered as small same-origin static files. Do not initially interpolate between gauge stations or implement a second harmonic engine in the browser. Apply a local correction only where its provenance and applicability are established.
 
-The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs overall scope and catalogue checkpoints. This document governs technical tide qualification and delivery. Supporting evidence is in the [baseline audit](Tide_Prediction_Accuracy.md), [dataset assessment](Tidal_Harmonic_Dataset_Assessment.md), and [measured pilot results](Tidal_Harmonic_Pilot_Results.md). See the [lunitidal plan](Lunitidal_Interval_Plan.md) for definitions and astronomy qualification, and the [meridian readouts](Meridian_Readouts.md) for the implemented transit feature.
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs overall scope and catalogue checkpoints. This document governs technical tide qualification and delivery. Supporting evidence is in the [baseline audit](archive/tide-research.md#tide-prediction-accuracy--first-measured-checkpoint), [dataset assessment](archive/tide-research.md#harmonic-tide-datasets--source-selection-and-isolated-pilot), and [measured pilot results](archive/tide-research.md#isolated-harmonic-tide-pilot--measured-results). See the [lunitidal plan](#7-tide-panel-and-lunitidal-display) for definitions and astronomy qualification, and the [meridian readouts](Praias_de_Portugal_Astronomical_Sky_View.md#sun-and-moon) for the implemented transit feature.
 
 ## What the pilot establishes
 
@@ -152,8 +152,6 @@ The pilot is complete, not checkpoints A–G. The user accepted its measured sta
 
 Meaningful integration verification must cover corrected events crossing day/year/file boundaries; UTC/Lisbon DST and browsers in other zones; missing/extra events; offline valid/expired files; failed/partial generations; changed schema/source IDs; beach switches with late responses; and stable favorites/recents. Absolute heights need independent datum checks. No new application tests are added during this documentation-only step.
 
-## Current stop and next action
+## Current checkpoint
 
-Only documents and previously authorized isolated research artifacts exist. No production code, beach JSON, application dependencies, generation workflow, commit or deployment is authorized by this plan.
-
-Next preparation step: **catalogue coverage and integrity review**, followed by proposed tidal settings and a reference coverage inventory. If the user is still assembling the expanded catalogue, review the current list and document the intended additions without blocking independent scientific qualification. Present catalogue edits and the mapping before changing production data. Resume from checkpoint A; do not repeat the completed pilot or start production integration merely because this plan is complete.
+The production app still uses hourly marine sea-level data. The current catalogue has 57 beaches, with the reviewed 173-beach standalone build awaiting integration review. Resume with release coverage and the intended tidal settings, then qualify reference records and transfer rules. The isolated harmonic pilot and lunitidal source evidence remain available for reuse. [Current catalogue](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) · [Tide research](archive/tide-research.md)

@@ -4,7 +4,7 @@
 
 ## Executive summary
 
-The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs release scope, beach identity, and review breakpoints. Start with mainland coastal and transitional bathing waters and supplement them with verified named unofficial beaches. This national source audit also covers potential future expansion to Madeira, the Açores, and inland waters. The initial transition can replace test beach IDs and reset test favourites.
+The [mainland delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) governs release scope, beach identity, and review breakpoints. Start with mainland coastal and transitional bathing waters and supplement them with verified named unofficial beaches. This national source audit also covers potential future expansion to Madeira, the Açores, and inland waters. The completed initial transition preserves the 35 legacy selections through the UUID crosswalk.
 
 This is a consolidated planning audit, not a completed national extraction. Source findings and 2026 counts below are carried forward from the preceding research discussion; they have not been independently rechecked in preparing this handoff. No application code or catalogue files have been modified.
 

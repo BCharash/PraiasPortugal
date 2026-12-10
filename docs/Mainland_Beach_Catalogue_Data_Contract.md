@@ -2,7 +2,7 @@
 
 5 December 2026 · Breakpoint 1D · For review
 
-Each beach has one core discovery record. Driving entrances, official bathing-water designations, water-quality sampling points, attributes, and tide assignments link to it independently. This lets a verified beach appear in search and on the map while other data is still being checked. Field names below are proposed. The [identity policy](Mainland_Beach_Identity_Policy.md) defines how registry IDs and source links persist across releases.
+Each beach has one core discovery record. Driving entrances, official bathing-water designations, water-quality sampling points, attributes, and tide assignments link to it independently. This lets a verified beach appear in search and on the map while other data is still being checked. The current generated catalogue implements the core identity, area and representative-point roles. The linked attribute, access and tide records below describe the expansion contract. The [identity policy](Mainland_Beach_Identity_Policy.md) defines how registry IDs and source links persist across releases.
 
 ## Core discovery record
 
@@ -44,7 +44,7 @@ For an active condition, **Include** requires confirmed true and **Exclude** req
 
 ## Worked records
 
-These are sample audit views. Existing JSON points are marked as candidates, and the sample does not allocate IDs or change the app. The two illustrative cases show how the contract handles inputs that have yet to be verified. [Existing beach points](../data/beaches.json) · [Source checks](Mainland_Catalogue_Source_Inspection.md)
+These are sample audit views. Existing JSON points are marked as candidates, and the sample does not allocate IDs or change the app. The two illustrative cases show how the contract handles inputs that have yet to be verified. [Existing beach points](../data/beaches.json) · [Source checks](archive/catalogue-baseline.md#mainland-catalogue-source-inspection)
 
 | Record | Discovery and geography | Access and search evidence | Tidal and sampling evidence |
 |---|---|---|---|
@@ -61,4 +61,4 @@ These are sample audit views. Existing JSON points are marked as candidates, and
 - Check that a beach can become eligible for discovery, routing, attribute search, and tides at different points in the review process. Never promote a monitoring pin into a route destination by default.
 - For each draft beach, expose the source links, remaining uncertainty, and the evidence still needed. Keep unresolved physical identities outside public discovery until reviewed.
 
-The [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md) applied this contract to the first mainland scope review. The [current handoff](Mainland_Catalogue_Expansion_and_Attributes.md#where-beach-information-will-live) records the live catalogue and the proposed attribute, access and tide files for later implementation.
+The [1E draft inventory](archive/catalogue-baseline.md#mainland-catalogue-draft-inventory) applied this contract to the first mainland scope review. The [current handoff](Mainland_Catalogue_Expansion_and_Attributes.md#where-beach-information-will-live) records the live catalogue and the proposed attribute, access and tide files for later implementation.

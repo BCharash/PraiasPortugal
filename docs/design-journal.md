@@ -1,3 +1,19 @@
+# Design journal
+
+This journal records the reasoning behind the app’s design decisions. Entries are chronological, with a subject index here for current work. Use the [documentation index](README.md) for operating instructions and the [archive](archive/README.md) for dated evidence.
+
+## Decision index
+
+| Subject | Decision record |
+|---|---|
+| Product and geographic model | [Areas](#dj006--beach-complex-renamed-area) · [Catalogue identity and release workflow](#dj0016--one-beach-identity-across-catalogue-and-discovery) |
+| App architecture and accessibility | [Dashboard](#dj003--dashboard-becomes-the-primary-user-interface) · [Display principles](#dj005--dashboard-accessibility-and-visual-hierarchy) · [Request ownership and freshness](#dj0017--provider-data-and-display-have-separate-owners) |
+| Sky View | [Coordinate model](#dj0012--celestial-positioning-and-astronomical-coordinate-system) · [Current astronomy and rendering](#dj0018--one-astronomical-clock-and-separate-weather-visuals) · [Telescope previews](#dj0019--planet-popovers-and-telescope-previews) |
+| Tides | [Tidal qualification](#dj0020--qualify-tide-timing-height-and-transfer-separately) |
+| Finder and map | [Shared discovery](#dj0021--one-finder-selection-map-and-filter-model) |
+| Observations, lightning and radar | [Observation boundaries](#dj0022--distinguish-observations-forecasts-and-illustrative-weather) |
+| Further Sky View interaction | [Time scrubber and star identification](#dj0023--explore-the-sky-without-permanent-labels) |
+
 # DJ001 — Beach Complexes are Geographic Abstractions
 
 **Date:** 2026-07-29
@@ -1930,7 +1946,75 @@ Today's code changes updated the weather service, weather request, environment-c
 
 - **Pressure.** Use a fixed hPa scale and one hourly model reference for the gauge, tendency, and histograms. Preserve the true signed change in the per-bar tooltip across display units and overflow. Keep interval times in the accessible labels. [Pressure handoff](Praias_de_Portugal_Pressure_Panel_Handoff.md)
 - **Clouds and condition codes.** Change the whole current cloud and code group together and require the same valid instant as Best Match. Retain the primary group when the optional request fails, and name the chosen model in Cloud cover details. [Weather service contract](weather-service-contract.md#current-cloud-source-change--6-december-2026)
-- **Celestial popovers.** Keep focusable controls outside the redrawn SVG and use the exact Sky View instant for their readings. Give each body its own saved selection and use a shared chooser for overlapping targets. Treat the Sun’s tropical Zodiac sign and its astronomical constellation as distinct fields. [Celestial popover handoff](Praias_de_Portugal_Celestial_Popovers_Handoff.md)
+- **Celestial popovers.** Keep focusable controls outside the redrawn SVG and use the exact Sky View instant for their readings. Give each body its own saved selection and use a shared chooser for overlapping targets. Treat the Sun’s tropical Zodiac sign and its astronomical constellation as distinct fields. [Celestial popover handoff](Praias_de_Portugal_Astronomical_Sky_View.md#sun-and-moon)
 - **Navigation.** Give the three icon controls equal touch targets. Let the text-size slider shorten and wrap based on available space while remaining right-aligned. [Navigation](application-navigation.md#primary-navigation-controls)
 
-The [day’s change record](Changes_2026-12-06.md) lists the commits and remaining acceptance checks.
+The [day’s change record](archive/dashboard-checkpoints.md#dashboard-changes--6-december-2026) lists the commits and remaining acceptance checks.
+
+# DJ0016 — One beach identity across catalogue and discovery
+
+**Implemented** · Identity migration. Expansion and richer attribute records are staged.
+
+PraiasPortugal helps residents and visitors answer which beach to visit and when. Keep the directory small enough to browse on a phone while allowing facilities, accessibility, maps and authoritative environmental data to be added incrementally.
+
+Give every accepted independently selectable named beach or section a permanent ID. The regular catalogue preserves all 35 legacy selections through a slug-to-UUID crosswalk and now contains 57 beaches in 18 areas. Areas serve browse geography. Annual bathing-water designations, APA monitoring points, representative beach pins, public/vehicle entrances, water bodies and tide assignments are separate relationships. A shared designation or polygon cannot settle identity on its own. A seasonal omission or corrected pin does not retire an identity.
+
+Build from a reviewed registry with source evidence and reproducible snapshots. Keep the 364-code/454-site 2026 mainland baseline as evidence. Group careful reviews by coast and municipality. The 116-pin batch (111 approvals, five corrections) produces a tested 173-beach standalone candidate while Quebrada stays in review. Preserve the Marbelo site/sample and Tróia section questions. Use verified local sources and shoreline evidence to resolve pin roles. Record attribute assertions with scope, date, validity and provenance, and keep unknown facts explicit. [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md) · [Catalogue data contract](Mainland_Beach_Catalogue_Data_Contract.md) · [Baseline and migration evidence](archive/catalogue-baseline.md)
+
+# DJ0017 — Provider data and display have separate owners
+
+**Implemented.**
+
+The data manager acquires weather under one selected-beach identity and coordinate pair. Same-key requests join, changes invalidate prior generations, and the display guards against late results. Freshness uses both observation/model validity and retrieval time. Matching stale data can remain until expiry, with retry owned by the scheduler. No formatting, local clock update, or passive map movement starts a weather fetch. Normalized numeric units and direction semantics survive until presentation. Temperature endpoints follow the selected temperature unit, tide height stays distinct from wave height, and current bearing is a direction *toward*.
+
+Use the complete time-aligned ECMWF cloud and condition-code group or the complete Best Match fallback. Normalize unknown optionals without discarding useful valid readings. Pressure and its tendency and histograms use one hourly Best Match sea-level reference, fixed hPa calculation bounds and the selected display unit. Persistent preferences (including language, text size, per-body readings and favourites) are distinct from chart cursors, popovers and request state. The header uses accessible equally sized icon controls, and parent layout owns responsive composition. [Weather contract](weather-service-contract.md) · [Pressure panel](Praias_de_Portugal_Pressure_Panel_Handoff.md) · [Architecture](architecture.md) · [Development rules](development-rules.md)
+
+# DJ0018 — One astronomical clock and separate weather visuals
+
+**Implemented.** Physical iPhone visual and performance checks remain open.
+
+Use the selected beach and resolved Lisbon instant for Sun, Moon, planets, stars, constellation lines and popovers. Keep provider validity times immutable. The simulator feeds the same astronomy path. Rise/set labels and coordinates agree across midnight, daylight-saving changes and browser zones. Use the same altitude mapping for the Moon disc and its arc. Keep the enlarged-disc horizon transition and separate below-horizon tracks. Sun and Moon upper/lower meridian readouts switch at their own horizon crossings, independent of any proposed tide interval method.
+
+Retain the **250°** south-centred window and grow upward only for an in-frame planet that needs extra height. Put above-horizon planets in view after sunset. Marker positions stay astronomical, with matching colour symbols and magnitude-scaled visibility. Draw stars from HYG with magnitude, colour index, twilight and density controls. Thin optional Stellarium Modern lines use the same positions and clip at the viewport. The weather scene sits behind the celestial layer and does not add decorative stars.
+
+Live Sky, planets and stars default on. Constellation lines default off. Normal density and Composite clouds are the defaults. Animation respects reduced motion and saved choices. Keep clouds' independent low, mid and high cover, desktop patches and cached phone tiles. Proposed phone drift or palette changes require visual comparison. [Sky View](Praias_de_Portugal_Astronomical_Sky_View.md) · [Location and clock](environment-context.md) · [Sky review evidence](archive/sky-review-evidence.md)
+
+# DJ0019 — Planet popovers and telescope previews
+
+**Implemented.**
+
+Use the existing popover with persistent accessible moving targets and an overlap chooser. Sun and Moon maintain independent readings. Tropical sign and astronomical constellation are separate values. For planets show the rise and set of the current pass in Lisbon time, with time before the short date when an event crosses midnight. The separate planet list below the panel was removed.
+
+The expandable telescope view uses locally bundled maps, phase and solar direction. Saturn's opening, tilt, textured rings and planetary shadow follow the selected instant. Jupiter has a separate, labelled moon diagram with enlarged dots. Preserve the compact panel by drawing the high-resolution globes only when expanded. Detailed planetary images remain simulations from representative data. [Sky View and telescope notes](Praias_de_Portugal_Astronomical_Sky_View.md#telescope-view) · [Texture credits](../assets/astronomy/planets/README.md)
+
+# DJ0020 — Qualify tide timing, height and transfer separately
+
+**Current** · Marine estimate. Harmonic and lunitidal production work is proposed.
+
+The current tide pane estimates events from hourly marine sea-level data. Finer interpolation alone did not resolve the reference-port timing differences. In the TICON-4 pilot, the historical Cascais and Peniche records had mean absolute differences of roughly 0.7–3.2 minutes against the official same-week predicted events, versus 28–33 minutes for the current model in that test. This is station event-time evidence. Observations, transfer to a beach, absolute height datum, geographic coverage and source reuse each need separate qualification.
+
+Propose reviewed per-beach assignments to one qualified local or reference model. Distinguish documented corrections, named reference estimates and unsupported locations. Generate versioned UTC events ahead of time, with source, coverage and fallback. Avoid distance-based timing shifts. Defer height delivery until datum is qualified and preserve discovery when tides are unsupported. For lunitidal intervals define whether the preceding upper transit or an explicitly identified upper/lower transit is used, match the longitude to the prediction location, and validate astronomy independently. The conditional M2-derived mean is a different quantity. [Tide production proposal](Tide_Production_Implementation_Plan.md) · [Measured and scientific evidence](archive/tide-research.md)
+
+# DJ0021 — One finder selection, map and filter model
+
+**Implemented** · Browse and favourites. Shared map, expanded finder modes and routing are proposed.
+
+Use one canonical beach-selection action across browse, favourites, recents and the future map. Keep marker preview separate from changing the Dashboard beach. The proposed map preserves layers, viewport and filters on return and reuses Atmora only after establishing a controlled lifecycle. Automatic defaults should leave manual layer choices intact. Current imagery and movie history have separate loading priorities. A cloud-only overlay needs suitable products or an aligned mask.
+
+Filters use Include, Indifferent and Exclude with explicit unknown evidence and optional uncertain results. Apply time-sensitive designations and schedules at the planned visit time. Keep direct distance, road distance and travel time separate. Use verified access points, explicit origin and bounded matrix requests. The OSRM experiment established feasibility on 35 destinations, with provider terms, accuracy and coverage still open. [Finder and routing plan](Mainland_Beach_Discovery_and_Tide_Plan.md) · [Catalogue contract](Mainland_Beach_Catalogue_Data_Contract.md)
+
+# DJ0022 — Distinguish observations, forecasts and illustrative weather
+
+**Implemented** · Warning and lightning dashboard display. Station and radar studies are isolated.
+
+Warnings use district coverage and active/upcoming time windows. Lightning counts use fresh observable detections within a radius/lookback and distinguish an empty fresh sample from stale, missing or unsupported data. The normal Dashboard uses Luso Meteo’s IPMA-derived snapshot. The local IPMA collector remains a development path. A future map should share one observation owner and compare strike timestamps to the actual radar frame for playback. [Lightning plan](Lightning_Integration_Plan.md)
+
+Coastal stations are point observations. Distance from a mapped shoreline is separate from representativeness for a beach. Sensor capability, observation freshness and denominator for completeness must be explicit. The OPERA diagnostic keeps observation time, publication delay, undetect and no-data separate. Global advection improved over persistence in one held-out Paris sequence, with local vectors still a comparison. Portuguese wet events, independent replay and longer-horizon skill are open, and the companion sequence is external to this repo. [Station evaluation](archive/coastal-stations-evaluation.md) · [Radar handoff](Praias_de_Portugal_Radar_Nowcasting_Handoff_v1_5.md) · [Source index](data-sources.md)
+
+# DJ0023 — Explore the sky without permanent labels
+
+**Proposed.**
+
+A compact time scrubber could reuse the simulator’s resolved instant for all celestial objects and telescope details, with a clear time label and **Now** to resume the live clock. Test both sides of midnight and DST and keep the clock consistent if adding beach-local time later.
+
+Bright-star identification could use the closest visible HYG position on hover or touch and show a common name or catalogue ID, magnitude and current direction. Keep the field unlabeled at rest and avoid hundreds of tab stops. Give existing celestial controls priority wherever targets overlap. Compass ticks, Jovian moon labels and Saturn zoom are additional refinements. [Sky View proposals](Praias_de_Portugal_Astronomical_Sky_View.md#proposed-improvements)

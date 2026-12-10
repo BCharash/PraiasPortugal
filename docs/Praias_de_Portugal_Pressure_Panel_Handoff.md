@@ -2,7 +2,7 @@
 ## Implemented behavior and design reference
 
 ### Scope
-The collapsible pressure card uses the dashboard’s disclosure controls, unit preferences, and the Best Match hourly pressure series. The [6 December change record](Changes_2026-12-06.md) lists the implementation commits.
+The collapsible pressure card uses the dashboard’s disclosure controls, unit preferences, and the Best Match hourly pressure series. The [6 December change record](archive/dashboard-checkpoints.md#dashboard-changes--6-december-2026) lists the implementation commits.
 
 ### Collapsed state (default)
 - Left: compact monochrome semicircular gauge alongside two text lines, with five ticks and a needle at one of five discrete positions: −90°, −45°, 0°, +45°, +90° relative to vertical (very low through very high).
@@ -125,4 +125,4 @@ The UI, 24-hour window, five absolute categories, tendency thresholds, fixed sca
 - `python3 tests/sky-preview-check.py --dashboard-only` checks pressure thresholds, example series, interpolation, missing data, DST, units, locales, disclosure/bar interactions, overflow and integer visibility alongside existing service/request/dashboard contracts. Fixtures run in Lisbon, Los Angeles and Tokyo host time zones.
 - The original expanded panel was inspected at 320, 375 and 1280 pixels in Chrome emulation. Focused checks covered the later tooltip’s values, dismissal, and anchor. The final placement and touch behavior still need physical iPhone acceptance.
 
-The 7 December Dashboard polish reduced the histogram bar gap. The signed, unit-aware tooltip still follows the selected bar. [7 December changes](Changes_2026-12-07.md#dashboard)
+The 7 December Dashboard polish reduced the histogram bar gap. The signed, unit-aware tooltip still follows the selected bar. [7 December changes](archive/dashboard-checkpoints.md#dashboard)

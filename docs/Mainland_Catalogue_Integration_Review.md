@@ -1,10 +1,8 @@
-# Mainland catalogue integration review
+# Mainland catalogue integration evidence
 
-7 December 2026 · After checkpoint 2C
+This historical record covers the original four-beach preview, the regular catalogue switch and the first Ericeira batch. Preserve its section anchors because catalogue and registry records cite them directly as pin evidence. The regular app now has 57 beaches and keeps all 35 legacy selections through ID migration. [Current catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md)
 
-This record follows the original four-beach preview through the switch to the 39-beach regular catalogue and the six-beach Ericeira addition. The current handoff covers further municipal review and the planned attribute files. [Expansion handoff](Mainland_Catalogue_Expansion_and_Attributes.md)
-
-The current evidence supports a four-beach integration preview. A live replacement would reduce the existing 35-beach selection and leave several areas without verified destinations. Keep the current catalogue active while testing the new data path separately.
+At the initial review, four beaches had enough evidence for the preview. The normal app kept the 35-beach catalogue until verified destinations supported the switch. The following checkpoints record how that evidence was collected and accepted.
 
 ## Beaches for the integration preview
 
@@ -15,7 +13,7 @@ The current evidence supports a four-beach integration preview. A live replaceme
 | Praia do Baleal Norte | Reuses the pilot UUID and designation `PTCW2T` with the independently reviewed 2B map point. This beach expands the current app coverage. | Peniche |
 | Praia da Conceição | Has its own UUID, distinct from Duquesa, with its legacy slug, municipal destination point and designation `PTCP7K`. | Cascais |
 
-All four pass the generated preview gate. Their representative pins can support map display and straight-line distance. Vehicle entrances and harmonic tide eligibility remain separate. [Pilot result](../labs/catalogue/pilot-result.json) · [2B point evidence](Mainland_Catalogue_Baseline_Reconciliation.md#cases-that-changed-with-the-gis-evidence) · [Discovery contract](Mainland_Beach_Catalogue_Data_Contract.md#core-discovery-record)
+All four pass the generated preview gate. Their representative pins can support map display and straight-line distance. Vehicle entrances and harmonic tide eligibility remain separate. [Pilot result](../labs/catalogue/pilot-result.json) · [2B point evidence](archive/catalogue-baseline.md#cases-that-changed-with-the-gis-evidence) · [Discovery contract](Mainland_Beach_Catalogue_Data_Contract.md#core-discovery-record)
 
 ## What blocks a live replacement
 
@@ -23,7 +21,7 @@ All four pass the generated preview gate. Their representative pins can support 
 - **Section scope.** Santa Rita Norte and Sul have separate UUIDs but need their own representative points. Guincho has a group pin and the two named sections need destination evidence. Caxias and São Bruno need the existing identity and point review before registry assignment.
 - **Mainland expansion.** The 454 linked APA beach-site records are candidates. Of those, 171 points coincide with a sampling location and 283 use different coordinates. Both sets still need evidence of the intended destination role. Named continuations, validated independently, can accelerate the review. Raw categories and facility flags stay in the audit until their semantics and reuse conditions are established.
 
-[Current catalogue](../data/beaches.json) · [Legacy crosswalk](inventory/current-test-beaches-2026-crosswalk.csv) · [Mainland baseline](Mainland_Catalogue_Baseline_Reconciliation.md)
+[Current catalogue](../data/beaches.json) · [Legacy crosswalk](inventory/current-test-beaches-2026-crosswalk.csv) · [Mainland baseline](archive/catalogue-baseline.md#mainland-catalogue-baseline-reconciliation)
 
 ## First app-code breakpoint
 

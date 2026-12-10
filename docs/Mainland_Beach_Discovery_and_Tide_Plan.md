@@ -1,21 +1,8 @@
 # Mainland beach discovery and tide plan
 
-5 December 2026 · Planning only
+The first catalogue switch is complete. The regular app has 57 beaches and keeps all 35 legacy choices. The next catalogue decision is whether to promote the reviewed 116-pin batch tested in a separate 173-beach build. [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 
-Build a mainland-first beach catalogue that supports several ways to find the same beach, a common set of attribute filters, and qualified tide information where available. Start with mainland coastal and transitional bathing waters, then add verified named unofficial beaches. Madeira and the Açores can be added later. Island harmonics are outside the first release and can be deferred where qualification is difficult.
-
-This plan governs scope, sequencing, and review breakpoints. The [documentation index](README.md) points to the source audit, routing diagnostics, map and imagery design, and technical tide plan. See the [1A scope review](Mainland_Catalogue_Scope_and_Integrity_Review.md), [1B source inspection](Mainland_Catalogue_Source_Inspection.md), [1C identity policy](Mainland_Beach_Identity_Policy.md), [1D data contract](Mainland_Beach_Catalogue_Data_Contract.md), and [1E draft inventory](Mainland_Catalogue_Draft_Inventory.md).
-
-The current handoff records the six-beach Ericeira integration, the remaining Mafra and Sintra review, and the planned JSON datasets. [Current handoff](Mainland_Catalogue_Expansion_and_Attributes.md)
-
-## Review checkpoint 2C before app integration
-
-**5 December 2026 checkpoint.** The 2A pilot was committed at `1b0aa7d` and the 2B reconciliation at `6371b09`. At that checkpoint the app read the original test catalogue.
-
-- Use the [2B baseline report](inventory/mainland-baseline-report.json) and its reconciliation tables as the first comparison snapshot. All 364 Annex I codes matched the source layers after the documented Guincho crosswalk. The 454 linked APA beach records remain review candidates. The 171 source points that coincide with water-quality sampling locations need independent destination evidence.
-- The raw APA responses were downloaded into the local temp directory under `praias-catalogue-2b`. Keep that snapshot if available. The [lab instructions](../labs/catalogue/README.md#mainland-baseline-reconciliation) list the queries and how to rebuild. A refreshed download is a new comparison input, with its own date and fingerprints.
-- The [2C maintenance report](inventory/mainland-maintenance-report.json) compares the verified baseline against an identical copy. The controlled comparison tests renames, annual dates and omissions, GIS point corrections, a new source site, a section move, and a code conflict. Permanent pilot IDs and reviewed map points survive a repeat build. [Reproduction and scope](../labs/catalogue/README.md#mainland-maintenance-and-change-report)
-- The [integration review](Mainland_Catalogue_Integration_Review.md) identifies four beaches for an opt-in app preview and records what would block a live replacement. The 2B reconciliation still supplies the unresolved coverage and destination-point evidence.
+The delivery scope starts with mainland coastal and transitional bathing waters and verified named unofficial beaches. Finder modes and shared filters extend the same registry. Madeira, the Açores and harder-to-qualify tide coverage are later work. [Identity policy](Mainland_Beach_Identity_Policy.md) · [Data contract](Mainland_Beach_Catalogue_Data_Contract.md) · [Baseline evidence](archive/catalogue-baseline.md)
 
 ## 1. Audit coverage and design beach identity
 
@@ -45,7 +32,7 @@ Review coverage and identity exceptions at **1E** before generating data for app
 - **2B. Generate the mainland baseline.** Validate identities, source links, coordinate roles, browse hierarchy, and coverage. Keep raw source snapshots and manual decisions separate from generated output. Publish versions and coverage counts with the generated data.
 - **2C. Establish maintenance.** Produce a change report for new and renamed beaches, coordinate changes, annual designations, conflicts, and records needing review. Repeat an import to verify that source changes and reviewed overrides are reproducible.
 
-The [2A pilot](../labs/catalogue/README.md) verified stable identity and review output. The [2B mainland baseline reconciliation](Mainland_Catalogue_Baseline_Reconciliation.md) documents the official GIS joins and remaining review cases. The **2C** maintenance workflow is ready for review at the integration breakpoint.
+The [2A pilot](../labs/catalogue/README.md) verified stable identity and review output. The [2B mainland baseline reconciliation](archive/catalogue-baseline.md#mainland-catalogue-baseline-reconciliation) documents the official GIS joins and remaining review cases. The **2C** maintenance workflow is ready for review at the integration breakpoint.
 
 **Integration breakpoint:** Approve the mainland catalogue and its change report before switching the app to it.
 
@@ -57,7 +44,7 @@ The regular app uses the 57-beach mainland catalogue. All 35 original choices ma
 - **3B. Add recents and favourites.** Keep five unique recently opened beaches, newest first. Make favourites easy to add, remove, and open across finder views.
 - **3C. Add name and geographic search.** Match partial names and aliases regardless of accents or case. Show area or municipality to distinguish similar names. Keep region → area → beach browsing.
 
-**Review breakpoint:** On desktop and iPhone, verify that each path opens the same beach, recents and favourites behave consistently, and returning restores the finder context. [Finder interaction and navigation design](Beach_Finder_Atmora_and_Cloud_Loading_Plan.md)
+**Review breakpoint:** On desktop and iPhone, verify that each path opens the same beach, recents and favourites behave consistently, and returning restores the finder context. [Finder interaction and navigation design](#shared-map-and-atmora)
 
 ## 4. Add map browsing and map search
 
@@ -65,7 +52,7 @@ The regular app uses the 57-beach mainland catalogue. All 35 original choices ma
 - **4B. Search the visible map.** Provide an explicit **Search this area** action. Apply the same name and attribute filters as the list and keep markers and results synchronized.
 - **4C. Add Atmora layers.** Use the same map for beach discovery and cloud, precipitation, and lightning overlays. Review layer controls and imagery loading after the basic map works.
 
-**Review breakpoint:** Confirm readable markers, synchronized list and map results, and responsive panning. Beach previews and map movement should not trigger a forecast for every beach. [Shared map and cloud-loading plan](Beach_Finder_Atmora_and_Cloud_Loading_Plan.md)
+**Review breakpoint:** Confirm readable markers, synchronized list and map results, and responsive panning. Beach previews and map movement should not trigger a forecast for every beach. [Shared map and cloud-loading plan](#shared-map-and-atmora)
 
 ## 5. Add Near me and driving search
 
@@ -73,7 +60,7 @@ The regular app uses the 57-beach mainland catalogue. All 35 original choices ma
 - **5B. Road distance and driving time.** Qualify a provider and verify access points in a pilot area. Offer distinct limits for road kilometres and estimated driving time. Distinguish reachable destinations, unavailable routes, and unverified access. Request route geometry for the selected result.
 - **5C. Check result coverage and failures.** A beach farther away by direct distance can be faster to drive to. Use defensible candidate bounds, disclose partial results, and keep direct distances available when routing fails. Protect precise origins and explain when the provider receives coordinates.
 
-**Review breakpoint:** Compare urban, rural, river-crossing, and peninsula origins. Check origin changes, denied location permission, route errors, and access accuracy on desktop and iPhone. [Routing diagnostics, provider decision, and request design](PraiasPortugal_Routing_Integration.md)
+**Review breakpoint:** Compare urban, rural, river-crossing, and peninsula origins. Check origin changes, denied location permission, route errors, and access accuracy on desktop and iPhone. [Routing diagnostics, provider decision, and request design](#driving-search-implementation-notes)
 
 ## 6. Build the attribute search engine
 
@@ -101,10 +88,74 @@ Include requires the condition. Exclude requires evidence that the condition is 
 - **7B. Review assignments by beach and water body.** Start with the existing Cascais/Estoril and Santa Rita-area beaches. Review the Tagus entrance separately. Assign a qualified local prediction, documented station correction, named reference estimate, or unsupported status. Share predictions among beaches that use the same reference. A station's geographic proximity alone cannot qualify a transfer.
 - **7C. Trial delivery, presentation, and search.** Pilot versioned precomputed predictions and a tide panel that identifies the source and method. Validate coverage, offline behaviour, and fallbacks before enabling tide-based filters. Qualify the lunar timing separately before presenting a lunitidal interval. Defer island harmonics where qualification is difficult.
 
-**Review breakpoint:** Approve the mainland assignments, prototype prediction files, and sample panel disclosures before production integration. Beaches with unqualified tides remain available in discovery. [Technical tide plan](Tide_Production_Implementation_Plan.md) · [Measured harmonic pilot](Tidal_Harmonic_Pilot_Results.md)
+**Review breakpoint:** Approve the mainland assignments, prototype prediction files, and sample panel disclosures before production integration. Beaches with unqualified tides remain available in discovery. [Technical tide plan](Tide_Production_Implementation_Plan.md) · [Measured harmonic pilot](archive/tide-research.md#isolated-harmonic-tide-pilot--measured-results)
 
 ## 8. Validate the complete search experience
 
 Run the same searches on desktop, physical iPhone, and the installed PWA. Check large text, map performance with the full catalogue, incomplete source data, return navigation, offline behaviour, and the annual update process.
 
 **Release breakpoint:** Start from any finder mode, narrow the list with the same filters, open a beach with clear source information, and return to the same results and map position. Record any deferred geography, attributes, routes, and tide coverage.
+
+## Shared map and Atmora
+
+Use one map with separate discovery entry points from Dashboard and Beaches. Opening from Dashboard centres on the selected beach. On desktop keep map and results synchronized side by side. On phones use a compact Map/List switch and a marker preview with favourite, **View beach** and directions actions. Preserve viewport, filters, route origin and selection on return. A marker preview leaves the dashboard beach selected until **View beach**. Cluster markers at low zoom and use shape and labels alongside colour.
+
+Preserve Atmora’s products, playback, history, time and quality controls, thresholds, opacity and existing options. Establish an explicit initialization and context interface before sharing global-script modules. Load the map when needed and acquire device location only on explicit action. Keep marker interaction above weather layers and reuse the canonical beach-selection action. Passive map exploration issues no per-beach weather requests.
+
+Candidate layer controls are Beaches, Clouds, Precipitation and Lightning. Evaluate automatic defaults on opening or explicit reset and preserve manual choices through refresh. Candidate rules use discovery context, cloud coverage, relevant precipitation evidence and fresh strikes in the selected lookback/radius. Thresholds remain for review. Panning leaves the weather reference at the labelled selected beach. Current and playback times, age and availability are explicit. Share one lightning owner across views. Playback requires retained event history aligned to radar frame timestamps. [Lightning plan](Lightning_Integration_Plan.md)
+
+### Cloud imagery and loading
+
+The reviewed Atmora baseline uses complete satellite scenes. Image opacity fades land, sea and cloud together. A cloud-only overlay requires a suitable source or an observation-aligned classification mask. WMS transparency and brightness thresholds are insufficient. Keep the full-scene imagery and benchmark any cloud-only candidate separately. [EUMETView source reference](https://user.eumetsat.int/data-access/eumetview/resources)
+
+At the reviewed checkpoint, Atmora had cached image URLs keyed by product, time and bounds, newest-first workers, 256 px previews and later 512 px phone or 768 px larger-map refinement. Separate first current image, first sharp image and full-history readiness. Measure cold/warm availability, metadata, network, decode and cache misses before changing concurrency. Prioritize the displayed frame, load history on demand or controlled idle preload, and label retained old imagery with its observation time. There is no measured server-speed claim.
+
+## Driving search implementation notes
+
+Ask for origin explicitly. Support device location, the selected beach and a map-picked point. Keep direct distance, road distance, and driving time distinct. Use verified vehicle entrances for routing, keeping the representative beach pin for weather and discovery. Send origin and destinations to a routing provider only for an explicit lookup, disclose that transfer and keep precise origins out of persistent settings by default.
+
+Use local direct-distance prefiltering with conservative snapping margins. A fixed nearest-N list can omit faster routes. Batch eligible candidates within the chosen provider’s limits, cache in-session by origin, destinations, provider and catalogue version, and protect against cancelled or stale responses. Sorting existing results is local. Expose incomplete coverage and timeouts explicitly. Route geometry for a selected result requires a separate route request. Review production terms, attribution, CORS, geography, quota and cost before selecting any provider.
+
+### Routing diagnostic and measured results
+
+A standalone dependency-free HTML diagnostic (`PraiasPortugal-routing-diagnostic.html`, also distributed as ZIP) embeds all 35 beaches. It supports preset/manual/current-location origins, radius filtering, batch routing, sortable results, snap-distance flags, navigation links and JSON export. It uses the public OSRM Table endpoint, without an API key.
+
+Source reports: `Pasted text(20261204-190559).txt` (Windows, 4 Dec) and `PraiasPortugal-routing-report.json` (iPhone, 5 Dec). Exact mobile origin omitted here for privacy.
+
+| Metric | Windows Chrome | iPhone Edge |
+|---|---:|---:|
+| Destinations | 35 | 35 |
+| Successful routes | 35 | 35 |
+| Batch requests | 1 | 1 |
+| HTTP / OSRM status | 200 / Ok | 200 / Ok |
+| Measured request time | 223 ms | 421 ms |
+| Secure context | Yes | Yes |
+| Destination snaps >200 m | 0 | 0 |
+| Mean road/direct ratio minus 1 (unweighted) | 33.2% | 33.8% |
+
+Windows used Lisbon preset; mobile used a different Lisbon origin. The mobile report does not explicitly record whether the current-location button was used. Do not treat the two latency samples as a controlled device benchmark or SLA. Routing is performed remotely, not on the device. Both reports have identical destination snaps: mean 48.9 m, median 40.0 m, 33 within 100 m, 2 between 100 and 200 m. Largest: Santa Rita Sul 134.8 m, Dafundo 126.4 m, Guincho 92.1 m, Cruz Quebrada 87.9 m, Cresmina 82.7 m. The 200 m review threshold is provisional; short snaps do not prove legal or convenient parking/access.
+
+Examples from Windows report:
+
+| Beach | Direct km | Road km | Drive min |
+|---|---:|---:|---:|
+| Algés | 8.48 | 12.39 | 12.68 |
+| Cruz Quebrada | 10.11 | 13.54 | 12.92 |
+| Caxias | 11.99 | 21.58 | 20.61 |
+| Paço de Arcos | 14.12 | 19.26 | 17.10 |
+| Carcavelos | 17.66 | 23.57 | 19.80 |
+| Física | 50.75 | 67.36 | 59.93 |
+
+Caxias is fifth closest by direct distance but outside the first ten by driving time. This establishes the usefulness of road-based ranking. Distances are along OSRM's calculated fastest route, not necessarily the shortest road route; duration excludes live traffic and walking/parking time. Actual journey accuracy remains unverified.
+
+### Tested routing API contract
+
+Tested endpoint pattern:
+
+```text
+https://router.project-osrm.org/table/v1/driving/{originLon},{originLat};{dest1Lon},{dest1Lat};...?sources=0&destinations=1;2;...&annotations=distance,duration
+```
+
+Coordinates are longitude,latitude (not latitude,longitude). One source and N destinations yields a 1×N matrix for `distances` (metres) and `durations` (seconds). Map matrix columns to the exact ordered input beach IDs, not names or sorted UI rows. `sources` and `destinations` waypoint arrays provide snapped `location`, `distance` (metres), and road `name`. Convert units for display only. Preserve null/unreachable values; never coerce null to zero. Validate HTTP success, JSON `code === 'Ok'`, matrix dimensions and finite nonnegative numbers. Handle partial results and malformed responses. Do not enable estimated fallback speeds and label them as real routes.
+
+Documentation reference: https://project-osrm.org/docs/v5.24.0/api/#table-service (reference for implementation; production policy not verified in this investigation).

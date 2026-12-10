@@ -1,6 +1,6 @@
-# Mainland pilot catalogue
+# Mainland catalogue lab
 
-5 December 2026 · Breakpoint 2A · Standalone review
+The regular app currently contains 57 beaches. The separate 173-beach build is the next integration review. [Catalogue handoff](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 
 The pilot reads the [reviewed pilot registry](pilot-registry.json), [2026 Annex I draft](../../docs/inventory/mainland-annex-i-2026-draft.csv), and [legacy catalogue](../../data/beaches.json). It emits a standalone JSON report. Permanent UUIDs come from the registry. The generator resolves approved pilot links by exact code, expected water name, and municipality. Source omissions and conflicts remain in the review report while the beach identity persists. Cases awaiting an identity decision are kept outside the UUID list.
 
@@ -73,13 +73,13 @@ The [generated result](pilot-result.json) now contains **57 identities**, **46 m
 | Caxias and São Bruno | Separate destination pins on the west and east sides of the stream with a shared water designation. |
 | Guincho | Whole beach destination, with the printed code and reviewed APA correction retained. |
 
-Point evidence for Duquesa and Bafureira comes from the municipal beach map pages. The [source inspection](../../docs/Mainland_Catalogue_Source_Inspection.md) documents the remaining place and sampling evidence. [Duquesa](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa) · [Bafureira](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira)
+Point evidence for Duquesa and Bafureira comes from the municipal beach map pages. The [source inspection](../../docs/archive/catalogue-baseline.md#mainland-catalogue-source-inspection) documents the remaining place and sampling evidence. [Duquesa](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-duquesa) · [Bafureira](https://ambiente.cascais.pt/pt/espacos/praias/praia-da-bafureira)
 
 Verified with Windows PowerShell. Repeat builds and reordered source rows produced identical JSON. A simulated rename and corrected pin kept the permanent UUID and source link. An omitted annual row and a conflicting source name both generated review entries. These are pilot checks. Bulk GIS reconciliation, mainland discovery gating, routes, and harmonic assignments remain later steps.
 
 ## Mainland baseline reconciliation
 
-The [2B baseline review](../../docs/Mainland_Catalogue_Baseline_Reconciliation.md) documents the full 2026 source join. The builder reads local snapshots and produces review files outside the app data directory. The downloaded APA responses remain separate from the repository. The report records their SHA-256 fingerprints, and [mainland-review.json](mainland-review.json) stores scoped exceptions and independently reviewed map points.
+The [2B baseline review](../../docs/archive/catalogue-baseline.md#mainland-catalogue-baseline-reconciliation) documents the full 2026 source join. The builder reads local snapshots and produces review files outside the app data directory. The downloaded APA responses remain separate from the repository. The report records their SHA-256 fingerprints, and [mainland-review.json](mainland-review.json) stores scoped exceptions and independently reviewed map points.
 
 To reproduce the acquisition and review from the repository root in PowerShell:
 
@@ -107,7 +107,7 @@ For the 2026 checkpoint snapshot, pass `-SnapshotDate 2026-12-05`. The two layer
 
 ## Mainland maintenance and change report
 
-The [2C report](../../docs/inventory/mainland-maintenance-report.json) records an unchanged run against the original 5 December 2026 snapshots. It found zero changes and zero new review flags. Existing identity and destination-point gaps are tracked in the [2B reconciliation](../../docs/Mainland_Catalogue_Baseline_Reconciliation.md).
+The [2C report](../../docs/inventory/mainland-maintenance-report.json) records an unchanged run against the original 5 December 2026 snapshots. It found zero changes and zero new review flags. Existing identity and destination-point gaps are tracked in the [2B reconciliation](../../docs/archive/catalogue-baseline.md#mainland-catalogue-baseline-reconciliation).
 
 ```powershell
 $baseline = Join-Path ([IO.Path]::GetTempPath()) 'praias-catalogue-2b'

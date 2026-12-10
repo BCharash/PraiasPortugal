@@ -1,149 +1,24 @@
-# Data Sources
+# Data sources and provenance
 
-The app loads the generated mainland catalogue for beach browsing and representative coordinates. The reviewed registry supplies permanent IDs and links to point sources. APA site and sampling data inform the review, and OpenStreetMap shoreline polygons support corroboration. Legacy beach and area files serve the sky labs, with the original beach list also used to verify saved-ID migration. [Current catalogue and sources](Mainland_Catalogue_Expansion_and_Attributes.md) · [National source inventory](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md)
+The app tracks source identity, coordinate role, valid time and retrieval time where those affect interpretation. Source measurements, forecasts, astronomical calculations and visual approximations have different meanings. [Architecture](architecture.md) · [Design journal](design-journal.md#decision-index)
 
-## Proposed harmonic tide source — not integrated
+## Current app and bundled data
 
-The [production plan](Tide_Production_Implementation_Plan.md) recommends qualified TICON-derived harmonic event predictions in generated same-origin files. [Pilot results](Tidal_Harmonic_Pilot_Results.md) document measured agreement with IH, not observed-water accuracy. Heights, beach transfers and additional references require separate qualification. Production still uses its existing sources; no new endpoint/workflow is implemented.
+| Data | Source and role |
+|---|---|
+| Mainland beach directory | Generated from the reviewed registry. Annual APA bathing-water designations, APA sampling points and beach GIS, municipal plans and shoreline geometry support identity and pin review. The representative beach coordinate is used for browsing and environmental queries. [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md) |
+| Weather and current clouds | Open-Meteo Best Match with the time-aligned ECMWF cloud and code group when accepted. Requested and provider-grid coordinates remain distinct. [Weather contract](weather-service-contract.md) |
+| Marine and tide | Open-Meteo Marine supplies wave, sea temperature, current and hourly sea-level inputs where available. Tide service uses the hourly series for estimates and an approximate Hydrographic Zero offset. Qualified harmonic high/low data and height datum are a future workstream. [Tide plan](Tide_Production_Implementation_Plan.md) |
+| Air quality | Open-Meteo air-quality data using Copernicus CAMS, including European AQI and supported pollutant readings. [Service](../src/js/airQualityService.js) |
+| Warnings | IPMA district warning feed. Dashboard matches the selected beach district and distinguishes active and upcoming warnings. [Warning implementation](../src/js/alerts.js) |
+| Lightning | Luso Meteo delivers IPMA-derived detections for the normal dashboard. The development collector has a separate local snapshot format. [Lightning plan](Lightning_Integration_Plan.md) |
+| Celestial bodies | Locally bundled Astronomy Engine plus the existing solar/lunar models. Site and selected instant come from Sky View. [Sky View](Praias_de_Portugal_Astronomical_Sky_View.md) |
+| Stars and constellation figures | HYG v4.1 and Stellarium Modern, with pinned versions, generators and CC BY-SA attribution. [Astronomy data](../data/astronomy/README.md) |
+| Telescope visuals | Solar System Scope maps and Saturn ring texture under CC BY 4.0. [Texture credits](../assets/astronomy/planets/README.md) |
 
-This document identifies the authoritative source for every dataset used by **Praias de Portugal**.
+## Research and extensions
 
-The project distinguishes between four categories of data:
-
-- **Official** — Published and maintained by an authoritative organization.
-
-- **Curated** — Created and maintained by Praias de Portugal.
-
-- **Derived** — Computed from other datasets.
-
-- **Live** — Retrieved from external services and updated regularly.
-
-The goal is to ensure that every piece of information presented by the application has a clearly identified source and ownership.
-
----
-
-## Official Data
-
-Official datasets are maintained by external organizations. Praias de Portugal consumes these datasets but does not alter their meaning.
-
-| Dataset | Authority | Update Frequency | Status |
-|----------|-----------|------------------|--------|
-| Beaches | APA | Occasional | Planned |
-| Bathing Water Quality | APA | During bathing season | Planned |
-| Blue Flag Status | Blue Flag Portugal | Annual | Planned |
-| Municipality | Official Administrative Divisions | Rare | Planned |
-| District | Official Administrative Divisions | Rare | Planned |
-| Protected Areas | ICNF | Occasional | Future |
-| IPMA Alerts | IPMA | As issued | Implemented for Lisbon district |
-
----
-
-## Curated Data
-
-These datasets are unique to Praias de Portugal and represent the project's own knowledge.
-
-| Dataset | Description | Status |
-|----------|-------------|--------|
-| Regions | User-facing geographic regions | Implemented |
-| Areas | Continuous or geographically coherent stretches of coastline | Implemented |
-| Beach-to-Area Relationships | Assignment of Beaches to Areas | Implemented |
-| Beach Descriptions | Editorial content | Future |
-| Photographs | Curated image collection | Future |
-| Points of Interest | Places associated with Beaches | Future |
-
----
-
-## Derived Data
-
-Derived datasets are generated from existing information.
-
-Examples include:
-
-- Nearby beaches
-- Beach ordering within an Area
-- Walking distance between beaches
-- Estimated travel times
-- Search indexes
-- Similar beaches
-
-Derived information may be associated with either an Area or a Beach depending on the information being calculated.
-
----
-
-## Live Data
-
-Live datasets are obtained from external services.
-
-| Dataset | Source | Refresh |
-|----------|--------|---------|
-| Weather | [Open-Meteo](https://open-meteo.com/en/docs) Best Match; ECMWF IFS selected for clouds and condition codes, with labelled Best Match fallback | Existing 15-minute weather refresh; ECMWF model runs every 6 hours |
-| Barometric pressure | Hourly mean sea-level pressure from the Open-Meteo Best Match weather response | Same accepted weather refresh |
-| Air quality | [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) / Copernicus CAMS | Checked every 30 minutes while the dashboard is visible |
-| Marine Forecast | TBD | Daily |
-| Tide Predictions | TBD | Daily |
-| Sea Temperature | TBD | Daily |
-| Wave Height | TBD | Hourly |
-| Wind | TBD | Hourly |
-| UV Index | TBD | Daily |
-| Fog / Mist Conditions | TBD | Hourly |
-| IPMA Alerts | [IPMA warnings feed](https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json) | Checked every 10 minutes while the dashboard is visible |
-
-Live environmental information such as weather, marine conditions, tides, sea temperature, wind, UV, and fog/mist conditions is generally associated with the relevant Area.
-
-Where an external source provides more precise geographic information, the application may retain that precision internally while presenting the information at the appropriate domain level.
-
----
-
-## Beach-Specific Safety Data
-
-Some future safety information may depend on the characteristics of an individual Beach rather than the broader Area.
-
-| Dataset | Scope | Source | Status |
-|----------|-------|--------|--------|
-| Rip-Current Risk / Prediction | Beach-specific | TBD | Future |
-
-Rip-current information should only be presented at beach level when the underlying source or predictive model supports that level of geographic precision.
-
-The application should not imply greater predictive accuracy than the underlying data supports.
-
----
-
-## Data Ownership Principles
-
-Praias de Portugal follows these principles:
-
-1. Official information should be referenced from authoritative sources whenever practical.
-
-2. Curated datasets represent the unique knowledge of Praias de Portugal.
-
-3. Derived datasets should be reproducible from source data.
-
-4. Live datasets should remain independent of the application's permanent data unless historical records are intentionally maintained.
-
-5. Every field presented by the application should have an identifiable source.
-
-6. Area-level environmental information should not be unnecessarily duplicated across individual Beaches.
-
-7. Beach-specific information should remain associated with the individual Beach whenever the source supports that level of precision.
-
-8. Predictive information should not be presented with greater geographic or temporal precision than its underlying data supports.
-
----
-
-## Future Work
-
-Future versions of this document will identify:
-
-- Authoritative data providers
-- Licensing requirements
-- Attribution requirements
-- Import procedures
-- Validation procedures
-- Data quality standards
-- Update schedules
-- Geographic coverage
-- Historical data retention
-
-The authoritative provider and implementation for Fog / Mist prediction remain to be determined.
-
-The authoritative source or predictive model for Beach-specific Rip-Current Risk also remains to be determined.
+- Keep conflicting or missing facility/accessibility evidence explicit and retain scope, provenance, validity and review status per fact. Annual bathing-water designations and individual water-quality samples remain linked datasets. [Data contract](Mainland_Beach_Catalogue_Data_Contract.md) · [National source audit](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md)
+- Tide comparison uses isolated IH reference evidence and TICON harmonic research. Port measurements and pilot timing agreement need separate qualification before transfer to beaches or use as absolute height. [Tidal evidence](archive/tide-research.md)
+- Radar nowcasting remains diagnostic. Its latest replay compares persistence and motion using observed timestamps and explicit undetect/no-data handling. [Radar handoff](Praias_de_Portugal_Radar_Nowcasting_Handoff_v1_5.md)
+- The IPMA coastal station study evaluated point observations and co-location constraints. [Coastal stations evaluation](archive/coastal-stations-evaluation.md)

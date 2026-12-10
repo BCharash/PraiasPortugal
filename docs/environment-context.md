@@ -1,14 +1,6 @@
-# Shared location and Lisbon clock — checkpoint 6E
+# Shared location and Lisbon clock
 
-The Sun and Moon popovers added on 6 December use the resolved Sky View instant from the celestial state. This includes the simulated instant during development playback. They format local times through the same mainland Lisbon convention, and the Sun’s daily daylight comparison follows the preceding local calendar day. [Celestial popovers](Praias_de_Portugal_Celestial_Popovers_Handoff.md)
-
-Completed 8 November 2026 on `preview/sky-background`.
-Starting commit: `f72e71e` (completed 6D handoff).
-Implementation commit: `1d52a93`.
-
-Detailed Conditions now uses selected-beach coordinates and a current Lisbon
-clock on initial render, subsequent renders and the existing solar-minute tick.
-The shared boundary is ready for a future sky consumer; no live sky was connected.
+Sky View and Live Sky share the selected beach and a Lisbon civil-clock convention. The astronomical renderer follows its resolved instant during normal use and development playback. Planet, star, constellation and telescope readings use that same instant. [Sky View](Praias_de_Portugal_Astronomical_Sky_View.md)
 
 ## Interface and implementation
 
@@ -45,7 +37,7 @@ horizon times. Provider current/valid/fetched timestamps remain unchanged.
 including unavailable weather. The existing minute timer and visibility redraw
 remain the owners of solar redraws; no new solar timer or environmental request
 was added. Marine/tide acquisition and formatting were not migrated into this
-civil clock work. The 6D weather scheduler remains independent.
+civil clock work. The weather scheduler remains independent.
 
 The development simulator clones/steps civil containers and seeds from Lisbon
 civil time. Explicit simulated dates override the live clock; legacy HHMM input
@@ -84,16 +76,3 @@ This is deterministic Chrome evidence, not physical iPhone/Safari acceptance or
 live provider validation. Existing narrow navigation overflow remains unchanged.
 The service's forecast-range ISO/DST concern and broader marine/tide time handling
 remain outside this checkpoint; this change does not migrate those contracts.
-
-## Stop and resume
-
-6E is a separate local rollback unit. Reverting its implementation restores 6D
-celestial behavior while retaining earlier checkpoints. No push, deployment,
-global background activation or ipma-radar modification was performed.
-
-The separately authorized [6F live preview](sky-live-preview.md) now consumes
-existing manager weather and this shared clock, keeping the default entry unchanged
-and preserving fixture appearance without a second weather owner.
-Next is 6G provider verification (30–60 minutes), requiring approval.
-Global activation remains a separate later step.
-Use [the exact next-session prompt](sky-live-integration-plan.md#exact-prompt-for-the-next-implementation-session).

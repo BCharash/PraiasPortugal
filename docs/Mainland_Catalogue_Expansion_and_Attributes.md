@@ -1,17 +1,12 @@
 # Mainland catalogue expansion and beach attributes
 
-7 December 2026 · Handoff after the first mainland-wide review
-
 ## Resume here
 
-- **Next integration checkpoint.** The 116 approved or corrected provisional pins are in a tested standalone batch. Quebrada stays in review. The live catalogue has 57 beaches and the standalone build has 173. [Reviewed batch and verification](#reviewed-provisional-pin-batch)
-
-- **App baseline.** The app has 57 selectable beaches and preserves all 35 original choices. The latest batch added São Jacinto, Vieira, Torreira and Cavacos. The previous 53 records were verified unchanged. [Four-beach batch](#four-strong-pin-candidates)
-- **Resume with the provisional pin groups.** The strong-match queue for this snapshot has been integrated. Sample the 117 shoreline-derived pins by coastline group, including neighbouring sections and a range of offsets. Where a repeated issue appears, adjust the matching rule and regenerate the affected batch. Keep outstanding boundary and access cases in review.
-- **Open review cases.** Ouro and Galápos are already selectable, and Galapinhos retains its own identity. Keep the Marbelo discrepancy open until the captured sampling coordinate can be reconciled against the official profile. Review the adjacent Tróia destinations together. The source links and offsets are in the [cross-municipality review](#first-cross-municipality-review).
-- **Work in batches.** Use the [mainland report](../labs/catalogue/mainland-pin-review.json) for all 454 site records. Keep its 117 shoreline-derived pins provisional. Review samples and shared causes before promoting a batch. Ask for local spot-checks only when the available sources leave a specific ambiguity. Record source coordinates, representative beach pins and vehicle access separately.
-- **Resume on another computer.** A fresh checkout contains the app, review map, reports and saved decisions. The original source snapshots are separate and only needed to regenerate or compare the reports. [Portable setup, snapshot locations and verification commands](../labs/catalogue/README.md#resume-on-another-computer)
-- **Verification status.** The committed baseline passed repeat builds, catalogue browse and display, favourites and legacy migration. Its 117 provisional points passed the independent shoreline containment check. The follow-up report repeated byte-for-byte, flagged Marbelo, and accounted for all 78 label conflicts. Physical iPhone catalogue browsing, Dashboard location and favourite persistence remain open. No user map review is pending.
+- The regular app has **57 selectable beaches in 18 browse areas**, including all 35 original choices through the legacy ID crosswalk.
+- Review the **standalone 173-beach build** for promotion. The batch contains 111 approved and five corrected pins. Quebrada stays in review. [Batch evidence](#reviewed-provisional-pin-batch)
+- Keep the Marbelo site/sample discrepancy open, review the adjacent Tróia destinations together, and keep unverified driving entrances separate from the beach pins. [Cross-municipality review](#first-cross-municipality-review)
+- Rebuild from the reviewed registry. Keep the 2026 Annex and APA inputs pinned for a comparison, and record a new snapshot when source inputs change. The 454-site report retains the original statuses alongside the later reviewed batch. [Reproduction and source snapshots](../labs/catalogue/README.md#resume-on-another-computer)
+- Repeat builds, catalogue browsing, Dashboard location, favourites and legacy migration passed automated checks for the current snapshot. Physical iPhone browsing and favourites acceptance remains open.
 
 ## What is live in the regular app
 
@@ -21,7 +16,7 @@ The regular app reads [mainland-catalogue.json](../data/mainland-catalogue.json)
 
 The [reviewed registry](../labs/catalogue/pilot-registry.json) is the source for catalogue edits. The builder generates the app catalogue and the separate review report. The original `areas.json` and `beaches.json` supply the sky lab fixtures; the original beach list also serves as the migration coverage check. The `?catalogue=preview` URL now reads the same generated catalogue with separate selection and favourite storage. Review future candidate batches in standalone output before regenerating the default app file. [Build and verification commands](../labs/catalogue/README.md)
 
-The 2026 mainland baseline reconciles **364 bathing-water designations** with **454 linked APA beach-site records**, including distinct sections and records with shared sampling locations. These are source records, so the final number of selectable beaches will be determined by the identity review. The shoreline comparison found 42 unique name-and-polygon agreements and another 36 spatial agreements at sampling points. These results prioritize review. A matching polygon alone cannot establish the role of a point. [Baseline reconciliation](Mainland_Catalogue_Baseline_Reconciliation.md) · [Shoreline results](inventory/mainland-shoreline-comparison-summary.json)
+The 2026 mainland baseline reconciles **364 bathing-water designations** with **454 linked APA beach-site records**, including distinct sections and records with shared sampling locations. These are source records, so the final number of selectable beaches will be determined by the identity review. The shoreline comparison found 42 unique name-and-polygon agreements and another 36 spatial agreements at sampling points. These results prioritize review. A matching polygon alone cannot establish the role of a point. [Baseline reconciliation](archive/catalogue-baseline.md#mainland-catalogue-baseline-reconciliation) · [Shoreline results](inventory/mainland-shoreline-comparison-summary.json)
 
 ## Municipal batch workflow · Mafra pilot
 
@@ -210,4 +205,4 @@ The 8 December review export covered all 117 provisional records from the pinned
 
 The candidate names use the matching shoreline labels. The batch reuses existing browse areas where a municipality has one, and proposes 29 new areas. These are browse assignments for the standalone build. The proposed pins represent beaches and have no vehicle-access role. [OpenStreetMap shoreline attribution](https://www.openstreetmap.org/copyright)
 
-Overlaying `areas`, `beaches` and `waterLinks` on a temporary copy of `labs/catalogue/pilot-registry.json` produced two byte-identical builds with 173 discoverable beaches, 162 matched links, zero builder review items and all 35 original choices retained. The standalone batch and its audit entries are checked in when this checkpoint is committed. The source export remains a separate backup. The regular app catalogue stayed byte-for-byte unchanged.
+Overlaying `areas`, `beaches` and `waterLinks` on a temporary copy of `labs/catalogue/pilot-registry.json` produced two byte-identical builds with 173 discoverable beaches, 162 matched links, zero builder review items and all 35 original choices retained. The standalone batch and its audit entries are checked in at `b8681ca`. The source export remains a separate backup. The regular app catalogue stayed byte-for-byte unchanged.

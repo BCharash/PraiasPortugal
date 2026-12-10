@@ -1,16 +1,20 @@
-# IPMA Coastal Weather Stations — Codex Handoff
+# IPMA coastal stations evaluation
 
-**Project:** Praias de Portugal (browser-based JavaScript beach/weather app)  
-**Status:** Evaluation/prototype, not approved for production integration  
-**Last session:** 2026-11-21
+These records describe the checkpoint at the time of each review. See the [current documentation](../README.md) for running behaviour and the [design journal](../design-journal.md#decision-index) for decisions.
 
-## 1. Objective
+The named prototype HTML and exported station files are external study artifacts. This checkout retains the written findings.
+
+## IPMA Coastal Weather Stations — Codex Handoff
+
+Praias de Portugal browser app. Evaluation prototype reviewed on 21 November 2026. Production integration remained unapproved.
+
+### 1. Objective
 
 Evaluate whether **observed**, station-measured weather from IPMA adds useful value alongside the app's existing model-derived Open-Meteo current conditions and forecasts. In particular, assess geographic coverage near Portugal's beaches, which sensors actually report, the freshness and hourly completeness of observations, and whether selecting nearby stations per weather parameter is feasible. Do not conflate measured observations with model forecasts.
 
 The user has **not yet decided to integrate** this into Praias de Portugal. Keep the explorer a standalone evaluation tool until explicitly instructed otherwise. Existing app source files were supplied earlier (`conditions.js`, `weatherService.js`, `marineService.js`, `tideService.js`, `celestialService.js`), but **no app integration has been implemented** in this work.
 
-## 2. Primary sources
+### 2. Primary sources
 
 - IPMA station catalog: https://api.ipma.pt/open-data/observation/meteorology/stations/stations.json
 - IPMA hourly station observations: https://api.ipma.pt/open-data/observation/meteorology/stations/observations.json
@@ -18,7 +22,7 @@ The user has **not yet decided to integrate** this into Praias de Portugal. Keep
 
 The station catalog supplies identifiers, names and coordinates. The observation feed is timestamp-keyed with station IDs under each hour. A station's appearance in the catalog **does not guarantee current observations**.
 
-## 3. Work completed, in order
+### 3. Work completed, in order
 
 1. Distinguished Open-Meteo modeled `current` values from actual IPMA station observations.
 2. Created `build_coastal_stations.html`, a standalone browser-based generator that combines the IPMA station catalog with Natural Earth coastline and produces `ipma_coastal_stations.json`.
@@ -31,7 +35,7 @@ The station catalog supplies identifiers, names and coordinates. The observation
 9. Created `ipma_coastal_station_explorer_offline_map.html`. User reported that clicking markers did **not** display station details, wanted a better map, wanted the map at the **bottom**, and wanted normal page scrolling instead of mouse wheel changing map zoom.
 10. Created latest `ipma_coastal_station_explorer_improved_map.html`: embedded more detailed geographic outlines, map below the table, zoom only via `+`/`−` controls, drag blank map to pan, larger invisible hit targets on markers, marker click/keyboard handling, details panel. **JavaScript syntax was checked, but marker click behavior and the live catalog/map interactions have NOT been confirmed by the user.** Do not assert that this bug is fixed without testing.
 
-## 4. Files and their roles
+### 4. Files and their roles
 
 | File | Purpose |
 |---|---|
@@ -47,7 +51,7 @@ The station catalog supplies identifiers, names and coordinates. The observation
 
 All of these are standalone evaluation artifacts. The latest HTML embeds its initial snapshot and geographic data; it can display that snapshot offline. **Refreshing live observations and expanding the catalog require internet** and successful IPMA/Natural Earth fetches. A live 10-km expanded catalog has **not** been provided as an exported file, so its exact station count/coverage is not yet established here.
 
-## 5. UI requirements / user feedback
+### 5. UI requirements / user feedback
 
 - Region selector: **Mainland, Azores, Madeira, All**.
 - **0–10 km** slider, explicitly labeled **distance from mapped coastline**, **not distance from a selected beach**.
@@ -61,7 +65,7 @@ All of these are standalone evaluation artifacts. The latest HTML embeds its ini
 - Keep the solution **one standalone HTML file**, browser-only, without Node or server-side requirements.
 - The user is evaluating usefulness; prioritize reliable coverage/freshness information over sophisticated cartography.
 
-## 6. Observation schema and calculations
+### 6. Observation schema and calculations
 
 The analyzer/explorer examines seven parameters (verify exact source keys against the live feed before changing mapping):
 
@@ -84,7 +88,7 @@ The analyzer/explorer examines seven parameters (verify exact source keys agains
 - Older saved snapshots will naturally become stale; a successful refresh is needed to assess current availability.
 - UTC parsing was assumed for the feed timestamp keys; validate source timezone semantics before production use.
 
-## 7. Sample evidence (2026-11-21 snapshot)
+### 7. Sample evidence (2026-11-21 snapshot)
 
 - Initial 57 coastal/near-coastal stations: **34** with any valid observation within 2 hours; **23** without. This is not a long-term reliability estimate.
 - **Santa Cruz (Aeródromo)**: all seven fields 24/24 during snapshot, with fresh observations. Excellent *candidate for evaluation* near Santa Cruz/Torres Vedras.
@@ -98,7 +102,7 @@ The analyzer/explorer examines seven parameters (verify exact source keys agains
 
 Do not generalize from one 24-hour sample to annual uptime, geographic coverage, or sensor quality.
 
-## 8. Current implementation details / potential bugs to verify
+### 8. Current implementation details / potential bugs to verify
 
 From the latest HTML:
 
@@ -123,13 +127,13 @@ From the latest HTML:
 7. UI doesn't imply observations are sampled exactly hourly or that absent fields indicate broken instruments.
 8. The expanded catalog is recomputed when requested; consider export/import/caching for reproducible evaluations, but do not add complexity without user approval.
 
-## 9. Potential next analytical step (not yet authorized)
+### 9. Potential next analytical step (not yet authorized)
 
 Use the **full 0–10 km station network** and a refreshed 24-hour feed to quantify station distribution by geographic coastline segment, parameter and freshness. Then, if valuable, evaluate **distance from each actual beach to the nearest suitable reporting station** (a different distance calculation), including coastline orientation/exposure and appropriate parameter-specific fallbacks to Open-Meteo. The current slider measures distance *of a station from coastline*, not how far the station is from any beach. A station can be ≤1 km from coastline yet far from the beach being viewed.
 
 If integrating into the main app later: clearly label observed versus modeled values, show station identity/distance/observation age, choose station per field, and retain forecast fallback. No integration decision has been made.
 
-## 10. Instructions for Codex
+### 10. Instructions for Codex
 
 - Start from the **latest current HTML supplied by the user**; do not assume this handoff's copy is newer than the user's local edits.
 - Work incrementally, preserving existing working behavior; test interaction rather than merely checking JS syntax.
@@ -138,7 +142,7 @@ If integrating into the main app later: clearly label observed versus modeled va
 - User prefers temporary diagnostics removed after debugging.
 - **Immediate known user concern:** map-marker details were broken in the previous offline version; latest improved version attempts a fix but still needs user validation.
 
-## 11. Success criteria for the evaluation
+### 11. Success criteria for the evaluation
 
 1. The map shows real IPMA station positions on recognizable geography, with functioning clickable details.
 2. Region and 0–10 km coastline-distance filters produce reliable, reproducible counts.

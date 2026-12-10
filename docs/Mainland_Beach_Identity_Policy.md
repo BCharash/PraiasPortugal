@@ -2,7 +2,7 @@
 
 5 December 2026 · Breakpoint 1C · For review
 
-Assign one permanent internal UUID to each verified, independently selectable beach or named beach section. Assign it once in the maintained registry when the identity is accepted. A beach keeps that UUID when its name, location point, browse area, official designation, access, or tide assignment changes. The first catalogue replacement may retire the 35 test IDs and reset test favourites.
+Assign one permanent internal UUID to each verified, independently selectable beach or named beach section. Assign it once in the maintained registry when the identity is accepted. A beach keeps that UUID when its name, location point, browse area, official designation, access, or tide assignment changes. The regular catalogue now maps all 35 legacy slugs to UUIDs and preserves favourites, startup choices and last selection. Future renames and point corrections retain the registry ID.
 
 ## What receives an identity
 
@@ -41,7 +41,7 @@ An unambiguous redirect can resolve to its current live beach. Split and retired
 
 ## Worked cases and review queue
 
-These are proposed treatments based on the [1B sample reconciliation](Mainland_Catalogue_Source_Inspection.md#sample-reconciliation). UUIDs and mappings in the live catalogue are unchanged.
+These are proposed treatments based on the [1B sample reconciliation](archive/catalogue-baseline.md#sample-reconciliation). UUIDs and mappings in the live catalogue are unchanged.
 
 | Case | Expected outcome under the policy | Review still needed |
 |---|---|---|
