@@ -362,7 +362,19 @@ function initializeCelestialPopovers() {
             const key = `${active}:${instantMs}:${observer.latitude}:${observer.longitude}:${appState.settings.language}:${[...(item.fields ?? [])].join(",")}`;
             if (key !== lastReading) {
                 if (item.id) {
-                    content.textContent = planetPositionText(state.planets.find(planet => planet.id === active), portuguese());
+                    const planet = state.planets.find(planet => planet.id === active);
+                    const position = document.createElement("div");
+                    position.textContent = planetPositionText(planet, portuguese());
+                    const magnitude = document.createElement("div");
+                    const value = new Intl.NumberFormat(portuguese() ? "pt-PT" : "en-GB",
+                        {maximumFractionDigits:1}).format(planet.magnitude);
+                    magnitude.textContent = `${text("Apparent magnitude", "Magnitude aparente")}: ${value}`;
+                    const events = getPlanetRiseSet(active, instantMs, observer);
+                    const riseSet = document.createElement("div");
+                    const rise = formatPlanetEventTime(events.rise, instantMs, portuguese());
+                    const set = formatPlanetEventTime(events.set, instantMs, portuguese());
+                    riseSet.textContent = `${text("Rise", "Nascer")}: ${rise} · ${text("Set", "Ocaso")}: ${set}`;
+                    content.replaceChildren(position, magnitude, riseSet);
                 } else {
                     const details = active === "sun" ? getSunDetails(state.sun.position, instantMs, observer, item.fields)
                         : getMoonDetails(state.moon, observer, item.fields);

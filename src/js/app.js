@@ -31,6 +31,7 @@ const appState = {
         skyEnabled: true,
         skyPlanets: true,
         skyStars: true,
+        skyConstellations: false,
         skyStarMagnitude: "3.5",
         skyAnimation: true,
         skyAnimationSpeed: .2,
@@ -71,6 +72,7 @@ const skyControlMap = {
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
     skyPlanetsToggle:["skyPlanets","checked"],
     skyStarsToggle:["skyStars","checked"],skyStarDensitySelect:["skyStarMagnitude","value"],
+    skyConstellationsToggle:["skyConstellations","checked"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
     skyGraphOpacitySlider:["skyGraphOpacity","number"],
     skySceneOpacitySlider:["skySceneOpacity","number"],
@@ -81,6 +83,7 @@ function normalizeSkySettings() {
     settings.skyEnabled=settings.skyEnabled !== false;
     settings.skyPlanets=settings.skyPlanets !== false;
     settings.skyStars=settings.skyStars !== false;
+    settings.skyConstellations=settings.skyConstellations === true;
     if (!["2.5","3.5","4.5","5"].includes(settings.skyStarMagnitude)) settings.skyStarMagnitude="3.5";
     settings.skyAnimation=typeof settings.skyAnimation === "boolean" ? settings.skyAnimation : true;
     settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
@@ -135,7 +138,7 @@ function initializeLiveSky() {
         node.addEventListener(node.type === "range" ? "input" : "change",()=>{
             appState.settings[key]=type === "checked" ? node.checked : type === "number" ? Number(node.value) : node.value;
             normalizeSkySettings();saveSettings();applyLiveSkySettings();
-            if (["skyPlanets","skyStars","skyStarMagnitude"].includes(key) && currentDashboardData)
+            if (["skyPlanets","skyStars","skyStarMagnitude","skyConstellations"].includes(key) && currentDashboardData)
                 renderConditionsCelestial(currentDashboardData);
         });
     }
@@ -292,6 +295,7 @@ const translations = {
         liveSky: "Live sky",
         showPlanets: "Show planets",
         showStars: "Show stars",
+        showConstellations: "Show constellation lines",
         starDensity: "Star density",
         starDensitySparse: "Sparse",
         starDensityNormal: "Normal",
@@ -577,6 +581,7 @@ const translations = {
         liveSky: "Céu em tempo real",
         showPlanets: "Mostrar planetas",
         showStars: "Mostrar estrelas",
+        showConstellations: "Mostrar linhas das constelações",
         starDensity: "Densidade de estrelas",
         starDensitySparse: "Baixa",
         starDensityNormal: "Normal",

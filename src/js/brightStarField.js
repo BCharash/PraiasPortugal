@@ -25,6 +25,24 @@ const brightStarCatalogue = SKY_BRIGHT_STARS.map(([, ra, dec, magnitude, index, 
 }));
 
 let lastBrightStarField;
+let lastStarProjection;
+
+function getStarProjection(minute, latitude, longitude) {
+    const key = `${minute}:${latitude}:${longitude}`;
+    if (lastStarProjection?.key === key) return lastStarProjection;
+    const time = new Astronomy.AstroTime(new Date(minute * 60000));
+    const rotation = Astronomy.Rotation_EQJ_HOR(time, new Astronomy.Observer(latitude, longitude, 0));
+    lastStarProjection = {key, time, rotation, yearsToDegrees:time.tt / (365.25 * 3600000)};
+    return lastStarProjection;
+}
+
+function horizontalStarVector(projection, ra, dec, pmRa, pmDec) {
+    const {time, rotation, yearsToDegrees} = projection;
+    const correctedDec = dec + pmDec * yearsToDegrees;
+    const correctedRa = ra + pmRa * yearsToDegrees / Math.cos(dec * Math.PI / 180);
+    const vector = Astronomy.VectorFromSphere(new Astronomy.Spherical(correctedDec, correctedRa, 1), time);
+    return Astronomy.RotateVector(rotation, vector);
+}
 
 function getBrightSkyStars(instantMs, latitude, longitude, solarAltitude, magnitudeLimit) {
     if (![instantMs, latitude, longitude, solarAltitude, magnitudeLimit].every(Number.isFinite) || solarAltitude >= 0) return [];
@@ -33,9 +51,7 @@ function getBrightSkyStars(instantMs, latitude, longitude, solarAltitude, magnit
     if (twilightAltitude >= 0) return [];
     const key = `${minute}:${latitude}:${longitude}:${twilightAltitude}:${magnitudeLimit}`;
     if (lastBrightStarField?.key === key) return lastBrightStarField.stars;
-    const time = new Astronomy.AstroTime(new Date(minute * 60000));
-    const rotation = Astronomy.Rotation_EQJ_HOR(time, new Astronomy.Observer(latitude, longitude, 0));
-    const yearsToDegrees = time.tt / (365.25 * 3600000);
+    const projection = getStarProjection(minute, latitude, longitude);
     // Reveal bright stars through civil twilight, then approach the selected
     // density by astronomical dusk.
     const depth = -twilightAltitude;
@@ -46,10 +62,8 @@ function getBrightSkyStars(instantMs, latitude, longitude, solarAltitude, magnit
         if (star.magnitude > magnitudeLimit || star.magnitude >= twilightLimit) break;
         const opacity = Math.min(1, (twilightLimit - star.magnitude) / .6) *
             Math.min(1, -twilightAltitude / 3) * Math.min(1, Math.max(.35, .9 - star.magnitude * .1));
-        const dec = star.dec + star.pmDec * yearsToDegrees;
-        const ra = star.ra + star.pmRa * yearsToDegrees / Math.cos(star.dec * Math.PI / 180);
-        const vector = Astronomy.VectorFromSphere(new Astronomy.Spherical(dec, ra, 1), time);
-        const horizontal = Astronomy.HorizonFromVector(Astronomy.RotateVector(rotation, vector), "normal");
+        const vector = horizontalStarVector(projection, star.ra, star.dec, star.pmRa, star.pmDec);
+        const horizontal = Astronomy.HorizonFromVector(vector, "normal");
         if (horizontal.lat <= 0 || !isSkyAzimuthInFrame(horizontal.lon)) continue;
         stars.push({altitude:horizontal.lat, azimuth:horizontal.lon, radius:star.radius, color:star.color, opacity});
     }

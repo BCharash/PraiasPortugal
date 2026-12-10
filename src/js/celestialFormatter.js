@@ -316,6 +316,14 @@ function renderCelestialGraphic(
         const horizonY = Math.max(0, graphicHeight - SKY_HORIZON_INSET);
 
         const pixelsPerDegree = getSkyPixelsPerDegree(weather.latitude, horizonY - extraHeight);
+        const constellationPath = (celestialState.constellationSegments ?? []).map(([az1, alt1, az2, alt2]) => {
+            const x1 = width * (.5 + az1 / (2 * CELESTIAL_AZIMUTH_HALF_RANGE));
+            const x2 = width * (.5 + az2 / (2 * CELESTIAL_AZIMUTH_HALF_RANGE));
+            const y1 = horizonY - alt1 * pixelsPerDegree;
+            const y2 = horizonY - alt2 * pixelsPerDegree;
+            return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
+        }).join("");
+        const constellationOpacity = .28 * Math.min(1, Math.max(0, (-sun.altitude - 3) / 12));
         const starMarkers = (celestialState.stars ?? []).map(star => {
             const x = width * getAzimuthGraphicPosition(star.azimuth) / 100;
             const y = horizonY - star.altitude * pixelsPerDegree;
@@ -326,8 +334,9 @@ function renderCelestialGraphic(
             const x = width * getAzimuthGraphicPosition(planet.azimuth) / 100;
             const y = horizonY - planet.altitude * pixelsPerDegree;
             const labelOnLeft = x > width - 18;
-            return `<g fill="${planet.color}">
-                <circle class="planet-position-${planet.id}" cx="${x}" cy="${y}" r="3" />
+            const {radius, opacity} = getPlanetMarkerStyle(planet.magnitude);
+            return `<g fill="${planet.color}" opacity="${opacity.toFixed(2)}">
+                <circle class="planet-position-${planet.id}" cx="${x}" cy="${y}" r="${radius.toFixed(2)}" />
                 <text x="${x + (labelOnLeft ? -7 : 7)}" y="${y}"
                     text-anchor="${labelOnLeft ? "end" : "start"}"
                     dominant-baseline="central" font-size="12">${planet.glyph}</text>
@@ -445,6 +454,9 @@ function renderCelestialGraphic(
                 preserveAspectRatio="none"
                 xmlns="http://www.w3.org/2000/svg"
             >
+                ${constellationPath ? `<path class="sky-constellation-lines" d="${constellationPath}"
+                    stroke="#d3e2f5" stroke-width=".65" opacity="${constellationOpacity.toFixed(3)}"
+                    fill="none" aria-hidden="true" pointer-events="none" clip-path="url(#celestialAboveHorizonClip)"/>` : ""}
                 ${starMarkers ? `<g class="bright-star-field" aria-hidden="true" pointer-events="none"
                     clip-path="url(#celestialAboveHorizonClip)">${starMarkers}</g>` : ""}
 

@@ -616,6 +616,10 @@ function renderConditionsCelestial(data, simulationClock = null) {
         celestial.stars = getBrightSkyStars(celestial.moon.instantMs, weather.latitude, weather.longitude,
             sun.altitude, Number(appState.settings.skyStarMagnitude ?? 3.5));
     }
+    if (sun?.altitude < -3 && appState.settings.skyConstellations === true) {
+        celestial.constellationSegments = getSkyConstellationSegments(
+            celestial.moon.instantMs, weather.latitude, weather.longitude);
+    }
     const moon = celestial?.moon.position;
     horizonTransitionNearby = (sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
         (moon && Math.abs(moon.altitude) <= 0.75);
