@@ -1,22 +1,82 @@
 # Praias de Portugal — Unified Astronomical Sky View
 
+## Current Sky View
+
+Sky View combines the existing Sun and Moon display with the five naked-eye planets, a catalogue-based star field, optional constellation figures and the animated Live Sky weather background. Positions follow the selected beach and the resolved Sky View instant, including the development simulator. Astronomy Engine 2.1.19, the sky catalogues and the telescope textures are bundled locally. Offline relaunch of the installed app remains unverified. [Astronomy Engine license](../src/vendor/astronomy-engine-LICENSE.txt)
+
+### Settings
+
+**Live sky** and its toggle are at the top of the settings section. Dividers mark the planet, star and cloud controls. Fresh settings enable Live Sky, planets and stars. Constellation lines default off and have their own toggle. Saved choices take precedence. Star density defaults to **Normal**, with Sparse, Dense and Very dense available. [Settings markup](../index.html)
+
+### Projection and horizon
+
+The **250° azimuth window** runs from 55° to 305°, with south at the centre, east on the left and west on the right. The Sun’s daily arc shows its path across the local sky. The display has no separate ecliptic line. Above-horizon planets appear after sunset if they fall inside the azimuth window. The separate planet list below Sky View was removed.
+
+The panel retains its vertical scale and grows upward when an in-frame planet needs extra room. Playback retains the extra height already needed while the planet layer is active. The Moon disc and its arc use the same altitude mapping through moonset. The Sun and Moon retain their below-horizon return tracks. [Renderer](../src/js/celestialFormatter.js) · [Sky View state and height](../src/js/conditions.js)
+
+### Planets and popovers
+
+Mercury, Venus, Mars, Jupiter and Saturn appear as small coloured circles, slightly larger than star dots. Each has a matching symbol beside it with no background. Apparent magnitude changes the dot size and opacity within a range that keeps faint planets legible. Markers use the shared celestial popover and its overlap chooser. [Planet positions and appearance](../src/js/planetDetails.js) · [Popover](../src/js/celestialPopover.js)
+
+The popover shows altitude, azimuth and compass direction, apparent magnitude, and the rise and set of the pass containing the selected instant. The app searches backward for the rise and forward for the set. Times use the existing **Europe/Lisbon** Sky View clock. Same-day events show the time alone. Events on another calendar day show the time first and then a short date, for example **Rise: 22:31 9 Dec · Set: 11:57**. A dash indicates an unavailable event. [Rise and set lookup](../src/js/planetDetails.js)
+
+### Bright stars and constellation figures
+
+The local HYG v4.1 subset contains **1,637 stars** through magnitude 5.0. Stars use J2000 coordinates, proper motion and B−V colour where available. The layer updates on the selected minute and clips at the horizon and panel edges. Stars are unlabeled, brighten through twilight and disappear during daylight. Sparse, Normal, Dense and Very dense use limiting magnitudes of 2.5, 3.5, 4.5 and 5.0 respectively. The main Live Sky scene omits the original fixed decorative dots. The astronomical layer sits above the animated clouds. [Star data and license](../data/astronomy/README.md) · [Star projection](../src/js/brightStarField.js) · [Weather layering](../src/css/live-sky.css)
+
+The optional layer draws **88 Stellarium Modern figures** using 710 HYG vertices. Strokes are 0.65 CSS pixels wide, faint and unlabeled. The figures share the stars’ projection and twilight timing, with a fade beginning below −3° solar altitude. Segments are subdivided on the sphere and clipped at the horizon and sides of the panel. The separate toggle allows the lines to be shown with stars hidden. [Figure data and license](../data/astronomy/README.md#constellation-figures) · [Constellation projection](../src/js/constellationLines.js)
+
+### Telescope view
+
+Expand **Telescope view** inside a planet popover to see an enlarged textured simulation, oriented north up and east left. Textures load on demand. All five globes render at **1080 × 468 pixels** with interpolated texture sampling and fit the same responsive space in the popover. [Telescope renderer](../src/js/planetTelescope.js) · [Texture credits and license](../assets/astronomy/planets/README.md)
+
+- **Mercury and Venus** show their illuminated fraction and the position of the bright limb relative to the Sun. **Mars** uses the same textured globe and lighting model.
+- **Jupiter** has a separate diagram of Io, Europa, Ganymede and Callisto at the selected time. Moon dots are enlarged for legibility. The legend identifies moons hidden behind Jupiter.
+- **Saturn** uses the viewing geometry to set the apparent ring opening and orientation. A radial colour and transparency texture shows fine bands and gaps, and Saturn casts a shadow onto the rings.
+
+### Verification and history
+
+Automated checks covered the six existing environment and Sky View checks, night-only planet markers, the azimuth window, adaptive height, and the Moon’s alignment near moonset. Star checks covered twilight, density, movement with simulator time, Sirius’s projection and its alignment with a constellation vertex. Rise and set checks covered midnight and daylight-saving transitions. Telescope checks covered lighting fractions, Saturn’s ring opening, changing Jovian moon positions, lazy loading, and renders using all five bundled maps. The user checked the planet display and moonset behaviour in Live Server. Visual checks of the latest telescope renders and benchmarking on iPhone Safari are still open. [Environment regression harness](../tests/environment-context-contract.html)
+
+| Commit | Change |
+|---|---|
+| `f160be9` | Nighttime planets, adaptive height and default-on Live Sky |
+| `d10bc89` | Catalogue-based stars, twilight and density controls |
+| `2d0343f` | Optional constellation lines, magnitude-based planet styling and rise/set details |
+| `37eb1ca` | Telescope previews, finer Saturn rings, higher-resolution planet renders and removal of the planet list |
+
+## Proposed improvements
+
+### Time scrubber
+
+Add a compact timeline to Sky View for moving through the selected beach’s evening and overnight sky. Use the existing simulator’s resolved-instant path so the Sun, Moon, planets, stars, constellation lines, popover readings and telescope preview follow the same selected instant. Show the date and time next to the slider and provide **Now** to return to the live clock. Keep sky geometry independent of the availability of forecast weather.
+
+Use the existing Lisbon clock for the initial version so the slider and all popovers agree. If the app moves to beach-local time, update the clock, simulator and event formatting together, including Azores and daylight-saving changes. Check dragging and keyboard stepping across midnight, date rollover in rise/set labels, touch behaviour on narrow screens, and redraw performance with the telescope open.
+
+### Bright-star tooltips
+
+Keep the field unlabeled at rest. Hovering near a bright rendered star could open a small tooltip with its common name or catalogue designation, apparent magnitude, altitude and compass direction. On touch screens, tap the star to identify it. Keep keyboard identification available without adding a tab stop for every star.
+
+Carry the stable HYG ID into the rendered star data and bundle a compact name lookup for the brightest stars. Use the nearest visible plotted position within a small hit radius. Let Sun, Moon and planet controls take precedence where targets overlap. Dismiss the tooltip when the star leaves the view or the pointer moves away. Verify that density changes, twilight and scrubbing keep the tooltip tied to the correct star.
+
+### Other ideas
+
+- Add subtle compass marks to the horizon.
+- Label Jupiter’s moons directly when there is room, distinguish foreground transits, and add an optional zoom for Saturn’s rings.
+- Consider a compact **Tonight’s Sky** forecast summary with astronomical viewing windows and separate cloud information.
+
+## Original design handoff
+
+<details>
+<summary>Original proposals, candidate data sources and acceptance criteria</summary>
+
 Revision 2 — planets, bright stars and constellation figures
 
-## Purpose
+### Purpose
+
 Extend the existing HTML PWA sky panel, which dynamically displays the Sun and Moon, to include the five classical naked-eye planets: Mercury, Venus, Mars, Jupiter and Saturn. Preserve the existing solar and lunar functionality and keep the interface suitable for small iPhone screens.
 
 Also extend the panel with accurately positioned, unlabeled bright stars and optional unlabeled constellation figures.
-
-The decisions below supersede the corresponding proposals in the original handoff.
-
-- Sky View is visible by default. Live Sky and planets default on for fresh settings. Saved choices take precedence.
-- Keep the existing 250° azimuth window. When the Sun is below the horizon, plot above-horizon planets within that window.
-- Keep the existing vertical scale and add height only when an in-frame planet needs room. Keep the Moon disc on its own arc using the same altitude mapping for both, including the enlarged disc’s horizon crossing. The Sun and Moon retain their below-horizon tracks.
-- Reuse Astronomy Engine 2.1.19 and the shared celestial popover. The planet popover displays altitude, azimuth, apparent magnitude, and the rise and set of the current pass in Lisbon time. Include a short date when an event falls outside the displayed day. Use apparent magnitude to vary dot size and opacity within a readable range.
-- Draw each planet as a small circle, slightly larger than a star dot, with its symbol beside it in the same colour and no background. Use the expected apparent colours of the planets and derive star colours from the catalogue’s colour index.
-- The bright-star layer defaults on at Normal density (magnitude 3.5). It uses the pinned [HYG v4.1 subset](../data/astronomy/README.md), fades through twilight, and has independent visibility and density settings.
-- The [Stellarium Modern constellation figures](../data/astronomy/README.md#constellation-figures) default off with a separate toggle. Draw thin, unlabeled strokes behind the stars and clip them at the horizon and panel edges.
-- The planet popover has a collapsed telescope view with [local planet textures](../assets/astronomy/planets/README.md). It shows the selected time’s phase and illumination, Saturn’s apparent ring opening and orientation, and a separate diagram of Jupiter’s four Galilean moons.
 
 ## 1. Astronomical engine
 Recommend evaluating [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT license), a client-side JavaScript library with no external dependencies. Its stated positional accuracy is approximately one arcminute (0.017°); its minified bundle was previously estimated at 116 KB, but verify the actual selected release and bundle size. It supports atmospheric refraction, historical and future dates, and validation against reference astronomical models including JPL Horizons.
@@ -239,3 +299,5 @@ Catalogue preparation ~1 hour; coordinate transformation ~1 hour; star rendering
 Additional acceptance tests: compare Sirius, Polaris, Vega and representative constellation vertices with independent Stellarium or other reference positions for mainland Portugal, Madeira and Azores at known UTC instants; test northern/southern azimuths, horizon clipping, wraparound, twilight transitions, selected forecast time, midnight and DST. Verify constellation endpoints align with star positions, no labels appear by default, layers toggle independently, Sun/Moon/planet interactions remain intact, and all astronomical data works offline. Measure startup, redraw time and memory on iPhone 12 Pro Max and desktop. Confirm no redundant engine downloads, no runtime catalogue requests and no stale mixed-version assets. Record source licenses and measured catalogue counts/sizes in implementation notes.
 
 Stars and constellation figures should be unlabeled. Density defaults, line styling, weather dimming, star interaction and catalogue choice are recommendations pending implementation review.
+
+</details>
