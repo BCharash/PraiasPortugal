@@ -48,7 +48,7 @@ The regular app uses the 173-beach mainland catalogue. All 35 original choices m
 
 ## 4. Add map browsing and map search
 
-- **4A. Browse the map.** Pan and zoom across catalogue coverage. Cluster markers where useful and offer previews with name, area, and key details. Preserve viewport, selection context, and filters on return.
+- **4A. Browse the map.** The Map tab pans and zooms across live catalogue coverage. Pins preview the beach name and area, and **Open beach** selects it through the shared Dashboard flow. Returning to Map keeps the viewport for the session. Review pin density and the need for clustering on desktop and iPhone.
 - **4B. Search the visible map.** Provide an explicit **Search this area** action. Apply the same name and attribute filters as the list and keep markers and results synchronized.
 - **4C. Add Atmora layers.** Use the same map for beach discovery and cloud, precipitation, and lightning overlays. Review layer controls and imagery loading after the basic map works.
 

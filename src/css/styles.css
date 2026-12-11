@@ -425,6 +425,7 @@ select:focus {
    ========================================================== */
 
 #beachesPage > h2,
+#mapPage > h2,
 #settingsPage > h2 {
 
     margin:
@@ -445,6 +446,40 @@ select:focus {
     font-weight:
         600;
 
+}
+
+#beachMap {
+    height: clamp(19rem, 67vh, 42rem);
+    border: 1px solid #536a81;
+    border-radius: 0.5rem;
+    background: #d7e8f4;
+}
+
+.beach-map-marker {
+    display: grid;
+    place-items: center;
+}
+
+.beach-map-marker::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #146795;
+    box-shadow: 0 0 0 1px #16445f;
+}
+
+.beach-map-popup {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.beach-map-popup button,
+#beachMapRetry {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    font: inherit;
 }
 
 

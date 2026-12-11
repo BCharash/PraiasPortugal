@@ -2,7 +2,7 @@
 
 ## Primary navigation controls
 
-The header provides three primary views: **Dashboard**, **Beaches** and **Settings**. The icon buttons keep translated accessible names, equal touch targets and keyboard focus. The right-aligned text-scale slider can shorten and wrap on narrow screens.
+The header provides four primary views: **Dashboard**, **Beaches**, **Map** and **Settings**. The icon buttons keep translated accessible names, equal touch targets and keyboard focus. The right-aligned text-scale slider can shorten and wrap on narrow screens.
 
 ## Select a beach
 
@@ -10,7 +10,7 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 - **Startup beach** lists Last selected beach first, then favourites marked with a solid heart, followed by recent beaches. A beach that is both a favourite and recent appears once, with its heart. A saved startup choice remains available if it drops out of either list.
 - Startup preferences choose the opening view and the last or a saved beach. With no valid selection the dashboard can prompt the user to select one.
 - Selection resolves one catalogue identity and updates Dashboard through the same display path. Favourites and startup choices use beach IDs, so accepted label or point corrections preserve saved choices.
-- The Map icon asset is available. The shared discovery map, nearby search, route comparisons and attribute filters are upcoming finder work. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
+- **Map** loads the same catalogue as Beaches and starts with all its pins in view. Tap a pin to preview the beach name and area, then choose **Open beach** to go to Dashboard. Panning and previewing leave the current beach and Recent beaches alone. Reopening Map keeps the current viewport for the session. Map tiles come from OpenStreetMap. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
 
 ## Dashboard and Settings
 

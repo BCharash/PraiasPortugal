@@ -85,6 +85,14 @@
                 <img src="icons/Beaches.png" alt="">
             </button>
 
+            <button id="mapNavButton"
+                    class="navigation-icon-button"
+                    type="button"
+                    aria-label="Map"
+                    data-i18n-aria="map">
+                <img src="icons/Map.png" alt="">
+            </button>
+
             <button id="settingsNavButton"
                     class="navigation-icon-button"
                     type="button"
@@ -731,6 +739,17 @@
     </main>
 
 
+    <main id="mapPage" hidden>
+        <h2 data-i18n="map">Map</h2>
+        <div role="status">
+            <p id="beachMapLoading" data-i18n="mapLoading" hidden>Loading map…</p>
+            <p id="beachMapError" data-i18n="mapUnavailable" hidden>The map could not load.</p>
+            <p id="beachMapTileError" data-i18n="mapTilesUnavailable" hidden>Some map tiles could not load. Beach pins are still available.</p>
+        </div>
+        <button id="beachMapRetry" type="button" data-i18n="mapRetry" hidden>Retry map</button>
+        <div id="beachMap" role="region" aria-label="Map of beaches" data-i18n-aria="mapOfBeaches" hidden></div>
+    </main>
+
     <!-- ==========================================================
          Settings Page
     =========================================================== -->
@@ -1088,6 +1107,7 @@
     <script src="src/js/dataManager.js"></script>
 
     <script src="src/js/browse.js"></script>
+    <script src="src/js/beachMap.js"></script>
 
 
 

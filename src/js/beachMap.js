@@ -1,0 +1,111 @@
+// Load the map library only when the Map tab is opened.
+const BEACH_MAP_LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
+const BEACH_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const beachMapAssets = new Map();
+let beachMap = null;
+let beachMapOpening = false;
+
+function loadBeachMapAsset(tag, file, integrity) {
+    if (!beachMapAssets.has(file)) {
+        const element = document.createElement(tag);
+        element.integrity = integrity;
+        element.crossOrigin = "anonymous";
+        if (tag === "link") {
+            element.rel = "stylesheet";
+            element.href = BEACH_MAP_LEAFLET_URL + file;
+        } else {
+            element.src = BEACH_MAP_LEAFLET_URL + file;
+        }
+        const ready = new Promise((resolve, reject) => {
+            element.onload = resolve;
+            element.onerror = () => {
+                element.remove();
+                reject(new Error(`Could not load ${file}`));
+            };
+            document.head.appendChild(element);
+        }).catch(error => {
+            beachMapAssets.delete(file);
+            throw error;
+        });
+        beachMapAssets.set(file, ready);
+    }
+    return beachMapAssets.get(file);
+}
+
+function createBeachMapPopup(beach) {
+    const popup = document.createElement("div");
+    popup.className = "beach-map-popup";
+    const name = document.createElement("strong");
+    name.textContent = beach.name;
+    const area = document.createElement("span");
+    area.textContent = beach.areaName;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.dataset.i18n = "mapOpenBeach";
+    open.textContent = translate("mapOpenBeach");
+    open.addEventListener("click", () => {
+        selectBeach(beach.id);
+        showDashboard();
+    });
+    popup.append(name, area, open);
+    return popup;
+}
+
+async function showBeachMap() {
+    if (beachMap) {
+        // The container was hidden while another tab was open.
+        beachMap.invalidateSize({animate: false});
+        return;
+    }
+    if (beachMapOpening) return;
+    beachMapOpening = true;
+    const loading = document.getElementById("beachMapLoading");
+    const error = document.getElementById("beachMapError");
+    const retry = document.getElementById("beachMapRetry");
+    const container = document.getElementById("beachMap");
+    loading.hidden = false;
+    error.hidden = retry.hidden = true;
+
+    try {
+        await Promise.all([
+            loadBeachMapAsset("link", "leaflet.css", "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="),
+            loadBeachMapAsset("script", "leaflet.js", "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=")
+        ]);
+        if (document.getElementById("mapPage").hidden) return;
+
+        const leaflet = window.L;
+        const tileError = document.getElementById("beachMapTileError");
+        container.hidden = false;
+        beachMap = leaflet.map(container, {scrollWheelZoom: false});
+        const icon = leaflet.divIcon({className: "beach-map-marker", iconSize: [24, 24]});
+        for (const beach of beaches) {
+            const label = `${beach.name} · ${beach.areaName}`;
+            leaflet.marker([beach.latitude, beach.longitude], {icon, title: label})
+                .bindPopup(() => createBeachMapPopup(beach))
+                .addTo(beachMap);
+        }
+
+        const points = beaches.map(beach => [beach.latitude, beach.longitude]);
+        if (points.length) beachMap.fitBounds(points, {padding: [24, 24], maxZoom: 14});
+        else beachMap.setView([39.5, -8.5], 6);
+
+        const tiles = leaflet.tileLayer(BEACH_MAP_TILES, {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        });
+        let tileFailed = false;
+        tiles.on("loading", () => { tileFailed = false; });
+        tiles.on("tileerror", () => { tileFailed = true; });
+        tiles.on("load", () => { tileError.hidden = !tileFailed; });
+        tiles.addTo(beachMap);
+    } catch (loadError) {
+        beachMap?.remove();
+        beachMap = null;
+        container.hidden = true;
+        error.hidden = retry.hidden = false;
+        console.error("Could not initialize the beach map.", loadError);
+    } finally {
+        loading.hidden = true;
+        beachMapOpening = false;
+    }
+}
