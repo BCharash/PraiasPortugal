@@ -61,12 +61,12 @@ function findNearbyBeaches(routes, measure, limit) {
             first.beach.name.localeCompare(second.beach.name, "pt"));
 }
 
-function nearbyRouteSources(beachId) {
-    if (!nearbyRoutes?.routes?.some(route => route.beach.id === beachId && route.time !== undefined)) return [];
+function nearbyRouteSources() {
+    if (!nearbyRoutes?.routes?.some(route => route.time !== undefined)) return [];
     return [
         {url: "https://routing.openstreetmap.de/about.html", label: translate("nearbyRoutingCredit")},
         {url: "https://www.openstreetmap.org/copyright", label: "© OpenStreetMap contributors"},
-        {url: "https://www.openstreetmap.org/fixthemap", label: translate("nearbyFixMap")}
+        {url: "https://www.openstreetmap.org/fixthemap", label: translate("nearbyReportMapIssue")}
     ];
 }
 
@@ -134,8 +134,7 @@ function resetNearbySearch() {
 }
 
 function refreshNearbyBeachSources() {
-    const beach = findBeach(appState.selectedBeachId);
-    if (beach) renderSelectedBeachSources(beach);
+    renderSelectedBeachSources(findBeach(appState.selectedBeachId));
 }
 
 async function searchNearbyRoutes() {

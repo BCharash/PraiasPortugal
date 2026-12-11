@@ -196,17 +196,17 @@ function renderBeachAttributeSources(sources = {}, listingSources = []) {
 }
 
 function renderSelectedBeachSources(beach) {
-    const listingSources = nearbyRouteSources(beach.id);
-    if (beach.mappedFoodListings?.length) listingSources.push(MAPPED_FOOD_SOURCE);
-    if (beach.mappedSurfSchools?.length) listingSources.push(MAPPED_SURF_SOURCE);
-    renderBeachAttributeSources({...beach.attributes?.sources, ...beach.visitorDetails?.sources}, listingSources);
+    const listingSources = nearbyRouteSources();
+    if (beach?.mappedFoodListings?.length) listingSources.push(MAPPED_FOOD_SOURCE);
+    if (beach?.mappedSurfSchools?.length) listingSources.push(MAPPED_SURF_SOURCE);
+    renderBeachAttributeSources({...beach?.attributes?.sources, ...beach?.visitorDetails?.sources}, listingSources);
 }
 
 function renderBeachAttributes(beach) {
     const panel = document.getElementById("beachAttributes");
     panel.hidden = !beach;
     if (!beach) {
-        renderBeachAttributeSources();
+        renderSelectedBeachSources(beach);
         return;
     }
 

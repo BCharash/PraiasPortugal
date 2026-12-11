@@ -461,8 +461,6 @@
 
 #selectedBeachInformation a,
 #selectedBeachInformation a:visited,
-#nearbyRoutingCredits a,
-#nearbyRoutingCredits a:visited,
 #beachAttributeSources summary,
 #beachMap .leaflet-control-attribution a,
 #beachMap .leaflet-control-attribution a:visited {
@@ -473,7 +471,6 @@
 }
 
 #selectedBeachInformation a:focus-visible,
-#nearbyRoutingCredits a:focus-visible,
 #beachAttributeSources summary:focus-visible,
 #beachMap .leaflet-control-attribution a:focus-visible {
     outline: 2px solid #ffe477;
