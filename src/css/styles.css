@@ -362,6 +362,40 @@
 
 #beachAttributes dd {
     margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.beach-listing-entry {
+    margin-bottom: 0.3rem;
+}
+
+.beach-evidence {
+    display: inline-block;
+    margin-inline-start: 0.35em;
+    padding-inline: 0.35em;
+    border: 1px solid currentColor;
+    border-radius: 0.35em;
+    font-size: 0.8em;
+    text-shadow: none;
+}
+
+.beach-evidence-verified {
+    background: #e0f4e7;
+    color: #15583b;
+}
+
+.beach-evidence-verified::before {
+    content: "✓";
+}
+
+.beach-listing-more summary {
+    cursor: pointer;
+    margin-block: 0.3rem;
+}
+
+.beach-listing-source {
+    display: inline-block;
+    font-size: 0.8em;
 }
 
 #beachAttributeSources {

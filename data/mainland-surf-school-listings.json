@@ -1,0 +1,1173 @@
+{
+  "attribution": "Turismo de Portugal, I.P. · SIGTUR",
+  "source": "https://geo.turismodeportugal.pt/server/rest/services/TDP/SIGTUR_TurismoNautico/FeatureServer/32",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "byBeachId": {
+    "03d3419f-e5a5-8648-8b9f-c148dc38eacc": [
+      {
+        "name": "Wave Point Surf Experience",
+        "metres": 94
+      },
+      {
+        "name": "Search School",
+        "metres": 336
+      },
+      {
+        "name": "Surf Wave Lisbon",
+        "metres": 338
+      },
+      {
+        "name": "Old School Surf School",
+        "metres": 388
+      },
+      {
+        "name": "Way2surf",
+        "metres": 630
+      },
+      {
+        "name": "Jam Surf School",
+        "metres": 723
+      },
+      {
+        "name": "Duckdive Surf School & Rentals",
+        "metres": 832
+      },
+      {
+        "name": "Go Surf Lisboa",
+        "metres": 980
+      }
+    ],
+    "0716f8ef-527a-4aea-ac4f-5a14723f3116": [
+      {
+        "name": "Enjoy Surf School",
+        "metres": 336
+      },
+      {
+        "name": "Yoga Surf Ocean",
+        "metres": 514
+      },
+      {
+        "name": "Noah Surf House",
+        "metres": 770
+      },
+      {
+        "name": "Tsunami Surf School",
+        "metres": 896
+      }
+    ],
+    "0adee982-9b2a-8503-8537-583bd4a8dc18": [
+      {
+        "name": "Ripar - Academia de Surf",
+        "metres": 131
+      },
+      {
+        "name": "The Surf Academy",
+        "metres": 207
+      },
+      {
+        "name": "Zambeachouse Surf School",
+        "metres": 371
+      },
+      {
+        "name": "Surf2Smile Surf Camp",
+        "metres": 497
+      }
+    ],
+    "0ffa69a7-56d0-869b-8402-3f685ba32b1a": [
+      {
+        "name": "Yoga Surf Ocean",
+        "metres": 195
+      },
+      {
+        "name": "Enjoy Surf School",
+        "metres": 452
+      },
+      {
+        "name": "Noah Surf House",
+        "metres": 455
+      },
+      {
+        "name": "Tsunami Surf School",
+        "metres": 551
+      }
+    ],
+    "1258e47a-f334-4599-970e-a13a88a6e5a3": [
+      {
+        "name": "Tubeline Surf School",
+        "metres": 34
+      },
+      {
+        "name": "7ª Essência Escola de Surf e Bodyboard",
+        "metres": 41
+      },
+      {
+        "name": "Lisbon Surfaris",
+        "metres": 52
+      },
+      {
+        "name": "Flow Surf School",
+        "metres": 53
+      },
+      {
+        "name": "Lisbon Surf Connection",
+        "metres": 69
+      },
+      {
+        "name": "ShoreBreak Wave School",
+        "metres": 75
+      },
+      {
+        "name": "Feel Free Surf School",
+        "metres": 129
+      },
+      {
+        "name": "Surf's Up Portugal",
+        "metres": 179
+      },
+      {
+        "name": "Sal Surfing School By Tomé",
+        "metres": 269
+      },
+      {
+        "name": "Tricana Surf Experience",
+        "metres": 271
+      },
+      {
+        "name": "Angels Surf School",
+        "metres": 287
+      },
+      {
+        "name": "Escola Lombos Surfing",
+        "metres": 371
+      },
+      {
+        "name": "Black Board Surf & Stay",
+        "metres": 403
+      },
+      {
+        "name": "Better Ride Wave Hub",
+        "metres": 437
+      },
+      {
+        "name": "Kai Surf School",
+        "metres": 443
+      },
+      {
+        "name": "Aqua Carca",
+        "metres": 479
+      },
+      {
+        "name": "Shell Surf School",
+        "metres": 498
+      },
+      {
+        "name": "Lisbon Surf Camp",
+        "metres": 569
+      },
+      {
+        "name": "Wanted Surf School",
+        "metres": 617
+      },
+      {
+        "name": "Linha Surf School",
+        "metres": 730
+      },
+      {
+        "name": "Hurley Surf Club Carcavelos",
+        "metres": 801
+      }
+    ],
+    "141de33a-b256-8564-81ac-c6a455c82eb6": [
+      {
+        "name": "Arrifana Surf School",
+        "metres": 24
+      },
+      {
+        "name": "Aljezur Experiences Surf School",
+        "metres": 122
+      }
+    ],
+    "14cd52a4-dd84-421a-9327-6656d2613c95": [
+      {
+        "name": "Yoga Surf Ocean",
+        "metres": 132
+      },
+      {
+        "name": "Noah Surf House",
+        "metres": 268
+      },
+      {
+        "name": "Tsunami Surf School",
+        "metres": 316
+      },
+      {
+        "name": "Enjoy Surf School",
+        "metres": 623
+      }
+    ],
+    "14f481fa-2d91-8c65-8f27-e8daee9901cc": [
+      {
+        "name": "Pura Vida Surfing School",
+        "metres": 125
+      }
+    ],
+    "14f4d728-a719-49cd-8df1-9cbd3a9f11c6": [
+      {
+        "name": "Surf4 You - Personal Surf Coaching",
+        "metres": 132
+      },
+      {
+        "name": "Nazaré Surf School",
+        "metres": 217
+      },
+      {
+        "name": "Zulla Surf & Bodyboard School",
+        "metres": 776
+      }
+    ],
+    "17adb0cc-0a23-84cc-8e3b-8c10e333ad49": [
+      {
+        "name": "Mocean Surf Peniche",
+        "metres": 393
+      }
+    ],
+    "17c503a7-935e-892e-89e0-0c48d2c2be43": [
+      {
+        "name": "Flower Power Surf School",
+        "metres": 395
+      },
+      {
+        "name": "Surf Training School",
+        "metres": 418
+      },
+      {
+        "name": "Surf Coaching Porto",
+        "metres": 586
+      },
+      {
+        "name": "Fish Surf School",
+        "metres": 710
+      },
+      {
+        "name": "Linha de Onda Surfing School",
+        "metres": 792
+      },
+      {
+        "name": "Escola Surfaventura",
+        "metres": 793
+      },
+      {
+        "name": "SURFITBOX Surf School",
+        "metres": 799
+      },
+      {
+        "name": "Surfing Life Club",
+        "metres": 807
+      },
+      {
+        "name": "Onda Pura Surf Center",
+        "metres": 936
+      }
+    ],
+    "1df5cdd4-1c62-4ccb-9eed-27d05946b04f": [
+      {
+        "name": "Kiber Surf School",
+        "metres": 226
+      },
+      {
+        "name": "Onda Pura Surf Center",
+        "metres": 240
+      },
+      {
+        "name": "Surfing Life Club",
+        "metres": 381
+      },
+      {
+        "name": "Escola Surfaventura",
+        "metres": 398
+      },
+      {
+        "name": "SURFITBOX Surf School",
+        "metres": 437
+      },
+      {
+        "name": "Linha de Onda Surfing School",
+        "metres": 549
+      },
+      {
+        "name": "Fish Surf School",
+        "metres": 587
+      },
+      {
+        "name": "Surf Coaching Porto",
+        "metres": 629
+      },
+      {
+        "name": "Surf Training School",
+        "metres": 842
+      },
+      {
+        "name": "Flower Power Surf School",
+        "metres": 901
+      }
+    ],
+    "1e257753-98f4-8758-894a-29814d94527a": [
+      {
+        "name": "SurfChamp Surf School",
+        "metres": 55
+      },
+      {
+        "name": "NGARU - Escola de Surf",
+        "metres": 110
+      },
+      {
+        "name": "Time to Surf",
+        "metres": 179
+      },
+      {
+        "name": "South Bay Surf School",
+        "metres": 309
+      },
+      {
+        "name": "Epic Surf School",
+        "metres": 367
+      },
+      {
+        "name": "SURFPRO Surf School",
+        "metres": 572
+      },
+      {
+        "name": "Kanaloa Surf School",
+        "metres": 646
+      },
+      {
+        "name": "Fynature Surf School",
+        "metres": 755
+      },
+      {
+        "name": "Super Surfers",
+        "metres": 759
+      },
+      {
+        "name": "Caparica Surf Academy",
+        "metres": 848
+      }
+    ],
+    "23bab3b8-01a2-88e0-87f7-5e3d919126ae": [
+      {
+        "name": "Club Vagabond - Escola de Surf",
+        "metres": 104
+      },
+      {
+        "name": "Surfmilfontes Surf School",
+        "metres": 761
+      }
+    ],
+    "247f0fb6-b6c4-88d7-819b-0e16b490a517": [
+      {
+        "name": "Dude Surf School",
+        "metres": 891
+      }
+    ],
+    "25b088b3-435c-4865-aed2-7eac68ba83e3": [
+      {
+        "name": "Escola de Surf NaOnda",
+        "metres": 195
+      },
+      {
+        "name": "Lapoint Surf Camp Ericeira",
+        "metres": 369
+      },
+      {
+        "name": "Wavetours Ericeira - Portugal Surf Camp",
+        "metres": 599
+      }
+    ],
+    "2625549d-60f7-488f-9168-a46e4ca7be81": [
+      {
+        "name": "The Surfer's Place",
+        "metres": 301
+      }
+    ],
+    "2e0d75d4-f777-4920-9da8-63ff1495aa1e": [
+      {
+        "name": "Promar Eco Beach & Spa Hotel",
+        "metres": 527
+      }
+    ],
+    "31870be3-40a1-4602-958a-d27adc0fd537": [
+      {
+        "name": "Next Generation",
+        "metres": 341
+      }
+    ],
+    "3452e5b3-be89-4ad7-99d7-d7743fb5025d": [
+      {
+        "name": "Surfing Clube de Portugal - Escola",
+        "metres": 301
+      },
+      {
+        "name": "Art of Surf School",
+        "metres": 424
+      }
+    ],
+    "388fc714-bf32-4ec7-ad46-228102bffe44": [
+      {
+        "name": "Progress Surf School Ericeira",
+        "metres": 670
+      },
+      {
+        "name": "Semente Surf School",
+        "metres": 728
+      },
+      {
+        "name": "Ride & Glide Surf School",
+        "metres": 981
+      }
+    ],
+    "3b1ef6f1-a506-4f3a-8d15-85617f2dc64d": [
+      {
+        "name": "Mellowmove Surfcamp",
+        "metres": 451
+      },
+      {
+        "name": "Progress Surf School Ericeira",
+        "metres": 576
+      }
+    ],
+    "45975943-7746-88bd-810d-ede5ed36fa1d": [
+      {
+        "name": "Koala Surf School",
+        "metres": 125
+      },
+      {
+        "name": "AnchorPoint Surf School",
+        "metres": 197
+      }
+    ],
+    "4609dd83-d773-8c09-8300-e472469e00e1": [
+      {
+        "name": "Surfing Figueira - Escola de Surf",
+        "metres": 392
+      },
+      {
+        "name": "Waveriders Collective",
+        "metres": 478
+      },
+      {
+        "name": "iSurf Club",
+        "metres": 491
+      },
+      {
+        "name": "Surf'Scool",
+        "metres": 975
+      }
+    ],
+    "47d23dae-f5aa-43c8-bce8-f9814a6d6895": [
+      {
+        "name": "Surfing Clube de Portugal - Escola",
+        "metres": 920
+      }
+    ],
+    "4fc21eb4-4c2a-8bcb-8c1e-92ea5d1aa596": [
+      {
+        "name": "Fynature Surf School",
+        "metres": 27
+      },
+      {
+        "name": "Super Surfers",
+        "metres": 255
+      },
+      {
+        "name": "South Bay Surf School",
+        "metres": 427
+      },
+      {
+        "name": "Caparica Surf Club",
+        "metres": 527
+      },
+      {
+        "name": "Rompeolas Surf School Caparica",
+        "metres": 535
+      },
+      {
+        "name": "Breakthrough Surf School",
+        "metres": 630
+      },
+      {
+        "name": "SurfChamp Surf School",
+        "metres": 675
+      },
+      {
+        "name": "MAR Surf School",
+        "metres": 719
+      },
+      {
+        "name": "SURFPRO Surf School",
+        "metres": 741
+      },
+      {
+        "name": "Caparica Surf School",
+        "metres": 836
+      },
+      {
+        "name": "NGARU - Escola de Surf",
+        "metres": 839
+      },
+      {
+        "name": "Time to Surf",
+        "metres": 907
+      },
+      {
+        "name": "SurfLab, Escola de Surf",
+        "metres": 937
+      }
+    ],
+    "52a486ab-914f-8a45-8ba0-1472a1ec6a1f": [
+      {
+        "name": "Future Eco Surf School",
+        "metres": 699
+      }
+    ],
+    "5e34a5f9-1b25-80d7-8840-ce94fc2caebb": [
+      {
+        "name": "Club Vagabond - Escola de Surf",
+        "metres": 370
+      },
+      {
+        "name": "Surfmilfontes Surf School",
+        "metres": 999
+      }
+    ],
+    "666d2ad7-5fa2-8739-831b-9a2b02aaf635": [
+      {
+        "name": "Way2surf",
+        "metres": 48
+      },
+      {
+        "name": "Jam Surf School",
+        "metres": 123
+      },
+      {
+        "name": "Old School Surf School",
+        "metres": 213
+      },
+      {
+        "name": "Boarder Club Portugal",
+        "metres": 441
+      },
+      {
+        "name": "Wave Point Surf Experience",
+        "metres": 687
+      },
+      {
+        "name": "Search School",
+        "metres": 928
+      },
+      {
+        "name": "Surf Wave Lisbon",
+        "metres": 938
+      }
+    ],
+    "6b225703-84e2-4860-a7fe-25d81fd652f0": [
+      {
+        "name": "Next Generation",
+        "metres": 647
+      }
+    ],
+    "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc": [
+      {
+        "name": "Green Wave Cascais",
+        "metres": 43
+      },
+      {
+        "name": "Wanted Surf School",
+        "metres": 554
+      },
+      {
+        "name": "Kai Surf School",
+        "metres": 724
+      },
+      {
+        "name": "Better Ride Wave Hub",
+        "metres": 730
+      },
+      {
+        "name": "Escola Lombos Surfing",
+        "metres": 796
+      },
+      {
+        "name": "Aqua Carca",
+        "metres": 805
+      },
+      {
+        "name": "Carcavelos Surf School",
+        "metres": 990
+      }
+    ],
+    "6c3a3e1c-f5f9-4474-a661-c6c56deeed1f": [
+      {
+        "name": "Laneez Ericeira - OCE",
+        "metres": 165
+      },
+      {
+        "name": "Chill in Ericeira",
+        "metres": 183
+      },
+      {
+        "name": "The Goofy Alligator",
+        "metres": 234
+      },
+      {
+        "name": "Ericeria 55 Hostel & Surf Camp",
+        "metres": 255
+      },
+      {
+        "name": "3Surfers Surf School",
+        "metres": 378
+      },
+      {
+        "name": "Ericeira Local Surf School",
+        "metres": 579
+      },
+      {
+        "name": "Ericeira Surf Camp - West Coast Surf School",
+        "metres": 600
+      },
+      {
+        "name": "Ericeira Surf Clube",
+        "metres": 603
+      },
+      {
+        "name": "Magikvanilla Surf School",
+        "metres": 726
+      },
+      {
+        "name": "Activity Surf Center Ericeira",
+        "metres": 781
+      },
+      {
+        "name": "Amar Surf Academy",
+        "metres": 850
+      },
+      {
+        "name": "Waves and Lines Surf Academy",
+        "metres": 862
+      },
+      {
+        "name": "Waterbound Ericeira",
+        "metres": 942
+      }
+    ],
+    "799f3bb1-0791-8d6c-8411-593555c20d22": [
+      {
+        "name": "Surf Wave Lisbon",
+        "metres": 24
+      },
+      {
+        "name": "Search School",
+        "metres": 113
+      },
+      {
+        "name": "Wave Point Surf Experience",
+        "metres": 238
+      },
+      {
+        "name": "Duckdive Surf School & Rentals",
+        "metres": 515
+      },
+      {
+        "name": "Go Surf Lisboa",
+        "metres": 662
+      },
+      {
+        "name": "Old School Surf School",
+        "metres": 706
+      },
+      {
+        "name": "Way2surf",
+        "metres": 948
+      },
+      {
+        "name": "Caparica Surf Academy",
+        "metres": 998
+      }
+    ],
+    "7e4d4461-7748-4103-b105-f76576cd3469": [
+      {
+        "name": "Marias Surf School",
+        "metres": 754
+      },
+      {
+        "name": "Swell Vibe Surfing School",
+        "metres": 813
+      }
+    ],
+    "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4": [
+      {
+        "name": "Promar Eco Beach & Spa Hotel",
+        "metres": 725
+      }
+    ],
+    "83b2f712-a573-4d6b-b856-fefde7113b81": [
+      {
+        "name": "Surfing Clube de Portugal - Escola",
+        "metres": 69
+      }
+    ],
+    "851ff906-a062-4eec-bf95-eedbcaaca52d": [
+      {
+        "name": "Waveriders Collective",
+        "metres": 285
+      },
+      {
+        "name": "Surfing Figueira - Escola de Surf",
+        "metres": 316
+      },
+      {
+        "name": "iSurf Club",
+        "metres": 328
+      },
+      {
+        "name": "Surf'Scool",
+        "metres": 331
+      },
+      {
+        "name": "Dude Surf School",
+        "metres": 610
+      }
+    ],
+    "87e9cc96-8d05-8b01-881d-a6a13bd27698": [
+      {
+        "name": "SpinBay Surfschool",
+        "metres": 136
+      },
+      {
+        "name": "Academia do Mar",
+        "metres": 162
+      },
+      {
+        "name": "Watermark Surf House",
+        "metres": 409
+      }
+    ],
+    "8cd36392-5742-4152-8629-a1f7ba95d28e": [
+      {
+        "name": "Activity Surf Center Ericeira",
+        "metres": 95
+      },
+      {
+        "name": "Waterbound Ericeira",
+        "metres": 118
+      },
+      {
+        "name": "Escola de Surf Sea Krew",
+        "metres": 264
+      },
+      {
+        "name": "Waves and Lines Surf Academy",
+        "metres": 266
+      },
+      {
+        "name": "Ericeira Surf Clube",
+        "metres": 271
+      },
+      {
+        "name": "Ericeira Surf Camp - West Coast Surf School",
+        "metres": 279
+      },
+      {
+        "name": "Amar Surf Academy",
+        "metres": 318
+      },
+      {
+        "name": "70'Surf Experience",
+        "metres": 362
+      },
+      {
+        "name": "3Surfers Surf School",
+        "metres": 498
+      },
+      {
+        "name": "Surf Riders & Co Ericeira - Surf School",
+        "metres": 553
+      },
+      {
+        "name": "Magikvanilla Surf School",
+        "metres": 557
+      },
+      {
+        "name": "Ericeira Local Surf School",
+        "metres": 560
+      },
+      {
+        "name": "ABC Escola de Formação Desportiva Surfada - Ericeira",
+        "metres": 586
+      },
+      {
+        "name": "Sardinha Surf Coaching",
+        "metres": 653
+      },
+      {
+        "name": "Ericeria 55 Hostel & Surf Camp",
+        "metres": 656
+      },
+      {
+        "name": "The Goofy Alligator",
+        "metres": 674
+      },
+      {
+        "name": "Laneez Ericeira - OCE",
+        "metres": 725
+      },
+      {
+        "name": "Extra Surf School",
+        "metres": 739
+      },
+      {
+        "name": "Chill in Ericeira",
+        "metres": 911
+      },
+      {
+        "name": "SurfTech Ericeira",
+        "metres": 914
+      }
+    ],
+    "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d": [
+      {
+        "name": "Guincho Surf Shop",
+        "metres": 541
+      },
+      {
+        "name": "Vasco da Gama Surf Academy",
+        "metres": 577
+      },
+      {
+        "name": "Mowzes Surf School",
+        "metres": 602
+      }
+    ],
+    "9d149b1f-36f4-8c4e-8281-3e7863a7334f": [
+      {
+        "name": "Old School Surf School",
+        "metres": 32
+      },
+      {
+        "name": "Way2surf",
+        "metres": 270
+      },
+      {
+        "name": "Jam Surf School",
+        "metres": 361
+      },
+      {
+        "name": "Wave Point Surf Experience",
+        "metres": 449
+      },
+      {
+        "name": "Boarder Club Portugal",
+        "metres": 679
+      },
+      {
+        "name": "Search School",
+        "metres": 691
+      },
+      {
+        "name": "Surf Wave Lisbon",
+        "metres": 700
+      }
+    ],
+    "ae3aeb5f-32b2-8364-870b-7567c4028bc2": [
+      {
+        "name": "Jam Surf School",
+        "metres": 111
+      },
+      {
+        "name": "Way2surf",
+        "metres": 205
+      },
+      {
+        "name": "Boarder Club Portugal",
+        "metres": 224
+      },
+      {
+        "name": "Old School Surf School",
+        "metres": 437
+      },
+      {
+        "name": "Wave Point Surf Experience",
+        "metres": 910
+      }
+    ],
+    "b314959e-df4a-8942-8e06-ecb7093f026c": [
+      {
+        "name": "Kanaloa Surf School",
+        "metres": 102
+      },
+      {
+        "name": "Epic Surf School",
+        "metres": 222
+      },
+      {
+        "name": "Caparica Surf Academy",
+        "metres": 270
+      },
+      {
+        "name": "Time to Surf",
+        "metres": 405
+      },
+      {
+        "name": "NGARU - Escola de Surf",
+        "metres": 472
+      },
+      {
+        "name": "Go Surf Lisboa",
+        "metres": 598
+      },
+      {
+        "name": "SurfChamp Surf School",
+        "metres": 635
+      },
+      {
+        "name": "Duckdive Surf School & Rentals",
+        "metres": 752
+      },
+      {
+        "name": "South Bay Surf School",
+        "metres": 888
+      },
+      {
+        "name": "SURFPRO Surf School",
+        "metres": 959
+      }
+    ],
+    "b73f1144-d7a1-492e-9962-31a311dbec9f": [
+      {
+        "name": "Mowzes Surf School",
+        "metres": 101
+      },
+      {
+        "name": "Vasco da Gama Surf Academy",
+        "metres": 123
+      },
+      {
+        "name": "Guincho Surf Shop",
+        "metres": 133
+      },
+      {
+        "name": "Moana Surf School",
+        "metres": 674
+      }
+    ],
+    "baf581ef-5a55-806b-8be3-c2ae7c4e9dd6": [
+      {
+        "name": "Lisbon Wave School",
+        "metres": 83
+      }
+    ],
+    "c69ba7d8-81ae-8566-86f0-84785616172a": [
+      {
+        "name": "We Surf House",
+        "metres": 341
+      }
+    ],
+    "c9077e4b-edf6-8765-89cd-cf101700ae42": [
+      {
+        "name": "Surf2Smile Surf Camp",
+        "metres": 729
+      },
+      {
+        "name": "Zambeachouse Surf School",
+        "metres": 783
+      },
+      {
+        "name": "The Surf Academy",
+        "metres": 892
+      },
+      {
+        "name": "Ripar - Academia de Surf",
+        "metres": 968
+      }
+    ],
+    "ccdaae37-dc17-4956-b33e-039a7cb89fec": [
+      {
+        "name": "Promar Eco Beach & Spa Hotel",
+        "metres": 13
+      }
+    ],
+    "ded85f75-a682-8857-8bec-cf84b088bd5a": [
+      {
+        "name": "Surf Lisbon Surf School @ Costa da Caparica",
+        "metres": 310
+      }
+    ],
+    "e124e82a-d5d6-4c3d-bc00-21a4baab1a55": [
+      {
+        "name": "SSB Surf Academy",
+        "metres": 428
+      },
+      {
+        "name": "Escola de Surf, Bodyboard e Skimboard do Surf Clube de Sesimbra",
+        "metres": 926
+      }
+    ],
+    "e4eb4a53-b4c6-4bff-b42f-b60b5ea6e70c": [
+      {
+        "name": "Hurley Surf Club Carcavelos",
+        "metres": 932
+      }
+    ],
+    "e749d730-299c-4cb7-b6cd-7819e9689fbb": [
+      {
+        "name": "3House Surf Portugal",
+        "metres": 189
+      },
+      {
+        "name": "Surfmore Coaching",
+        "metres": 208
+      },
+      {
+        "name": "Tribo da Praia Surf School",
+        "metres": 317
+      },
+      {
+        "name": "Peniche Surf Camp",
+        "metres": 584
+      },
+      {
+        "name": "Baleal Surf Camp",
+        "metres": 693
+      },
+      {
+        "name": "Surfness Lodge",
+        "metres": 764
+      }
+    ],
+    "ee4f5dc5-36ba-88bc-8b10-2a1bd1048632": [
+      {
+        "name": "LUHU Surf Co - Surf Camp & Surf School",
+        "metres": 596
+      }
+    ],
+    "f0064512-eee0-4e8c-ae2e-4acb5f3793a5": [
+      {
+        "name": "Escola de Surf Sea Krew",
+        "metres": 104
+      },
+      {
+        "name": "70'Surf Experience",
+        "metres": 175
+      },
+      {
+        "name": "Surf Riders & Co Ericeira - Surf School",
+        "metres": 223
+      },
+      {
+        "name": "Waterbound Ericeira",
+        "metres": 277
+      },
+      {
+        "name": "Sardinha Surf Coaching",
+        "metres": 310
+      },
+      {
+        "name": "ABC Escola de Formação Desportiva Surfada - Ericeira",
+        "metres": 343
+      },
+      {
+        "name": "Extra Surf School",
+        "metres": 384
+      },
+      {
+        "name": "Activity Surf Center Ericeira",
+        "metres": 434
+      },
+      {
+        "name": "Waves and Lines Surf Academy",
+        "metres": 475
+      },
+      {
+        "name": "Amar Surf Academy",
+        "metres": 529
+      },
+      {
+        "name": "SurfTech Ericeira",
+        "metres": 568
+      },
+      {
+        "name": "Ericeira Surf Clube",
+        "metres": 615
+      },
+      {
+        "name": "Ericeira Surf Camp - West Coast Surf School",
+        "metres": 628
+      },
+      {
+        "name": "Magikvanilla Surf School",
+        "metres": 816
+      },
+      {
+        "name": "3Surfers Surf School",
+        "metres": 854
+      },
+      {
+        "name": "Ericeira Local Surf School",
+        "metres": 866
+      }
+    ],
+    "f1898760-12c2-457d-b6c3-65a2ae680532": [
+      {
+        "name": "Moana Surf School",
+        "metres": 600
+      }
+    ],
+    "f390753d-059d-8d2c-8595-d429685dfe81": [
+      {
+        "name": "Escola de Surf, Bodyboard e Skimboard do Surf Clube de Sesimbra",
+        "metres": 131
+      },
+      {
+        "name": "SSB Surf Academy",
+        "metres": 527
+      }
+    ],
+    "f9119ef9-f89f-86c2-8339-6167438a7ad1": [
+      {
+        "name": "Tsunami Surf School",
+        "metres": 886
+      }
+    ],
+    "fb020fed-222e-42cf-9c3d-df36f239c1b4": [
+      {
+        "name": "Tsunami Surf School",
+        "metres": 13
+      },
+      {
+        "name": "Noah Surf House",
+        "metres": 228
+      },
+      {
+        "name": "Yoga Surf Ocean",
+        "metres": 394
+      },
+      {
+        "name": "Enjoy Surf School",
+        "metres": 881
+      }
+    ],
+    "fb2ec4ba-9b65-81dc-8d5d-848a9064e882": [
+      {
+        "name": "Salt Flow - Surf & SUP",
+        "metres": 95
+      },
+      {
+        "name": "Onda Magna Surf School",
+        "metres": 106
+      },
+      {
+        "name": "Elementfish",
+        "metres": 812
+      }
+    ]
+  }
+}
