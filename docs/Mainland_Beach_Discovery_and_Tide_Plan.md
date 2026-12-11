@@ -1,6 +1,6 @@
 # Mainland beach discovery and tide plan
 
-The first catalogue switch is complete. The regular app has 57 beaches and keeps all 35 legacy choices. The next catalogue decision is whether to promote the reviewed 116-pin batch tested in a separate 173-beach build. [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
+The default catalogue includes the reviewed 116-pin batch. It has 173 beaches and keeps all 35 legacy choices. The next finder milestone is the basic finder. [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 
 The delivery scope starts with mainland coastal and transitional bathing waters and verified named unofficial beaches. Finder modes and shared filters extend the same registry. Madeira, the Açores and harder-to-qualify tide coverage are later work. [Identity policy](Mainland_Beach_Identity_Policy.md) · [Data contract](Mainland_Beach_Catalogue_Data_Contract.md) · [Baseline evidence](archive/catalogue-baseline.md)
 
@@ -38,7 +38,7 @@ The [2A pilot](../labs/catalogue/README.md) verified stable identity and review 
 
 ## 3. Deliver the basic finder
 
-The regular app uses the 57-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Basic finder work can proceed alongside the mainland-wide batch review. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch) · [Mainland-wide review](../labs/catalogue/README.md#mainland-wide-review)
+The regular app uses the 173-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Basic finder work can proceed alongside the mainland-wide batch review. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch) · [Mainland-wide review](../labs/catalogue/README.md#mainland-wide-review)
 
 - **3A. Unify selection.** Every finder mode opens the same beach and updates the same Dashboard selection. A passive marker preview leaves the selection and recents alone.
 - **3B. Add recents and favourites.** Keep five unique recently opened beaches, newest first. Make favourites easy to add, remove, and open across finder views.

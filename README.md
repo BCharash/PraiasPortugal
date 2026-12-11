@@ -4,7 +4,7 @@ PraiasPortugal helps people decide when and where to visit the Portuguese coast.
 
 Open `index.html` through Live Server from the repository root. Browse **Beaches** to select a location, then use **Dashboard** for current conditions and forecasts. **Settings** controls language, units, readings and Live Sky. The app uses plain HTML, CSS and JavaScript. GitHub Pages is the public hosting target.
 
-The regular mainland catalogue has **57 beaches**. A separate reviewed **173-beach** build is ready for integration review. [Catalogue handoff](docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
+The default mainland catalogue contains **173 beaches in 47 browse areas**. [Catalogue handoff](docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 
 - [Documentation index](docs/README.md)
 - [Design journal](docs/design-journal.md#decision-index)

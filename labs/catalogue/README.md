@@ -1,6 +1,6 @@
 # Mainland catalogue lab
 
-The regular app currently contains 57 beaches. The separate 173-beach build is the next integration review. [Catalogue handoff](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
+The default catalogue contains 173 beaches. Physical iPhone acceptance remains open. [Catalogue handoff](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 
 The pilot reads the [reviewed pilot registry](pilot-registry.json), [2026 Annex I draft](../../docs/inventory/mainland-annex-i-2026-draft.csv), and [legacy catalogue](../../data/beaches.json). It emits a standalone JSON report. Permanent UUIDs come from the registry. The generator resolves approved pilot links by exact code, expected water name, and municipality. Source omissions and conflicts remain in the review report while the beach identity persists. Cases awaiting an identity decision are kept outside the UUID list.
 
@@ -25,7 +25,7 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 
 ## Resume on another computer
 
-1. Open a checkout that includes this handoff. Run commands from the repository root. The app, catalogue, review reports, and recorded decisions are in the checkout. The catalogue has 57 beaches. The Region selector runs north to south, while Area and Beach use west-to-east order for the Cascais–Oeiras coast and the Algarve.
+1. Open a checkout that includes this handoff. Run commands from the repository root. The app, catalogue, review reports, and recorded decisions are in the checkout. The catalogue has 173 beaches. See [coastal browse order](#coastal-browse-order) for the Region, Area and Beach selectors.
 2. Open `index.html` with VS Code Live Server to run the app. For the mainland review, open `labs/catalogue/municipal-pin-review.html` with Live Server and append `?report=mainland-pin-review.json` to the URL. The checked-in report is ready to browse. An internet connection loads the review map tiles, and the coordinate links are available from the report even if the tiles fail.
 3. Use PowerShell for the catalogue build and Node.js for the app check. These commands exercise the checked-in catalogue with local fixtures. Neither requires the temporary source snapshots.
 
@@ -33,6 +33,16 @@ The generator takes optional `-RegistryFile` and `-AnnexFile` paths for local ex
 & ./labs/catalogue/Test-PilotCatalogue.ps1
 node ./tests/catalogue-app-check.js
 ```
+
+### Coastal browse order
+
+The Region selector runs north to south. Within a region, the browse order follows the west coast north to south, then the south coast west to east. Each area is placed using its first beach in that sequence.
+
+When adding an area in Lisboa or the Algarve, set its `coastDirection` in the reviewed registry. Use `south` for the north-to-south stretch, `east` for the west-to-east stretch, or `mixed` if the area spans the turn. Other regions default to north-to-south order. For a mixed area, check the new beach against the shoreline and its two neighbours and assign its own `coastDirection`. The builder requires `south` or `east` on each beach in a mixed area. The app uses the representative pin to order beaches within each stretch.
+
+For Vila do Bispo, Cordoama is on the west-coast stretch. Beliche and Tonel begin the sequence around Cabo de São Vicente and Sagres before Mareta and the beaches farther east. For Cascais, Abano, Guincho and Cresmina form the west-coast stretch. Santa Marta starts the eastward sequence through the town and along the Estoril coast. [Vila do Bispo municipal beach guide](https://www.cm-viladobispo.pt/visitar/o-que-visitar/praias) · [Sintra–Cascais municipal map](https://www.cascais.pt/sites/default/files/anexos/gerais/new/mapa_pnsc.pdf#page=1)
+
+Regenerate the catalogue and run the app check after adding beaches. When reviewing a headland, bay or estuary, trace the shoreline on the pin review map around the new beach. If the shoreline doubles back within a stretch, record the case for review and extend the ordering model as needed.
 
 ### Transfer the original source snapshots
 

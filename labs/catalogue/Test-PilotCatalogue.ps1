@@ -19,8 +19,8 @@ try {
     if ((Get-FileHash -LiteralPath $output).Hash -ne $initialHash) {
         throw 'Identical inputs did not reproduce the same result.'
     }
-    if ($initial.counts.identities -ne 57 -or $initial.counts.discoverable -ne 57 -or
-        $initial.counts.matchedWaterLinks -ne 46 -or $initial.counts.reviewItems -ne 0) {
+    if ($initial.counts.identities -ne 173 -or $initial.counts.discoverable -ne 173 -or
+        $initial.counts.matchedWaterLinks -ne 162 -or $initial.counts.reviewItems -ne 0) {
         throw 'Unexpected pilot coverage.'
     }
     $guincho = $initial.waterLinks | Where-Object code -eq 'PTCV7Q'

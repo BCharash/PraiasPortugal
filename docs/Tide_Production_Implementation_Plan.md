@@ -154,4 +154,4 @@ Meaningful integration verification must cover corrected events crossing day/yea
 
 ## Current checkpoint
 
-The production app still uses hourly marine sea-level data. The current catalogue has 57 beaches, with the reviewed 173-beach standalone build awaiting integration review. Resume with release coverage and the intended tidal settings, then qualify reference records and transfer rules. The isolated harmonic pilot and lunitidal source evidence remain available for reuse. [Current catalogue](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) · [Tide research](archive/tide-research.md)
+The production app still uses hourly marine sea-level data. The default catalogue has 173 beaches, including the reviewed 116-pin batch. Resume with release coverage and the intended tidal settings, then qualify reference records and transfer rules. The isolated harmonic pilot and lunitidal source evidence remain available for reuse. [Current catalogue](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) · [Tide research](archive/tide-research.md)

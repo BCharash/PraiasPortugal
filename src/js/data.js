@@ -23,6 +23,11 @@ async function initializeData() {
 
     areas =
         await areaResponse.json();
+    for (const area of areas) {
+        if (area.region === "Algarve" || ["Cascais", "Oeiras"].includes(area.municipality)) {
+            area.coastDirection = "east";
+        }
+    }
 
 
     const beachResponse =
@@ -43,6 +48,7 @@ async function initializeMainlandCatalogue() {
         region: area.region,
         municipality: area.municipality,
         district: area.district,
+        coastDirection: area.coastDirection,
         beaches: []
     }]));
     const mainlandBeaches = catalogue.identities.map(beach => {
@@ -59,6 +65,7 @@ async function initializeMainlandCatalogue() {
             region: area.region,
             municipality: area.municipality,
             district: area.district,
+            coastDirection: beach.coastDirection ?? area.coastDirection,
             latitude: point.latitude,
             longitude: point.longitude
         };
@@ -125,34 +132,20 @@ function getRegions() {
  */
 
 function getAreas(region) {
-    const regionAreas = areas.filter(area => area.region === region);
-    if (region === "Algarve") return sortCoastalAreas(regionAreas, true);
-
-    const northToSouth = sortCoastalAreas(regionAreas, false);
-    // Keep north–south areas in their positions while ordering the south-facing coast west–east.
-    const coastalAreas = sortCoastalAreas(northToSouth.filter(area => ordersWestToEast(area)), true);
-    let coastalIndex = 0;
-    return northToSouth.map(area => ordersWestToEast(area) ? coastalAreas[coastalIndex++] : area);
+    return areas.filter(area => area.region === region)
+        .map(area => ({area, firstBeach: getBeaches(area.id)[0]}))
+        .sort((first, second) => compareCoast(first.firstBeach, second.firstBeach,
+            first.area.coastDirection, second.area.coastDirection) ||
+            first.area.name.localeCompare(second.area.name, "pt"))
+        .map(({area}) => area);
 }
 
-function ordersWestToEast(area) {
-    return area.region === "Algarve" || area.municipality === "Cascais" || area.municipality === "Oeiras";
-}
-
-function coastPosition(beach, westToEast) {
-    const position = westToEast ? beach?.longitude : -beach?.latitude;
-    return Number.isFinite(position) ? position : Infinity;
-}
-
-function sortCoastalAreas(regionAreas, westToEast) {
-    return regionAreas.map(area => {
-        const firstPoint = getBeaches(area.id).reduce((first, beach) =>
-            Math.min(first, coastPosition(beach, westToEast)), Infinity
-        );
-        return {area, firstPoint};
-    }).sort((first, second) => first.firstPoint - second.firstPoint ||
-        first.area.name.localeCompare(second.area.name, "pt")
-    ).map(({area}) => area);
+function compareCoast(first, second, firstDefault, secondDefault = firstDefault) {
+    if (!first || !second) return Number(!first) - Number(!second);
+    const firstEast = (first.coastDirection ?? firstDefault) === "east";
+    const secondEast = (second.coastDirection ?? secondDefault) === "east";
+    if (firstEast !== secondEast) return Number(firstEast) - Number(secondEast);
+    return firstEast ? first.longitude - second.longitude : second.latitude - first.latitude;
 }
 
 /*
@@ -174,7 +167,6 @@ function getBeaches(areaId) {
     if (!area)
         return [];
 
-    const westToEast = ordersWestToEast(area);
     return area.beaches
         .map(
             beachId =>
@@ -185,7 +177,7 @@ function getBeaches(areaId) {
                 beach !== undefined
         )
         .sort((first, second) =>
-            coastPosition(first, westToEast) - coastPosition(second, westToEast) ||
+            compareCoast(first, second, area.coastDirection) ||
             first.name.localeCompare(second.name, "pt")
         );
 

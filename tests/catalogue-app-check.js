@@ -69,56 +69,83 @@ async function checkCatalogue() {
     assert.deepEqual([...app.stored], stableStorage);
 
     assert.deepEqual(JSON.parse(app.evaluate("JSON.stringify(getRegions())")),
-        ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Algarve"]);
+        ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Alentejo", "Algarve"]);
     assert.deepEqual(JSON.parse(app.evaluate(`(() => {
-        areas.push({region: "Alentejo"});
-        beaches.push({region: "Alentejo", latitude: 38.48});
+        areas.push({region: "New region"});
+        beaches.push({region: "New region", latitude: 42});
         const regions = getRegions();
         beaches.pop();
         areas.pop();
         return JSON.stringify(regions);
-    })()`)), ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Alentejo", "Algarve"]);
+    })()`)), ["New region", "Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Alentejo", "Algarve"]);
 
     assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getAreas("Lisboa").map(area => area.id))')),
-        ["ericeira", "cascais", "oeiras"]);
+        ["ericeira", "sintra", "cascais", "oeiras"]);
     assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getBeaches("oeiras").map(beach => beach.name))')), [
         "Praia da Torre", "Praia da Laje", "Praia de Santo Amaro de Oeiras", "Praia das Fontainhas",
         "Praia de Paço de Arcos", "Praia Velha", "Praia da Giribita", "Praia de Caxias",
         "Praia de São Bruno", "Praia da Cruz Quebrada", "Praia do Dafundo", "Praia de Algés"
     ]);
     assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getAreas("Algarve").map(area => area.id))')),
-        ["quarteira", "olhao"]);
+        ["aljezur", "vila-do-bispo", "portimao", "lagoa", "silves", "albufeira", "quarteira",
+            "olhao", "castro-marim", "vila-real-de-santo-antonio"]);
+    assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getBeaches("aljezur").map(beach => beach.name))')), [
+        "Praia de Odeceixe-Mar", "Praia de Vale dos Homens", "Praia de Monte Clérigo",
+        "Praia da Arrifana", "Praia da Bordeira"
+    ]);
+    assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getBeaches("vila-do-bispo").map(beach => beach.name))')), [
+        "Praia da Cordoama", "Praia do Beliche", "Praia do Tonel", "Praia da Mareta",
+        "Praia do Martinhal", "Praia do Barranco", "Praia da Ingrina", "Praia do Zavial"
+    ]);
+    assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(getBeaches("cascais").map(beach => beach.name))')), [
+        "Praia do Abano", "Praia Grande do Guincho", "Praia da Cresmina", "Praia de Santa Marta",
+        "Praia da Ribeira de Cascais", "Praia da Rainha", "Praia da Conceição", "Praia da Duquesa",
+        "Praia das Moitas", "Praia do Tamariz", "Praia da Poça", "Praia da Azarujinha",
+        "Praia de São Pedro do Estoril", "Praia da Bafureira", "Praia das Avencas",
+        "Praia da Parede", "Praia de Carcavelos"
+    ]);
     assert.equal(app.evaluate(`getRegions().every(region => getAreas(region).every(area => {
         const group = getBeaches(area.id);
-        const westToEast = region === "Algarve" || ["Cascais", "Oeiras"].includes(area.municipality);
-        return group.every((beach, j) => j === 0 || (westToEast
-            ? group[j - 1].longitude <= beach.longitude
-            : group[j - 1].latitude >= beach.latitude));
+        return group.every((beach, j) => {
+            if (j === 0) return true;
+            const previous = group[j - 1];
+            if (beach.coastDirection === "east") {
+                return previous.coastDirection !== "east" || previous.longitude <= beach.longitude;
+            }
+            return previous.coastDirection !== "east" && previous.latitude >= beach.latitude;
+        });
     }))`), true);
     assert.deepEqual(JSON.parse(app.evaluate(`(() => {
         const added = [
-            {id:"tavira-test", region:"Algarve", name:"Tavira", beaches:["tavira-test"]},
-            {id:"sagres-test", region:"Algarve", name:"Sagres", beaches:["sagres-test"]}
+            {id:"tavira-test", region:"Algarve", name:"Tavira", coastDirection:"east", beaches:["tavira-test"]},
+            {id:"sagres-test", region:"Algarve", name:"Sagres", coastDirection:"east", beaches:["sagres-test"]}
         ];
         areas.push(...added);
         beaches.push({id:"tavira-test", longitude:-7.65}, {id:"sagres-test", longitude:-8.92});
-        const order = getAreas("Algarve").map(area => area.id);
+        const order = getAreas("Algarve").map(area => area.id)
+            .filter(id => ["sagres-test", "quarteira", "olhao", "tavira-test"].includes(id));
         areas.splice(-2);
         beaches.splice(-2);
         return JSON.stringify(order);
     })()`)), ["sagres-test", "quarteira", "olhao", "tavira-test"]);
 
     const browse = JSON.parse(app.evaluate("JSON.stringify(getRegions().flatMap(region => getAreas(region).flatMap(area => getBeaches(area.id))))"));
-    assert.equal(browse.length, 57);
-    assert.equal(new Set(browse.map(beach => beach.id)).size, 57);
+    assert.equal(browse.length, 173);
+    assert.equal(new Set(browse.map(beach => beach.id)).size, 173);
     const wholeBeachBatch = loadJson("labs/catalogue/whole-beach-candidate-batch.json");
     const strongPinBatch = loadJson("labs/catalogue/strong-pin-candidate-batch.json");
-    for (const {areaId, beachId, preferredName} of [...wholeBeachBatch.beaches, ...strongPinBatch.beaches]) {
+    const reviewedPinBatch = loadJson("labs/catalogue/reviewed-provisional-pin-batch.json");
+    for (const {areaId, beachId, preferredName, representativePoint} of
+        [...wholeBeachBatch.beaches, ...strongPinBatch.beaches, ...reviewedPinBatch.beaches]) {
         const area = JSON.parse(app.evaluate(`JSON.stringify(getBeaches(${JSON.stringify(areaId)}))`));
-        assert.ok(area.some(beach => beach.id === beachId && beach.name === preferredName), preferredName);
+        const beach = area.find(beach => beach.id === beachId);
+        assert.ok(beach, preferredName);
+        assert.equal(beach.name, preferredName);
+        assert.equal(beach.latitude, representativePoint.latitude);
+        assert.equal(beach.longitude, representativePoint.longitude);
     }
     const figueira = JSON.parse(app.evaluate('JSON.stringify(getBeaches("figueira-da-foz"))'));
-    assert.equal(figueira.length, 4);
+    assert.equal(figueira.length, 6);
     assert.ok(figueira.some(beach => beach.id === "851ff906-a062-4eec-bf95-eedbcaaca52d"));
     const ericeira = JSON.parse(app.evaluate('JSON.stringify(getBeaches("ericeira"))'));
     assert.equal(ericeira.length, 6);
@@ -126,7 +153,7 @@ async function checkCatalogue() {
     assert.ok(coxos);
     const nazare = wholeBeachBatch.beaches.find(beach => beach.areaId === "nazare").beachId;
     const saoJacinto = strongPinBatch.beaches.find(beach => beach.areaId === "aveiro").beachId;
-    for (const id of [coxos.id, nazare, saoJacinto]) {
+    for (const id of [coxos.id, nazare, saoJacinto, reviewedPinBatch.beaches[0].beachId]) {
         app.evaluate(`appState.favorites.push(${JSON.stringify(id)}); saveFavorites(); loadFavorites()`);
         assert.ok(JSON.parse(app.stored.get(favoritesKey)).includes(id));
     }

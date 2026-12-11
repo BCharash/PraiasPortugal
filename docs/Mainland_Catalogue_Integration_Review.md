@@ -1,6 +1,6 @@
 # Mainland catalogue integration evidence
 
-This historical record covers the original four-beach preview, the regular catalogue switch and the first Ericeira batch. Preserve its section anchors because catalogue and registry records cite them directly as pin evidence. The regular app now has 57 beaches and keeps all 35 legacy selections through ID migration. [Current catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md)
+This historical record covers the original four-beach preview, the regular catalogue switch and the first Ericeira batch. Preserve its section anchors because catalogue and registry records cite them directly as pin evidence. The regular app now has 173 beaches and keeps all 35 legacy selections through ID migration. [Current catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md)
 
 At the initial review, four beaches had enough evidence for the preview. The normal app kept the 35-beach catalogue until verified destinations supported the switch. The following checkpoints record how that evidence was collected and accepted.
 

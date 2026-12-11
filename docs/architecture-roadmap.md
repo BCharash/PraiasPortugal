@@ -6,7 +6,7 @@ For operating behaviour and ownership, see [current architecture](architecture.m
 
 | Workstream | Current checkpoint | Next design or review decision |
 |---|---|---|
-| Mainland catalogue | The normal app loads 57 beaches. A verified standalone batch contains 173. Quebrada remains held for review. | Review the 116-pin batch before changing the regular catalogue, then develop the linked attributes and access records. [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) |
+| Mainland catalogue | The default catalogue contains 173 beaches. Quebrada remains in review. | Complete physical iPhone acceptance and develop the linked attributes and access records. [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) |
 | Beach finder, map and routing | Region/area/beach browsing and favourites are implemented. Finder modes, an Atmora map lifecycle and routing remain design work. | Review the unified finder interaction and provider boundary after the catalogue checkpoint. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md) |
 | Tides | Hourly marine sea-level estimates remain in production. The isolated harmonic pilot supports continuing port-level qualification. | Complete catalogue coverage, qualify reference records and transfer rules, then review generated predictions and an explicit lunitidal convention. [Production plan](Tide_Production_Implementation_Plan.md) |
 | Sky View | Live Sky, planet and stellar layers, popovers and telescope previews are implemented. | Check physical iPhone Safari and consider a time scrubber, bright-star identification, compass marks and telescope refinements. [Sky View handoff](Praias_de_Portugal_Astronomical_Sky_View.md#proposed-improvements) |

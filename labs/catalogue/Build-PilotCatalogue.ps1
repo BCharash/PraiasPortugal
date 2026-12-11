@@ -36,6 +36,10 @@ if (!$waterByCode.Count) { throw 'Annex I contains no coded bathing-water record
 
 $areaById = @{}
 foreach ($area in $registry.areas) {
+    if (($area.regionId -in @('algarve', 'lisboa') -or $null -ne $area.coastDirection) -and
+        $area.coastDirection -cnotin @('south', 'east', 'mixed')) {
+        throw "Invalid coast direction for area $($area.areaId)."
+    }
     $areaById.Add($area.areaId, $area)
 }
 
@@ -50,6 +54,13 @@ $identities = @(foreach ($beach in ($registry.beaches | Sort-Object beachId)) {
     $area = $areaById[$beach.areaId]
     if (!$area -or !$beach.preferredName -or $beach.placeKind -notin @('beach', 'section')) {
         throw "Invalid discovery fields for $id."
+    }
+    if ($area.coastDirection -eq 'mixed') {
+        if ($beach.coastDirection -cnotin @('south', 'east')) {
+            throw "Choose south or east for $($beach.preferredName) in mixed area $($area.areaId)."
+        }
+    } elseif ($null -ne $beach.coastDirection) {
+        throw "Set the coast direction on area $($area.areaId). Only mixed areas use beach-level directions."
     }
     if ($beach.legacyId) {
         $legacy = $legacyById[$beach.legacyId]
@@ -75,6 +86,9 @@ $identities = @(foreach ($beach in ($registry.beaches | Sort-Object beachId)) {
         beachId = "$id"; preferredName = $beach.preferredName; placeKind = $beach.placeKind
         areaId = $area.areaId; municipality = $area.municipality; timeZone = 'Europe/Lisbon'
         legacyId = $beach.legacyId; representativePoint = $point; discoverable = [bool]$point
+    }
+    if ($beach.coastDirection) {
+        $identity.coastDirection = $beach.coastDirection
     }
     if ($point) {
         $identity.representativePoint = [ordered]@{
