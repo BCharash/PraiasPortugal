@@ -423,6 +423,24 @@
     text-shadow: none;
 }
 
+#selectedBeachInformation a,
+#selectedBeachInformation a:visited,
+#beachAttributeSources summary,
+#beachMap .leaflet-control-attribution a,
+#beachMap .leaflet-control-attribution a:visited {
+    color: #ffe477;
+    text-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+#selectedBeachInformation a:focus-visible,
+#beachAttributeSources summary:focus-visible,
+#beachMap .leaflet-control-attribution a:focus-visible {
+    outline: 2px solid #ffe477;
+    outline-offset: 2px;
+}
+
 #beachAttributeSources summary {
     cursor: pointer;
 }
@@ -774,6 +792,11 @@ select:focus {
     border-radius: 0.5rem;
     background: #d7e8f4;
     text-shadow: none;
+}
+
+#beachMap .leaflet-control-attribution {
+    background: #182637;
+    color: #fff;
 }
 
 #beachMap[data-picking-origin],

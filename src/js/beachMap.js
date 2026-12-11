@@ -141,7 +141,9 @@ async function showBeachMap() {
 
         const tiles = leaflet.tileLayer(BEACH_MAP_TILES, {
             maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            updateWhenIdle: true,
+            updateWhenZooming: false,
+            attribution: '&copy; <a href="https://osmfoundation.org/wiki/Licence">OpenStreetMap</a> contributors'
         });
         let tileFailed = false;
         tiles.on("loading", () => { tileFailed = false; });

@@ -230,7 +230,7 @@ async function checkCatalogue() {
                     addTo(map) { map.layers.add(this); }
                 };
             },
-            tileLayer: () => tileLayer
+            tileLayer(url, options) { tileLayer.options = options; return tileLayer; }
         };
         document.getElementById("beachesPage").hidden = false;
         document.getElementById("beachMapFinder").open = true;
@@ -242,6 +242,8 @@ async function checkCatalogue() {
     assert.equal(mapApp.evaluate("mapView.bounds.length"), 173);
     assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
     assert.equal(mapApp.evaluate("mapView.options.scrollWheelZoom"), true);
+    assert.equal(mapApp.evaluate("tileLayer.options.updateWhenIdle"), true);
+    assert.equal(mapApp.evaluate("tileLayer.options.updateWhenZooming"), false);
     const popup = mapApp.evaluate(`pins[beaches.findIndex(beach => beach.id === ${JSON.stringify(sulId)})].content()`);
     assert.equal(popup.children[0].textContent, "Praia do Sul");
     assert.equal(popup.children[1].textContent, "Ericeira");
@@ -661,7 +663,7 @@ async function checkCatalogue() {
     const saoJacinto = strongPinBatch.beaches.find(beach => beach.areaId === "aveiro").beachId;
     await app.evaluate(`selectBeach(${JSON.stringify(expected.get("praia-de-carcavelos"))})`);
     assert.match(app.nodes.get("beachAttributeSeason").textContent, /1 May – 30 Sept?\.?$/);
-    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal");
+    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSupervisedInSeason");
     assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeAwarded");
     assert.equal(app.nodes.get("beachAttributeAccessibleParking").textContent, "beachAttributeYes");
     assert.equal(app.nodes.get("beachAttributeToilets").textContent, "beachAttributeYes");
@@ -685,13 +687,13 @@ async function checkCatalogue() {
         item.children[1].className.includes("beach-evidence-unverified") &&
         / · \d+ m$/.test(item.children[0].textContent)));
     assert.ok(listingRows("Food").some(item => item.className === "beach-listing-more"));
-    assert.ok(listingRows("Food").some(item => item.href === "https://www.openstreetmap.org/copyright"));
+    assert.ok(listingRows("Food").some(item => item.href === "https://osmfoundation.org/wiki/Licence"));
     const guincho = expected.get("praia-grande-do-guincho");
     assert.ok(guincho);
     await app.evaluate(`selectBeach(${JSON.stringify(guincho)})`);
     assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent,
         "beachAttributeAwarded · Guincho Norte, Guincho Sul");
-    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal · Guincho Norte");
+    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSupervisedInSeason");
     assert.match(verifiedListings("Food").join(" / "), /beachFoodYearRound.*beachAttributeSeasonal/);
     assert.ok(app.nodes.get("beachAttributeSourceLinks").children.some(item =>
         item.children[0].href === "https://www.bardoguincho.pt/en/bar-do-guincho/"));
@@ -699,7 +701,7 @@ async function checkCatalogue() {
     assert.equal(app.nodes.get("beachAttributeNaturism").textContent,
         "beachNaturismOfficialNearby · Praia das Adegas");
     await app.evaluate(`selectBeach(${JSON.stringify(nazare)})`);
-    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal");
+    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSupervisedInSeason");
     assert.deepEqual(verifiedListings("Food"),
         ["Tasca do Assa · beachFoodRestaurant · beachFoodNearby · beachFoodYearRound"]);
     await app.evaluate('selectBeach("daf7c2d3-823e-8744-81c3-bf067a5c33b5")');

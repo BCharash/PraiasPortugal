@@ -99,7 +99,7 @@ const MAPPED_FOOD_LABELS = {
 };
 const MAPPED_FOOD_SOURCE = {
     label: "© OpenStreetMap contributors",
-    url: "https://www.openstreetmap.org/copyright"
+    url: "https://osmfoundation.org/wiki/Licence"
 };
 const MAPPED_SURF_SOURCE = {
     label: "Turismo de Portugal · SIGTUR",
@@ -220,7 +220,7 @@ function renderBeachAttributes(beach) {
         if (facts.sharedSeason) season += ` · ${translate("beachAttributeSharedWater")}`;
     }
     const supervision = facts.seasonalSupervision
-        ? translate("beachAttributeSeasonal") + (facts.supervisionArea ? ` · ${facts.supervisionArea}` : "")
+        ? translate("beachAttributeSupervisedInSeason")
         : yesNo(facts.seasonalSupervision);
     const award = facts.blueFlag
         ? translate("beachAttributeAwarded") + (facts.awardAreas ? ` · ${facts.awardAreas.join(", ")}` : "")
