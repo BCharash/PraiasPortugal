@@ -6,7 +6,9 @@ Sky View combines the existing Sun and Moon display with the five naked-eye plan
 
 ### Settings
 
-**Live sky** and its toggle are at the top of the settings section. Dividers mark the planet, star and cloud controls. Fresh settings enable Live Sky, planets and stars. Constellation lines default off and have their own toggle. Saved choices take precedence. Star density defaults to **Normal**, with Sparse, Dense and Very dense available. [Settings markup](../index.html)
+**Live sky — celestial and atmospheric** controls the complete sky panel. Off leaves only the temperature and UV gauges, subject to their existing choices. The controls are grouped as Celestial, Atmospheric and Clouds. Sun, Moon and Planet tooltip settings follow immediately. All saved choices are preserved.
+
+First startup enables Live sky, Sun, Moon, atmospheric background, clouds, planets, stars, rise/set and meridian times. Constellation lines start off. Atmospheric off uses a fixed dark background and removes daylight attenuation from stars and the nighttime restriction on planets. Clouds remain independently selectable. Sun and Moon switches also hide their associated paths, event labels and tooltip targets. [Accepted settings](Praias_de_Portugal_Planetary_Orbital_Cycles.md#11-accepted-settings-and-first-implementation-checkpoint--11-december-2026)
 
 ### Live Sky weather renderer
 
@@ -16,7 +18,7 @@ Composite clouds are the default, with Individual patches available for comparis
 
 ### Projection and horizon
 
-The **250° azimuth window** runs from 55° to 305°, with south at the centre, east on the left and west on the right. The Sun’s daily arc shows its path across the local sky. The display has no separate ecliptic line. Above-horizon planets appear after sunset if they fall inside the azimuth window. The separate planet list below Sky View was removed.
+The **250° azimuth window** runs from 55° to 305°, with south at the centre, east on the left and west on the right. The Sun’s daily arc shows its path across the local sky. The display has no separate ecliptic line. Above-horizon planets appear after sunset if they fall inside the azimuth window; with Atmospheric off they can also appear during daylight. The separate planet list below Sky View was removed.
 
 The panel retains its vertical scale and grows upward when an in-frame planet needs extra room. Playback retains the extra height already needed while the planet layer is active. The Moon disc and its arc use the same altitude mapping through moonset. The Sun and Moon retain their below-horizon return tracks. [Renderer](../src/js/celestialFormatter.js) · [Sky View state and height](../src/js/conditions.js)
 
@@ -39,7 +41,7 @@ The Sun and Moon show upper meridian crossing while visible and lower crossing o
 
 Mercury, Venus, Mars, Jupiter and Saturn appear as small coloured circles, slightly larger than star dots. Each has a matching symbol beside it with no background. Apparent magnitude changes the dot size and opacity within a range that keeps faint planets legible. Markers use the shared celestial popover and its overlap chooser. [Planet positions and appearance](../src/js/planetDetails.js) · [Popover](../src/js/celestialPopover.js)
 
-The popover shows altitude, azimuth and compass direction, apparent magnitude, and the rise and set of the pass containing the selected instant. The app searches backward for the rise and forward for the set. Times use the existing **Europe/Lisbon** Sky View clock. Same-day events show the time alone. Events on another calendar day show the time first and then a short date, for example **Rise: 22:31 9 Dec · Set: 11:57**. A dash indicates an unavailable event. [Rise and set lookup](../src/js/planetDetails.js)
+The popover has a shared configurable reading list for position, magnitude, rise/set, diameter/trend and optional distance/constellation, with applicable elongation, opposition, phase, Saturn ring opening, Mercury retrograde and optional solar transit dates. The app searches backward for the rise and forward for the set. Times use the existing **Europe/Lisbon** Sky View clock. Same-day events show the time alone. Events on another calendar day show the time first and then a short date, for example **Rise: 22:31 9 Dec · Set: 11:57**. A dash indicates an unavailable event. [Rise and set lookup](../src/js/planetDetails.js)
 
 ### Bright stars and constellation figures
 

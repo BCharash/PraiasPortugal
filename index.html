@@ -869,8 +869,12 @@
         </section>
 
         <section id="liveSkySettings" class="settings-section" aria-labelledby="liveSkySettingsHeading">
-            <div class="sky-toggle-row"><h3 id="liveSkySettingsHeading" data-i18n="liveSky">Live sky</h3>
+            <div class="sky-toggle-row"><h3 id="liveSkySettingsHeading" data-i18n="liveSky">Live sky — celestial and atmospheric</h3>
                 <input id="liveSkyToggle" type="checkbox" aria-labelledby="liveSkySettingsHeading"></div>
+            <h4 data-i18n="celestial">Celestial</h4>
+            <label class="sky-toggle-row"><span data-i18n="showSun">Show Sun</span><input id="skySunToggle" type="checkbox"></label>
+            <label class="sky-toggle-row"><span data-i18n="showMoon">Show Moon</span><input id="skyMoonToggle" type="checkbox"></label>
+            <div id="celestialReadingSettings"></div>
             <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
                 <input id="skyPlanetsToggle" type="checkbox"></label>
             <hr>
@@ -887,6 +891,10 @@
             <label class="sky-toggle-row"><span data-i18n="showConstellations">Show constellation lines</span>
                 <input id="skyConstellationsToggle" type="checkbox"></label>
             <hr>
+            <h4 data-i18n="atmospheric">Atmospheric</h4>
+            <label class="sky-toggle-row"><span data-i18n="atmosphericBackground">Daylight and twilight background</span><input id="skyAtmosphereToggle" type="checkbox"></label>
+            <h4 data-i18n="clouds">Clouds</h4>
+            <label class="sky-toggle-row"><span data-i18n="showClouds">Show clouds</span><input id="skyCloudsToggle" type="checkbox"></label>
             <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
                 <input id="skyAnimationToggle" type="checkbox" checked></div>
             <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–2)</label>
@@ -898,17 +906,21 @@
                     <option value="baseline" data-i18n="skyPatches">Individual patches</option>
                 </select></div>
         </section>
-        <section id="dashboardReadingsSettings" class="settings-section">
-            <h3 data-i18n="dashboardReadings">Dashboard readings</h3>
-            <div id="dashboardReadingGroups"></div>
+        <section class="settings-section" aria-labelledby="sunPopoverSettingsHeading">
+            <h3 id="sunPopoverSettingsHeading">Sun popover</h3>
+            <div id="sunPopoverReadings" class="celestial-popover-settings"></div>
         </section>
         <section class="settings-section" aria-labelledby="moonPopoverSettingsHeading">
             <h3 id="moonPopoverSettingsHeading">Moon popover</h3>
             <div id="moonPopoverReadings" class="celestial-popover-settings"></div>
         </section>
-        <section class="settings-section" aria-labelledby="sunPopoverSettingsHeading">
-            <h3 id="sunPopoverSettingsHeading">Sun popover</h3>
-            <div id="sunPopoverReadings" class="celestial-popover-settings"></div>
+        <section class="settings-section" aria-labelledby="planetPopoverSettingsHeading">
+            <h3 id="planetPopoverSettingsHeading">Planet tooltips</h3>
+            <div id="planetPopoverReadings" class="celestial-popover-settings"></div>
+        </section>
+        <section id="dashboardReadingsSettings" class="settings-section">
+            <h3 data-i18n="dashboardReadings">Dashboard readings</h3>
+            <div id="dashboardReadingGroups"></div>
         </section>
         <section class="settings-section" aria-labelledby="lightningSettingsHeading">
             <h3 id="lightningSettingsHeading" data-i18n="lightning">Lightning</h3>

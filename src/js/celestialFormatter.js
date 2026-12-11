@@ -323,7 +323,7 @@ function renderCelestialGraphic(
             const y2 = horizonY - alt2 * pixelsPerDegree;
             return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
         }).join("");
-        const constellationOpacity = .28 * Math.min(1, Math.max(0, (-sun.altitude - 3) / 12));
+        const constellationOpacity = celestialState.unattenuatedSky ? .28 : .28 * Math.min(1, Math.max(0, (-sun.altitude - 3) / 12));
         const starMarkers = (celestialState.stars ?? []).map(star => {
             const x = width * getAzimuthGraphicPosition(star.azimuth) / 100;
             const y = horizonY - star.altitude * pixelsPerDegree;

@@ -607,18 +607,19 @@ function renderConditionsCelestial(data, simulationClock = null) {
     const weather = context.celestialWeather;
     initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
     const celestial = getCelestialState(weather, simulationClock ?? context.clock);
-    if (celestial && !celestial.sun.isVisible && appState.settings.skyPlanets !== false) {
+    if (celestial && (!celestial.sun.isVisible || appState.settings.skyAtmosphere === false) && appState.settings.skyPlanets !== false) {
         celestial.planets = getSkyPlanets(celestial.moon.instantMs, weather.latitude, weather.longitude);
     }
     const sun = celestial?.sun.position;
     if (sun && appState.settings.skyStars !== false) {
         celestial.stars = getBrightSkyStars(celestial.moon.instantMs, weather.latitude, weather.longitude,
-            sun.altitude, Number(appState.settings.skyStarMagnitude ?? 3.5));
+            appState.settings.skyAtmosphere === false ? -18 : sun.altitude, Number(appState.settings.skyStarMagnitude ?? 3.5));
     }
-    if (sun?.altitude < -3 && appState.settings.skyConstellations === true) {
+    if ((sun?.altitude < -3 || appState.settings.skyAtmosphere === false) && appState.settings.skyConstellations === true) {
         celestial.constellationSegments = getSkyConstellationSegments(
             celestial.moon.instantMs, weather.latitude, weather.longitude);
     }
+    if (celestial) celestial.unattenuatedSky = appState.settings.skyAtmosphere === false;
     const moon = celestial?.moon.position;
     horizonTransitionNearby = (sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
         (moon && Math.abs(moon.altitude) <= 0.75);

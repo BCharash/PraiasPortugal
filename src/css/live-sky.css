@@ -105,3 +105,12 @@ body[data-live-sky="enabled"] :is(.dashboard-data-card, #cloudSunCard) {
 body[data-live-sky="enabled"] .forecast-chart-card {
     background: rgba(27,39,71,var(--live-sky-graph-opacity,.85));
 }
+
+/* Object switches supplement the existing individual trajectory/readout choices. */
+body[data-sky-sun="false"] :is([data-dashboard-reading="sunPath"], [data-dashboard-reading="sunRiseSet"], [data-dashboard-reading="solarMeridian"], #sunPopoverTrigger),
+body[data-sky-moon="false"] :is([data-dashboard-reading="moonPath"], [data-dashboard-reading="moonRiseSet"], [data-dashboard-reading="lunarMeridian"], #moonPopoverTrigger) { display: none !important; }
+body[data-sky-enabled="false"] :is(#celestialGraphic, .celestial-popover-trigger) { display: none !important; }
+body[data-sky-enabled="false"] #celestialSky { height: 100px; background: #10192d; }
+.preview-sky[data-clouds="off"] :is(.preview-sky-clouds, .sky-mobile-clouds, .preview-sky-rain, .preview-sky-snow) { display: none !important; }
+#celestialReadingSettings { display: grid; gap: .35rem; }
+#liveSkySettings .sky-toggle-row select { width: auto; min-width: 0; max-width: 65%; margin: 0; }

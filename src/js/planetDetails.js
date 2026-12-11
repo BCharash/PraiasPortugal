@@ -62,3 +62,95 @@ function planetPositionText(planet, portuguese) {
     const direction = getCompassDirection(planet.azimuth);
     return `${altitude}° · ${portuguese ? direction.replaceAll("W", "O") : direction} ${Math.round(planet.azimuth) % 360}°`;
 }
+
+// One shared set of choices; applicability keeps Mercury-only readings separate.
+const PLANET_READINGS = [
+    ["position", "Altitude and direction", "Altura e direção", true],
+    ["riseSet", "Rise and set times", "Nascimento e ocaso", true],
+    ["magnitude", "Apparent magnitude", "Magnitude aparente", true],
+    ["diameter", "Angular diameter and trend", "Diâmetro angular e tendência", true],
+    ["distance", "Distance from Earth", "Distância à Terra", false],
+    ["constellation", "Constellation", "Constelação", false],
+    ["illumination", "Illuminated fraction (Mercury and Venus)", "Fração iluminada (Mercúrio e Vénus)", true],
+    ["elongation", "Next greatest elongation (Mercury and Venus)", "Próxima elongação máxima (Mercúrio e Vénus)", true],
+    ["opposition", "Next opposition (Mars, Jupiter and Saturn)", "Próxima oposição (Marte, Júpiter e Saturno)", true],
+    ["rings", "Ring opening and trend (Saturn)", "Abertura dos anéis e tendência (Saturno)", true],
+    ["retrograde", "Retrograde status (Mercury)", "Movimento retrógrado (Mercúrio)", true],
+    ["transit", "Next solar transit (Mercury and Venus)", "Próximo trânsito solar (Mercúrio e Vénus)", false]
+];
+const PLANET_EQUATORIAL_RADII_KM = {Mercury:2439.7, Venus:6051.8, Mars:3396.2, Jupiter:71492, Saturn:60268};
+function planetReadingFields() {
+    const saved = appState.settings.planetPopoverReadings;
+    return new Set(PLANET_READINGS.filter(([id,,, enabled]) => Array.isArray(saved) ? saved.includes(id) : enabled).map(([id]) => id));
+}
+const planetTooltipEventCache = new Map();
+function nextPlanetTooltipEvent(body, type, instantMs) {
+    const key = `${body}:${type}`;
+    const cached = planetTooltipEventCache.get(key);
+    if (cached && instantMs >= cached.start && instantMs < cached.time) return cached.event;
+    try {
+        const date = new Date(instantMs);
+        const event = type === "elongation" ? Astronomy.SearchMaxElongation(body, date)
+            : type === "opposition" ? {time:Astronomy.SearchRelativeLongitude(body, 0, date)}
+            : Astronomy.SearchTransit(body, date);
+        const time = (type === "transit" ? event.peak : event.time).date.getTime();
+        planetTooltipEventCache.set(key, {start:instantMs, time, event});
+        return event;
+    } catch { return null; }
+}
+function renderPlanetReadings(container, planet, instantMs, observer, portuguese) {
+    const fields = planetReadingFields();
+    const body = planet.id, inferior = body === "Mercury" || body === "Venus";
+    const date = new Date(instantMs), week = new Date(instantMs - 7 * 86400000);
+    const locale = portuguese ? "pt-PT" : "en-GB";
+    const text = (en, pt) => portuguese ? pt : en;
+    const number = (value, digits = 1) => new Intl.NumberFormat(locale, {maximumFractionDigits:digits, minimumFractionDigits:digits}).format(value);
+    const row = (label, value) => {
+        const node = document.createElement("div");
+        node.textContent = `${label}: ${value}`;
+        container.append(node);
+    };
+    container.replaceChildren();
+    if (fields.has("position")) row(text("Altitude and direction", "Altura e direção"), planetPositionText(planet, portuguese));
+    if (fields.has("magnitude")) row(text("Apparent magnitude", "Magnitude aparente"), number(planet.magnitude));
+    if (fields.has("riseSet")) {
+        const events = getPlanetRiseSet(body, instantMs, observer);
+        row(text("Rise / set", "Nascimento / ocaso"), `${formatPlanetEventTime(events.rise, instantMs, portuguese)} / ${formatPlanetEventTime(events.set, instantMs, portuguese)}`);
+    }
+    const info = Astronomy.Illumination(body, date);
+    if (fields.has("diameter")) {
+        const diameter = distance => 2 * Math.asin(PLANET_EQUATORIAL_RADII_KM[body] / (distance * 149597870.7)) * 648000 / Math.PI;
+        const current = diameter(info.geo_dist), delta = current - diameter(Astronomy.Illumination(body, week).geo_dist);
+        const trend = Math.abs(delta) < .05 ? text("stable", "estável") : delta > 0 ? text("↑ increasing", "↑ a aumentar") : text("↓ decreasing", "↓ a diminuir");
+        row(text("Angular diameter", "Diâmetro angular"), `${number(current)}″ · ${trend} (${delta > 0 ? "+" : ""}${number(delta)}″ / 7d)`);
+    }
+    if (fields.has("distance")) row(text("Earth distance", "Distância à Terra"), `${number(info.geo_dist, 3)} AU`);
+    if (fields.has("constellation")) {
+        const equator = Astronomy.Equator(body, date, new Astronomy.Observer(observer.latitude, observer.longitude, 0), false, true);
+        const constellation = Astronomy.Constellation(equator.ra, equator.dec);
+        row(text("Constellation", "Constelação"), portuguese ? PORTUGUESE_CONSTELLATIONS[constellation.symbol] ?? constellation.name : constellation.name);
+    }
+    if (inferior && fields.has("illumination")) row(text("Illuminated fraction", "Fração iluminada"), `${number(info.phase_fraction * 100)}%`);
+    if (body === "Mercury" && fields.has("retrograde")) {
+        const longitude = offset => Astronomy.Ecliptic(Astronomy.GeoVector(body, new Date(instantMs + offset), true)).elon;
+        const motion = ((longitude(3600000) - longitude(-3600000) + 540) % 360) - 180;
+        row(text("Apparent motion", "Movimento aparente"), Math.abs(motion) < .0001 ? text("Stationary", "Estacionário") : motion < 0 ? text("Retrograde", "Retrógrado") : text("Direct", "Direto"));
+    }
+    if (body === "Saturn" && fields.has("rings")) {
+        const change = Math.abs(info.ring_tilt) - Math.abs(Astronomy.Illumination(body, week).ring_tilt);
+        row(text("Ring opening", "Abertura dos anéis"), `${number(info.ring_tilt)}° · ${Math.abs(change) < .01 ? text("stable", "estável") : change > 0 ? text("opening", "a abrir") : text("closing", "a fechar")}`);
+    }
+    const eventRow = (type, label) => {
+        const event = nextPlanetTooltipEvent(body, type, instantMs);
+        if (!event) { row(label, "—"); return; }
+        const time = (type === "transit" ? event.peak : event.time).date.getTime();
+        const formatted = new Intl.DateTimeFormat(locale, {timeZone:"Europe/Lisbon", day:"numeric", month:"short", year:"numeric"}).format(time);
+        let details = `${formatted} · ${Math.ceil((time - instantMs) / 86400000)}d`;
+        if (type === "elongation") details += ` · ${number(event.elongation)}° · ${event.visibility === "evening" ? text("evening", "vespertino") : text("morning", "matutino")}`;
+        if (type === "transit") details += text(" · global event; local visibility varies", " · evento global; visibilidade local variável");
+        row(label, details);
+    };
+    if (inferior && fields.has("elongation")) eventRow("elongation", text("Next greatest elongation", "Próxima elongação máxima"));
+    if (!inferior && fields.has("opposition")) eventRow("opposition", text("Next opposition", "Próxima oposição"));
+    if (inferior && fields.has("transit")) eventRow("transit", text("Next solar transit", "Próximo trânsito solar"));
+}

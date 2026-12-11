@@ -1,5 +1,7 @@
 # Praias de Portugal — Planetary angular diameter and orbital cycles (v2)
 
+The accepted 11 December settings and initial implementation are recorded in [section 11](#11-accepted-settings-and-first-implementation-checkpoint--11-december-2026). They take precedence over the original proposal below. Graphs and cycle extrema remain future work.
+
 ## Purpose and scope
 Extend the existing Sun, Moon, planets, stars and constellations sky panel with an optional planetary tooltip section explaining apparent size, its evolution, orbital relationships and observing opportunities. Preserve the existing sky projection, controls and forecast-time behavior. This is a proposed handoff for Codex, not an approved UI specification or a source-code patch. Inspect the existing implementation before choosing integration points.
 
@@ -133,107 +135,43 @@ Acceptance checks:
 ## Open decisions and limitations
 The compact/expanded layout, graph windows, comparison panel, numerical precision and optional features are recommendations awaiting implementation review. Existing source code and installed Astronomy Engine version have not been inspected for this handoff. No actual current ephemeris was computed; all example dates and values are illustrative. No application code has been modified. Validate upstream APIs and constants before coding.
 
-## 11. Configurable planetary tooltip parameters (added in v2)
+## 11. Accepted settings and first implementation checkpoint — 11 December 2026
 
-Extend the existing tooltip settings rather than introducing a competing settings system. Use four collapsible groups. The astronomical terms **inferior planets** (Mercury, Venus) and **superior planets** (Mars, Jupiter, Saturn) refer to orbits relative to Earth; do not call Mars an outer solar-system planet. Defaults below are proposals, not approved requirements. Preserve existing user choices and existing defaults wherever possible.
+This section replaces the broad v2 settings catalogue. Existing saved choices always take precedence; defaults apply only on first startup or to newly introduced settings.
 
-### 11.1 Common to all five planets
+### Sky settings
 
-| Parameter (English) | European Portuguese | Proposed default for new settings |
+Live sky is the master switch for the celestial and atmospheric panel. Off collapses the sky to the temperature and UV gauges, respecting their existing individual reading choices. It preserves all subordinate choices. Refresh controls remain available.
+
+The Settings order is Celestial, Atmospheric, Clouds, followed immediately by Sun, Moon and Planet tooltip settings. Celestial contains independent Sun and Moon switches, the existing trajectory/rise/set/meridian selections, planets, stars, density and constellation lines. Atmospheric controls sunlight/twilight background changes. With it off, use a fixed dark background and show selected stars and planets during daylight at their actual positions. Clouds are independently selectable.
+
+First-start defaults: Live sky, Sun, Moon, atmospheric background, clouds, planets, stars, rise/set and meridian times On; constellation lines Off. Preserve every saved choice.
+
+### Planetary tooltip settings
+
+| Reading | Applicability | First-start default |
 |---|---|---|
-| Altitude and azimuth | Altura e azimute | On |
-| Rise, meridian crossing and set times | Nascimento, passagem meridiana e ocaso | On |
-| Maximum daily altitude | Altura máxima diária | Off |
-| Constellation | Constelação | On |
-| Right ascension and declination | Ascensão reta e declinação | Off |
-| Apparent magnitude | Magnitude aparente | On |
-| Angular diameter | Diâmetro angular | On |
-| Angular diameter trend | Tendência do diâmetro angular | On |
-| Next maximum angular diameter | Próximo diâmetro angular máximo | On |
-| Next minimum angular diameter | Próximo diâmetro angular mínimo | Off |
-| Distance from Earth | Distância à Terra | On |
-| Distance from Sun | Distância ao Sol | Off |
-| Closest approach to Earth | Aproximação máxima à Terra | Off |
-| Farthest distance from Earth | Distância máxima à Terra | Off |
-| Solar elongation | Elongação solar | On |
-| Illuminated fraction | Fração iluminada | On |
-| Phase angle | Ângulo de fase | Off |
-| Maximum brightness | Brilho máximo | Off |
-| Retrograde status | Estado do movimento retrógrado | On |
-| Retrograde start and end | Início e fim do movimento retrógrado | Off |
-| Perihelion and aphelion | Periélio e afélio | Off |
-| Orbital period | Período orbital | Off |
-| Synodic period | Período sinódico | Off |
-| Estimated visibility | Visibilidade estimada | On |
-| Orbital cycle graph | Gráfico do ciclo sinódico | On (collapsed) |
+| Altitude and direction | All five planets | On |
+| Rise and set | All five planets | On |
+| Apparent magnitude | All five planets | On |
+| Angular diameter and seven-day trend | All five planets | On |
+| Earth distance | All five planets | Off |
+| Constellation | All five planets | Off |
+| Illuminated fraction | Mercury and Venus | On |
+| Next greatest elongation, including morning/evening | Mercury and Venus | On |
+| Next opposition | Mars, Jupiter and Saturn | On |
+| Ring opening angle and opening/closing trend | Saturn | On |
+| Apparent retrograde/direct/stationary status | Mercury | On |
+| Next solar transit | Mercury and Venus | Off |
 
-Grouped rows are presentation suggestions; preserve individual switches if the existing registry already supports them. Maximum brightness applies to all planets, but the engine's dedicated peak-magnitude search may only support Venus; implement and validate numerical searches for other bodies if enabled. Perihelion/aphelion are Sun-distance extrema, not Earth-distance extrema.
+Use a single shared settings list with applicability stated in the labels. Mercury retrograde describes apparent astronomical motion. Solar transit dates refer to global events, include the year, and do not assert visibility from the selected beach. All event dates and countdowns use the selected instant; this checkpoint follows the app's existing Lisbon clock convention.
 
-### 11.2 Inferior planets — Mercury and Venus
+Angular diameter uses the listed equatorial radii and Astronomy Engine's illumination distance. Ring trend compares the absolute Earth-view tilt with seven days earlier. Mercury motion uses the signed change in apparent geocentric ecliptic longitude over a two-hour interval, with a small stationary threshold.
 
-| Parameter | European Portuguese | Proposed default |
-|---|---|---|
-| Inferior conjunction | Conjunção inferior | On |
-| Superior conjunction | Conjunção superior | Off |
-| Greatest eastern elongation | Elongação máxima oriental | On |
-| Greatest western elongation | Elongação máxima ocidental | On |
-| Dichotomy (50% illumination) | Dicotomia | Off |
-| Next solar transit | Próximo trânsito solar | Off |
-| Morning/evening apparition | Aparição matutina/vespertina | On |
+### Remaining roadmap
 
-Inferior conjunction places the planet on the near side of the Sun; superior conjunction places it on the far side. These are longitude configurations, not necessarily exact alignments. Greatest eastern elongation generally favors evening observation; western elongation favors morning observation. Show date and elongation angle for each. Dichotomy is geometric half illumination (phase angle 90°); observed dichotomy may differ. Solar transits are rare; search lazily and handle dates far beyond the current cycle. Morning/evening visibility is not physically exclusive to inferior planets, but this alternating apparition classification is useful here. Inferior planets cannot reach opposition or quadrature.
+The expanded cycle graph, proportional discs and numerical cycle extrema described above remain subsequent work; there is no inactive graph switch in this checkpoint. The earlier claims that no source was inspected or modified describe the original handoff, not this implementation checkpoint.
 
-### 11.3 Superior planets — Mars, Jupiter and Saturn
+### Validation
 
-| Parameter | European Portuguese | Proposed default |
-|---|---|---|
-| Opposition | Oposição | On |
-| Solar conjunction | Conjunção solar | On |
-| Eastern quadrature | Quadratura oriental | Off |
-| Western quadrature | Quadratura ocidental | Off |
-
-Opposition places the planet opposite the Sun in geocentric ecliptic longitude; solar conjunction places it near the Sun in longitude. Quadrature denotes 90° separation under the adopted convention (document whether longitude difference or true angular separation is used). Superior planets cannot reach inferior conjunction or transit the solar disc as seen from Earth. Their solar conjunction is geometrically a superior conjunction, but use the conventional simpler label to avoid duplication. Maximum elongation is not a separate conventional event for superior planets. Phase and retrograde motion apply to both groups; Mars can show noticeable gibbous phases.
-
-### 11.4 Saturn-specific parameters
-
-| Parameter | European Portuguese | Proposed default |
-|---|---|---|
-| Ring-system angular diameter | Diâmetro angular dos anéis | On |
-| Ring opening angle | Ângulo de abertura dos anéis | On |
-| Ring opening trend | Tendência da abertura dos anéis | On |
-| Next Earth ring-plane crossing | Próxima passagem da Terra pelo plano dos anéis | Off |
-
-Report ring major-axis width separately from globe diameter. Use signed Earth-view ring tilt and its absolute magnitude to determine opening/closing; a signed angle increasing toward zero means closing, not opening. Distinguish Earth-view ring-plane crossing from solar illumination crossing (Saturn equinox). Verify engine conventions and numerical search before enabling predictions.
-
-### 11.5 Shared event detail settings
-
-Allow independent global switches for event date, countdown, angular diameter at event, apparent magnitude at event, illuminated fraction at event. Recommend date, countdown and diameter on initially; brightness and illumination optional. Show defining quantities (e.g. maximum elongation angle) with their event when enabled. Use one consistent event format, localized dates and units. For example (fictional values):
-
-```text
-Mars — Next opposition
-19 Feb 2027 · 70 days
-Diameter at opposition: 13.8″
-Next maximum diameter: 13.9″ · 17 Feb 2027
-
-Venus — Greatest eastern elongation
-28 Jan 2027 · 48 days
-Elongation: 47.1°
-Diameter: 24.6″ · Illumination: 49.8%
-```
-
-Keep event date and its predicted values tied to the same timestamp; do not substitute the maximum diameter for diameter at opposition. Countdown is relative to selected forecast time. Hide disabled fields, not just their labels. Missing results should not be fabricated.
-
-### 11.6 Registry and settings behavior
-
-Use one registry as the source of truth for settings and rendering. Suggested metadata: stable parameter ID, applicability (`all`, `inferior`, `superior`, `saturn`), localization key, default enabled, value formatter, dependencies, compute cost, and optional event type. Reuse the current architecture and stable IDs where available; do not impose new filenames. Applicability and enabled status are separate predicates. Mercury/Venus receive common + inferior settings; Mars/Jupiter receive common + superior; Saturn receives common + superior + Saturn. Shared event-detail settings apply to enabled events only. Preserve persisted choices across upgrades; add defaults only for new IDs. Provide collapsible groups, enabled/total counts and a restore-defaults action scoped to planetary tooltip settings. Do not duplicate common switches in both groups. Keep expensive calculations lazy and cache shared geocentric results. An unchecked parameter need not be calculated unless required by another enabled feature.
-
-### 11.7 Additional acceptance tests
-
-- Verify each of the five planets receives exactly its applicable enabled fields; no opposition for Venus, no inferior conjunction for Mars, no rings for Jupiter.
-- Toggle common fields once and verify all five tooltips respond; toggle group-specific fields and verify unrelated groups remain unchanged.
-- Verify individual preferences persist across reloads, upgrades and offline use; restore defaults does not reset unrelated settings.
-- Verify event detail switches, missing results, localized text, date/countdown consistency, and event-specific values.
-- Test signed ring tilt on both sides of zero and distinguish Earth and solar ring-plane events.
-- Verify existing tooltip settings, forecast-time behavior and sky rendering remain intact.
-
-This addendum supersedes any conflicting settings/default recommendations in earlier sections; all other orbital-cycle recommendations remain in force. Existing application code has not been inspected or modified.
+The deterministic browser suite exercises first-start controls, gauge-only collapse, independent switches, daylight stars, stored preferences, settings order, planet-specific field applicability, tooltip selection persistence and existing dashboard/environment regressions. Independent ephemeris comparison, physical iPhone acceptance and offline installed-app relaunch remain outstanding.

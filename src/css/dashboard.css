@@ -316,7 +316,7 @@
     gap: 6px;
 }
 
-#dashboardReadingGroups details {
+:is(#dashboardReadingGroups, #celestialReadingSettings) details {
     padding: 6px 8px;
     border: 1px solid #536489;
     border-radius: 4px;
@@ -324,12 +324,12 @@
 
 .dashboard-reading-group { position: relative; }
 
-#dashboardReadingGroups summary {
+:is(#dashboardReadingGroups, #celestialReadingSettings) summary {
     padding-inline-end: 4.5em;
     cursor: pointer;
 }
 
-#dashboardReadingGroups .dashboard-reading-all {
+:is(#dashboardReadingGroups, #celestialReadingSettings) .dashboard-reading-all {
     position: absolute;
     inset-block-start: 6px;
     inset-inline-end: 8px;
@@ -340,7 +340,7 @@
     cursor: pointer;
 }
 .dashboard-reading-options { display: grid; gap: 3px; margin-top: 6px; }
-#dashboardReadingGroups .dashboard-reading-options label {
+:is(#dashboardReadingGroups, #celestialReadingSettings) .dashboard-reading-options label {
     display: flex;
     align-items: baseline;
     gap: 6px;

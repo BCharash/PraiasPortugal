@@ -303,6 +303,21 @@ function initializeCelestialPopovers() {
             item.controls.set(field, {input, caption});
         }
     }
+    const planetSettings = document.getElementById("planetPopoverReadings");
+    const planetControls = new Map();
+    for (const [field] of PLANET_READINGS) {
+        const label = document.createElement("label"), input = document.createElement("input"), caption = document.createElement("span");
+        input.type = "checkbox"; input.value = field;
+        label.append(input, caption); planetSettings.append(label);
+        planetControls.set(field, {input, caption});
+    }
+    planetSettings.addEventListener("change", event => {
+        if (!planetControls.has(event.target.value)) return;
+        const fields = planetReadingFields();
+        if (event.target.checked) fields.add(event.target.value); else fields.delete(event.target.value);
+        appState.settings.planetPopoverReadings = [...fields];
+        saveSettings(); schedule();
+    });
     for (const planet of SKY_PLANETS) {
         const trigger = document.createElement("button");
         trigger.type = "button";
@@ -359,27 +374,18 @@ function initializeCelestialPopovers() {
         }
         if (!picking) {
             const instantMs = state.moon.instantMs;
-            const key = `${active}:${instantMs}:${observer.latitude}:${observer.longitude}:${appState.settings.language}:${[...(item.fields ?? [])].join(",")}`;
+            const key = `${active}:${instantMs}:${observer.latitude}:${observer.longitude}:${appState.settings.language}:${[...(item.fields ?? planetReadingFields())].join(",")}`;
             if (key !== lastReading) {
                 if (item.id) {
                     const planet = state.planets.find(planet => planet.id === active);
                     if (planetPanel?.body !== active) {
-                        const position = document.createElement("div");
-                        const magnitude = document.createElement("div");
-                        const riseSet = document.createElement("div");
+                        const readings = document.createElement("div");
                         const telescope = createPlanetTelescope(planet, schedule);
-                        planetPanel = {body:active, position, magnitude, riseSet, telescope};
-                        content.replaceChildren(position, magnitude, riseSet, telescope.element);
+                        planetPanel = {body:active, readings, telescope};
+                        content.replaceChildren(readings, telescope.element);
                     }
-                    const {position, magnitude, riseSet, telescope} = planetPanel;
-                    position.textContent = planetPositionText(planet, portuguese());
-                    const value = new Intl.NumberFormat(portuguese() ? "pt-PT" : "en-GB",
-                        {maximumFractionDigits:1}).format(planet.magnitude);
-                    magnitude.textContent = `${text("Apparent magnitude", "Magnitude aparente")}: ${value}`;
-                    const events = getPlanetRiseSet(active, instantMs, observer);
-                    const rise = formatPlanetEventTime(events.rise, instantMs, portuguese());
-                    const set = formatPlanetEventTime(events.set, instantMs, portuguese());
-                    riseSet.textContent = `${text("Rise", "Nascer")}: ${rise} · ${text("Set", "Ocaso")}: ${set}`;
+                    const {readings, telescope} = planetPanel;
+                    renderPlanetReadings(readings, planet, instantMs, observer, portuguese());
                     telescope.update(instantMs, observer, portuguese());
                 } else {
                     planetPanel = undefined;
@@ -398,7 +404,8 @@ function initializeCelestialPopovers() {
             const trigger = item.trigger;
             const imageRect = graphic.querySelector(item.selector)?.getBoundingClientRect();
             const visible = Boolean(imageRect?.width && imageRect.height);
-            const available = item.id ? visible && state?.planets?.some(planet => planet.id === body)
+            const enabled = appState.settings.skyEnabled !== false && (body !== "sun" || appState.settings.skySun !== false) && (body !== "moon" || appState.settings.skyMoon !== false);
+            const available = !enabled ? false : item.id ? visible && state?.planets?.some(planet => planet.id === body)
                 : state?.[body]?.position && Number.isFinite(state.moon?.instantMs) && item.fields.size &&
                     (body !== "moon" || !state.planets || !state.moon.isVisible ||
                         isSkyAzimuthInFrame(state.moon.position.azimuth));
@@ -502,9 +509,14 @@ function initializeCelestialPopovers() {
             schedule();
         },
         translate() {
+            document.getElementById("planetPopoverSettingsHeading").textContent = text("Planet tooltips", "Detalhes dos planetas");
+            for (const [field, en, pt] of PLANET_READINGS) {
+                const {input, caption} = planetControls.get(field);
+                input.checked = planetReadingFields().has(field); caption.textContent = text(en, pt);
+            }
             close.setAttribute("aria-label", text("Close celestial details", "Fechar detalhes celestes"));
-            bodies.sun.heading.textContent = text("Sun popover", "Detalhes do Sol");
-            bodies.moon.heading.textContent = text("Moon popover", "Detalhes da Lua");
+            bodies.sun.heading.textContent = text("Sun tooltips", "Detalhes do Sol");
+            bodies.moon.heading.textContent = text("Moon tooltips", "Detalhes da Lua");
             bodies.sun.trigger.setAttribute("aria-label", text("Sun details", "Detalhes do Sol"));
             bodies.moon.trigger.setAttribute("aria-label", text("Moon details", "Detalhes da Lua"));
             for (const item of Object.values(bodies)) {

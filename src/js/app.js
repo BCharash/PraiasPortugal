@@ -29,6 +29,10 @@ const appState = {
         language: "en",
         fontSize: "normal",
         skyEnabled: true,
+        skySun: true,
+        skyMoon: true,
+        skyAtmosphere: true,
+        skyClouds: true,
         skyPlanets: true,
         skyStars: true,
         skyConstellations: false,
@@ -71,6 +75,8 @@ let liveSkyController = null;
 const skyControlMap = {
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
     skyPlanetsToggle:["skyPlanets","checked"],
+    skySunToggle:["skySun","checked"],skyMoonToggle:["skyMoon","checked"],
+    skyAtmosphereToggle:["skyAtmosphere","checked"],skyCloudsToggle:["skyClouds","checked"],
     skyStarsToggle:["skyStars","checked"],skyStarDensitySelect:["skyStarMagnitude","value"],
     skyConstellationsToggle:["skyConstellations","checked"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
@@ -81,6 +87,7 @@ const skyControlMap = {
 function normalizeSkySettings() {
     const settings=appState.settings;
     settings.skyEnabled=settings.skyEnabled !== false;
+    for (const key of ["skySun","skyMoon","skyAtmosphere","skyClouds"]) settings[key]=settings[key] !== false;
     settings.skyPlanets=settings.skyPlanets !== false;
     settings.skyStars=settings.skyStars !== false;
     settings.skyConstellations=settings.skyConstellations === true;
@@ -126,6 +133,9 @@ function updateLiveSkyDetails(state,inputs) {
 }
 function applyLiveSkySettings() {
     syncSkyControls();
+    document.body.dataset.skyEnabled=String(appState.settings.skyEnabled);
+    document.body.dataset.skySun=String(appState.settings.skySun);
+    document.body.dataset.skyMoon=String(appState.settings.skyMoon);
     liveSkyController?.setOptions({...appState.settings});
 }
 function initializeLiveSky() {
@@ -138,7 +148,7 @@ function initializeLiveSky() {
         node.addEventListener(node.type === "range" ? "input" : "change",()=>{
             appState.settings[key]=type === "checked" ? node.checked : type === "number" ? Number(node.value) : node.value;
             normalizeSkySettings();saveSettings();applyLiveSkySettings();
-            if (["skyPlanets","skyStars","skyStarMagnitude","skyConstellations"].includes(key) && currentDashboardData)
+            if (["skyEnabled","skySun","skyMoon","skyAtmosphere","skyPlanets","skyStars","skyStarMagnitude","skyConstellations"].includes(key) && currentDashboardData)
                 renderConditionsCelestial(currentDashboardData);
         });
     }
@@ -292,7 +302,10 @@ const translations = {
     //--------------------------------------------------
 
     en: {
-        liveSky: "Live sky",
+        liveSky: "Live sky — celestial and atmospheric",
+        celestial: "Celestial", celestialReadings: "Paths and times", showSun: "Show Sun", showMoon: "Show Moon",
+        atmospheric: "Atmospheric", atmosphericBackground: "Daylight and twilight background",
+        clouds: "Clouds", showClouds: "Show clouds",
         showPlanets: "Show planets",
         showStars: "Show stars",
         showConstellations: "Show constellation lines",
@@ -578,7 +591,10 @@ const translations = {
     //--------------------------------------------------
 
     pt: {
-        liveSky: "Céu em tempo real",
+        liveSky: "Céu em tempo real — celeste e atmosférico",
+        celestial: "Celeste", celestialReadings: "Trajetórias e horas", showSun: "Mostrar Sol", showMoon: "Mostrar Lua",
+        atmospheric: "Atmosférico", atmosphericBackground: "Fundo diurno e crepuscular",
+        clouds: "Nuvens", showClouds: "Mostrar nuvens",
         showPlanets: "Mostrar planetas",
         showStars: "Mostrar estrelas",
         showConstellations: "Mostrar linhas das constelações",

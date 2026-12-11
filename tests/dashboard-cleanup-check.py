@@ -61,6 +61,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     check_air_temperature_layout(client)
     check_surf_readings(client)
     check_direction_heads(client)
+    check_sky_settings(client, wait_for)
     check_settings_refinements(client, wait_for)
     check_slider_drag(client)
     rows=[]
@@ -324,14 +325,14 @@ def check_settings_refinements(client, wait_for):
     assert client.evaluate("document.querySelector('#settingsPage > .settings-section').id==='languageSettings' && !document.querySelector('[data-i18n=skyMotionNote]')")
     for width in [320,375,390,1280]:
         client.call('Emulation.setDeviceMetricsOverride', {'width':width,'height':1000,'deviceScaleFactor':1,'mobile':True})
-        assert client.evaluate("[...document.querySelectorAll('.sky-toggle-row')].every(row=>{const a=row.firstElementChild.getBoundingClientRect(),b=row.lastElementChild.getBoundingClientRect();return b.left>=a.right && Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<1})"), ('Sky toggle wraps',width)
+        assert client.evaluate("[...document.querySelectorAll('.sky-toggle-row')].every(row=>{const a=row.firstElementChild.getBoundingClientRect(),b=row.lastElementChild.getBoundingClientRect();return b.left>=a.right && Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<1})"), ('Sky toggle wraps',width,client.evaluate("[...document.querySelectorAll('.sky-toggle-row')].map(row=>{const a=row.firstElementChild.getBoundingClientRect(),b=row.lastElementChild.getBoundingClientRect();return {text:row.textContent,ar:a.right,bl:b.left,ay:(a.top+a.bottom)/2,by:(b.top+b.bottom)/2}})"))
     client.evaluate("skySpeedSlider.value='2';skySpeedSlider.dispatchEvent(new Event('input'))")
     assert client.evaluate("appState.settings.skyAnimationSpeed===2 && skySpeedSlider.max==='2' && document.getElementById('skySpeedValue').value==='2'")
     client.evaluate("if(!liveSkyToggle.checked)liveSkyToggle.click();showDashboard();scrollTo(0,0)")
     for width in [1280,375]:
         client.call('Emulation.setDeviceMetricsOverride', {'width':width,'height':1000,'deviceScaleFactor':1,'mobile':True})
         client.evaluate("applyLiveSkySettings();new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
-        wait_for(client,"(()=>{const animations=document.querySelector('#liveSkyScene .preview-sky').getAnimations({subtree:true}).filter(a=>a instanceof CSSAnimation && ['individualCloudDrift','mobileCloudDrift'].includes(a.animationName));return animations.length>0 && animations.every(a=>a.playbackRate===2)})()")
+        wait_for(client,"(()=>{const animations=document.querySelector('#liveSkyScene .preview-sky').getAnimations({subtree:true}).filter(a=>a instanceof CSSAnimation && ['individualCloudDrift','mobileCloudDrift'].includes(a.animationName));return animations.length>0 && animations.every(a=>Math.abs(a.playbackRate-2*({high:.4,mid:1,low:2.4}[a.effect.target.closest('[data-tier]')?.dataset.tier]??1))<.001)})()")
     for percent in [0,45,100]:
         client.evaluate(f"skyOpacitySlider.value='{percent}';skyOpacitySlider.dispatchEvent(new Event('input'))")
         assert client.evaluate(f"(()=>{{const alpha=node=>{{const c=getComputedStyle(node).backgroundColor.match(/[\d.]+/g).map(Number);return c.length===4?c[3]:1}};return [...document.querySelectorAll('.dashboard-data-card,#cloudSunCard,.settings-section')].every(node=>Math.abs(alpha(node)-{percent}/100)<.01) && [...document.querySelectorAll('#dashboardDataCards,#dashboardDataCards > .environment-section,#dashboardForecastCharts')].every(node=>alpha(node)===0)}})()"), ('Panel opacity not applied consistently',percent)
@@ -355,3 +356,42 @@ def check_settings_refinements(client, wait_for):
     assert client.evaluate("skyTextContrast([{position:0,rgb:[.533,.533,.533]},{position:1,rgb:[.533,.533,.533]}],0,1)==='light' && skyTextContrast(skyGradientStops('linear-gradient(180deg, #ffffff 0%, #ffffff 100%)'),0,1)==='dark' && skyTextContrast(skyGradientStops('linear-gradient(180deg, #020617 0%, #020617 100%)'),0,1)==='light'")
     client.evaluate("skySpeedSlider.value='0.2';skySpeedSlider.dispatchEvent(new Event('input'));showDashboard();scrollTo(0,0)")
     print('PASS: Language first, compact sky toggles, no motion notice, speed 2 and shifted sky contrast')
+
+def check_sky_settings(client, wait_for):
+    client.evaluate("showSettings();appState.settings.hiddenDashboardReadings=[];saveSettings()")
+    assert client.evaluate("skySunToggle.checked && skyMoonToggle.checked && skyCloudsToggle.checked && skyAtmosphereToggle.checked && skyPlanetsToggle.checked && skyStarsToggle.checked && !skyConstellationsToggle.checked")
+    assert client.evaluate("['sunRiseSet','moonRiseSet','solarMeridian','lunarMeridian'].every(id=>document.querySelector('#celestialReadingSettings input[data-reading='+id+']').checked)")
+    assert client.evaluate("!!document.getElementById('liveSkySettings').nextElementSibling.querySelector('#sunPopoverReadings') && !!document.getElementById('sunPopoverReadings').closest('section').nextElementSibling.querySelector('#moonPopoverReadings') && !!document.getElementById('moonPopoverReadings').closest('section').nextElementSibling.querySelector('#planetPopoverReadings')")
+    client.evaluate("skyAtmosphereToggle.click();showDashboard();renderConditionsCelestial(currentDashboardData,{instantMs:Date.parse('2026-11-08T12:00Z')})")
+    assert client.evaluate("document.querySelectorAll('.bright-star-field circle').length>0 && document.body.style.getPropertyValue('--live-sky-gradient').includes('#10192d')")
+    client.evaluate("skySunToggle.click();skyMoonToggle.click();skyCloudsToggle.click()")
+    wait_for(client,"sunPopoverTrigger.hidden && moonPopoverTrigger.hidden")
+    assert client.evaluate("getComputedStyle(document.querySelector('[data-dashboard-reading=sunPath]')).display==='none' && getComputedStyle(document.querySelector('[data-dashboard-reading=moonPath]')).display==='none' && getComputedStyle(document.querySelector('.preview-sky-clouds')).display==='none'")
+    client.evaluate("liveSkyToggle.click()")
+    assert client.evaluate("getComputedStyle(celestialGraphic).display==='none' && document.getElementById('celestialSky').clientHeight===100 && document.getElementById('temperaturePanel').getBoundingClientRect().height>0 && document.querySelector('[data-dashboard-reading=uvGauge]').getBoundingClientRect().height>0 && getComputedStyle(document.getElementById('dashboardRefresh')).display!=='none'")
+    # Master switches must not rewrite the individual choices.
+    client.evaluate("liveSkyToggle.click();loadSettings();applyLiveSkySettings()")
+    assert client.evaluate("!skySunToggle.checked && !skyMoonToggle.checked && !skyCloudsToggle.checked && !skyAtmosphereToggle.checked && skyStarsToggle.checked")
+    client.evaluate("skySunToggle.click();skyMoonToggle.click();skyCloudsToggle.click();skyAtmosphereToggle.click()")
+    result=client.evaluate('''(()=>{
+        const observer={latitude:39.17,longitude:-9.35}, time=Date.parse('2026-12-11T12:00Z');
+        const original=appState.settings.planetPopoverReadings;
+        appState.settings.planetPopoverReadings=PLANET_READINGS.map(([id])=>id);
+        const rows={};
+        for(const planet of SKY_PLANETS){
+            const container=document.createElement('div');
+            renderPlanetReadings(container,{...planet,altitude:30,azimuth:180,magnitude:1},time,observer,false);
+            rows[planet.id]=container.textContent;
+        }
+        appState.settings.planetPopoverReadings=original;
+        return rows;
+    })()''')
+    assert 'Apparent motion' in result['Mercury'] and 'Next solar transit' in result['Mercury']
+    assert 'Next solar transit' in result['Venus'] and 'Apparent motion' not in result['Venus']
+    assert 'Next opposition' in result['Mars'] and 'Next solar transit' not in result['Mars']
+    assert 'Ring opening' in result['Saturn'] and 'Ring opening' not in result['Jupiter']
+    client.evaluate("showSettings();document.querySelector('#planetPopoverReadings input[value=retrograde]').click();document.querySelector('#planetPopoverReadings input[value=transit]').click();loadSettings()")
+    assert client.evaluate("!planetReadingFields().has('retrograde') && planetReadingFields().has('transit')")
+    client.evaluate("document.querySelector('#planetPopoverReadings input[value=retrograde]').click();document.querySelector('#planetPopoverReadings input[value=transit]').click();showDashboard()")
+    assert client.evaluate("previewErrors.length===0"),client.evaluate('previewErrors')
+    print('PASS: sky master/gauges, independent Sun/Moon/cloud/atmosphere switches, daytime stars, saved choices and planetary field applicability',flush=True)

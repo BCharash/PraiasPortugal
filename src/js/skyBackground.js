@@ -503,7 +503,7 @@ function cloudTile(svg,fill,mode) {
                 const elevation = position?.altitude ?? -12;
                 const condition = weatherState.condition(normalized.weatherCode);
                 const raining = condition.precipitation === "rain";
-                const palette = getSkyPalette(elevation, normalized,root.dataset.rendering === "revised");
+                const palette = getSkyPalette(options.atmosphere === false ? -18 : elevation, normalized,root.dataset.rendering === "revised");
                 root.style.setProperty("--sky-gradient", palette.gradient);
                 for (const tier of ["high", "mid", "low"]) {
                     root.style.setProperty(`--cloud-${tier}-fill`, palette.cloudHighFill);

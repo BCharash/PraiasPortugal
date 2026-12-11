@@ -84,8 +84,11 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
         document.body.dataset.liveSky = visible ? "enabled" : "disabled";
         if (visible) {
             renderer.update(next.beach,next.weather,{
-                time:next.clock.civilTime,utcOffsetSeconds:next.clock.utcOffsetSeconds});
-            setGradient(renderer.root.style.getPropertyValue("--sky-gradient"));
+                time:next.clock.civilTime,utcOffsetSeconds:next.clock.utcOffsetSeconds,
+                atmosphere:options.skyAtmosphere !== false});
+            setGradient(options.skyAtmosphere === false
+                ? "linear-gradient(180deg, #10192d 0%, #10192d 100%)"
+                : renderer.root.style.getPropertyValue("--sky-gradient"));
         } else setGradient("");
         onState(next,renderer.getInputs());
     }
@@ -115,6 +118,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
                 window.addEventListener("scroll", scheduleContrast, {passive:true});
                 window.addEventListener("resize", scheduleContrast);
             }
+            renderer.root.dataset.clouds = options.skyClouds === false ? "off" : "on";
             renderer.setRendering(options.skyRendering);
             renderer.setMotionEnabled(options.skyAnimation);
             renderer.setAnimationSpeed(options.skyAnimationSpeed);
