@@ -346,6 +346,7 @@ function initializeCelestialPopovers() {
         trigger?.setAttribute("aria-expanded", "false");
         active = mode = null;
         panel.hidden = true;
+        liveSkyController?.setTooltipOpen(false);
     };
     const positionPanel = () => {
         const rect = bodies[active].trigger.getBoundingClientRect();
@@ -433,6 +434,7 @@ function initializeCelestialPopovers() {
         active = body;
         mode = requestedMode;
         panel.hidden = false;
+        liveSkyController?.setTooltipOpen(true);
         bodies[active].trigger.setAttribute("aria-expanded", "true");
         render();
     };

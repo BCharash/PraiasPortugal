@@ -402,7 +402,37 @@ def check_sky_settings(client, wait_for):
             liveSkyScrubber.nextElementSibling.id === 'cloudSunCard' &&
             Math.abs(Number(document.querySelector('#liveSkyScene .preview-sky').dataset.solarElevation) - altitude) < 1e-9;
     })()""")
-    client.evaluate("liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    wait_for(client,"!sunPopoverTrigger.hidden")
+    assert client.evaluate("""(() => {
+        const schedule = window.setTimeout;
+        const cancel = window.clearTimeout;
+        const panel = document.getElementById('celestialPopover');
+        const previewTimer = Symbol('preview timer');
+        let reset;
+        window.setTimeout = (callback, delay, ...args) => {
+            if (delay !== 30000) return schedule(callback, delay, ...args);
+            reset = callback;
+            return previewTimer;
+        };
+        window.clearTimeout = id => {
+            if (id === previewTimer) reset = undefined;
+            else cancel(id);
+        };
+        try {
+            const selected = liveSkyPreviewTime.dateTime;
+            liveSkyScrubber.dispatchEvent(new Event('change'));
+            if (!reset) return false;
+            sunPopoverTrigger.click();
+            if (panel.hidden || reset || liveSkyPreviewTime.dateTime !== selected) return false;
+            panel.querySelector('.celestial-popover-close').click();
+            if (!panel.hidden || !reset || liveSkyPreviewTime.dateTime !== selected) return false;
+            reset();
+            return !liveSkyController.getPreview() && liveSkyScrubber.value === '0';
+        } finally {
+            window.setTimeout = schedule;
+            window.clearTimeout = cancel;
+        }
+    })()""")
     wait_for(client,"liveSkyPreviewTime.hidden && !liveSkyController.getPreview()")
     result=client.evaluate('''(()=>{
         const observer={latitude:39.17,longitude:-9.35}, time=Date.parse('2026-12-11T12:00Z');
