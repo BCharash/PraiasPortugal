@@ -365,18 +365,15 @@ async function checkCatalogue() {
     assert.deepEqual(
         [...filterMarkup.matchAll(/<fieldset id="([^"]+)"/g)].map(([, id]) => id)
             .filter(id => mapApp.nodes.get(id).hidden),
-        ["beachFilterSeasonalRestaurant"]
+        []
     );
-    chooseFilter("beachFilterOfficialNaturism", "include");
-    assert.match(filterCount.textContent, /1 beachFilterConfirmed.*172 beachFilterUncertain/);
+    chooseFilter("beachFilterNaturism", "include");
+    assert.match(filterCount.textContent, /7 beachFilterConfirmed.*166 beachFilterUncertain/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterYearRoundRestaurant", "include");
-    assert.match(filterCount.textContent, /173\/173.*17 beachFilterConfirmed.*156 beachFilterUncertain/);
+    assert.match(filterCount.textContent, /173\/173.*18 beachFilterConfirmed.*155 beachFilterUncertain/);
     chooseFilter("beachFilterYearRoundRestaurant", "exclude");
-    assert.equal(mapApp.evaluate("mapView.layers.size"), 156);
-    mapApp.nodes.get("resetBeachFilters").click();
-    chooseFilter("beachFilterWinterRestaurant", "include");
-    assert.match(filterCount.textContent, /19 beachFilterConfirmed/);
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 155);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterQualityExcellent", "include");
     chooseFilter("beachFilterQualityGood", "include");
@@ -385,7 +382,8 @@ async function checkCatalogue() {
     assert.equal(mapApp.evaluate('matchesBeachAttributeFilters({attributes:{annualWaterQuality:"poor"}})'), false);
     assert.equal(mapApp.evaluate("matchesBeachAttributeFilters({})"), true);
     mapApp.nodes.get("resetBeachFilters").click();
-    chooseFilter("beachFilterNearbyNaturism", "exclude");
+    chooseFilter("beachFilterNaturism", "exclude");
+    assert.match(filterCount.textContent, /166\/173.*7 beachFilterRemoved/);
     assert.equal(mapApp.evaluate('matchesBeachAttributeFilters(findBeach("a398497a-e831-8e5b-8c1a-00e870c931ed"))'), false);
     mapApp.nodes.get("resetBeachFilters").click();
     assert.equal(mapApp.nodes.get("beachFilterAwardYear").textContent, " (2026)");

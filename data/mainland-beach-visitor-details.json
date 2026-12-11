@@ -1,6 +1,14 @@
 {
   "reviewedOn": "2026-12-11",
   "byBeachId": {
+    "25b088b3-435c-4865-aed2-7eac68ba83e3": {
+      "food": [{"name": "Indigo", "type": "restaurant", "location": "beachside", "season": "yearRound"}],
+      "sources": {"food": ["https://www.orocollective.pt/oro-bistro-beach-bar", "https://www.tripadvisor.com.au/Restaurant_Review-g652084-d23659761-Reviews-or30-Indigo_Ericeira-Ericeira_Mafra_Lisbon_District_Central_Portugal.html"]}
+    },
+    "fd0e0d3f-4a02-8267-8bab-83be53dbbe03": {
+      "food": [{"name": "Atlântico Restaurante", "type": "restaurant", "location": "beachside"}],
+      "sources": {"food": ["https://www.granderealsantaeulalia.realhotelsgroup.com/restaurants-and-bars/restaurante-atlantico/", "https://www.granderealsantaeulalia.realhotelsgroup.com/help-center-frequently-asked-questions/"]}
+    },
     "0716f8ef-527a-4aea-ac4f-5a14723f3116": {
       "food": [{"name": "La Fontana", "type": "restaurant", "location": "nearby", "season": "yearRound"}],
       "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/880/La-Fontana", "https://www.aiyellow.com/restaurantelafontana?lang=es"]}

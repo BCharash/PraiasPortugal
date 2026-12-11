@@ -22,21 +22,15 @@ Reviewed 11 December 2026 against all 173 catalogue beaches. Each row describes 
 | Good annual water quality | 14 | 146 | 13 |
 | Sufficient annual water quality | 4 | 156 | 13 |
 | Poor annual water quality | 1 | 159 | 13 |
-| Food and drink available | 27 | 0 | 146 |
-| Restaurant | 24 | 0 | 149 |
-| Year-round restaurant | 17 | 0 | 156 |
-| Restaurant with winter service | 19 | 0 | 154 |
-| Seasonal restaurant | 0 | 0 | 173 |
+| Restaurant | 26 | 0 | 147 |
+| Year-round restaurant | 18 | 0 | 155 |
 | Café | 1 | 0 | 172 |
 | Snack bar | 2 | 0 | 171 |
 | Kiosk | 1 | 0 | 172 |
-| Food at the beach | 17 | 0 | 156 |
+| Food at the beach | 19 | 0 | 154 |
 | Food nearby | 10 | 0 | 163 |
-| Seasonal food venue | 2 | 0 | 171 |
 | Surf schools | 11 | 0 | 162 |
-| Official naturism designation | 1 | 0 | 172 |
-| Customary naturist use | 5 | 0 | 168 |
-| Official naturist beach nearby | 1 | 0 | 172 |
+| Naturism at or near the beach | 7 | 0 | 166 |
 
 The initial water records confirmed 20 coastal beaches. Another 142 were recorded only as coastal or transitional because the annual annex combines those categories. The audit used the single APA GIS category of each unambiguously linked bathing site, with codes 1 and 3 corroborated by the reviewed InfoÁgua profiles. Two shared bathing-water links retain the broad category and 11 beaches have no recorded type. With both water types included, the two shared records satisfy the combined choice. [APA beach GIS](https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0) · [Coastal example](https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472) · [Transitional example](https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364)
 

@@ -44,16 +44,10 @@ const BEACH_FILTER_CONDITIONS = [
         read: facts => matchesAnnualQuality(facts.annualWaterQuality, "sufficient")},
     {id: QUALITY_FILTER_IDS.poor, label: "beachFilterQualityPoor",
         read: facts => matchesAnnualQuality(facts.annualWaterQuality, "poor")},
-    {id: "beachFilterFood", label: "beachAttributeFood",
-        read: (_facts, visitor) => visitor.food?.length ? true : undefined},
     {id: "beachFilterRestaurant", label: "beachFoodRestaurant",
         read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant")},
     {id: "beachFilterYearRoundRestaurant", label: "beachFilterYearRoundRestaurant",
         read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant" && venue.season === "yearRound")},
-    {id: "beachFilterWinterRestaurant", label: "beachFilterWinterRestaurant",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant" && ["yearRound", "winterService"].includes(venue.season))},
-    {id: "beachFilterSeasonalRestaurant", label: "beachFilterSeasonalRestaurant",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant" && venue.season === "seasonal")},
     {id: "beachFilterCafe", label: "beachFoodCafe",
         read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "cafe")},
     {id: "beachFilterSnackBar", label: "beachFoodSnackBar",
@@ -64,16 +58,10 @@ const BEACH_FILTER_CONDITIONS = [
         read: (_facts, visitor) => hasFood(visitor, venue => venue.location === "beachside")},
     {id: "beachFilterNearbyFood", label: "beachFilterNearbyFood",
         read: (_facts, visitor) => hasFood(visitor, venue => venue.location === "nearby")},
-    {id: "beachFilterSeasonalFood", label: "beachFilterSeasonalFood",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.season === "seasonal")},
     {id: "beachFilterSurfSchool", label: "beachAttributeSurfSchools",
         read: (_facts, visitor) => visitor.surfSchools?.length ? true : undefined},
-    {id: "beachFilterOfficialNaturism", label: "beachFilterOfficialNaturism",
-        read: (_facts, visitor) => hasNaturism(visitor, "official")},
-    {id: "beachFilterCustomaryNaturism", label: "beachFilterCustomaryNaturism",
-        read: (_facts, visitor) => hasNaturism(visitor, "customary")},
-    {id: "beachFilterNearbyNaturism", label: "beachNaturismOfficialNearby",
-        read: (_facts, visitor) => hasNaturism(visitor, "officialNearby")}
+    {id: "beachFilterNaturism", label: "beachFilterNaturism",
+        read: (_facts, visitor) => ["official", "customary", "officialNearby"].includes(visitor.naturism?.status) ? true : undefined}
 ];
 const BEACH_FILTER_CHOICES = [
     ["include", "beachFilterInclude"],
@@ -104,10 +92,6 @@ function matchesAnnualQuality(quality, expected) {
 
 function hasFood(visitor, predicate) {
     return visitor.food?.some(predicate) ? true : undefined;
-}
-
-function hasNaturism(visitor, status) {
-    return visitor.naturism?.status === status ? true : undefined;
 }
 
 function beachFilterConditions(beach) {
@@ -200,9 +184,13 @@ function initializeBeachAttributeFilters() {
     }
     function applyProfile({waterType: savedWaterType, modes = {}}) {
         const oldWaterFilter = WATER_FILTER_IDS[savedWaterType === "transitional" ? "transitional" : "coastal"];
+        const oldNaturismModes = new Set([modes.beachFilterOfficialNaturism, modes.beachFilterCustomaryNaturism,
+            modes.beachFilterNearbyNaturism].filter(mode => mode === "include" || mode === "exclude"));
+        const legacyModes = {[oldWaterFilter]: modes.beachFilterWater};
+        if (oldNaturismModes.size === 1) legacyModes.beachFilterNaturism = oldNaturismModes.values().next().value;
         beachFilterModes.clear();
         for (const [id, group] of radios) {
-            const savedMode = modes[id] ?? (id === oldWaterFilter ? modes.beachFilterWater : undefined);
+            const savedMode = modes[id] ?? legacyModes[id];
             const mode = group.has(savedMode) ? savedMode : "indifferent";
             for (const [choice, radio] of group) radio.checked = choice === mode;
             if (mode !== "indifferent") beachFilterModes.set(id, mode);
