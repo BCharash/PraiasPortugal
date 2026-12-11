@@ -1,6 +1,14 @@
 {
   "reviewedOn": "2026-12-11",
   "byBeachId": {
+    "0716f8ef-527a-4aea-ac4f-5a14723f3116": {
+      "food": [{"name": "La Fontana", "type": "restaurant", "location": "nearby", "season": "yearRound"}],
+      "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/880/La-Fontana", "https://www.aiyellow.com/restaurantelafontana?lang=es"]}
+    },
+    "24c43c9e-2a1a-4b5e-bf7d-72e6939997ee": {
+      "food": [{"name": "Jardim dos Frangos", "type": "restaurant", "location": "nearby", "season": "yearRound"}],
+      "sources": {"food": ["https://www.jardimdosfrangoscascais.pt/index.html", "https://jardimdosfrangoscascais.pt/contactos.html"]}
+    },
     "a4eac68b-bf0e-85fb-87f0-bbff42e9050f": {
       "food": [{"name": "A.Mar", "type": "restaurant", "location": "beachside", "season": "yearRound"}],
       "sources": {"food": ["https://rotavicentina.com/restaurantes/amar-costa-do-vizir/", "https://www.freguesiadeportocovo.pt/freguesia/empresas/71"]}
@@ -80,11 +88,12 @@
     },
     "2d27286e-8653-80dd-8ec6-eb5a9ccaa12b": {
       "food": [
-        {"name": "Comporta Café", "type": "restaurant", "location": "beachside", "season": "winterService"}
+        {"name": "Comporta Café", "type": "restaurant", "location": "beachside", "season": "winterService"},
+        {"name": "Ilha do Arroz", "type": "restaurant", "location": "beachside"}
       ],
       "naturism": {"status": "customary"},
       "sources": {
-        "food": ["https://comportacafe.pt/contactos/", "https://comportavillagehouse.com/comporta-beach/"],
+        "food": ["https://comportacafe.pt/contactos/", "https://comportavillagehouse.com/comporta-beach/", "https://www.cm-grandola.pt/onde-comer/restaurantes/comporta/poi/ilha-do-arroz-restaurante"],
         "naturism": ["https://www.fpn.pt/Praias_toleradas.html"]
       }
     },

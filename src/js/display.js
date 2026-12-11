@@ -133,7 +133,7 @@ function renderVerifiedBeachAttribute(id, value) {
     if (value) field.append(beachEvidenceBadge(true));
 }
 
-function renderBeachListingAttribute(id, verified, unverified, source) {
+function renderBeachListingAttribute(id, verified, unverified) {
     const row = document.getElementById(`${id}Row`);
     row.hidden = !verified.length && !unverified.length;
     function item(text, confirmed) {
@@ -155,15 +155,6 @@ function renderBeachListingAttribute(id, verified, unverified, source) {
         summary.textContent = `${translate("beachAttributeMoreListings")} (${unverified.length - 3})`;
         more.append(summary, ...unverified.slice(3).map(text => item(text, false)));
         entries.push(more);
-    }
-    if (unverified.length) {
-        const link = document.createElement("a");
-        link.className = "beach-listing-source";
-        link.href = source.url;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.textContent = source.label;
-        entries.push(link);
     }
     document.getElementById(id).replaceChildren(...entries);
     return !row.hidden;
@@ -273,8 +264,8 @@ function renderBeachAttributes(beach) {
         [name, translate(MAPPED_FOOD_LABELS[category]), `${metres} m`].join(" · "));
     const mappedSchools = (beach.mappedSurfSchools ?? []).map(({name, metres}) =>
         [name, translate("beachListingSchoolLocation"), `${metres} m`].join(" · "));
-    const showFood = renderBeachListingAttribute("beachAttributeFood", food, mappedFood, MAPPED_FOOD_SOURCE);
-    const showSchools = renderBeachListingAttribute("beachAttributeSurfSchools", surfSchools, mappedSchools, MAPPED_SURF_SOURCE);
+    const showFood = renderBeachListingAttribute("beachAttributeFood", food, mappedFood);
+    const showSchools = renderBeachListingAttribute("beachAttributeSurfSchools", surfSchools, mappedSchools);
     const naturism = visitorDetails.naturism;
     const naturismLabel = BEACH_NATURISM_LABELS[naturism?.status];
     const naturismSection = BEACH_SECTION_LABELS[naturism?.section];

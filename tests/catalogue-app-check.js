@@ -371,12 +371,12 @@ async function checkCatalogue() {
     assert.match(filterCount.textContent, /1 beachFilterConfirmed.*172 beachFilterUncertain/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterYearRoundRestaurant", "include");
-    assert.match(filterCount.textContent, /173\/173.*15 beachFilterConfirmed.*158 beachFilterUncertain/);
+    assert.match(filterCount.textContent, /173\/173.*17 beachFilterConfirmed.*156 beachFilterUncertain/);
     chooseFilter("beachFilterYearRoundRestaurant", "exclude");
-    assert.equal(mapApp.evaluate("mapView.layers.size"), 158);
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 156);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterWinterRestaurant", "include");
-    assert.match(filterCount.textContent, /17 beachFilterConfirmed/);
+    assert.match(filterCount.textContent, /19 beachFilterConfirmed/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterQualityExcellent", "include");
     chooseFilter("beachFilterQualityGood", "include");
@@ -687,7 +687,9 @@ async function checkCatalogue() {
         item.children[1].className.includes("beach-evidence-unverified") &&
         / · \d+ m$/.test(item.children[0].textContent)));
     assert.ok(listingRows("Food").some(item => item.className === "beach-listing-more"));
-    assert.ok(listingRows("Food").some(item => item.href === "https://osmfoundation.org/wiki/Licence"));
+    for (const field of ["Food", "SurfSchools"]) {
+        assert.ok(listingRows(field).every(item => !item.href), `${field} source links belong under Sources`);
+    }
     const listingSources = app.nodes.get("beachAttributeSourceLinks").children.map(item => item.children[0].href);
     assert.ok(listingSources.includes("https://osmfoundation.org/wiki/Licence"));
     assert.ok(listingSources.includes("https://geo.turismodeportugal.pt/server/rest/services/TDP/SIGTUR_TurismoNautico/FeatureServer/32"));

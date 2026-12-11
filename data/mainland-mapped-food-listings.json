@@ -243,11 +243,6 @@
         "metres": 292
       },
       {
-        "name": "La Fontana",
-        "category": "restaurant",
-        "metres": 296
-      },
-      {
         "name": "Patio Da Azenha",
         "category": "food_court",
         "metres": 298
@@ -2586,11 +2581,6 @@
         "metres": 213
       },
       {
-        "name": "Jardim dos Frangos",
-        "category": "restaurant",
-        "metres": 218
-      },
-      {
         "name": "Portofino",
         "category": "cafe",
         "metres": 219
@@ -3387,13 +3377,6 @@
         "name": "Ribeiros Café",
         "category": "cafe",
         "metres": 438
-      }
-    ],
-    "2d27286e-8653-80dd-8ec6-eb5a9ccaa12b": [
-      {
-        "name": "Ilha do Arroz",
-        "category": "restaurant",
-        "metres": 84
       }
     ],
     "2e0d75d4-f777-4920-9da8-63ff1495aa1e": [
