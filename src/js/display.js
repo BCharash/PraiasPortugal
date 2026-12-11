@@ -63,6 +63,24 @@ const BEACH_WATER_LABELS = {
     transitional: "beachAttributeTransitional",
     "coastal-or-transitional": "beachAttributeCoastalOrTransitional"
 };
+const BEACH_WATER_QUALITY_LABELS = {
+    excellent: "beachAttributeQualityExcellent",
+    good: "beachAttributeQualityGood",
+    sufficient: "beachAttributeQualitySufficient",
+    poor: "beachAttributeQualityPoor"
+};
+const OPTIONAL_BEACH_FACILITIES = {
+    firstAid: "beachAttributeFirstAid",
+    beachSupport: "beachAttributeBeachSupport",
+    bathingSupport: "beachAttributeBathingSupport",
+    beachAccessibility: "beachAttributeBeachAccessibility",
+    amphibiousChair: "beachAttributeAmphibiousChair"
+};
+
+function renderOptionalBeachAttribute(id, value) {
+    document.getElementById(`${id}Row`).hidden = !value;
+    setText(document.getElementById(id), value);
+}
 
 function renderBeachAttributeSources(sources = {}) {
     const details = document.getElementById("beachAttributeSources");
@@ -72,7 +90,8 @@ function renderBeachAttributeSources(sources = {}) {
         season: "beachAttributeSeasonSource",
         award: "beachAttributeBlueFlagSource",
         parking: "beachAttributeParkingSource",
-        facilities: "beachAttributeFacilitiesSource"
+        facilities: "beachAttributeFacilitiesSource",
+        quality: "beachAttributeQualitySource"
     };
     const items = Object.entries(labels).flatMap(([group, label]) => {
         const urls = sources[group] ?? [];
@@ -128,9 +147,15 @@ function renderBeachAttributes(beach) {
     setText(document.getElementById("beachAttributeSupervision"), supervision);
     setText(document.getElementById("beachAttributeBlueFlag"), award);
     setText(document.getElementById("beachAttributeParking"), parking);
-    setText(document.getElementById("beachAttributeToilets"), facts.apaFacilities?.toilets ? listed : unknown);
-    setText(document.getElementById("beachAttributeShowers"), facts.apaFacilities?.showers ? listed : unknown);
+    setText(document.getElementById("beachAttributeToilets"), facts.apaFacilities?.toilets ? yes : unknown);
+    setText(document.getElementById("beachAttributeShowers"), facts.apaFacilities?.showers ? yes : unknown);
     setText(document.getElementById("beachAttributeAccessibleParking"), facts.accessibleParking ? yes : unknown);
+    for (const [field, id] of Object.entries(OPTIONAL_BEACH_FACILITIES)) {
+        renderOptionalBeachAttribute(id, facts.apaFacilities?.[field] ? yes : "");
+    }
+    const quality = BEACH_WATER_QUALITY_LABELS[facts.annualWaterQuality];
+    renderOptionalBeachAttribute("beachAttributeAnnualWaterQuality", quality && beach.attributeYear
+        ? `${translate(quality)} · ${beach.attributeYear}` : "");
     renderBeachAttributeSources(facts.sources);
 }
 

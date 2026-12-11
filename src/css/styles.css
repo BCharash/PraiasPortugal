@@ -101,6 +101,21 @@
     max-width: 100%;
 }
 
+#beachFilterSeason {
+    display: grid;
+}
+
+#beachFilterVisitDate {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 36px;
+    font: inherit;
+}
+
+#beachFilterSeasonYear {
+    margin: 0;
+}
+
 .beach-filter-footer p {
     margin: 0;
 }
@@ -284,7 +299,7 @@
     margin: 0;
 }
 
-#beachAttributes dl > div {
+#beachAttributes dl > div:not([hidden]) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     gap: 0.5rem;

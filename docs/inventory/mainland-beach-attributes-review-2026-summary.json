@@ -111,7 +111,8 @@
       "troia-bico-das-lulas": "PTCN9M"
     },
     "awardsSha256": "62ee057ccb54440b09a78af5da4a9aec91633bd953578432266d6c23104ba913",
-    "apaAttributesSha256": "0ab4efb59c4a5e600de799d9b12c6b8b8b2e8b953421a32866131a13181f00f0"
+    "apaAttributesSha256": "0ab4efb59c4a5e600de799d9b12c6b8b8b2e8b953421a32866131a13181f00f0",
+    "additionalApaAttributesSha256": "c0b611609a76597836efe9f227f58c8dc47aa4c25a7a147818afecb1413fe06a"
   },
   "needsAwardReview": [
     {

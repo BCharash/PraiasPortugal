@@ -555,6 +555,18 @@
                     <fieldset id="beachFilterShowers"><legend data-i18n="beachAttributeShowers">Showers</legend></fieldset>
                     <fieldset id="beachFilterParking"><legend data-i18n="beachAttributeBeachParking">Beach parking</legend></fieldset>
                 </div>
+                <h4 data-i18n="beachFilterSeasonAndSupervision">Season and supervision</h4>
+                <div class="beach-filter-controls">
+                    <fieldset id="beachFilterSeason">
+                        <legend data-i18n="beachFilterSeasonCondition">Bathing season covers visit date</legend>
+                        <label for="beachFilterVisitDate" data-i18n="beachFilterVisitDate">Visit date</label>
+                        <input id="beachFilterVisitDate" type="date">
+                        <p id="beachFilterSeasonYear" role="status" hidden></p>
+                    </fieldset>
+                    <fieldset id="beachFilterSupervision">
+                        <legend data-i18n="beachFilterSupervisionCondition">Seasonally supervised</legend>
+                    </fieldset>
+                </div>
                 <h4 data-i18n="beachFilterWaterAndAwards">Water and awards</h4>
                 <div class="beach-filter-controls">
                     <fieldset id="beachFilterWater">
@@ -772,6 +784,12 @@
                     <div><dt data-i18n="beachAttributeToilets">Toilets</dt><dd id="beachAttributeToilets"></dd></div>
                     <div><dt data-i18n="beachAttributeShowers">Showers</dt><dd id="beachAttributeShowers"></dd></div>
                     <div><dt data-i18n="beachAttributeAccessibleParking">Accessible parking</dt><dd id="beachAttributeAccessibleParking"></dd></div>
+                    <div id="beachAttributeFirstAidRow" hidden><dt data-i18n="beachAttributeFirstAid">First aid</dt><dd id="beachAttributeFirstAid"></dd></div>
+                    <div id="beachAttributeBeachSupportRow" hidden><dt data-i18n="beachAttributeBeachSupport">Beach support facilities</dt><dd id="beachAttributeBeachSupport"></dd></div>
+                    <div id="beachAttributeBathingSupportRow" hidden><dt data-i18n="beachAttributeBathingSupport">Bathing support facilities</dt><dd id="beachAttributeBathingSupport"></dd></div>
+                    <div id="beachAttributeBeachAccessibilityRow" hidden><dt data-i18n="beachAttributeBeachAccessibility">Accessible beach</dt><dd id="beachAttributeBeachAccessibility"></dd></div>
+                    <div id="beachAttributeAmphibiousChairRow" hidden><dt data-i18n="beachAttributeAmphibiousChair">Amphibious chair</dt><dd id="beachAttributeAmphibiousChair"></dd></div>
+                    <div id="beachAttributeAnnualWaterQualityRow" hidden><dt data-i18n="beachAttributeAnnualWaterQuality">Annual water quality</dt><dd id="beachAttributeAnnualWaterQuality"></dd></div>
                 </dl>
                 <details id="beachAttributeSources" hidden>
                     <summary data-i18n="beachAttributeSources">Sources</summary>

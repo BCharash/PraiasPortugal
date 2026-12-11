@@ -1,0 +1,96 @@
+{
+  "status": "Coverage review only",
+  "date": "2026-12-11",
+  "catalogueBeaches": 173,
+  "sourceSites": 761,
+  "source": "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+  "snapshotSha256": "c0b611609a76597836efe9f227f58c8dc47aa4c25a7a147818afecb1413fe06a",
+  "rawCountsByCatalogueBeach": {
+    "firstAid": {
+      "1": 115,
+      "0": 45,
+      "unknown": 11,
+      "sharedLink": 2
+    },
+    "bathingSupport": {
+      "1": 124,
+      "0": 36,
+      "unknown": 11,
+      "sharedLink": 2
+    },
+    "beachSupport": {
+      "1": 131,
+      "0": 29,
+      "unknown": 11,
+      "sharedLink": 2
+    },
+    "beachAccessibility": {
+      "0": 99,
+      "1": 60,
+      "unknown": 11,
+      "sharedLink": 2,
+      "mixed": 1
+    },
+    "amphibiousChair": {
+      "0": 105,
+      "1": 54,
+      "unknown": 11,
+      "sharedLink": 2,
+      "mixed": 1
+    },
+    "annualWaterQuality": {
+      "1": 141,
+      "2": 14,
+      "3": 4,
+      "unknown": 11,
+      "sharedLink": 2,
+      "4": 1
+    }
+  },
+  "profileChecks": {
+    "firstAid": {
+      "profilesCompared": 26,
+      "agreed": 26
+    },
+    "bathingSupport": {
+      "profilesCompared": 26,
+      "agreed": 26
+    },
+    "beachSupport": {
+      "profilesCompared": 26,
+      "agreed": 26
+    },
+    "beachAccessibility": {
+      "profilesCompared": 26,
+      "agreed": 26
+    },
+    "amphibiousChair": {
+      "profilesCompared": 26,
+      "agreed": 26
+    }
+  },
+  "waterQualityCodeExamples": {
+    "1": {
+      "profileLabel": "Excelente",
+      "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472"
+    },
+    "2": {
+      "profileLabel": "Boa",
+      "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364"
+    },
+    "3": {
+      "profileLabel": "Aceitável",
+      "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630030"
+    },
+    "4": {
+      "profileLabel": "Má",
+      "source": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630572"
+    }
+  },
+  "interpretation": [
+    "Facility codes 1 and 0 correspond to active and inactive profile indicators in the sample. Inactive is not proof of absence.",
+    "Beach support and bathing support are separate APA fields. First aid does not establish staffing hours.",
+    "General accessibility and amphibious chairs do not establish reserved parking or daily equipment availability.",
+    "Annual water-quality classifications are separate from current samples and bathing advisories."
+  ]
+}

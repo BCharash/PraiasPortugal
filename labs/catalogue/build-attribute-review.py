@@ -7,6 +7,7 @@ import math
 import re
 import unicodedata
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -18,6 +19,11 @@ APA_PROFILE = "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/"
 ABA = "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
 UNKNOWN = "Unknown"
 APA_FACILITY_FIELDS = {"parking": "estacionamento", "toilets": "sanitarios", "showers": "duche"}
+ADDITIONAL_APA_FIELDS = {
+    "firstAid": "posto_socorros", "bathingSupport": "apoio_balnear", "beachSupport": "apoio_praia",
+    "beachAccessibility": "acessivel", "amphibiousChair": "cadeira_anfibia"
+}
+WATER_QUALITY_CODES = {1: "excellent", 2: "good", 3: "sufficient", 4: "poor"}
 CASC = "https://ambiente.cascais.pt/pt/"
 PARKING_REVIEW = {
     "1258e47a-f334-4599-970e-a13a88a6e5a3": ("Yes", "Yes", CASC + "page/praia-carcavelos-acessibilidade",
@@ -209,7 +215,7 @@ def build_rows(catalogue, result, reconciliation, raw_sites, awards, profiles, a
         }
 
 
-def publish_attributes(rows):
+def publish_attributes(rows, additional_sites):
     records = {}
     water_values = {"Coastal": "coastal", "Transitional": "transitional",
                     "Coastal or transitional": "coastal-or-transitional"}
@@ -244,9 +250,20 @@ def publish_attributes(rows):
         if record.get("parking") or record.get("accessibleParking"):
             sources["parking"] = row["parking_evidence"].split(" | ")
         facilities = {name: True for name in APA_FACILITY_FIELDS if row[f"apa_listed_{name}"] == "Yes"}
+        site_urls = row["apa_site_profiles"].split(" | ") if row["apa_site_profiles"] else []
+        if site_urls and row["apa_link_scope"] != "shared-bathing-water":
+            additional = [additional_sites.get(url.rsplit("/", 1)[-1], {}) for url in site_urls]
+            facilities.update({name: True for name, field in ADDITIONAL_APA_FIELDS.items()
+                               if all(site.get(field) == 1 for site in additional)})
+            quality_codes = {site.get("classificacao_agua_balnear") for site in additional}
+            if len(quality_codes) == 1:
+                quality = WATER_QUALITY_CODES.get(next(iter(quality_codes)))
+                if quality:
+                    record["annualWaterQuality"] = quality
+                    sources["quality"] = site_urls
         if facilities:
             record["apaFacilities"] = facilities
-            sources["facilities"] = row["apa_site_profiles"].split(" | ")
+            sources["facilities"] = site_urls
         if sources:
             record["sources"] = sources
         if record:
@@ -258,15 +275,32 @@ def publish_attributes(rows):
     )
 
 
+def read_additional_sites(path):
+    snapshot = read_json(path)
+    if snapshot.get("error") or snapshot.get("exceededTransferLimit") or not snapshot.get("features"):
+        raise ValueError("Invalid or incomplete additional APA snapshot.")
+    sites = {}
+    for feature in snapshot["features"]:
+        site = feature["attributes"]
+        season = site.get("data_inicio_epoca_balnear")
+        if season is not None and datetime.fromtimestamp(season / 1000, timezone.utc).year == 2026:
+            sites[str(site["codigo_praia"])] = site
+    return sites
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--awards", type=Path, required=True, help="Saved 2026 ABAAE awards HTML")
     parser.add_argument("--apa-attributes", type=Path, required=True, help="Pinned APA beach attributes JSON")
     parser.add_argument("--profiles", type=Path, required=True, help="Saved InfoÁgua HTML named by site ID")
     parser.add_argument("--award-details", type=Path, help="Saved ABAAE detail HTML named by page slug")
+    parser.add_argument("--additional-apa-attributes", type=Path, help="Saved APA facility and annual classification JSON")
     parser.add_argument("--snapshot-date", required=True, help="Review snapshot date (YYYY-MM-DD)")
     parser.add_argument("--publish", action="store_true", help="Export supported facts for the app")
     args = parser.parse_args()
+    if args.publish and not args.additional_apa_attributes:
+        parser.error("--publish requires --additional-apa-attributes")
+    additional_sites = read_additional_sites(args.additional_apa_attributes) if args.additional_apa_attributes else {}
     catalogue = read_json(ROOT / "data/mainland-catalogue.json")
     result = read_json(ROOT / "labs/catalogue/pilot-result.json")
     with (INVENTORY / "mainland-water-reconciliation.csv").open(encoding="utf-8-sig", newline="") as stream:
@@ -324,11 +358,14 @@ def main():
             "Accessible parking requires evidence of reserved spaces."
         ]
     }
+    if args.additional_apa_attributes:
+        summary["sources"]["additionalApaAttributesSha256"] = hashlib.sha256(
+            args.additional_apa_attributes.read_bytes()).hexdigest()
     (INVENTORY / "mainland-beach-attributes-review-2026-summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     if args.publish:
-        publish_attributes(rows)
+        publish_attributes(rows, additional_sites)
     print(json.dumps(summary["coverage"], ensure_ascii=False, indent=2))
 
 

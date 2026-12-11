@@ -10,9 +10,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -20,6 +24,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/aberta-nova/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630186"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630186"
@@ -34,9 +41,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -44,6 +57,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/atlantica/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630372"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630372"
@@ -58,10 +74,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -69,6 +91,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/carvalhal/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630326"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630326"
@@ -83,9 +108,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -93,6 +124,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/comporta/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630694"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630694"
@@ -107,10 +141,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -118,6 +156,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/gale-fontainhas/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630044"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630044"
@@ -132,9 +173,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -142,6 +189,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/melides/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630606"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630606"
@@ -156,9 +206,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -166,6 +222,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/pego/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629812"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629812"
@@ -180,9 +239,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -190,6 +253,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/troia-bico-das-lulas/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630336"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630336"
@@ -204,9 +270,11 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true
       },
       "sources": {
         "season": [
@@ -214,6 +282,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/troia-gale/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630362"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630362"
@@ -228,6 +299,7 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
@@ -239,6 +311,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/alteirinhos/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630616"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630616"
@@ -253,9 +328,11 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -263,6 +340,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/farol/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630608"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630608"
@@ -276,13 +356,19 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364"
@@ -297,10 +383,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -308,6 +397,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/zambujeira-do-mar/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630180"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630180"
@@ -322,9 +414,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true
       },
       "sources": {
         "season": [
@@ -332,6 +429,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/costa-de-santo-andre/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630610"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630610"
@@ -346,6 +446,7 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true
@@ -356,6 +457,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fonte-do-cortico/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630224"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630224"
@@ -370,10 +474,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -381,6 +489,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/grande-de-porto-covo/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629824"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629824"
@@ -395,9 +506,11 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true
       },
       "sources": {
         "season": [
@@ -405,6 +518,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ilha-do-pessegueiro/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629960"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629960"
@@ -418,6 +534,7 @@
         "2026-09-19"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true
@@ -425,6 +542,9 @@
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630344"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630344"
@@ -439,9 +559,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -449,6 +573,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-torpes/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630822"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630822"
@@ -462,14 +589,22 @@
         "2026-09-19"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630580"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630580"
@@ -484,9 +619,11 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -494,6 +631,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/vieirinha-vale-de-figueiros/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630060"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630060"
@@ -508,10 +648,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -519,6 +663,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/arrifes/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630500"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630500"
@@ -533,10 +680,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -544,6 +695,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/evaristo/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630188"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630188"
@@ -558,10 +712,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -569,6 +727,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/falesia-acoteias/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630400"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630400"
@@ -583,10 +744,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -594,6 +761,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/gale-leste/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630390"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630390"
@@ -608,10 +778,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -619,6 +793,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/manuel-lourenco/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630802"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630802"
@@ -633,10 +810,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -644,6 +827,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/maria-luisa/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630850"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630850"
@@ -658,10 +844,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -669,6 +861,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/olhos-dagua/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630726"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630726"
@@ -683,10 +878,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -694,6 +895,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/oura/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630082"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630082"
@@ -708,10 +912,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -719,6 +929,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santa-eulalia/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630534"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630534"
@@ -733,10 +946,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -744,6 +961,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-rafael/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630604"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630604"
@@ -758,6 +978,7 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
@@ -769,6 +990,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/arrifana/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630816"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630816"
@@ -783,8 +1007,11 @@
       ],
       "seasonalSupervision": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
-        "parking": true
+        "parking": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "water": [
@@ -794,6 +1021,9 @@
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630214"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630214"
         ],
         "facilities": [
@@ -809,10 +1039,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -820,6 +1055,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/monte-clerigo/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630714"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630714"
@@ -835,9 +1073,11 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true
       },
       "sources": {
         "water": [
@@ -852,6 +1092,9 @@
         "parking": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
         ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
+        ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
         ]
@@ -863,12 +1106,16 @@
         "2026-06-01",
         "2026-09-30"
       ],
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629772"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629772"
@@ -883,9 +1130,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -893,6 +1146,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/cabeco/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630116"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630116"
@@ -906,14 +1162,21 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630246"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630246"
@@ -927,14 +1190,20 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630140"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630140"
@@ -948,14 +1217,21 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630130"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630130"
@@ -970,9 +1246,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -980,6 +1259,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/almargem/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630424"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630424"
@@ -994,10 +1276,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1005,6 +1293,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ancao/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630728"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630728"
@@ -1019,10 +1310,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "bathingSupport": true
       },
       "sources": {
         "season": [
@@ -1030,6 +1323,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/forte-novo/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629808"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629808"
@@ -1044,10 +1340,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1055,6 +1357,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/loule-velho/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630470"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630470"
@@ -1069,9 +1374,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "water": [
@@ -1084,6 +1395,11 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/quarteira/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629966",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731686",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629966",
@@ -1100,10 +1416,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1111,6 +1433,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/quinta-do-lago/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630720"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630720"
@@ -1125,10 +1450,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1136,6 +1466,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/vale-de-lobo/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630526"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630526"
@@ -1150,9 +1483,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true
       },
       "sources": {
         "season": [
@@ -1160,6 +1496,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/armona-ria/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630748"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630748"
@@ -1173,6 +1512,7 @@
         "2026-09-30"
       ],
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true
       },
@@ -1184,6 +1524,9 @@
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
         ],
         "facilities": [
@@ -1199,8 +1542,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "water": [
@@ -1211,6 +1558,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fuseta-mar/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629794"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629794"
@@ -1226,10 +1576,16 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "water": [
@@ -1242,6 +1598,9 @@
           "https://bandeiraazul.abaae.pt/local-galardoado/fuseta-ria/"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442"
         ],
         "facilities": [
@@ -1257,10 +1616,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1268,6 +1633,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/alvor-poente/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629972"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629972"
@@ -1281,12 +1649,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
-        "parking": true
+        "parking": true,
+        "bathingSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630810"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630810"
@@ -1301,10 +1674,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true
       },
       "sources": {
         "season": [
@@ -1312,6 +1690,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/rocha/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630088"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630088"
@@ -1326,10 +1707,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1337,6 +1722,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/tres-castelos/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630854"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630854"
@@ -1351,10 +1739,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1362,6 +1756,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/vau/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630008"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630008"
@@ -1376,10 +1773,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1387,6 +1790,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/armacao-de-pera/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630312"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630312"
@@ -1399,12 +1805,16 @@
         "2026-06-01",
         "2026-09-30"
       ],
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630150"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630150"
@@ -1418,12 +1828,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
-        "parking": true
+        "parking": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630502"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630502"
@@ -1439,10 +1854,14 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "water": [
@@ -1455,6 +1874,9 @@
           "https://bandeiraazul.abaae.pt/local-galardoado/cordoama/"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629950"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629950"
         ],
         "facilities": [
@@ -1470,10 +1892,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1481,6 +1907,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ingrina/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630190"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630190"
@@ -1495,10 +1924,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1506,6 +1939,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/mareta/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630798"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630798"
@@ -1520,10 +1956,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1531,6 +1971,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/martinhal/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630316"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630316"
@@ -1545,10 +1988,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1556,6 +2003,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/tonel/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630070"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630070"
@@ -1570,10 +2020,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1581,6 +2035,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/zavial/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630286"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630286"
@@ -1595,9 +2052,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1605,6 +2068,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santo-antonio/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630618"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630618"
@@ -1619,9 +2085,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1629,6 +2101,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/sao-jacinto/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804"
@@ -1641,12 +2116,16 @@
         "2026-06-13",
         "2026-09-13"
       ],
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629806"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629806"
@@ -1661,10 +2140,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1672,6 +2157,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/tocha/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630196"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630196"
@@ -1685,13 +2173,20 @@
         "2026-09-20"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630276"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630276"
@@ -1705,14 +2200,20 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "sufficient",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630030"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630030"
@@ -1730,9 +2231,15 @@
       "awardAreas": [
         "Cabedelo Sul"
       ],
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1740,6 +2247,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/cabedelo-sul/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630308"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630308"
@@ -1754,10 +2264,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1765,6 +2279,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/cova-gala/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630126"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630126"
@@ -1780,10 +2297,14 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true,
+        "beachAccessibility": true
       },
       "sources": {
         "water": [
@@ -1796,6 +2317,9 @@
           "https://bandeiraazul.abaae.pt/local-galardoado/leirosa/"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630490"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630490"
         ],
         "facilities": [
@@ -1812,9 +2336,13 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "water": [
@@ -1827,6 +2355,9 @@
           "https://bandeiraazul.abaae.pt/local-galardoado/murtinheira/"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630780"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630780"
         ],
         "facilities": [
@@ -1842,10 +2373,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true
       },
       "sources": {
         "season": [
@@ -1853,6 +2389,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/quiaios/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629918"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629918"
@@ -1867,9 +2406,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1877,6 +2420,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/pedrogao-sul/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630054"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630054"
@@ -1891,10 +2437,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1902,6 +2451,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/praia-velha/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629984"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629984"
@@ -1915,14 +2467,22 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774"
@@ -1937,10 +2497,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -1948,6 +2512,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/poco-da-cruz/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630686"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630686"
@@ -1961,13 +2528,20 @@
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630338"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630338"
@@ -1982,10 +2556,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -1993,6 +2573,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/torreira/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650"
@@ -2006,12 +2589,16 @@
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11700071940"
         ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11700071940"
         ]
       }
     },
@@ -2022,14 +2609,21 @@
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630392"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630392"
@@ -2044,10 +2638,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -2055,6 +2654,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/osso-da-baleia/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630544"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630544"
@@ -2069,9 +2671,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2079,6 +2684,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/areao/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630174"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630174"
@@ -2093,10 +2701,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2104,6 +2716,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/avencas/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630718"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630718"
@@ -2117,9 +2732,11 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true
       },
       "sources": {
         "water": [
@@ -2127,6 +2744,9 @@
         ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630144"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630144"
@@ -2143,10 +2763,16 @@
       "blueFlag": true,
       "parking": true,
       "accessibleParking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "water": [
@@ -2161,6 +2787,10 @@
         ],
         "parking": [
           "https://ambiente.cascais.pt/pt/page/praia-carcavelos-acessibilidade"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731676"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472",
@@ -2177,10 +2807,16 @@
       "seasonalSupervision": true,
       "parking": true,
       "accessibleParking": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -2188,6 +2824,9 @@
         ],
         "parking": [
           "https://ambiente.cascais.pt/pt/page/praia-da-conceicao-acessibilidade"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630378"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630378"
@@ -2202,10 +2841,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2213,6 +2856,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/crismina/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630250"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630250"
@@ -2226,14 +2872,21 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "sufficient",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630600"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630600"
@@ -2253,10 +2906,14 @@
         "Guincho Norte",
         "Guincho Sul"
       ],
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2265,6 +2922,10 @@
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/guincho-norte/",
           "https://bandeiraazul.abaae.pt/local-galardoado/guincho-sul/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630698",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11797921516"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630698",
@@ -2279,13 +2940,20 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629900"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629900"
@@ -2300,10 +2968,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2311,6 +2983,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/parede/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630354"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630354"
@@ -2324,14 +2999,21 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630458"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630458"
@@ -2345,13 +3027,20 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629924"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629924"
@@ -2366,10 +3055,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2377,6 +3070,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-do-estoril/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630036"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630036"
@@ -2391,9 +3087,15 @@
       ],
       "seasonalSupervision": true,
       "accessibleParking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "water": [
@@ -2404,6 +3106,9 @@
         ],
         "parking": [
           "https://ambiente.cascais.pt/pt/page/praia-do-tamariz-acessibilidade"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564"
@@ -2418,10 +3123,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -2429,6 +3140,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/algodio/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630778"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630778"
@@ -2443,6 +3157,7 @@
       ],
       "seasonalSupervision": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true
       },
@@ -2454,6 +3169,9 @@
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260"
         ],
         "facilities": [
@@ -2469,10 +3187,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -2480,6 +3204,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/foz-do-lizandro-mar/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629964"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629964"
@@ -2493,14 +3220,20 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630078"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630078"
@@ -2515,10 +3248,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -2526,6 +3265,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-lourenco/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630374"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630374"
@@ -2542,10 +3284,14 @@
       "blueFlag": true,
       "parking": true,
       "parkingYear": 2024,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "water": [
@@ -2559,6 +3305,9 @@
         ],
         "parking": [
           "https://www.cm-mafra.pt/cmmafra/uploads/document/file/17600/ata_n_o_4_2024___16_fevereiro.pdf#page=171"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630830"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630830"
@@ -2585,14 +3334,20 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629896"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629896"
@@ -2607,10 +3362,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2618,6 +3376,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santo-amaro/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630468"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630468"
@@ -2645,10 +3406,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2656,6 +3420,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/torre/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629904"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629904"
@@ -2670,10 +3437,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2681,6 +3452,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/adraga/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630570"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630570"
@@ -2695,10 +3469,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2706,6 +3484,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/magoito/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630744"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630744"
@@ -2719,14 +3500,19 @@
         "2026-08-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10146368834"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10146368834"
@@ -2740,14 +3526,23 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "sufficient",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630462"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630462"
@@ -2762,10 +3557,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -2773,6 +3573,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/marinhas-cepaes/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630832"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630832"
@@ -2787,10 +3590,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2798,6 +3605,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fao-ofir/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630220"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630220"
@@ -2811,13 +3621,18 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629828"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629828"
@@ -2830,6 +3645,7 @@
         "2026-06-13",
         "2026-09-13"
       ],
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true
@@ -2837,6 +3653,9 @@
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629946"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629946"
@@ -2851,9 +3670,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "beachSupport": true,
+        "beachAccessibility": true
       },
       "sources": {
         "season": [
@@ -2861,6 +3683,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/funtao/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630560"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630560"
@@ -2874,9 +3699,12 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "poor",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true
       },
       "sources": {
         "water": [
@@ -2886,6 +3714,11 @@
         ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630572",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731652",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731654"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630572",
@@ -2901,13 +3734,20 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "sufficient",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629774"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629774"
@@ -2922,10 +3762,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -2933,6 +3779,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/carreco/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629820"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629820"
@@ -2947,9 +3796,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2957,6 +3810,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/canide-sul/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630866"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630866"
@@ -2971,9 +3827,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -2981,6 +3841,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/madalena-norte/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630834"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630834"
@@ -2995,9 +3858,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3005,6 +3872,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/valadares-norte/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630512"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630512"
@@ -3018,6 +3888,7 @@
         "2026-08-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true
@@ -3025,6 +3896,9 @@
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630716"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630716"
@@ -3038,6 +3912,7 @@
         "2026-08-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true
@@ -3045,6 +3920,9 @@
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630398"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630398"
@@ -3059,10 +3937,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3070,6 +3954,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/areal-sul/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630176"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630176"
@@ -3084,10 +3971,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3095,6 +3985,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/areia-branca/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630596"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630596"
@@ -3109,10 +4002,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true
       },
       "sources": {
         "season": [
@@ -3120,6 +4018,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/peralta/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630090"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630090"
@@ -3134,10 +4035,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3145,6 +4050,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/porto-dinheiro/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630808"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630808"
@@ -3158,14 +4066,21 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630202"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630202"
@@ -3180,10 +4095,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3191,6 +4112,10 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/nazare/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731682"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860",
@@ -3206,9 +4131,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3216,6 +4145,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/salgado/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630384"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630384"
@@ -3230,10 +4162,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3241,6 +4178,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/bom-sucesso/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630092"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630092"
@@ -3255,10 +4195,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3266,6 +4210,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630740"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630740"
@@ -3280,10 +4227,14 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3291,6 +4242,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/consolacao/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630350"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630350"
@@ -3305,10 +4259,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3316,6 +4276,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/centro-sta-cruz/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630094"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630094"
@@ -3330,10 +4293,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3341,6 +4310,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fisica-sta-cruz/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630434"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630434"
@@ -3355,10 +4327,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3366,6 +4341,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/formosa/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630852"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630852"
@@ -3380,10 +4358,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3391,6 +4375,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/navio/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630546"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630546"
@@ -3405,10 +4392,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3416,6 +4409,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/porto-novo/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630550"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630550"
@@ -3430,10 +4426,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3441,6 +4443,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santa-helena/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630208"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630208"
@@ -3456,10 +4461,16 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "water": [
@@ -3472,6 +4483,9 @@
           "https://bandeiraazul.abaae.pt/local-galardoado/santa-rita-norte/"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630346"
+        ],
+        "quality": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630346"
         ],
         "facilities": [
@@ -3488,10 +4502,16 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "water": [
@@ -3506,6 +4526,9 @@
         "parking": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630732"
         ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630732"
+        ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630732"
         ]
@@ -3518,13 +4541,19 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629952"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629952"
@@ -3538,13 +4567,19 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630096"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630096"
@@ -3559,9 +4594,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3569,6 +4607,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/infante/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630692"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630692"
@@ -3583,9 +4624,13 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3593,6 +4638,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/mata/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630332"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630332"
@@ -3606,13 +4654,19 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630556"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630556"
@@ -3626,13 +4680,19 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630072"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630072"
@@ -3646,13 +4706,19 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630058"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630058"
@@ -3666,13 +4732,19 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629978"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629978"
@@ -3687,9 +4759,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3697,6 +4772,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/sereia/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630510"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630510"
@@ -3710,12 +4788,18 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
-        "parking": true
+        "parking": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630066"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630066"
@@ -3730,9 +4814,12 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "season": [
@@ -3740,6 +4827,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/california/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630454"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630454"
@@ -3752,6 +4842,7 @@
         "2026-06-04",
         "2026-09-13"
       ],
+      "annualWaterQuality": "good",
       "apaFacilities": {
         "parking": true,
         "toilets": true
@@ -3759,6 +4850,9 @@
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629992"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629992"
@@ -3773,9 +4867,15 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
-        "toilets": true
+        "toilets": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3783,6 +4883,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ouro/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630496"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630496"
@@ -3797,10 +4900,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3808,6 +4917,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/albarquel/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630022"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630022"
@@ -3822,10 +4934,16 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
         "parking": true,
         "toilets": true,
-        "showers": true
+        "showers": true,
+        "firstAid": true,
+        "bathingSupport": true,
+        "beachSupport": true,
+        "beachAccessibility": true,
+        "amphibiousChair": true
       },
       "sources": {
         "season": [
@@ -3833,6 +4951,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/figueirinha/"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630120"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630120"
@@ -3846,12 +4967,16 @@
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630764"
         ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630764"
         ]
       }
     },
@@ -3862,8 +4987,11 @@
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "annualWaterQuality": "excellent",
       "apaFacilities": {
-        "toilets": true
+        "toilets": true,
+        "bathingSupport": true,
+        "beachSupport": true
       },
       "sources": {
         "water": [
@@ -3871,6 +4999,9 @@
         ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "quality": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554"
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554"
