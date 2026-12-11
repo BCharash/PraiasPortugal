@@ -210,7 +210,7 @@ function createPlanetTelescope(planet, onResize) {
         if (planet.id === "Saturn") {
             detail = ` · ${text("Ring opening", "Abertura dos anéis")} ${angle.format(Math.abs(geometry.ringOpening))}°`;
         } else if (planet.id === "Mercury" || planet.id === "Venus") {
-            detail = ` · ${illuminated.format(geometry.illuminated)} ${text("lit", "iluminado")}`;
+            detail = ` · ${illuminated.format(geometry.illuminated)} ${text("illuminated", "iluminado")}`;
         }
         caption.textContent = orientation + detail;
         globe.setAttribute("aria-label", `${planet.titles[Number(portuguese)]} · ${caption.textContent}`);
