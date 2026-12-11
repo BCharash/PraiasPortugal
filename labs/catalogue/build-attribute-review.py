@@ -24,6 +24,15 @@ ADDITIONAL_APA_FIELDS = {
     "beachAccessibility": "acessivel", "amphibiousChair": "cadeira_anfibia"
 }
 WATER_QUALITY_CODES = {1: "excellent", 2: "good", 3: "sufficient", 4: "poor"}
+# Checked against the visible InfoÁgua profiles. Apply only to an unambiguous linked site.
+APA_WATER_TYPES = {"1": "coastal", "3": "transitional"}
+APA_BEACH_LAYER = "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+# These two awards match the official bathing-water code despite the municipality naming mismatch.
+REVIEWED_AWARD_LINKS = {
+    "PTCL7Q": "https://bandeiraazul.abaae.pt/local-galardoado/caneiros/",
+    "PTCJ8F": "https://bandeiraazul.abaae.pt/local-galardoado/vale-do-olival/",
+}
+REVIEWED_AWARD_MUNICIPALITIES = {"Cascais", "Oeiras"}
 CASC = "https://ambiente.cascais.pt/pt/"
 PARKING_REVIEW = {
     "1258e47a-f334-4599-970e-a13a88a6e5a3": ("Yes", "Yes", CASC + "page/praia-carcavelos-acessibilidade",
@@ -226,6 +235,10 @@ def publish_attributes(rows, additional_sites):
             record["waterType"] = water_values[row["water_type"]]
             if row["water_profile_evidence"]:
                 sources["water"] = row["water_profile_evidence"].split(" | ")
+            raw_type = APA_WATER_TYPES.get(row["apa_raw_water_category"])
+            if record["waterType"] == "coastal-or-transitional" and raw_type and row["apa_link_scope"] != "shared-bathing-water":
+                record["waterType"] = raw_type
+                sources["water"] = row["apa_site_profiles"].split(" | ") + [APA_BEACH_LAYER]
         if row["season_start_2026"] and row["season_end_2026"]:
             record["season"] = [row["season_start_2026"], row["season_end_2026"]]
             if row["apa_link_scope"] == "shared-bathing-water":
@@ -241,6 +254,12 @@ def publish_attributes(rows, additional_sites):
             names = [name.rsplit(" (", 1)[0] for name in row["award_names_and_offsets"].split(" | ")]
             if len(names) > 1 or names[0] == "Cabedelo Sul":
                 record["awardAreas"] = names
+        elif row["apa_water_code"] in REVIEWED_AWARD_LINKS:
+            record["blueFlag"] = True
+            sources["award"] = [REVIEWED_AWARD_LINKS[row["apa_water_code"]]]
+        elif row["municipality"] in REVIEWED_AWARD_MUNICIPALITIES and row["award_match"] == "No matched listing":
+            record["blueFlag"] = False
+            sources["award"] = [ABA]
         if row["parking"] == "Yes":
             record["parking"] = True
             if row["beach_id"] == "6c3a3e1c-f5f9-4474-a661-c6c56deeed1f":

@@ -155,7 +155,7 @@ function renderBeachAttributes(beach) {
         : unknown;
     const award = facts.blueFlag
         ? translate("beachAttributeAwarded") + (facts.awardAreas ? ` · ${facts.awardAreas.join(", ")}` : "")
-        : unknown;
+        : facts.blueFlag === false ? translate("beachAttributeNoAward") : unknown;
     const parking = facts.parking
         ? yes + (facts.parkingYear ? ` · ${translate("beachAttributeReported")} ${facts.parkingYear}` : "")
         : facts.apaFacilities?.parking ? listed : unknown;

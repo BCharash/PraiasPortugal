@@ -3,7 +3,7 @@
   "year": 2026,
   "byBeachId": {
     "92a10da2-3bae-87eb-8cf7-5e8880b35f88": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -30,11 +30,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630186"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630186",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "90747e6d-9f80-8608-8ea2-8eb0ba4bc211": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -63,11 +67,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630372"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630372",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "86951a81-1540-898a-8661-0d9ff7ebd923": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -97,11 +105,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630326"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630326",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "2d27286e-8653-80dd-8ec6-eb5a9ccaa12b": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -130,11 +142,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630694"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630694",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "b3b2b63b-d89f-836e-8257-447420803c37": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -162,11 +178,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630044"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630044",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "50caa37b-2693-8455-8a0b-08a7323405c9": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -195,11 +215,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630606"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630606",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "4d7a8353-2ab8-8bad-8cbf-bbc8deeaa403": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -228,11 +252,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629812"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629812",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "a08d3015-8948-8181-8a12-05653aa9b791": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -259,11 +287,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630336"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630336",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ef0a413c-0900-8fa0-86be-bbf29b55cf64": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -288,11 +320,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630362"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630362",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "1a431bfc-c153-8277-8a18-61931ad0f39b": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -317,11 +353,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630616"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630616",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "5e34a5f9-1b25-80d7-8840-ce94fc2caebb": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -346,11 +386,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630608"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630608",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "23bab3b8-01a2-88e0-87f7-5e3d919126ae": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -372,11 +416,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "2e6cbae4-c112-8ab6-8a79-2fd371353c33": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-30"
@@ -403,11 +451,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630180"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630180",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "611dcb2b-06d5-83ca-8d12-533f7dc5426c": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-15"
@@ -435,11 +487,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630610"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630610",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "2b8fbfe2-373d-8c0d-87f2-2aced79006f0": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-15"
@@ -463,11 +519,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630224"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630224",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "a4eac68b-bf0e-85fb-87f0-bbff42e9050f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-19"
@@ -495,11 +555,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629824"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629824",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "27f07799-a951-8178-847a-43e1a46904a7": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-19"
@@ -524,11 +588,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629960"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629960",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "a2bf0d8b-f15b-877b-8d6e-b769eaf52f74": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-19"
@@ -548,11 +616,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630344"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630344",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "b4925214-72b7-8e48-89ef-fbebe80335de": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-30"
@@ -579,11 +651,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630822"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630822",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "c9486e8f-33a4-81b9-86fc-3ea141b13f9e": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-19"
@@ -608,11 +684,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630580"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630580",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "98b7487d-8b4e-806e-82b4-0ca110505ddc": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-19"
@@ -637,11 +717,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630060"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630060",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "d0ee2a28-0b5a-8c9d-8070-6b310fd121f0": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -669,11 +753,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630500"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630500",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "648fc447-0837-801d-8536-7ee02c870e3e": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -701,11 +789,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630188"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630188",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "d6f2fd77-49c7-8e5f-82cc-0e9084845f67": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -733,11 +825,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630400"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630400",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "1f827ba1-c875-87da-8413-aab5437727e1": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -767,11 +863,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630390"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630390",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "f7adbc4f-7d23-89d8-8da5-739f205e13b8": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -799,11 +899,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630802"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630802",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "759c47e1-f7f3-8427-8b67-9626c7aec616": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -833,11 +937,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630850"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630850",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "c58f03f0-e02e-88a5-8738-af2f5df585de": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -867,11 +975,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630726"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630726",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "7ced6cfb-7200-88a7-86d4-36c0a426bed8": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -901,11 +1013,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630082"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630082",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "fd0e0d3f-4a02-8267-8bab-83be53dbbe03": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -935,11 +1051,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630534"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630534",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "f6a44827-4bd6-8709-880d-dfa186b06ee1": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-15",
         "2026-10-15"
@@ -967,11 +1087,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630604"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630604",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "141de33a-b256-8564-81ac-c6a455c82eb6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -996,6 +1120,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630816"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630816",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -1032,7 +1160,7 @@
       }
     },
     "e6552a02-45a8-8e3e-824d-757fd4adfe3f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1061,6 +1189,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630714"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630714",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -1101,7 +1233,7 @@
       }
     },
     "42aa60a7-0e6b-8def-802e-f6f30b744d99": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1119,11 +1251,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629772"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629772",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "08e692bd-4efc-8420-881a-d17f73a07aa6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1152,11 +1288,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630116"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630116",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "0e790a0f-ca31-87a2-86b3-fb69102b89e7": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1171,6 +1311,7 @@
         "bathingSupport": true,
         "beachSupport": true
       },
+      "blueFlag": true,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -1180,11 +1321,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630246"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630246",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/caneiros/"
         ]
       }
     },
     "30a4070b-08f6-8e83-811b-769b55af1008": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1207,11 +1355,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630140"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630140",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "23f47bbb-ea02-8a48-89a2-0a6c9eedf291": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1226,6 +1378,7 @@
         "bathingSupport": true,
         "beachSupport": true
       },
+      "blueFlag": true,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -1235,11 +1388,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630130"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630130",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/vale-do-olival/"
         ]
       }
     },
     "47928c87-37a6-811c-85ac-cf17e61c81de": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1265,11 +1425,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630424"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630424",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "c2a13302-3672-834a-840a-0ed66efc5326": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1299,11 +1463,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630728"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630728",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "a136a476-b6db-88f9-8e71-1f35c3891fb6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1329,11 +1497,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629808"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629808",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "8df184b2-5fd3-8e11-8e6f-2b513ba2cc11": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1363,6 +1535,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630470"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630470",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -1409,7 +1585,7 @@
       }
     },
     "4df4a65b-3128-8608-8ad3-a068fe25518e": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1439,11 +1615,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630720"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630720",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "b406f69a-bb25-8a8f-80e4-1b3f85afb4d9": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1472,11 +1652,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630526"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630526",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "01f58c6b-c0a3-8116-8e2e-2695e8728fd7": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1502,6 +1686,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630748"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630748",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -1609,7 +1797,7 @@
       }
     },
     "57f99baf-6afe-8c53-801a-a7724b9d475c": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1639,11 +1827,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629972"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629972",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "d6b6b98e-b48a-88b3-8635-6e0675064527": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1663,11 +1855,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630810"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630810",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "52a486ab-914f-8a45-8ba0-1472a1ec6a1f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1696,11 +1892,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630088"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630088",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "292b1b68-923d-8f2d-85fe-b3abb712ca21": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1728,11 +1928,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630854"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630854",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "156025c2-0484-81c2-8d50-316ecb5c3250": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1762,11 +1966,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630008"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630008",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ef50d7ec-72dd-8d66-8f7a-da20a5c06191": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1796,11 +2004,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630312"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630312",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "7d93448d-1d11-8350-8b82-045cd08bde50": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1818,11 +2030,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630150"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630150",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "73ee9935-5a0e-8167-893b-17c6077f7a15": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1842,6 +2058,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630502"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630502",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -1885,7 +2105,7 @@
       }
     },
     "5ee06d3c-6df8-8a83-8247-294aade20363": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1913,11 +2133,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630190"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630190",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "037809fc-a504-856a-8c65-cbc6848bedee": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1945,11 +2169,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630798"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630798",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "2ac4471c-d6a0-8ed3-8c73-af166ad6ee92": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -1977,11 +2205,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630316"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630316",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "20b3e755-fd2a-8adb-8111-1deb5a7685e3": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -2009,11 +2241,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630070"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630070",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "02bb49b7-e2cd-8667-8a2b-e107108c998b": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -2041,11 +2277,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630286"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630286",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "c18d9f47-2757-8d00-8ad8-9de94f54af51": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -2074,11 +2314,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630618"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630618",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "81c6a26a-1119-47cd-a2d8-0b83c0efd916": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-13"
@@ -2107,11 +2351,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "8ca1d032-3885-877d-8c86-9853251ecef5": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2129,11 +2377,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629806"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629806",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "39bd2fb9-7571-8fcf-87b2-9a33edd78cb3": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2163,11 +2415,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630196"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630196",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "87e9cc96-8d05-8b01-881d-a6a13bd27698": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-20"
@@ -2190,11 +2446,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630276"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630276",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "4609dd83-d773-8c09-8300-e472469e00e1": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2217,11 +2477,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630030"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630030",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "851ff906-a062-4eec-bf95-eedbcaaca52d": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2253,11 +2517,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630308"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630308",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "247f0fb6-b6c4-88d7-819b-0e16b490a517": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2285,6 +2553,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630126"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630126",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -2366,7 +2638,7 @@
       }
     },
     "3c30c112-1a5a-826e-8691-f8517bd80fb6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2395,11 +2667,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629918"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629918",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "3ca7c4a3-2706-8d23-88ca-be955aa5d4cb": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-13"
@@ -2426,11 +2702,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630054"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630054",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "4808967c-a238-837d-86b3-f7a2d22bdea6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2457,11 +2737,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629984"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629984",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "2625549d-60f7-488f-9168-a46e4ca7be81": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2486,11 +2770,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ac123cd8-d60e-840f-84ba-1b20d163d335": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2518,11 +2806,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630686"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630686",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "25ad16ba-4108-87cd-8d1b-c36b38c854bf": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-06-13",
         "2026-09-15"
@@ -2545,11 +2837,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630338"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630338",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "5a9f7188-3b1d-4704-a3c4-39e70c28dece": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-15"
@@ -2579,6 +2875,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -2603,7 +2903,7 @@
       }
     },
     "3a6c9b9d-5c92-83ba-822c-58dcf2b1a799": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-15"
@@ -2627,11 +2927,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630392"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630392",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "50d28960-9cac-8e71-8f99-8ec05bb168f0": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2660,11 +2964,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630544"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630544",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "2ab25ef8-54ab-8650-89eb-3567c6e15de9": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -2690,11 +2998,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630174"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630174",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "47d23dae-f5aa-43c8-bce8-f9814a6d6895": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -2722,6 +3034,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630718"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630718",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -2738,6 +3054,7 @@
         "showers": true,
         "firstAid": true
       },
+      "blueFlag": false,
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630144"
@@ -2750,6 +3067,9 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630144"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
@@ -2799,7 +3119,7 @@
       }
     },
     "676a5735-95c8-450c-91db-ba2da9a37bb3": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -2818,6 +3138,7 @@
         "beachAccessibility": true,
         "amphibiousChair": true
       },
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -2830,11 +3151,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630378"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630378",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -2862,11 +3190,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630250"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630250",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "68c01dda-c35f-4d99-9b26-3cc3b3e36b48": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -2881,6 +3213,7 @@
         "bathingSupport": true,
         "beachSupport": true
       },
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -2890,11 +3223,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630600"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630600",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "b73f1144-d7a1-492e-9962-31a311dbec9f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -2930,11 +3270,16 @@
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630698",
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11797921516"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630698",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11797921516",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ad3f49b1-fef8-495e-b9c3-06c37cfcb198": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -2948,6 +3293,7 @@
         "bathingSupport": true,
         "beachSupport": true
       },
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -2957,11 +3303,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629900"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629900",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "e4eb4a53-b4c6-4bff-b42f-b60b5ea6e70c": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -2989,11 +3342,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630354"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630354",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "761f90b3-dc26-4263-9137-9b8160994c08": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -3008,6 +3365,7 @@
         "bathingSupport": true,
         "beachSupport": true
       },
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -3017,11 +3375,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630458"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630458",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "24c43c9e-2a1a-4b5e-bf7d-72e6939997ee": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -3035,6 +3400,7 @@
         "bathingSupport": true,
         "beachSupport": true
       },
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -3044,11 +3410,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629924"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629924",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "83b2f712-a573-4d6b-b856-fefde7113b81": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
@@ -3076,6 +3449,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630036"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630036",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -3097,6 +3474,7 @@
         "beachAccessibility": true,
         "amphibiousChair": true
       },
+      "blueFlag": false,
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564"
@@ -3112,11 +3490,14 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "f0064512-eee0-4e8c-ae2e-4acb5f3793a5": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3146,6 +3527,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630778"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630778",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -3180,7 +3565,7 @@
       }
     },
     "25b088b3-435c-4865-aed2-7eac68ba83e3": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3210,11 +3595,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629964"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629964",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "8cd36392-5742-4152-8629-a1f7ba95d28e": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3237,11 +3626,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630078"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630078",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "3b1ef6f1-a506-4f3a-8d15-85617f2dc64d": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3271,6 +3664,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630374"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630374",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -3321,14 +3718,18 @@
         "2026-09-30"
       ],
       "sharedSeason": true,
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "92573b51-a712-41e2-a0cc-8b75b9841d89": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -3342,6 +3743,7 @@
         "bathingSupport": true,
         "beachSupport": true
       },
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -3351,11 +3753,18 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629896"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629896",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "8205659e-dcdc-428e-b28a-763615043df4": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -3382,6 +3791,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630468"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630468",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -3392,14 +3805,18 @@
         "2026-09-30"
       ],
       "sharedSeason": true,
+      "blueFlag": false,
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     },
     "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -3426,11 +3843,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629904"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629904",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "daf7c2d3-823e-8744-81c3-bf067a5c33b5": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-13"
@@ -3458,11 +3879,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630570"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630570",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "baf581ef-5a55-806b-8be3-c2ae7c4e9dd6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-30",
         "2026-09-13"
@@ -3490,11 +3915,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630744"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630744",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "5eedf273-373b-8b44-8210-9c333d13ccdd": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-06-27",
         "2026-08-30"
@@ -3516,11 +3945,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10146368834"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10146368834",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "45975943-7746-88bd-810d-ede5ed36fa1d": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3546,11 +3979,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630462"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630462",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "2b4ecb33-45c6-89cb-8038-5839d61cd7ad": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3579,11 +4016,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630832"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630832",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "fb2ec4ba-9b65-81dc-8d5d-848a9064e882": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3611,11 +4052,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630220"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630220",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ee4f5dc5-36ba-88bc-8b10-2a1bd1048632": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3636,11 +4081,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629828"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629828",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "9e5ec023-b676-896c-8942-58160a480f01": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3659,11 +4108,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629946"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629946",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "fd4c84a3-be28-81e9-8d0b-ef03ff7af046": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3689,6 +4142,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630560"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630560",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -3728,7 +4185,7 @@
       }
     },
     "17c503a7-935e-892e-89e0-0c48d2c2be43": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3751,11 +4208,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629774"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629774",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "7d111f9f-91fb-84fe-8d9b-0933e0cb1904": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3785,11 +4246,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629820"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629820",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "14f481fa-2d91-8c65-8f27-e8daee9901cc": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3816,11 +4281,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630866"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630866",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "5eef5eef-b38c-84f5-872b-65133d87934d": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3847,11 +4316,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630834"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630834",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "585b781a-cbc6-8739-8156-30ec18ea5f87": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -3878,11 +4351,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630512"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630512",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "1e4edb60-e870-8072-8e89-6e9889ce30e6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-27",
         "2026-08-30"
@@ -3902,11 +4379,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630716"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630716",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "5158c601-c59c-8d6e-845b-dfce7ce96a2f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-27",
         "2026-08-30"
@@ -3926,11 +4407,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630398"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630398",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "c9077e4b-edf6-8765-89cd-cf101700ae42": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-20",
         "2026-09-13"
@@ -3960,11 +4445,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630176"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630176",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "0adee982-9b2a-8503-8537-583bd4a8dc18": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-20",
         "2026-09-13"
@@ -3991,11 +4480,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630596"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630596",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "22bff942-4838-8965-87f6-6df9427a8046": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-20",
         "2026-09-13"
@@ -4024,11 +4517,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630090"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630090",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "5dc86d5b-5c74-8f26-8958-225232508f3b": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-20",
         "2026-09-13"
@@ -4056,11 +4553,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630808"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630808",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "99e8f943-018a-88de-831a-23f5606a796c": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-20",
         "2026-09-13"
@@ -4084,11 +4585,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630202"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630202",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "14f4d728-a719-49cd-8df1-9cbd3a9f11c6": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-20",
         "2026-09-15"
@@ -4120,11 +4625,16 @@
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860",
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731682"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731682",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "eb8a6b10-62fc-80d5-8e4d-f366a2f8110e": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-07-01",
         "2026-08-31"
@@ -4151,11 +4661,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630384"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630384",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "a0f79e8a-4cc1-87c1-8c46-92fde185185e": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -4184,11 +4698,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630092"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630092",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "e749d730-299c-4cb7-b6cd-7819e9689fbb": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-15"
@@ -4216,11 +4734,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630740"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630740",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "17adb0cc-0a23-84cc-8e3b-8c10e333ad49": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-15"
@@ -4248,11 +4770,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630350"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630350",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "14cd52a4-dd84-421a-9327-6656d2613c95": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -4282,11 +4808,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630094"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630094",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "fb020fed-222e-42cf-9c3d-df36f239c1b4": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -4316,11 +4846,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630434"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630434",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "0716f8ef-527a-4aea-ac4f-5a14723f3116": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -4347,11 +4881,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630852"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630852",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "f9119ef9-f89f-86c2-8339-6167438a7ad1": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -4381,11 +4919,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630546"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630546",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ccdaae37-dc17-4956-b33e-039a7cb89fec": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -4415,11 +4957,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630550"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630550",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "0ffa69a7-56d0-869b-8402-3f685ba32b1a": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
@@ -4449,6 +4995,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630208"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630208",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -4535,7 +5085,7 @@
       }
     },
     "799f3bb1-0791-8d6c-8411-593555c20d22": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4557,11 +5107,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629952"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629952",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ded85f75-a682-8857-8bec-cf84b088bd5a": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4583,11 +5137,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630096"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630096",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "ae3aeb5f-32b2-8364-870b-7567c4028bc2": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4613,11 +5171,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630692"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630692",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "1e257753-98f4-8758-894a-29814d94527a": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4644,11 +5206,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630332"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630332",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "9d149b1f-36f4-8c4e-8281-3e7863a7334f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4670,11 +5236,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630556"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630556",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "03d3419f-e5a5-8648-8b9f-c148dc38eacc": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4696,11 +5266,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630072"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630072",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "b314959e-df4a-8942-8e06-ecb7093f026c": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4722,11 +5296,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630058"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630058",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "4fc21eb4-4c2a-8bcb-8c1e-92ea5d1aa596": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4748,11 +5326,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629978"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629978",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "666d2ad7-5fa2-8739-831b-9a2b02aaf635": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
@@ -4778,11 +5360,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630510"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630510",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "e5b4300c-cba7-8fbd-88d5-7e0d1db9f7f0": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-13"
@@ -4803,11 +5389,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630066"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630066",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "f390753d-059d-8d2c-8595-d429685dfe81": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-13"
@@ -4833,11 +5423,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630454"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630454",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "09f2685d-93c8-82de-83f5-41af4e4d21eb": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-13"
@@ -4856,11 +5450,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629992"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629992",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "e124e82a-d5d6-4c3d-bc00-21a4baab1a55": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-13"
@@ -4889,11 +5487,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630496"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630496",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "5bcc576d-f3d2-8c2c-8bd9-13e88e96f1b3": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "transitional",
       "season": [
         "2026-06-04",
         "2026-09-15"
@@ -4923,11 +5525,15 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630022"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630022",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
     "c9cd7be9-80e0-8fed-8219-90d645616878": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-15"
@@ -4957,6 +5563,10 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630120"
+        ],
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630120",
+          "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0"
         ]
       }
     },
@@ -5005,6 +5615,94 @@
         ],
         "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554"
+        ]
+      }
+    },
+    "f1898760-12c2-457d-b6c3-65a2ae680532": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "3452e5b3-be89-4ad7-99d7-d7743fb5025d": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "3bc9c76b-5bb7-45d6-bc4d-9827527da3b1": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "f34d0c14-dd1f-485f-a19a-e5e1afce568f": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "6b225703-84e2-4860-a7fe-25d81fd652f0": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "85d66d36-452e-476f-9331-50916ed31ef9": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "31870be3-40a1-4602-958a-d27adc0fd537": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "76b0efc4-e775-44b8-a278-c450e0a6f611": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "70268edc-582f-4dcf-ac4b-6e4dddf7f33b": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "f4021811-8a52-41c9-8ee3-d6952eef9630": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
+        ]
+      }
+    },
+    "b73c6b21-f662-4160-8f60-d56383923b87": {
+      "blueFlag": false,
+      "sources": {
+        "award": [
+          "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
         ]
       }
     }
