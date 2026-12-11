@@ -680,7 +680,10 @@ async function checkCatalogue() {
         "Tricana Carcavelos · beachFoodRestaurant · beachFoodBeachside"
     ]);
     assert.deepEqual(verifiedListings("SurfSchools"), ["Carcavelos Surf School"]);
-    assert.ok(listingRows("Food").some(item => item.children[1]?.textContent === "beachAttributeUnverified"));
+    assert.ok(listingRows("Food").some(item =>
+        item.children[1]?.attributes["aria-label"] === "beachAttributeUnverified" &&
+        item.children[1].className.includes("beach-evidence-unverified") &&
+        / · \d+ m$/.test(item.children[0].textContent)));
     assert.ok(listingRows("Food").some(item => item.className === "beach-listing-more"));
     assert.ok(listingRows("Food").some(item => item.href === "https://www.openstreetmap.org/copyright"));
     const guincho = expected.get("praia-grande-do-guincho");

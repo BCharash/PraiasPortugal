@@ -119,14 +119,10 @@ const SURF_SCHOOL_SEASON_LABELS = {
 function beachEvidenceBadge(verified) {
     const badge = document.createElement("span");
     const label = translate(verified ? "beachAttributeVerified" : "beachAttributeUnverified");
-    badge.className = verified ? "beach-evidence beach-evidence-verified" : "beach-evidence";
-    if (verified) {
-        badge.setAttribute("role", "img");
-        badge.setAttribute("aria-label", label);
-        badge.title = label;
-    } else {
-        badge.textContent = label;
-    }
+    badge.className = `beach-evidence ${verified ? "beach-evidence-verified" : "beach-evidence-unverified"}`;
+    badge.setAttribute("role", "img");
+    badge.setAttribute("aria-label", label);
+    badge.title = label;
     return badge;
 }
 
@@ -271,9 +267,9 @@ function renderBeachAttributes(beach) {
         return label ? `${school.name} · ${translate(label)}` : school.name;
     });
     const mappedFood = (beach.mappedFoodListings ?? []).map(({name, category, metres}) =>
-        [name, translate(MAPPED_FOOD_LABELS[category]), `${metres} m ${translate("beachListingFromPin")}`].join(" · "));
+        [name, translate(MAPPED_FOOD_LABELS[category]), `${metres} m`].join(" · "));
     const mappedSchools = (beach.mappedSurfSchools ?? []).map(({name, metres}) =>
-        [name, translate("beachListingSchoolLocation"), `${metres} m ${translate("beachListingFromPin")}`].join(" · "));
+        [name, translate("beachListingSchoolLocation"), `${metres} m`].join(" · "));
     const showFood = renderBeachListingAttribute("beachAttributeFood", food, mappedFood, MAPPED_FOOD_SOURCE);
     const showSchools = renderBeachListingAttribute("beachAttributeSurfSchools", surfSchools, mappedSchools, MAPPED_SURF_SOURCE);
     const naturism = visitorDetails.naturism;

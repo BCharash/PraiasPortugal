@@ -370,22 +370,42 @@
 }
 
 .beach-evidence {
-    display: inline-block;
-    margin-inline-start: 0.35em;
-    padding-inline: 0.35em;
-    border: 1px solid currentColor;
-    border-radius: 0.35em;
-    font-size: 0.8em;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.4em;
+    block-size: 1.55em;
+    margin-inline-start: 0.4em;
+    padding-block-end: 0.13em;
+    clip-path: polygon(50% 0, 100% 16%, 93% 61%, 78% 79%, 50% 100%, 22% 79%, 7% 61%, 0 16%);
+    font-size: 0.9em;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
     text-shadow: none;
 }
 
 .beach-evidence-verified {
-    background: #e0f4e7;
-    color: #15583b;
+    background: #15583b;
+    color: #fff;
 }
 
-.beach-evidence-verified::before {
+.beach-evidence::before {
     content: "✓";
+}
+
+.beach-evidence-unverified {
+    background: #f3f5f8;
+    color: #435366;
+}
+
+.beach-evidence-unverified::after {
+    content: "";
+    position: absolute;
+    inline-size: 105%;
+    border-top: 2px solid #b51e29;
+    transform: rotate(45deg);
 }
 
 .beach-listing-more summary {
