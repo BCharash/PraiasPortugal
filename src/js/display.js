@@ -195,10 +195,20 @@ function renderBeachAttributeSources(sources = {}, listingSources = []) {
     list.replaceChildren(...items);
 }
 
+function renderSelectedBeachSources(beach) {
+    const listingSources = nearbyRouteSources(beach.id);
+    if (beach.mappedFoodListings?.length) listingSources.push(MAPPED_FOOD_SOURCE);
+    if (beach.mappedSurfSchools?.length) listingSources.push(MAPPED_SURF_SOURCE);
+    renderBeachAttributeSources({...beach.attributes?.sources, ...beach.visitorDetails?.sources}, listingSources);
+}
+
 function renderBeachAttributes(beach) {
     const panel = document.getElementById("beachAttributes");
     panel.hidden = !beach;
-    if (!beach) return;
+    if (!beach) {
+        renderBeachAttributeSources();
+        return;
+    }
 
     const facts = beach.attributes ?? {};
     const visitorDetails = beach.visitorDetails ?? {};
@@ -274,10 +284,7 @@ function renderBeachAttributes(beach) {
             .filter(Boolean).join(" · ") : "";
     for (const [id, value] of Object.entries(rows)) renderVerifiedBeachAttribute(id, value);
     panel.hidden = !showFood && !showSchools && !Object.values(rows).some(Boolean);
-    const listingSources = [];
-    if (mappedFood.length) listingSources.push(MAPPED_FOOD_SOURCE);
-    if (mappedSchools.length) listingSources.push(MAPPED_SURF_SOURCE);
-    renderBeachAttributeSources({...facts.sources, ...visitorDetails.sources}, listingSources);
+    renderSelectedBeachSources(beach);
 }
 
 // Re-render accepted state only. Never fetch on units/language/text-size changes.
@@ -296,6 +303,10 @@ function renderCurrentDashboard() {
         data.weatherStatus = {...data.weatherStatus, freshness:state.status};
     }
     if (appState.currentPage === "dashboard") updateDashboard(data);
+}
+
+function beachMapUrl(beach) {
+    return `https://www.google.com/maps/search/?api=1&query=${beach.latitude},${beach.longitude}`;
 }
 
 async function displayBeach(beachId, {forceWeather = false, manualRefresh = false} = {}) {
@@ -324,7 +335,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     setText(latitudeSpan, beach.latitude);
     setText(longitudeSpan, beach.longitude);
     const link = document.getElementById("viewOnMapLink");
-    if (link) link.href = `https://www.google.com/maps/search/?api=1&query=${beach.latitude},${beach.longitude}`;
+    if (link) link.href = beachMapUrl(beach);
     updateFavoriteButton();
     renderCurrentDashboard();
 

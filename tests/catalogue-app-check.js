@@ -40,7 +40,7 @@ function makeApp(search, dataset = {}, unavailable = []) {
         addEventListener(event, handler) { this[event] = handler; }
     });
     const context = vm.createContext({
-        URLSearchParams, location: {search},
+        URL, URLSearchParams, AbortSignal, setTimeout, location: {search},
         window: {},
         navigator: {},
         translate: key => key,
@@ -56,6 +56,18 @@ function makeApp(search, dataset = {}, unavailable = []) {
         fetch: async file => {
             fetches.push(file);
             if (unavailable.includes(file)) return {ok: false};
+            if (file.startsWith("https://routing.openstreetmap.de/")) {
+                const coordinates = new URL(file).pathname.split("/").at(-1).split(";").map(pair => {
+                    const [longitude, latitude] = pair.split(",").map(Number);
+                    return {longitude, latitude};
+                });
+                const [origin, ...destinations] = coordinates;
+                const distances = destinations.map(point => context.straightLineDistanceKm(origin, point) * 1000);
+                return {ok: true, json: async () => ({
+                    code: "Ok", distances: [distances], durations: [distances.map(metres => metres * 0.06)],
+                    sources: [{distance: 0}], destinations: destinations.map(() => ({distance: 0}))
+                })};
+            }
             return {ok: true, json: async () => loadJson(file)};
         },
         localStorage: {
@@ -281,16 +293,28 @@ async function checkCatalogue() {
     mapApp.nodes.get("nearbyUseBeach").click();
     assert.equal(mapApp.nodes.get("nearbyUseBeach").attributes["aria-pressed"], "true");
     const nearbyList = mapApp.nodes.get("nearbyResults");
-    assert.equal(nearbyList.children[0].children[0].children[1].textContent, "0 km · Ericeira");
+    assert.equal(nearbyList.hidden, true);
+    assert.equal(mapApp.fetches.some(url => url.includes("/table/v1/driving/")), false);
+    await mapApp.nodes.get("nearbySearch").click();
+    assert.equal(nearbyList.children[0].children[0].children[1].textContent, "0 min · 0 km · Ericeira");
+    const nearbyMapLink = nearbyList.children[0].children[1];
+    assert.equal(nearbyMapLink.textContent, "nearbyOpenInMaps");
+    assert.equal(nearbyMapLink.target, "_blank");
+    assert.equal(new URL(nearbyMapLink.href).searchParams.get("query"),
+        mapApp.evaluate('`${nearbyOrigin.latitude},${nearbyOrigin.longitude}`'));
+    const routingCredits = mapApp.nodes.get("beachAttributeSourceLinks");
+    const routingCreditUrl = "https://routing.openstreetmap.de/about.html";
+    assert.ok(routingCredits.children.some(item => item.children[0].href === routingCreditUrl));
     assert.ok(mapApp.evaluate(`(() => {
-        const matches = findNearbyBeaches(nearbyOrigin, 25);
-        return matches.length > 1 && matches.every(({distance}, i) =>
-            distance <= 25 && (i === 0 || distance >= matches[i - 1].distance));
+        const matches = findNearbyBeaches(nearbyRoutes.routes, "time", 25);
+        return matches.length > 1 && matches.every(({time}, i) =>
+            time <= 25 && (i === 0 || time >= matches[i - 1].time));
     })()`));
     const radiusInput = mapApp.nodes.get("nearbyRadius");
     radiusInput.valueAsNumber = NaN;
     radiusInput.input();
-    assert.equal(mapApp.nodes.get("nearbyResultStatus").textContent, "nearbyInvalidRadius");
+    assert.equal(mapApp.nodes.get("nearbyResultStatus").textContent, "nearbyInvalidLimit");
+    assert.ok(routingCredits.children.every(item => item.children[0].href !== routingCreditUrl));
     radiusInput.valueAsNumber = 25;
     radiusInput.input();
     mapApp.nodes.get("nearbyUseLocation").click();
@@ -313,6 +337,7 @@ async function checkCatalogue() {
     mapApp.nodes.get("nearbyPickPoint").click();
     mapApp.evaluate("mapView.handlers.click({latlng:{lat:39, lng:-15}})");
     assert.equal(mapApp.nodes.get("nearbyPickPoint").attributes["aria-pressed"], "true");
+    await mapApp.nodes.get("nearbySearch").click();
     assert.equal(mapApp.nodes.get("nearbyResultStatus").textContent, "nearbyNoResults");
     assert.equal(mapApp.nodes.get("beachMapPointPicker").hidden, true);
     assert.equal(mapApp.nodes.get("beachMapFinder").open, false);
@@ -327,11 +352,12 @@ async function checkCatalogue() {
     })`);
     assert.equal(mapApp.nodes.get("nearbyUseLocation").attributes["aria-pressed"], "true");
     assert.equal(mapApp.nodes.get("nearbyPickPoint").attributes["aria-pressed"], "false");
+    await mapApp.nodes.get("nearbySearch").click();
     assert.equal(nearbyList.children[0].children[0].children[0], "Praia de Odeceixe-Mar");
     assert.equal(mapApp.nodes.get("nearbyOriginSource").textContent, "nearbyDeviceLocation");
     assert.match(mapApp.nodes.get("nearbyCoordinatePair").textContent, /^37\.\d{5}, -8\.\d{5}$/);
     assert.deepEqual([...mapApp.stored], savedBeforeNearby);
-    const secondNearbyId = mapApp.evaluate("findNearbyBeaches(nearbyOrigin, 25)[1].beach.id");
+    const secondNearbyId = mapApp.evaluate('findNearbyBeaches(nearbyRoutes.routes, "time", 25)[1].beach.id');
     nearbyList.children[1].children[0].click();
     assert.equal(mapApp.evaluate("beachSelect.value"), secondNearbyId);
     assert.equal(mapApp.evaluate("appState.currentPage"), "beaches");
@@ -404,7 +430,7 @@ async function checkCatalogue() {
     assert.equal(nameResultContent[0], "Praia de Odeceixe-Mar");
     assert.equal(nameResultContent.length, 2);
     assert.ok(nearbyList.children.every(item =>
-        item.children[0].children[2]?.textContent.includes("beachAttributeBlueFlag") ||
+        item.children[2]?.textContent.includes("beachAttributeBlueFlag") ||
         mapApp.evaluate(`beaches.some(beach => beach.name === ${JSON.stringify(item.children[0].children[0])} && beach.attributes?.blueFlag === false)`)));
     assert.equal(mapApp.evaluate("beachSelect.value"), secondNearbyId);
     assert.equal(mapApp.nodes.get("beachFiltersActive").hidden, false);
@@ -444,7 +470,7 @@ async function checkCatalogue() {
     }
     assert.equal(filterCount.textContent, "beachFilterMatching (173/173) · 92 beachFilterConfirmed · 81 beachFilterUncertain · 0 beachFilterRemoved");
     assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
-    assert.match(nearbyList.children[0].children[0].children[2].textContent, /beachAttributeShowers/);
+    assert.match(nearbyList.children[0].children[2].textContent, /beachAttributeShowers/);
     chooseFilter("beachFilterParking", "exclude");
     assert.equal(filterCount.textContent, "beachFilterMatching (28/173) · 0 beachFilterConfirmed · 28 beachFilterUncertain · 145 beachFilterRemoved");
     assert.equal(mapApp.evaluate("mapView.layers.size"), 28);
@@ -775,6 +801,46 @@ async function checkCatalogue() {
     assert.equal(withoutAttributes.nodes.get("beachAttributes").hidden, false);
     assert.equal(withoutAttributes.nodes.get("beachAttributesYear").hidden, true);
     assert.equal(withoutAttributes.nodes.get("beachAttributeAmphibiousChairRow").hidden, false);
+
+    const routingApp = makeApp("");
+    await routingApp.evaluate("initializeData()");
+    routingApp.evaluate(`
+        initializeNearbyFinder();
+        setNearbyOrigin(beaches[0], "nearbyUseBeach");
+        const [shorter, faster, disconnected] = beaches;
+        loadNearbyRouteBatch = async () => [
+            {beach: shorter, distance: 18, time: 23},
+            {beach: faster, distance: 22, time: 19},
+            {beach: disconnected}
+        ];
+    `);
+    const routingLimit = routingApp.nodes.get("nearbyRadius");
+    const routingResults = routingApp.nodes.get("nearbyResults");
+    const routingStatus = routingApp.nodes.get("nearbyResultStatus");
+    const routingSearch = routingApp.nodes.get("nearbySearch");
+    routingLimit.valueAsNumber = 20;
+    await routingSearch.click();
+    assert.equal(routingResults.children[0].children[0].children[1].textContent.split(" · ")[0], "19 min");
+    assert.equal(routingStatus.textContent, "nearbySomeRoutesMissing");
+    const measure = routingApp.nodes.get("nearbyMeasure");
+    measure.value = "distance";
+    measure.change();
+    assert.equal(routingResults.hidden, true);
+    routingLimit.valueAsNumber = 20;
+    await routingSearch.click();
+    assert.equal(routingResults.children[0].children[0].children[1].textContent.split(" · ")[0], "18 km");
+    routingApp.evaluate("loadNearbyRouteBatch = async () => [{beach: disconnected}]");
+    await routingSearch.click();
+    assert.equal(routingStatus.textContent, "nearbyNoRoutes");
+    routingApp.evaluate("loadNearbyRouteBatch = async () => { throw new Error('Offline'); }");
+    await routingSearch.click();
+    assert.equal(routingStatus.textContent, "nearbyRoutingUnavailable");
+    routingApp.evaluate("let finishRoute; loadNearbyRouteBatch = () => new Promise(resolve => { finishRoute = resolve; });");
+    const staleSearch = routingSearch.click();
+    routingApp.evaluate('setNearbyOrigin(beaches[1], "nearbyUseBeach"); finishRoute([{beach: shorter, distance: 18, time: 23}]);');
+    await staleSearch;
+    assert.equal(routingResults.hidden, true);
+    assert.equal(routingSearch.disabled, false);
 }
 
 checkCatalogue().then(() => console.log("Catalogue migration, browsing, favourites, Dashboard display, and preview compatibility passed."),

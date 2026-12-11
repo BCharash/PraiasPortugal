@@ -234,6 +234,8 @@
 
 .nearby-origin-options button,
 #beachMapPointPicker button,
+#nearbyMeasure,
+#nearbySearch,
 #nearbyRadius {
     min-height: 44px;
     padding: 0.375rem 0.75rem;
@@ -248,6 +250,45 @@
 #nearbyResults {
     max-height: 18rem;
     overflow: auto;
+    display: grid;
+    gap: 0.35rem;
+}
+
+#nearbyResults[hidden] { display: none; }
+
+#nearbyResults > li {
+    background: #fff;
+    color: #17243b;
+    border: 1px solid #b7c1d0;
+    border-radius: 4px;
+    padding-bottom: 0.4rem;
+    text-shadow: none;
+}
+
+#nearbyResults li > button {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding-bottom: 0.2rem;
+}
+
+#nearbyResults li > a,
+.nearby-filter-note {
+    display: block;
+    width: fit-content;
+    margin: 0.25rem 0.5rem;
+    font-size: 0.875em;
+}
+
+#nearbyResults li > a {
+    background: transparent;
+    color: #174580;
+    text-decoration: underline;
+}
+
+#nearbyResults :is(button, a):focus-visible {
+    outline: 2px solid #174580;
+    outline-offset: -2px;
 }
 
 .beach-result-list button {
@@ -420,6 +461,8 @@
 
 #selectedBeachInformation a,
 #selectedBeachInformation a:visited,
+#nearbyRoutingCredits a,
+#nearbyRoutingCredits a:visited,
 #beachAttributeSources summary,
 #beachMap .leaflet-control-attribution a,
 #beachMap .leaflet-control-attribution a:visited {
@@ -430,6 +473,7 @@
 }
 
 #selectedBeachInformation a:focus-visible,
+#nearbyRoutingCredits a:focus-visible,
 #beachAttributeSources summary:focus-visible,
 #beachMap .leaflet-control-attribution a:focus-visible {
     outline: 2px solid #ffe477;

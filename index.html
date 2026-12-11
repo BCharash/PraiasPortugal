@@ -511,7 +511,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-11.1</p>
+            <p>Praias de Portugal build 2026-12-11.2</p>
             <span id="liveSkyAttribution"></span>
             <p class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
                 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·
@@ -699,10 +699,22 @@
                     </div>
                     <p id="nearbyOriginStatus" role="status" hidden></p>
                     <p id="nearbyOriginCoordinates" role="status" hidden><span id="nearbyOriginSource"></span> · <code id="nearbyCoordinatePair"></code></p>
-                    <label for="nearbyRadius" data-i18n="nearbyRadius">Straight-line radius (km)</label>
-                    <input id="nearbyRadius" type="number" min="0.1" step="any" value="25" inputmode="decimal">
+                    <label for="nearbyMeasure" data-i18n="nearbyMeasure">Measure</label>
+                    <select id="nearbyMeasure">
+                        <option value="time" data-i18n="nearbyDrivingTime">Driving time</option>
+                        <option value="distance" data-i18n="nearbyDrivingDistance">Driving distance</option>
+                    </select>
+                    <label id="nearbyLimitLabel" for="nearbyRadius" data-i18n="nearbyTimeLimit">Maximum driving time (min)</label>
+                    <input id="nearbyRadius" type="number" min="0.1" step="any" value="30" inputmode="decimal">
+                    <p data-i18n="nearbyRoutingPrivacy">Searching sends your starting point to the routing service. Times are estimates without live traffic.</p>
+                    <button id="nearbySearch" type="button" data-i18n="nearbySearch" disabled>Search</button>
                     <p id="nearbyResultStatus" role="status" hidden></p>
                     <ul id="nearbyResults" class="beach-result-list" hidden></ul>
+                    <small id="nearbyRoutingCredits">
+                        <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener" data-i18n="nearbyRoutingCredit">Routing by FOSSGIS</a> ·
+                        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> ·
+                        <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-i18n="nearbyFixMap">Fix the map</a>
+                    </small>
                 </div>
             </details>
 
@@ -835,11 +847,11 @@
                     <div id="beachAttributeSurfSchoolsRow" hidden><dt data-i18n="beachAttributeSurfSchools">Surf schools</dt><dd id="beachAttributeSurfSchools"></dd></div>
                     <div id="beachAttributeNaturismRow" hidden><dt data-i18n="beachAttributeNaturism">Naturism</dt><dd id="beachAttributeNaturism"></dd></div>
                 </dl>
-                <details id="beachAttributeSources" hidden>
-                    <summary data-i18n="beachAttributeSources">Sources</summary>
-                    <ul id="beachAttributeSourceLinks"></ul>
-                </details>
             </section>
+            <details id="beachAttributeSources" hidden>
+                <summary data-i18n="beachAttributeSources">Sources</summary>
+                <ul id="beachAttributeSourceLinks"></ul>
+            </details>
 
         </div>
 
@@ -1206,7 +1218,7 @@
     <script src="src/js/beachFilters.js"></script>
     <script src="src/js/beachProfiles.js"></script>
     <script src="src/js/beachMap.js"></script>
-    <script src="src/js/nearby.js"></script>
+    <script src="src/js/nearby.js?v=2026-12-11.2"></script>
 
 
 
@@ -1234,7 +1246,7 @@
 
     <script src="src/js/skyBackground.js"></script>
     <script src="src/js/liveSky.js?v=2026-12-11.1"></script>
-    <script src="src/js/app.js?v=2026-12-11.1"></script>
+    <script src="src/js/app.js?v=2026-12-11.2"></script>
 
 
 </body>

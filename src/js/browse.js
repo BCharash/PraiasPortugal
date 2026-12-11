@@ -111,18 +111,13 @@ function renderRecentBeaches(beachIds) {
     }));
 }
 
-function createBeachResult(beach, onOpen, detail = beach.areaName, filterNote = "") {
+function createBeachResult(beach, onOpen, detail = beach.areaName) {
     const item = document.createElement("li");
     const button = document.createElement("button");
     const area = document.createElement("span");
     area.textContent = detail;
     button.type = "button";
     button.append(beach.name, area);
-    if (filterNote) {
-        const note = document.createElement("span");
-        note.textContent = filterNote;
-        button.appendChild(note);
-    }
     button.addEventListener("click", () => {
         onOpen?.();
         selectBeach(beach.id);
