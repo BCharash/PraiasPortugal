@@ -12,16 +12,17 @@ The counts below come from the [visitor details dataset](../../data/mainland-bea
 
 | Detail | Confirmed coverage |
 |---|---:|
-| At least one named food or drink venue | 17 / 173 |
-| At least one named restaurant | 15 / 173 |
+| At least one named food or drink venue | 19 / 173 |
+| At least one named restaurant | 17 / 173 |
 | At least one named snack bar or kiosk | 3 / 173 |
 | At least one year-round restaurant | 13 / 173 |
 | Regular winter restaurant service with a documented closure | 2 / 173 |
 | At least one seasonal food or drink venue | 2 / 173 |
-| At least one surf school | 5 / 173 |
-| Naturism information | 2 / 173 |
+| At least one surf school | 11 / 173 |
+| Naturism information | 7 / 173 |
+| Section-specific accessibility in the visitor dataset | 1 / 173 |
 
-The 17 beaches with food details have 19 named venues. Year-round entries have a source that describes service across seasons. Comporta Café and Restaurante da Adraga have regular winter service with a documented winter closure and are listed separately. The two seasonal venues are snack bars. The naturism rows describe customary use at Vale dos Homens and a separate official beach near Odeceixe-Mar.
+The 19 beaches with food details have 21 named venues. Year-round entries have a source that describes service across seasons. Comporta Café and Restaurante da Adraga have regular winter service with a documented winter closure and are listed separately. The two seasonal venues are snack bars. Naturism records include one official section, five beaches with customary use and one nearby official beach.
 
 ## Initial six-beach food source sample
 
@@ -41,6 +42,8 @@ VisitPortugal lists a restaurant and a bar on five of the six pilot pages. Those
 The Portuguese Naturist Federation lists nine designated beaches. One has a direct name match in the current catalogue, Praia dos Alteirinhos. Adegas is already referenced as a separate place in the Odeceixe-Mar summary. Direct name matching leaves the other seven for a location and boundary review. Before publishing official designations, check the exact area covered by the municipal decision. The federation page itself shows conflicting municipality information for Homem Nu. [FPN official beaches](https://www.fpn.pt/praias_naturistas.html)
 
 ## Next breakpoint
+
+The first bulk run is recorded in the [mainland attribute source match](mainland-attribute-source-match-2026.md).
 
 Run a source-by-source match against all 173 beach IDs. Keep this release's catalogue as the denominator and keep unresolved matches available for review. Count source listings, verified facts and unknowns by field and region. Repeat the same process when adding beaches.
 

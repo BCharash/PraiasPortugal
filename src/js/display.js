@@ -87,15 +87,90 @@ const BEACH_FOOD_LABELS = {
     yearRound: "beachFoodYearRound",
     winterService: "beachFoodWinterService"
 };
+const MAPPED_FOOD_LABELS = {
+    restaurant: "beachFoodRestaurant",
+    cafe: "beachFoodCafe",
+    bar: "beachFoodBar",
+    fast_food: "beachFoodFastFood",
+    pub: "beachFoodPub",
+    biergarten: "beachFoodBeerGarden",
+    ice_cream: "beachFoodIceCream",
+    food_court: "beachFoodCourt"
+};
+const MAPPED_FOOD_SOURCE = {
+    label: "© OpenStreetMap contributors",
+    url: "https://www.openstreetmap.org/copyright"
+};
+const MAPPED_SURF_SOURCE = {
+    label: "Turismo de Portugal · SIGTUR",
+    url: "https://geo.turismodeportugal.pt/server/rest/services/TDP/SIGTUR_TurismoNautico/FeatureServer/32"
+};
 const BEACH_NATURISM_LABELS = {
     customary: "beachNaturismCustomary",
     official: "beachNaturismOfficial",
     officialNearby: "beachNaturismOfficialNearby"
 };
+const BEACH_SECTION_LABELS = {south: "beachAttributeSouthSection"};
+const SURF_SCHOOL_SEASON_LABELS = {
+    bathingSeason: "beachAttributeSeasonal",
+    outsideBathingSeason: "beachSurfOutsideBathingSeason"
+};
 
-function renderOptionalBeachAttribute(id, value) {
+function beachEvidenceBadge(verified) {
+    const badge = document.createElement("span");
+    const label = translate(verified ? "beachAttributeVerified" : "beachAttributeUnverified");
+    badge.className = verified ? "beach-evidence beach-evidence-verified" : "beach-evidence";
+    if (verified) {
+        badge.setAttribute("role", "img");
+        badge.setAttribute("aria-label", label);
+        badge.title = label;
+    } else {
+        badge.textContent = label;
+    }
+    return badge;
+}
+
+function renderVerifiedBeachAttribute(id, value) {
     document.getElementById(`${id}Row`).hidden = !value;
-    setText(document.getElementById(id), value);
+    const field = document.getElementById(id);
+    setText(field, value);
+    if (value) field.append(beachEvidenceBadge(true));
+}
+
+function renderBeachListingAttribute(id, verified, unverified, source) {
+    const row = document.getElementById(`${id}Row`);
+    row.hidden = !verified.length && !unverified.length;
+    function item(text, confirmed) {
+        const entry = document.createElement("div");
+        entry.className = "beach-listing-entry";
+        const name = document.createElement("span");
+        name.textContent = text;
+        entry.append(name, beachEvidenceBadge(confirmed));
+        return entry;
+    }
+    const entries = [
+        ...verified.map(text => item(text, true)),
+        ...unverified.slice(0, 3).map(text => item(text, false))
+    ];
+    if (unverified.length > 3) {
+        const more = document.createElement("details");
+        more.className = "beach-listing-more";
+        const summary = document.createElement("summary");
+        summary.textContent = `${translate("beachAttributeMoreListings")} (${unverified.length - 3})`;
+        more.append(summary, ...unverified.slice(3).map(text => item(text, false)));
+        entries.push(more);
+    }
+    if (unverified.length) {
+        const link = document.createElement("a");
+        link.className = "beach-listing-source";
+        link.href = source.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = source.label;
+        entries.push(link);
+    }
+    document.getElementById(id).replaceChildren(...entries);
+    return !row.hidden;
 }
 
 function renderBeachAttributeSources(sources = {}) {
@@ -108,6 +183,7 @@ function renderBeachAttributeSources(sources = {}) {
         parking: "beachAttributeParkingSource",
         facilities: "beachAttributeFacilitiesSource",
         quality: "beachAttributeQualitySource",
+        accessibility: "beachAttributeBeachAccessibility",
         food: "beachAttributeFood",
         surfSchools: "beachAttributeSurfSchools",
         naturism: "beachAttributeNaturism"
@@ -135,15 +211,12 @@ function renderBeachAttributes(beach) {
     if (!beach) return;
 
     const facts = beach.attributes ?? {};
-    const unknown = translate("beachAttributeUnknown");
+    const visitorDetails = beach.visitorDetails ?? {};
     const yes = translate("beachAttributeYes");
     const listed = translate("beachAttributeApaListed");
-    const year = document.getElementById("beachAttributesYear");
-    year.hidden = !beach.attributeYear;
-    year.textContent = beach.attributeYear
-        ? `${translate("beachAttributesPublished")} · ${beach.attributeYear}` : "";
+    const yesNo = value => value === true ? yes : value === false ? translate("beachAttributeNo") : "";
 
-    let season = unknown;
+    let season = "";
     if (facts.season) {
         const locale = document.documentElement.lang === "pt" ? "pt-PT" : "en-GB";
         const format = new Intl.DateTimeFormat(locale, {month: "short", day: "numeric", timeZone: "UTC"});
@@ -152,42 +225,65 @@ function renderBeachAttributes(beach) {
     }
     const supervision = facts.seasonalSupervision
         ? translate("beachAttributeSeasonal") + (facts.supervisionArea ? ` · ${facts.supervisionArea}` : "")
-        : unknown;
+        : yesNo(facts.seasonalSupervision);
     const award = facts.blueFlag
         ? translate("beachAttributeAwarded") + (facts.awardAreas ? ` · ${facts.awardAreas.join(", ")}` : "")
-        : facts.blueFlag === false ? translate("beachAttributeNoAward") : unknown;
+        : facts.blueFlag === false ? translate("beachAttributeNoAward") : "";
     const parking = facts.parking
         ? yes + (facts.parkingYear ? ` · ${translate("beachAttributeReported")} ${facts.parkingYear}` : "")
-        : facts.apaFacilities?.parking ? listed : unknown;
+        : facts.apaFacilities?.parking ? listed : yesNo(facts.parking ?? facts.apaFacilities?.parking);
 
-    setText(document.getElementById("beachAttributeWater"),
-        translate(BEACH_WATER_LABELS[facts.waterType] ?? "beachAttributeUnknown"));
-    setText(document.getElementById("beachAttributeSeason"), season);
-    setText(document.getElementById("beachAttributeSupervision"), supervision);
-    setText(document.getElementById("beachAttributeBlueFlag"), award);
-    setText(document.getElementById("beachAttributeParking"), parking);
-    setText(document.getElementById("beachAttributeToilets"), facts.apaFacilities?.toilets ? yes : unknown);
-    setText(document.getElementById("beachAttributeShowers"), facts.apaFacilities?.showers ? yes : unknown);
-    setText(document.getElementById("beachAttributeAccessibleParking"), facts.accessibleParking ? yes : unknown);
+    const water = BEACH_WATER_LABELS[facts.waterType];
+    const rows = {
+        beachAttributeWater: water ? translate(water) : "",
+        beachAttributeSeason: season,
+        beachAttributeSupervision: supervision,
+        beachAttributeBlueFlag: award,
+        beachAttributeParking: parking,
+        beachAttributeToilets: yesNo(facts.apaFacilities?.toilets),
+        beachAttributeShowers: yesNo(facts.apaFacilities?.showers),
+        beachAttributeAccessibleParking: yesNo(facts.accessibleParking)
+    };
+    const accessibility = visitorDetails.accessibility;
+    const accessSection = BEACH_SECTION_LABELS[accessibility?.section];
     for (const [field, id] of Object.entries(OPTIONAL_BEACH_FACILITIES)) {
-        renderOptionalBeachAttribute(id, facts.apaFacilities?.[field] ? yes : "");
+        const facility = facts.apaFacilities?.[field];
+        rows[id] = facility !== true && accessibility?.[field] === true
+            ? [yes, accessSection ? translate(accessSection) : ""].filter(Boolean).join(" · ")
+            : yesNo(facility);
     }
     const quality = BEACH_WATER_QUALITY_LABELS[facts.annualWaterQuality];
-    renderOptionalBeachAttribute("beachAttributeAnnualWaterQuality", quality && beach.attributeYear
-        ? `${translate(quality)} · ${beach.attributeYear}` : "");
-    const visitorDetails = beach.visitorDetails ?? {};
+    rows.beachAttributeAnnualWaterQuality = quality
+        ? [translate(quality), beach.attributeYear].filter(Boolean).join(" · ") : "";
+    const year = document.getElementById("beachAttributesYear");
+    year.hidden = !beach.attributeYear || !Object.values(rows).some(Boolean);
+    year.textContent = year.hidden ? "" : `${translate("beachAttributesPublished")} · ${beach.attributeYear}`;
+
     const food = (visitorDetails.food ?? []).map(({name, type, location, season}) => {
         const labels = [type, location, season]
             .filter(value => Object.hasOwn(BEACH_FOOD_LABELS, value))
             .map(value => translate(BEACH_FOOD_LABELS[value]));
         return [name, ...labels].join(" · ");
     });
+    const surfSchools = (visitorDetails.surfSchools ?? []).map(school => {
+        if (typeof school === "string") return school;
+        const label = SURF_SCHOOL_SEASON_LABELS[school.season];
+        return label ? `${school.name} · ${translate(label)}` : school.name;
+    });
+    const mappedFood = (beach.mappedFoodListings ?? []).map(({name, category, metres}) =>
+        [name, translate(MAPPED_FOOD_LABELS[category]), `${metres} m ${translate("beachListingFromPin")}`].join(" · "));
+    const mappedSchools = (beach.mappedSurfSchools ?? []).map(({name, metres}) =>
+        [name, translate("beachListingSchoolLocation"), `${metres} m ${translate("beachListingFromPin")}`].join(" · "));
+    const showFood = renderBeachListingAttribute("beachAttributeFood", food, mappedFood, MAPPED_FOOD_SOURCE);
+    const showSchools = renderBeachListingAttribute("beachAttributeSurfSchools", surfSchools, mappedSchools, MAPPED_SURF_SOURCE);
     const naturism = visitorDetails.naturism;
     const naturismLabel = BEACH_NATURISM_LABELS[naturism?.status];
-    renderOptionalBeachAttribute("beachAttributeFood", food.join(" / "));
-    renderOptionalBeachAttribute("beachAttributeSurfSchools", (visitorDetails.surfSchools ?? []).join(", "));
-    renderOptionalBeachAttribute("beachAttributeNaturism", naturismLabel
-        ? [translate(naturismLabel), naturism.site].filter(Boolean).join(" · ") : "");
+    const naturismSection = BEACH_SECTION_LABELS[naturism?.section];
+    rows.beachAttributeNaturism = naturismLabel
+        ? [translate(naturismLabel), naturism.site, naturismSection && translate(naturismSection)]
+            .filter(Boolean).join(" · ") : "";
+    for (const [id, value] of Object.entries(rows)) renderVerifiedBeachAttribute(id, value);
+    panel.hidden = !showFood && !showSchools && !Object.values(rows).some(Boolean);
     renderBeachAttributeSources({...facts.sources, ...visitorDetails.sources});
 }
 

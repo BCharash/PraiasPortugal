@@ -18,7 +18,7 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 - **Browse for beaches** groups the Region, Area and Beach selectors, Nearby and Find on map.
 - **Coastal** and **Transitional** have separate filter rows. Including both allows either water type. Including multiple annual water-quality ratings also allows any of those ratings.
 - To create a profile, set the attribute choices and enter a **Name** under **Save Profile**, then choose **Save**. Select a saved profile under **Search profile** and choose **Apply**. **Update** appears when the active profile’s choices change. Applying a profile keeps the current beach, name search, Nearby starting point, and radius.
-- The selected beach summary displays first aid, beach and bathing support, accessible beach facilities and amphibious chairs when listed for the beach. The annual water-quality classification includes its year and a link under **Sources**. It is separate from current samples and advisories.
+- The selected beach summary shows recorded attributes, including explicit negatives and known section or season details. A check badge marks verified entries. Unverified mapped food venues and surf-school locations appear in the same rows with their source and distance from the beach pin. These listings do not count as confirmed filter evidence. Rows without evidence are hidden.
 
 ## Dashboard and Settings
 

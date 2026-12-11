@@ -1,6 +1,10 @@
 {
   "reviewedOn": "2026-12-11",
   "byBeachId": {
+    "037809fc-a504-856a-8c65-cbc6848bedee": {
+      "food": [{"name": "Restaurante O Raposo", "type": "restaurant", "location": "beachside"}],
+      "sources": {"food": ["https://cm-viladobispo.pt/pois/restaurante-o-raposo"]}
+    },
     "0ffa69a7-56d0-869b-8402-3f685ba32b1a": {
       "food": [
         {"name": "Boca Santa", "type": "restaurant", "location": "nearby", "season": "yearRound"}
@@ -18,11 +22,30 @@
         "surfSchools": ["https://www.cascais.pt/contactos/7934"]
       }
     },
+    "14f481fa-2d91-8c65-8f27-e8daee9901cc": {
+      "surfSchools": ["Fisherman Surf School"],
+      "sources": {"surfSchools": ["https://www.fishermansurfschool.com/"]}
+    },
     "14f4d728-a719-49cd-8df1-9cbd3a9f11c6": {
       "food": [
         {"name": "Tasca do Assa", "type": "restaurant", "location": "nearby", "season": "yearRound"}
       ],
       "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/889/Tasca-do-Assa"]}
+    },
+    "1a431bfc-c153-8277-8a18-61931ad0f39b": {
+      "naturism": {"status": "official", "section": "south"},
+      "sources": {"naturism": [
+        "https://www.fpn.pt/praias_naturistas.html",
+        "https://bandeiraazul.abaae.pt/plataforma/index.php?id=1022&p=beaches&s=beach"
+      ]}
+    },
+    "1df5cdd4-1c62-4ccb-9eed-27d05946b04f": {
+      "accessibility": {"beachAccessibility": true, "amphibiousChair": true, "section": "south"},
+      "sources": {"accessibility": ["https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731654"]}
+    },
+    "23bab3b8-01a2-88e0-87f7-5e3d919126ae": {
+      "food": [{"name": "QuebraMar", "type": "restaurant", "location": "nearby"}],
+      "sources": {"food": ["https://quebramar.eatbu.com/?lang=pt"]}
     },
     "2ac4471c-d6a0-8ed3-8c73-af166ad6ee92": {
       "food": [
@@ -34,7 +57,11 @@
       "food": [
         {"name": "Comporta Café", "type": "restaurant", "location": "beachside", "season": "winterService"}
       ],
-      "sources": {"food": ["https://comportacafe.pt/contactos/", "https://comportavillagehouse.com/comporta-beach/"]}
+      "naturism": {"status": "customary"},
+      "sources": {
+        "food": ["https://comportacafe.pt/contactos/", "https://comportavillagehouse.com/comporta-beach/"],
+        "naturism": ["https://www.fpn.pt/Praias_toleradas.html"]
+      }
     },
     "2e6cbae4-c112-8ab6-8a79-2fd371353c33": {
       "food": [
@@ -46,12 +73,16 @@
       "food": [
         {"name": "Tertúlia Caffé", "type": "restaurant", "location": "nearby", "season": "yearRound"}
       ],
-      "sources": {"food": ["https://www.campismopraiadatocha.pt/pt/parque-de-campismo/"]}
+      "surfSchools": ["Ticket2Surf"],
+      "sources": {
+        "food": ["https://www.campismopraiadatocha.pt/pt/parque-de-campismo/"],
+        "surfSchools": ["https://ticket2surf.com/"]
+      }
     },
     "141de33a-b256-8564-81ac-c6a455c82eb6": {
-      "surfSchools": ["Arrifana Surf School & Camp"],
+      "surfSchools": ["Arrifana Surf School & Camp", {"name": "Boa Onda Surf School", "season": "outsideBathingSeason"}],
       "sources": {
-        "surfSchools": ["https://www.arrifanasurfschool.com/"]
+        "surfSchools": ["https://www.arrifanasurfschool.com/", "https://boaondasurfschool.com/pt/escola-de-surf/"]
       }
     },
     "42aa60a7-0e6b-8def-802e-f6f30b744d99": {
@@ -60,17 +91,37 @@
         "naturism": ["https://www.visitportugal.com/pt-pt/content/praia-do-vale-dos-homens"]
       }
     },
+    "4d7a8353-2ab8-8bad-8cbf-bbc8deeaa403": {
+      "surfSchools": ["Imagine Surf School"],
+      "sources": {"surfSchools": ["https://imaginesurfschool.com/lessons/"]}
+    },
+    "50d28960-9cac-8e71-8f99-8ec05bb168f0": {
+      "naturism": {"status": "customary"},
+      "sources": {"naturism": ["https://www.fpn.pt/Praias_toleradas.html"]}
+    },
     "52a486ab-914f-8a45-8ba0-1472a1ec6a1f": {
       "food": [
         {"name": "Rocha Beach House", "type": "restaurant", "location": "beachside", "season": "yearRound"}
       ],
       "sources": {"food": ["https://www.rochabeachhouse.com/en/about"]}
     },
+    "73ee9935-5a0e-8167-893b-17c6077f7a15": {
+      "naturism": {"status": "customary"},
+      "sources": {"naturism": ["https://www.fpn.pt/Praias_toleradas.html"]}
+    },
+    "83b2f712-a573-4d6b-b856-fefde7113b81": {
+      "surfSchools": ["Art of Surf School"],
+      "sources": {"surfSchools": ["https://artofsurfschoolestoril.com/"]}
+    },
     "86951a81-1540-898a-8661-0d9ff7ebd923": {
       "food": [
         {"name": "Sublime Comporta Beach Club", "type": "restaurant", "location": "beachside", "season": "yearRound"}
       ],
-      "sources": {"food": ["https://www.sublimehotels.pt/en/dine-drink/sublime-comporta-beach-club/92/"]}
+      "surfSchools": ["Surf in Comporta"],
+      "sources": {
+        "food": ["https://www.sublimehotels.pt/en/dine-drink/sublime-comporta-beach-club/92/"],
+        "surfSchools": ["https://surfincomporta.com/"]
+      }
     },
     "a398497a-e831-8e5b-8c1a-00e870c931ed": {
       "food": [
@@ -98,10 +149,10 @@
         {"name": "Bar do Guincho", "type": "restaurant", "location": "beachside", "season": "yearRound"},
         {"name": "Bar do Guincho Beach Bar", "type": "snackBar", "location": "beachside", "season": "seasonal"}
       ],
-      "surfSchools": ["Wave Center"],
+      "surfSchools": ["Wave Center", "Art of Surf School"],
       "sources": {
         "food": ["https://www.bardoguincho.pt/en/bar-do-guincho/"],
-        "surfSchools": ["https://www.bardoguincho.pt/en/bar-do-guincho/"]
+        "surfSchools": ["https://www.bardoguincho.pt/en/bar-do-guincho/", "https://artofsurfschoolestoril.com/"]
       }
     },
     "bd6bd4d1-34b9-89e9-860d-c040d7c03b5f": {
@@ -135,11 +186,19 @@
       ],
       "sources": {"food": ["https://www.portofino.pt/en", "https://www.aiyellow.com/portofino_restaurantes_bar_sesimbra/"]}
     },
+    "e6552a02-45a8-8e3e-824d-757fd4adfe3f": {
+      "surfSchools": [{"name": "Boa Onda Surf School", "season": "bathingSeason"}],
+      "sources": {"surfSchools": ["https://boaondasurfschool.com/pt/escola-de-surf/"]}
+    },
     "ef50d7ec-72dd-8d66-8f7a-da20a5c06191": {
       "food": [
         {"name": "Praia Dourada", "type": "restaurant", "location": "beachside", "season": "yearRound"}
       ],
       "sources": {"food": ["https://www.meetingsinportugal.com/venues/restaurante-praia-dourada", "https://vilavitaparc.com/en/restaurantsandbars/praia-dourada"]}
+    },
+    "f1898760-12c2-457d-b6c3-65a2ae680532": {
+      "naturism": {"status": "customary"},
+      "sources": {"naturism": ["https://www.fpn.pt/Praias_toleradas.html"]}
     }
   }
 }

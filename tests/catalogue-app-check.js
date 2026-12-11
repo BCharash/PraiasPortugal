@@ -102,7 +102,8 @@ async function checkCatalogue() {
     await app.evaluate("initializeData()");
     app.evaluate("migrateSavedBeachIds()");
     assert.deepEqual(app.fetches, [
-        "data/mainland-beach-attributes.json", "data/mainland-beach-visitor-details.json", "data/mainland-catalogue.json"
+        "data/mainland-beach-attributes.json", "data/mainland-beach-visitor-details.json",
+        "data/mainland-mapped-food-listings.json", "data/mainland-surf-school-listings.json", "data/mainland-catalogue.json"
     ]);
     assert.equal(app.stored.get(selectionKey), expected.get(saved));
     assert.deepEqual(JSON.parse(app.stored.get(settingsKey)), {startupBeach: expected.get(startup), language: "pt"});
@@ -249,7 +250,7 @@ async function checkCatalogue() {
     assert.equal(mapApp.nodes.get("beachAttributes").hidden, false);
     assert.equal(mapApp.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeAwarded");
     assert.equal(mapApp.nodes.get("beachAttributeParking").textContent, "beachAttributeYes · beachAttributeReported 2024");
-    assert.equal(mapApp.nodes.get("beachAttributeAccessibleParking").textContent, "beachAttributeUnknown");
+    assert.equal(mapApp.nodes.get("beachAttributeAccessibleParkingRow").hidden, true);
     assert.equal(mapApp.nodes.get("nearbyUseBeach").disabled, false);
     assert.equal(mapApp.evaluate("currentDashboardData.beach.id"), sulId);
     assert.equal(mapApp.evaluate("appState.currentPage"), "beaches");
@@ -362,8 +363,11 @@ async function checkCatalogue() {
     assert.deepEqual(
         [...filterMarkup.matchAll(/<fieldset id="([^"]+)"/g)].map(([, id]) => id)
             .filter(id => mapApp.nodes.get(id).hidden),
-        ["beachFilterSeasonalRestaurant", "beachFilterCafe", "beachFilterOfficialNaturism"]
+        ["beachFilterSeasonalRestaurant", "beachFilterCafe"]
     );
+    chooseFilter("beachFilterOfficialNaturism", "include");
+    assert.match(filterCount.textContent, /1 beachFilterConfirmed.*172 beachFilterUncertain/);
+    mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterYearRoundRestaurant", "include");
     assert.match(filterCount.textContent, /173\/173.*13 beachFilterConfirmed.*160 beachFilterUncertain/);
     chooseFilter("beachFilterYearRoundRestaurant", "exclude");
@@ -668,17 +672,24 @@ async function checkCatalogue() {
         "beachAttributeQualityExcellent · 2026");
     assert.ok(app.nodes.get("beachAttributeSourceLinks").children.some(item =>
         item.children[0].href.endsWith("/praia-carcavelos-acessibilidade")));
-    assert.equal(app.nodes.get("beachAttributeFood").textContent,
-        "A Pastorinha · beachFoodRestaurant · beachFoodBeachside · beachFoodYearRound / " +
-        "Tricana Carcavelos · beachFoodRestaurant · beachFoodBeachside");
-    assert.equal(app.nodes.get("beachAttributeSurfSchools").textContent, "Carcavelos Surf School");
+    const listingRows = field => app.nodes.get(`beachAttribute${field}`).children;
+    const verifiedListings = field => listingRows(field).filter(item =>
+        item.children[1]?.attributes["aria-label"] === "beachAttributeVerified").map(item => item.children[0].textContent);
+    assert.deepEqual(verifiedListings("Food"), [
+        "A Pastorinha · beachFoodRestaurant · beachFoodBeachside · beachFoodYearRound",
+        "Tricana Carcavelos · beachFoodRestaurant · beachFoodBeachside"
+    ]);
+    assert.deepEqual(verifiedListings("SurfSchools"), ["Carcavelos Surf School"]);
+    assert.ok(listingRows("Food").some(item => item.children[1]?.textContent === "beachAttributeUnverified"));
+    assert.ok(listingRows("Food").some(item => item.className === "beach-listing-more"));
+    assert.ok(listingRows("Food").some(item => item.href === "https://www.openstreetmap.org/copyright"));
     const guincho = expected.get("praia-grande-do-guincho");
     assert.ok(guincho);
     await app.evaluate(`selectBeach(${JSON.stringify(guincho)})`);
     assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent,
         "beachAttributeAwarded · Guincho Norte, Guincho Sul");
     assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal · Guincho Norte");
-    assert.match(app.nodes.get("beachAttributeFood").textContent, /beachFoodYearRound.*beachAttributeSeasonal/);
+    assert.match(verifiedListings("Food").join(" / "), /beachFoodYearRound.*beachAttributeSeasonal/);
     assert.ok(app.nodes.get("beachAttributeSourceLinks").children.some(item =>
         item.children[0].href === "https://www.bardoguincho.pt/en/bar-do-guincho/"));
     await app.evaluate('selectBeach(findBeach("a398497a-e831-8e5b-8c1a-00e870c931ed").id)');
@@ -686,15 +697,28 @@ async function checkCatalogue() {
         "beachNaturismOfficialNearby · Praia das Adegas");
     await app.evaluate(`selectBeach(${JSON.stringify(nazare)})`);
     assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal");
-    assert.equal(app.nodes.get("beachAttributeFood").textContent,
-        "Tasca do Assa · beachFoodRestaurant · beachFoodNearby · beachFoodYearRound");
+    assert.deepEqual(verifiedListings("Food"),
+        ["Tasca do Assa · beachFoodRestaurant · beachFoodNearby · beachFoodYearRound"]);
     await app.evaluate('selectBeach("daf7c2d3-823e-8744-81c3-bf067a5c33b5")');
-    assert.equal(app.nodes.get("beachAttributeFood").textContent,
-        "Restaurante da Adraga · beachFoodRestaurant · beachFoodBeachside · beachFoodWinterService");
+    assert.deepEqual(verifiedListings("Food"),
+        ["Restaurante da Adraga · beachFoodRestaurant · beachFoodBeachside · beachFoodWinterService"]);
     await app.evaluate(`selectBeach(${JSON.stringify(expected.get("praia-de-caxias"))})`);
-    for (const field of ["FirstAid", "AmphibiousChair", "AnnualWaterQuality", "Food", "SurfSchools", "Naturism"]) {
+    for (const field of ["FirstAid", "AmphibiousChair", "AnnualWaterQuality", "Naturism"]) {
         assert.equal(app.nodes.get(`beachAttribute${field}Row`).hidden, true);
         assert.equal(app.nodes.get(`beachAttribute${field}`).textContent, "");
+    }
+    assert.equal(app.nodes.get("beachAttributeBlueFlagRow").hidden, false);
+    assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeNoAward");
+    for (const [id, field, expected] of [
+        ["1a431bfc-c153-8277-8a18-61931ad0f39b", "Naturism", "beachNaturismOfficial · beachAttributeSouthSection"],
+        ["1df5cdd4-1c62-4ccb-9eed-27d05946b04f", "AmphibiousChair", "beachAttributeYes · beachAttributeSouthSection"],
+        ["e6552a02-45a8-8e3e-824d-757fd4adfe3f", "SurfSchools", "Boa Onda Surf School · beachAttributeSeasonal"],
+        ["037809fc-a504-856a-8c65-cbc6848bedee", "Food", "Restaurante O Raposo · beachFoodRestaurant · beachFoodBeachside"]
+    ]) {
+        await app.evaluate(`selectBeach(${JSON.stringify(id)})`);
+        assert.equal(app.nodes.get(`beachAttribute${field}Row`).hidden, false);
+        if (field === "Food" || field === "SurfSchools") assert.deepEqual(verifiedListings(field), [expected]);
+        else assert.equal(app.nodes.get(`beachAttribute${field}`).textContent, expected);
     }
     for (const id of [coxos.id, nazare, saoJacinto, reviewedPinBatch.beaches[0].beachId]) {
         app.evaluate(`appState.favorites.push(${JSON.stringify(id)}); saveFavorites(); loadFavorites()`);
@@ -728,12 +752,20 @@ async function checkCatalogue() {
     assert.deepEqual(lab.fetches, ["data/areas.json", "data/beaches.json"]);
     assert.equal(lab.evaluate("beaches.length"), 35);
 
-    const withoutAttributes = makeApp("", {}, ["data/mainland-beach-attributes.json"]);
+    const withoutAttributes = makeApp("", {}, [
+        "data/mainland-beach-attributes.json", "data/mainland-mapped-food-listings.json", "data/mainland-surf-school-listings.json"
+    ]);
     await withoutAttributes.evaluate("initializeData()");
     await withoutAttributes.evaluate(`selectBeach(${JSON.stringify(sulId)})`);
     assert.equal(withoutAttributes.nodes.get("selectedBeachName").textContent, "Praia do Sul");
-    assert.equal(withoutAttributes.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeUnknown");
+    assert.equal(withoutAttributes.nodes.get("beachAttributes").hidden, true);
+    assert.equal(withoutAttributes.nodes.get("beachAttributeBlueFlagRow").hidden, true);
+    assert.equal(withoutAttributes.nodes.get("beachAttributeBlueFlag").textContent, "");
     assert.equal(withoutAttributes.nodes.get("beachAttributeSources").hidden, true);
+    await withoutAttributes.evaluate('selectBeach("1df5cdd4-1c62-4ccb-9eed-27d05946b04f")');
+    assert.equal(withoutAttributes.nodes.get("beachAttributes").hidden, false);
+    assert.equal(withoutAttributes.nodes.get("beachAttributesYear").hidden, true);
+    assert.equal(withoutAttributes.nodes.get("beachAttributeAmphibiousChairRow").hidden, false);
 }
 
 checkCatalogue().then(() => console.log("Catalogue migration, browsing, favourites, Dashboard display, and preview compatibility passed."),

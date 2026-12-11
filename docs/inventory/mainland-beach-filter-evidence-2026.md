@@ -11,8 +11,8 @@ Reviewed 11 December 2026 against all 173 catalogue beaches. Each row describes 
 | First aid | 115 | 0 | 58 |
 | Beach support facilities | 131 | 0 | 42 |
 | Bathing support facilities | 124 | 0 | 49 |
-| Accessible beach | 60 | 0 | 113 |
-| Amphibious chair | 54 | 0 | 119 |
+| Accessible beach | 61 | 0 | 112 |
+| Amphibious chair | 55 | 0 | 118 |
 | Published bathing season | 162 | 0 | 11 |
 | Seasonally supervised | 153 | 0 | 20 |
 | Coastal | 151 | 9 | 13 |
@@ -22,20 +22,20 @@ Reviewed 11 December 2026 against all 173 catalogue beaches. Each row describes 
 | Good annual water quality | 14 | 146 | 13 |
 | Sufficient annual water quality | 4 | 156 | 13 |
 | Poor annual water quality | 1 | 159 | 13 |
-| Food and drink available | 17 | 0 | 156 |
-| Restaurant | 15 | 0 | 158 |
+| Food and drink available | 19 | 0 | 154 |
+| Restaurant | 17 | 0 | 156 |
 | Year-round restaurant | 13 | 0 | 160 |
 | Restaurant with winter service | 15 | 0 | 158 |
 | Seasonal restaurant | 0 | 0 | 173 |
 | Café | 0 | 0 | 173 |
 | Snack bar | 2 | 0 | 171 |
 | Kiosk | 1 | 0 | 172 |
-| Food at the beach | 12 | 0 | 161 |
-| Food nearby | 5 | 0 | 168 |
+| Food at the beach | 13 | 0 | 160 |
+| Food nearby | 6 | 0 | 167 |
 | Seasonal food venue | 2 | 0 | 171 |
-| Surf schools | 5 | 0 | 168 |
-| Official naturism designation | 0 | 0 | 173 |
-| Customary naturist use | 1 | 0 | 172 |
+| Surf schools | 11 | 0 | 162 |
+| Official naturism designation | 1 | 0 | 172 |
+| Customary naturist use | 5 | 0 | 168 |
 | Official naturist beach nearby | 1 | 0 | 172 |
 
 The initial water records confirmed 20 coastal beaches. Another 142 were recorded only as coastal or transitional because the annual annex combines those categories. The audit used the single APA GIS category of each unambiguously linked bathing site, with codes 1 and 3 corroborated by the reviewed InfoÁgua profiles. Two shared bathing-water links retain the broad category and 11 beaches have no recorded type. With both water types included, the two shared records satisfy the combined choice. [APA beach GIS](https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0) · [Coastal example](https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472) · [Transitional example](https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364)
