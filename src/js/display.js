@@ -76,6 +76,22 @@ const OPTIONAL_BEACH_FACILITIES = {
     beachAccessibility: "beachAttributeBeachAccessibility",
     amphibiousChair: "beachAttributeAmphibiousChair"
 };
+const BEACH_FOOD_LABELS = {
+    restaurant: "beachFoodRestaurant",
+    cafe: "beachFoodCafe",
+    snackBar: "beachFoodSnackBar",
+    kiosk: "beachFoodKiosk",
+    beachside: "beachFoodBeachside",
+    nearby: "beachFoodNearby",
+    seasonal: "beachAttributeSeasonal",
+    yearRound: "beachFoodYearRound",
+    winterService: "beachFoodWinterService"
+};
+const BEACH_NATURISM_LABELS = {
+    customary: "beachNaturismCustomary",
+    official: "beachNaturismOfficial",
+    officialNearby: "beachNaturismOfficialNearby"
+};
 
 function renderOptionalBeachAttribute(id, value) {
     document.getElementById(`${id}Row`).hidden = !value;
@@ -91,7 +107,10 @@ function renderBeachAttributeSources(sources = {}) {
         award: "beachAttributeBlueFlagSource",
         parking: "beachAttributeParkingSource",
         facilities: "beachAttributeFacilitiesSource",
-        quality: "beachAttributeQualitySource"
+        quality: "beachAttributeQualitySource",
+        food: "beachAttributeFood",
+        surfSchools: "beachAttributeSurfSchools",
+        naturism: "beachAttributeNaturism"
     };
     const items = Object.entries(labels).flatMap(([group, label]) => {
         const urls = sources[group] ?? [];
@@ -156,7 +175,20 @@ function renderBeachAttributes(beach) {
     const quality = BEACH_WATER_QUALITY_LABELS[facts.annualWaterQuality];
     renderOptionalBeachAttribute("beachAttributeAnnualWaterQuality", quality && beach.attributeYear
         ? `${translate(quality)} · ${beach.attributeYear}` : "");
-    renderBeachAttributeSources(facts.sources);
+    const visitorDetails = beach.visitorDetails ?? {};
+    const food = (visitorDetails.food ?? []).map(({name, type, location, season}) => {
+        const labels = [type, location, season]
+            .filter(value => Object.hasOwn(BEACH_FOOD_LABELS, value))
+            .map(value => translate(BEACH_FOOD_LABELS[value]));
+        return [name, ...labels].join(" · ");
+    });
+    const naturism = visitorDetails.naturism;
+    const naturismLabel = BEACH_NATURISM_LABELS[naturism?.status];
+    renderOptionalBeachAttribute("beachAttributeFood", food.join(" / "));
+    renderOptionalBeachAttribute("beachAttributeSurfSchools", (visitorDetails.surfSchools ?? []).join(", "));
+    renderOptionalBeachAttribute("beachAttributeNaturism", naturismLabel
+        ? [translate(naturismLabel), naturism.site].filter(Boolean).join(" · ") : "");
+    renderBeachAttributeSources({...facts.sources, ...visitorDetails.sources});
 }
 
 // Re-render accepted state only. Never fetch on units/language/text-size changes.

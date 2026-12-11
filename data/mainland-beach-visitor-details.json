@@ -1,0 +1,145 @@
+{
+  "reviewedOn": "2026-12-11",
+  "byBeachId": {
+    "0ffa69a7-56d0-869b-8402-3f685ba32b1a": {
+      "food": [
+        {"name": "Boca Santa", "type": "restaurant", "location": "nearby", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.restaurantebocasanta.com/", "https://revistabusinessportugal.pt/o-compromisso-do-engo-rui-terras-na-restauracao/"]}
+    },
+    "1258e47a-f334-4599-970e-a13a88a6e5a3": {
+      "food": [
+        {"name": "A Pastorinha", "type": "restaurant", "location": "beachside", "season": "yearRound"},
+        {"name": "Tricana Carcavelos", "type": "restaurant", "location": "beachside"}
+      ],
+      "surfSchools": ["Carcavelos Surf School"],
+      "sources": {
+        "food": ["https://www.sanahotels.com/media/ywrdmsjn/business_portfolio_a_pastorinha_en.pdf#page=2", "https://tricanacarcavelos.pt/"],
+        "surfSchools": ["https://www.cascais.pt/contactos/7934"]
+      }
+    },
+    "14f4d728-a719-49cd-8df1-9cbd3a9f11c6": {
+      "food": [
+        {"name": "Tasca do Assa", "type": "restaurant", "location": "nearby", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/889/Tasca-do-Assa"]}
+    },
+    "2ac4471c-d6a0-8ed3-8c73-af166ad6ee92": {
+      "food": [
+        {"name": "Nortada", "type": "restaurant", "location": "beachside", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.sagres.net/sites/english/restaurantes-sagres.htm", "https://www.allaboutportugal.pt/en/vila-do-bispo/restaurants/nortada-2"]}
+    },
+    "2d27286e-8653-80dd-8ec6-eb5a9ccaa12b": {
+      "food": [
+        {"name": "Comporta Café", "type": "restaurant", "location": "beachside", "season": "winterService"}
+      ],
+      "sources": {"food": ["https://comportacafe.pt/contactos/", "https://comportavillagehouse.com/comporta-beach/"]}
+    },
+    "2e6cbae4-c112-8ab6-8a79-2fd371353c33": {
+      "food": [
+        {"name": "The Golden Hour", "type": "restaurant", "location": "nearby", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.alcostaalentejana.pt/page/restaurants", "https://www.nit.pt/comida/restaurantes/golden-hour-o-novo-restaurante-onde-pode-assistir-ao-por-sol-enquanto-petisca"]}
+    },
+    "39bd2fb9-7571-8fcf-87b2-9a33edd78cb3": {
+      "food": [
+        {"name": "Tertúlia Caffé", "type": "restaurant", "location": "nearby", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.campismopraiadatocha.pt/pt/parque-de-campismo/"]}
+    },
+    "141de33a-b256-8564-81ac-c6a455c82eb6": {
+      "surfSchools": ["Arrifana Surf School & Camp"],
+      "sources": {
+        "surfSchools": ["https://www.arrifanasurfschool.com/"]
+      }
+    },
+    "42aa60a7-0e6b-8def-802e-f6f30b744d99": {
+      "naturism": {"status": "customary"},
+      "sources": {
+        "naturism": ["https://www.visitportugal.com/pt-pt/content/praia-do-vale-dos-homens"]
+      }
+    },
+    "52a486ab-914f-8a45-8ba0-1472a1ec6a1f": {
+      "food": [
+        {"name": "Rocha Beach House", "type": "restaurant", "location": "beachside", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.rochabeachhouse.com/en/about"]}
+    },
+    "86951a81-1540-898a-8661-0d9ff7ebd923": {
+      "food": [
+        {"name": "Sublime Comporta Beach Club", "type": "restaurant", "location": "beachside", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.sublimehotels.pt/en/dine-drink/sublime-comporta-beach-club/92/"]}
+    },
+    "a398497a-e831-8e5b-8c1a-00e870c931ed": {
+      "food": [
+        {"name": "Kiosk Agapito", "type": "kiosk", "location": "beachside"}
+      ],
+      "surfSchools": ["Odeceixe Surf School"],
+      "naturism": {"status": "officialNearby", "site": "Praia das Adegas"},
+      "sources": {
+        "food": ["https://www.agapito.pt/kiosk"],
+        "surfSchools": ["https://odeceixesurfschool.com/"],
+        "naturism": [
+          "https://www.visitportugal.com/en/content/vicentina-coast",
+          "https://www.almanaturista.pt/praias-naturistas/oficiais/praia-das-adegas.php"
+        ]
+      }
+    },
+    "b406f69a-bb25-8a8f-80e4-1b3f85afb4d9": {
+      "food": [
+        {"name": "WELL Restaurant", "type": "restaurant", "location": "beachside", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://wellvaledolobo.com/en", "https://www.myguidealgarve.com/restaurants/well-vale-do-lobo"]}
+    },
+    "b73f1144-d7a1-492e-9962-31a311dbec9f": {
+      "food": [
+        {"name": "Bar do Guincho", "type": "restaurant", "location": "beachside", "season": "yearRound"},
+        {"name": "Bar do Guincho Beach Bar", "type": "snackBar", "location": "beachside", "season": "seasonal"}
+      ],
+      "surfSchools": ["Wave Center"],
+      "sources": {
+        "food": ["https://www.bardoguincho.pt/en/bar-do-guincho/"],
+        "surfSchools": ["https://www.bardoguincho.pt/en/bar-do-guincho/"]
+      }
+    },
+    "bd6bd4d1-34b9-89e9-860d-c040d7c03b5f": {
+      "food": [
+        {"name": "Bordeira Beach Bar", "type": "snackBar", "location": "beachside", "season": "seasonal"}
+      ],
+      "surfSchools": ["Carrapateira Surf School"],
+      "sources": {
+        "food": [
+          "https://carrapateirasurfschool.com/beach-bar/",
+          "https://www.algarveportugaltourism.com/costa-vicentina/praia-da-bordeira.html"
+        ],
+        "surfSchools": ["https://carrapateirasurfschool.com/surf-lessons/"]
+      }
+    },
+    "d6f2fd77-49c7-8e5f-82cc-0e9084845f67": {
+      "food": [
+        {"name": "Abyad (EPIC SANA Algarve)", "type": "restaurant", "location": "nearby", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.sanahotels.com/en/hotel/epic-sana-algarve/restaurants-bars/"]}
+    },
+    "daf7c2d3-823e-8744-81c3-bf067a5c33b5": {
+      "food": [
+        {"name": "Restaurante da Adraga", "type": "restaurant", "location": "beachside", "season": "winterService"}
+      ],
+      "sources": {"food": ["https://restaurantedaadraga.com/"]}
+    },
+    "e124e82a-d5d6-4c3d-bc00-21a4baab1a55": {
+      "food": [
+        {"name": "Portofino", "type": "restaurant", "location": "beachside", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.portofino.pt/en", "https://www.aiyellow.com/portofino_restaurantes_bar_sesimbra/"]}
+    },
+    "ef50d7ec-72dd-8d66-8f7a-da20a5c06191": {
+      "food": [
+        {"name": "Praia Dourada", "type": "restaurant", "location": "beachside", "season": "yearRound"}
+      ],
+      "sources": {"food": ["https://www.meetingsinportugal.com/venues/restaurante-praia-dourada", "https://vilavitaparc.com/en/restaurantsandbars/praia-dourada"]}
+    }
+  }
+}

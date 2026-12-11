@@ -42,10 +42,13 @@ async function initializeMainlandCatalogue() {
     const attributesRequest = fetch("data/mainland-beach-attributes.json")
         .then(response => response.ok ? response.json() : null)
         .catch(() => null);
+    const visitorDetailsRequest = fetch("data/mainland-beach-visitor-details.json")
+        .then(response => response.ok ? response.json() : null)
+        .catch(() => null);
     const response = await fetch("data/mainland-catalogue.json");
     if (!response.ok) throw new Error("Unable to load the mainland beach catalogue.");
     const catalogue = await response.json();
-    const attributes = await attributesRequest;
+    const [attributes, visitorDetails] = await Promise.all([attributesRequest, visitorDetailsRequest]);
     const areaById = new Map(catalogue.areas.map(area => [area.areaId, {
         id: area.areaId,
         name: area.name,
@@ -69,6 +72,7 @@ async function initializeMainlandCatalogue() {
             aliases: beach.aliases ?? [],
             attributes: attributes?.byBeachId?.[beach.beachId],
             attributeYear: attributes?.year,
+            visitorDetails: visitorDetails?.byBeachId?.[beach.beachId],
             areaName: area.name,
             region: area.region,
             municipality: area.municipality,

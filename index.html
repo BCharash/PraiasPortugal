@@ -549,42 +549,58 @@
                     <span data-i18n="beachFilters">Attribute filters</span>
                     <span id="beachFiltersActive" data-i18n="beachFiltersActive" hidden>· Active</span>
                 </summary>
+                <section id="beachProfileRecall" aria-labelledby="beachProfilesHeading">
+                    <h4 id="beachProfilesHeading" data-i18n="beachProfiles">Search profile</h4>
+                    <div class="beach-profile-actions">
+                        <select id="beachProfileSelect" aria-labelledby="beachProfilesHeading" disabled></select>
+                        <button id="applyBeachProfile" type="button" data-i18n="beachProfileApply" disabled>Apply</button>
+                        <button id="deleteBeachProfile" type="button" data-i18n="beachProfileDelete" disabled>Delete</button>
+                        <button id="updateBeachProfile" type="button" data-i18n="beachProfileUpdate" hidden>Update</button>
+                    </div>
+                    <p id="beachProfileRecallStatus" role="status" hidden></p>
+                </section>
                 <h4 data-i18n="beachFilterFacilities">Facilities listed by APA</h4>
                 <div class="beach-filter-controls">
                     <fieldset id="beachFilterToilets"><legend data-i18n="beachAttributeToilets">Toilets</legend></fieldset>
                     <fieldset id="beachFilterShowers"><legend data-i18n="beachAttributeShowers">Showers</legend></fieldset>
                     <fieldset id="beachFilterParking"><legend data-i18n="beachAttributeBeachParking">Beach parking</legend></fieldset>
                 </div>
-                <h4 data-i18n="beachFilterSeasonAndSupervision">Season and supervision</h4>
+                <h4 data-i18n="beachAttributeSupervision">Supervision</h4>
                 <div class="beach-filter-controls">
-                    <fieldset id="beachFilterSeason">
-                        <legend data-i18n="beachFilterSeasonCondition">Bathing season covers visit date</legend>
-                        <label for="beachFilterVisitDate" data-i18n="beachFilterVisitDate">Visit date</label>
-                        <input id="beachFilterVisitDate" type="date">
-                        <p id="beachFilterSeasonYear" role="status" hidden></p>
-                    </fieldset>
                     <fieldset id="beachFilterSupervision">
                         <legend data-i18n="beachFilterSupervisionCondition">Seasonally supervised</legend>
                     </fieldset>
                 </div>
                 <h4 data-i18n="beachFilterWaterAndAwards">Water and awards</h4>
                 <div class="beach-filter-controls">
-                    <fieldset id="beachFilterWater">
-                        <legend data-i18n="beachAttributeWater">Water type</legend>
-                        <select id="beachFilterWaterType" data-i18n-aria="beachAttributeWater" aria-label="Water type">
-                            <option value="coastal" data-i18n="beachAttributeCoastal">Coastal</option>
-                            <option value="transitional" data-i18n="beachFilterTransitional">Estuary / river mouth (transitional)</option>
-                        </select>
-                    </fieldset>
+                    <fieldset id="beachFilterCoastal"><legend data-i18n="beachAttributeCoastal">Coastal</legend></fieldset>
+                    <fieldset id="beachFilterTransitional"><legend data-i18n="beachFilterTransitional">Estuary / river mouth (transitional)</legend></fieldset>
                     <fieldset id="beachFilterBlueFlag">
                         <legend><span data-i18n="beachAttributeBlueFlag">Blue Flag</span><span id="beachFilterAwardYear"></span></legend>
                     </fieldset>
                 </div>
-                <p data-i18n="beachFilterHelp">Include and Exclude use confirmed values when available. Beaches with unknown values stay in the results and are marked.</p>
+                <p data-i18n="beachFilterHelp">Beaches with unknown values are included.</p>
                 <div class="beach-filter-footer">
                     <p id="beachFilterCount" role="status"></p>
                     <button id="resetBeachFilters" type="button" data-i18n="beachFilterReset">Reset filters</button>
                 </div>
+                <div id="beachProfiles" class="beach-selection-method">
+                    <h4 data-i18n="beachProfileSaveHeading">Save Profile</h4>
+                    <div class="beach-profile-controls">
+                        <label for="beachProfileName" data-i18n="beachProfileName">Name</label>
+                        <input id="beachProfileName" type="text" maxlength="60" autocomplete="off">
+                        <button id="saveBeachProfile" type="button" data-i18n="beachProfileSave">Save</button>
+                        <p id="beachProfileStatus" role="status" hidden></p>
+                    </div>
+                </div>
+                <dialog id="beachProfileConfirm" aria-labelledby="beachProfileConfirmTitle" aria-describedby="beachProfileConfirmName">
+                    <h4 id="beachProfileConfirmTitle"></h4>
+                    <p id="beachProfileConfirmName"></p>
+                    <div class="beach-profile-actions">
+                        <button id="cancelBeachProfileAction" type="button" data-i18n="beachProfileCancel" autofocus>Cancel</button>
+                        <button id="confirmBeachProfileAction" type="button"></button>
+                    </div>
+                </dialog>
             </details>
 
             <div class="beach-search">
@@ -790,6 +806,9 @@
                     <div id="beachAttributeBeachAccessibilityRow" hidden><dt data-i18n="beachAttributeBeachAccessibility">Accessible beach</dt><dd id="beachAttributeBeachAccessibility"></dd></div>
                     <div id="beachAttributeAmphibiousChairRow" hidden><dt data-i18n="beachAttributeAmphibiousChair">Amphibious chair</dt><dd id="beachAttributeAmphibiousChair"></dd></div>
                     <div id="beachAttributeAnnualWaterQualityRow" hidden><dt data-i18n="beachAttributeAnnualWaterQuality">Annual water quality</dt><dd id="beachAttributeAnnualWaterQuality"></dd></div>
+                    <div id="beachAttributeFoodRow" hidden><dt data-i18n="beachAttributeFood">Food and drink</dt><dd id="beachAttributeFood"></dd></div>
+                    <div id="beachAttributeSurfSchoolsRow" hidden><dt data-i18n="beachAttributeSurfSchools">Surf schools</dt><dd id="beachAttributeSurfSchools"></dd></div>
+                    <div id="beachAttributeNaturismRow" hidden><dt data-i18n="beachAttributeNaturism">Naturism</dt><dd id="beachAttributeNaturism"></dd></div>
                 </dl>
                 <details id="beachAttributeSources" hidden>
                     <summary data-i18n="beachAttributeSources">Sources</summary>
@@ -1160,6 +1179,7 @@
 
     <script src="src/js/browse.js"></script>
     <script src="src/js/beachFilters.js"></script>
+    <script src="src/js/beachProfiles.js"></script>
     <script src="src/js/beachMap.js"></script>
     <script src="src/js/nearby.js"></script>
 

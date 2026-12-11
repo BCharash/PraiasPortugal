@@ -78,7 +78,7 @@ The pilot applies APA-listed toilets, showers and beach parking, water type, and
 
 Include keeps confirmed positives and Exclude keeps confirmed negatives. Unknown evidence leaves that condition indifferent for the beach and appears on the result. Missing, stale, and unresolved evidence stay distinguishable. Active requirements combine across attributes. Multiple included values in the same category can be alternatives. Numeric conditions specify units and bounds.
 
-**6C. Reuse filters in every finder mode.** Apply them to recents, favourites, names, map results, nearby results, and geographic browsing. Show active constraints and result counts. Offer a quick reset and add saved profiles after the basic controls are usable on iPhone.
+**6C. Reuse filters across finder modes.** Name search, Nearby and map pins share the current attribute choices and a reset. Saved profiles restore named attribute filter combinations. The radius belongs to Nearby. Check profile switching and unknown results on desktop and iPhone.
 
 **6D. Add visit-time and dynamic criteria.** Evaluate annual and seasonal designations, operating schedules, and restrictions at the planned local date and time. Add weather, swell, and tide criteria for a narrowed candidate set when coverage is available. Label missing, stale, out-of-coverage, and estimated results. Tide criteria depend on the appropriate qualification in Step 7.
 

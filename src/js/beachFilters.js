@@ -1,20 +1,14 @@
 // Unknown evidence leaves that condition indifferent for the beach.
-let beachFilterWaterType = "coastal";
-let beachFilterVisitDate = "";
 const beachFilterModes = new Map();
+const WATER_FILTER_IDS = {coastal: "beachFilterCoastal", transitional: "beachFilterTransitional"};
 const BEACH_FILTER_CONDITIONS = [
     {id: "beachFilterToilets", label: "beachAttributeToilets", read: facts => facts.apaFacilities?.toilets},
     {id: "beachFilterShowers", label: "beachAttributeShowers", read: facts => facts.apaFacilities?.showers},
     {id: "beachFilterParking", label: "beachAttributeBeachParking", read: facts => facts.apaFacilities?.parking},
-    {id: "beachFilterSeason", label: "beachFilterSeasonCondition", read: (facts, beach) => {
-        if (!facts.season || !beachFilterVisitDate.startsWith(`${beach.attributeYear}-`)) return undefined;
-        const [start, end] = facts.season;
-        return start <= beachFilterVisitDate && beachFilterVisitDate <= end;
-    }},
     {id: "beachFilterSupervision", label: "beachFilterSupervisionCondition",
         read: facts => facts.supervisionArea ? undefined : facts.seasonalSupervision},
-    {id: "beachFilterWater", label: "beachAttributeWater", read: ({waterType}) =>
-        waterType === "coastal" || waterType === "transitional" ? waterType === beachFilterWaterType : undefined},
+    {id: WATER_FILTER_IDS.coastal, label: "beachAttributeWater", read: ({waterType}) => matchesWaterType(waterType, "coastal")},
+    {id: WATER_FILTER_IDS.transitional, label: "beachAttributeWater", read: ({waterType}) => matchesWaterType(waterType, "transitional")},
     {id: "beachFilterBlueFlag", label: "beachAttributeBlueFlag", read: facts => facts.blueFlag}
 ];
 const BEACH_FILTER_CHOICES = [
@@ -23,6 +17,15 @@ const BEACH_FILTER_CHOICES = [
     ["exclude", "beachFilterExclude"]
 ];
 
+function matchesWaterType(type, expected) {
+    // Including both categories allows either water type.
+    const either = beachFilterModes.get(WATER_FILTER_IDS.coastal) === "include" &&
+        beachFilterModes.get(WATER_FILTER_IDS.transitional) === "include";
+    if (type === "coastal" || type === "transitional") return either || type === expected;
+    if (either && type === "coastal-or-transitional") return true;
+    return undefined;
+}
+
 function matchesBeachCondition(value, mode) {
     return mode === "indifferent" || value === undefined || value === (mode === "include");
 }
@@ -30,7 +33,7 @@ function matchesBeachCondition(value, mode) {
 function beachFilterConditions(beach) {
     const facts = beach.attributes ?? {};
     return BEACH_FILTER_CONDITIONS.map(({id, label, read}) => ({
-        label, value: read(facts, beach), mode: beachFilterModes.get(id) ?? "indifferent"
+        label, value: read(facts), mode: beachFilterModes.get(id) ?? "indifferent"
     }));
 }
 
@@ -43,7 +46,7 @@ function unknownBeachFilterConditions(beach) {
 }
 
 function beachFilterUnknownText(beach) {
-    const labels = unknownBeachFilterConditions(beach).map(({label}) => translate(label));
+    const labels = [...new Set(unknownBeachFilterConditions(beach).map(({label}) => translate(label)))];
     return labels.length ? `${translate("beachAttributeUnknown")} · ${labels.join(", ")}` : "";
 }
 
@@ -56,28 +59,25 @@ function renderBeachFilterSummary() {
         : total;
     const year = beaches.find(beach => beach.attributeYear)?.attributeYear;
     document.getElementById("beachFilterAwardYear").textContent = year ? ` (${year})` : "";
-    const seasonYear = document.getElementById("beachFilterSeasonYear");
-    const outsideYear = year && beachFilterVisitDate && !beachFilterVisitDate.startsWith(`${year}-`);
-    seasonYear.hidden = !outsideYear;
-    seasonYear.textContent = outsideYear ? `${translate("beachFilterAvailableSeasonYear")} ${year}` : "";
     document.getElementById("beachFiltersActive").hidden =
         [...beachFilterModes.values()].every(mode => mode === "indifferent");
 }
 
 function initializeBeachAttributeFilters() {
-    const waterType = document.getElementById("beachFilterWaterType");
-    const visitDate = document.getElementById("beachFilterVisitDate");
+    const changeListeners = new Set();
+
     function applyFilters() {
         renderBeachFilterSummary();
         renderBeachSearchResults();
         renderNearbyResults();
         renderBeachMapMarkers();
+        for (const listener of changeListeners) listener();
     }
 
-    const defaultRadios = [];
-    const activeSeasonRadios = [];
-    let defaultSeasonRadio;
+    const radios = new Map();
     for (const {id} of BEACH_FILTER_CONDITIONS) {
+        const group = new Map();
+        radios.set(id, group);
         const choices = document.createElement("div");
         choices.className = "beach-filter-choices";
         for (const [mode, key] of BEACH_FILTER_CHOICES) {
@@ -87,14 +87,11 @@ function initializeBeachAttributeFilters() {
             radio.name = id;
             radio.value = mode;
             radio.checked = mode === "indifferent";
-            if (radio.checked) defaultRadios.push(radio);
-            if (id === "beachFilterSeason") {
-                if (radio.checked) defaultSeasonRadio = radio;
-                else activeSeasonRadios.push(radio);
-            }
+            group.set(mode, radio);
             radio.addEventListener("change", () => {
                 if (!radio.checked) return;
-                beachFilterModes.set(id, mode);
+                if (mode === "indifferent") beachFilterModes.delete(id);
+                else beachFilterModes.set(id, mode);
                 applyFilters();
             });
             const text = document.createElement("span");
@@ -103,34 +100,30 @@ function initializeBeachAttributeFilters() {
             label.append(radio, text);
             choices.appendChild(label);
         }
-        document.getElementById(id).appendChild(choices);
+        const fieldset = document.getElementById(id);
+        fieldset.insertBefore(choices, fieldset.children[1] ?? null);
     }
-    waterType.addEventListener("change", () => {
-        beachFilterWaterType = waterType.value;
-        applyFilters();
-    });
-    function updateSeasonControls() {
-        beachFilterVisitDate = visitDate.value;
-        for (const radio of activeSeasonRadios) radio.disabled = !beachFilterVisitDate;
-        if (!beachFilterVisitDate) {
-            defaultSeasonRadio.checked = true;
-            beachFilterModes.delete("beachFilterSeason");
+    function applyProfile({waterType: savedWaterType, modes = {}}) {
+        const oldWaterFilter = WATER_FILTER_IDS[savedWaterType === "transitional" ? "transitional" : "coastal"];
+        beachFilterModes.clear();
+        for (const [id, group] of radios) {
+            const savedMode = modes[id] ?? (id === oldWaterFilter ? modes.beachFilterWater : undefined);
+            const mode = group.has(savedMode) ? savedMode : "indifferent";
+            for (const [choice, radio] of group) radio.checked = choice === mode;
+            if (mode !== "indifferent") beachFilterModes.set(id, mode);
         }
+        applyFilters();
     }
 
-    visitDate.addEventListener("change", () => {
-        updateSeasonControls();
-        applyFilters();
-    });
-    document.getElementById("resetBeachFilters").addEventListener("click", () => {
-        waterType.value = "coastal";
-        beachFilterWaterType = waterType.value;
-        for (const radio of defaultRadios) radio.checked = true;
-        beachFilterModes.clear();
-        visitDate.value = "";
-        updateSeasonControls();
-        applyFilters();
-    });
-    updateSeasonControls();
+    document.getElementById("resetBeachFilters").addEventListener("click", () => applyProfile({}));
     renderBeachFilterSummary();
+    return {
+        applyProfile,
+        onChange: listener => changeListeners.add(listener),
+        readProfile: () => ({
+            modes: Object.fromEntries(BEACH_FILTER_CONDITIONS
+                .filter(({id}) => beachFilterModes.has(id))
+                .map(({id}) => [id, beachFilterModes.get(id)]))
+        })
+    };
 }
