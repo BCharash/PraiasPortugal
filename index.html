@@ -550,7 +550,7 @@
                 <div role="status">
                     <p id="beachSearchEmpty" data-i18n="noBeachMatches" hidden>No matching beaches</p>
                 </div>
-                <ul id="beachSearchResults" hidden></ul>
+                <ul id="beachSearchResults" class="beach-result-list" hidden></ul>
             </div>
 
             <!-- ==================================================
@@ -632,6 +632,11 @@
                 </select>
 
             </div>
+
+            <section id="recentBeaches" class="recent-beaches" aria-labelledby="recentBeachesHeading" hidden>
+                <h3 id="recentBeachesHeading" data-i18n="recentBeaches">Recent beaches</h3>
+                <ul id="recentBeachResults" class="beach-result-list"></ul>
+            </section>
 
         </div>
 

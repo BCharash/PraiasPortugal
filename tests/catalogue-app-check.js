@@ -11,6 +11,8 @@ const app = read("src/js/app.js");
 const storageKeys = app.slice(app.indexOf("const SETTINGS_STORAGE_KEY"), app.indexOf("// LANGUAGE SYSTEM"));
 const storageFunctions = app.slice(app.indexOf("function loadSettings()"), app.indexOf("\n}", app.indexOf("function migrateSavedBeachIds()")) + 2);
 const beachSelection = app.slice(app.indexOf("async function selectBeach("), app.indexOf("function updateBeachSelectors("));
+const startupOptionsStart = app.indexOf("function populateStartupBeachOptions()");
+const startupOptions = app.slice(startupOptionsStart, app.indexOf("\n}", startupOptionsStart) + 2);
 
 function makeApp(search, dataset = {}) {
     const stored = new Map();
@@ -21,6 +23,8 @@ function makeApp(search, dataset = {}) {
         append(...children) { this.children.push(...children); },
         appendChild(child) { this.append(child); },
         replaceChildren(...children) { this.children = children; },
+        get options() { return this.children; },
+        remove(index) { this.children.splice(index, 1); },
         addEventListener(event, handler) { this[event] = handler; }
     });
     const context = vm.createContext({
@@ -43,6 +47,7 @@ function makeApp(search, dataset = {}) {
         },
         appState: {selectedBeachId: null, favorites: [], settings: {startupBeach: "last"}},
         favoriteBeachSelect: {},
+        startupBeachSelect: makeNode(),
         updateBeachSelectors: id => { context.geographicSelection = id; },
         showDashboard: () => { context.appState.currentPage = "dashboard"; },
         regionSpan: {}, municipalitySpan: {}, districtSpan: {}, latitudeSpan: {}, longitudeSpan: {},
@@ -53,8 +58,9 @@ function makeApp(search, dataset = {}) {
         refreshWeatherDataset: async () => null, isWeatherResultActive: () => false,
         getCurrentMarineConditions: async () => null, refreshDashboardAirQuality: async () => {}
     });
+    context.startupBeachSelect.append({value: "last", textContent: "Last selected beach"});
     vm.runInContext([read("src/js/data.js"), storageKeys, storageFunctions, read("src/js/display.js"),
-        read("src/js/browse.js"), beachSelection].join("\n"), context);
+        read("src/js/browse.js"), beachSelection, startupOptions].join("\n"), context);
     return {evaluate: expression => vm.runInContext(expression, context), stored, nodes, fetches};
 }
 
@@ -62,6 +68,7 @@ async function checkCatalogue() {
     const legacy = loadJson("data/beaches.json");
     const app = makeApp("");
     const selectionKey = "praiasDePortugalSelectedBeach";
+    const recentKey = "praiasDePortugalRecentBeaches";
     const favoritesKey = "praiasDePortugalFavorites";
     const settingsKey = "praiasDePortugalSettings";
     const saved = legacy[0].id;
@@ -87,6 +94,8 @@ async function checkCatalogue() {
     assert.equal(app.evaluate('findBeachesByName("praia da baleia")[0].areaName'), "Ericeira");
     assert.equal(app.evaluate('findBeachesByName("ribeira ou dos pescadores")[0].name'), "Praia dos Pescadores");
     app.evaluate("initializeBeachSearch()");
+    app.evaluate("renderRecentBeaches(loadRecentBeachIds())");
+    assert.equal(app.nodes.get("recentBeaches").hidden, true);
     const searchInput = app.nodes.get("beachSearchInput");
     const searchResults = app.nodes.get("beachSearchResults");
     searchInput.value = "no matching beach name";
@@ -104,7 +113,54 @@ async function checkCatalogue() {
     assert.equal(app.evaluate("geographicSelection"), sulId);
     assert.equal(app.evaluate("currentDashboardData.beach.id"), sulId);
     assert.equal(app.evaluate("appState.currentPage"), "dashboard");
+    assert.equal(searchInput.value, "");
+    assert.equal(searchResults.hidden, true);
+    assert.equal(searchResults.children.length, 0);
+    assert.deepEqual(JSON.parse(app.stored.get(recentKey)), [sulId]);
+    assert.equal(app.nodes.get("recentBeaches").hidden, false);
+
+    const otherIds = [...expected.values()].filter(id => id !== sulId).slice(0, 5);
+    for (const id of otherIds) {
+        await app.evaluate(`selectBeach(${JSON.stringify(id)}, {fromBrowse: true})`);
+    }
+    assert.deepEqual(JSON.parse(app.stored.get(recentKey)), [...otherIds].reverse());
+    await app.evaluate(`selectBeach(${JSON.stringify(otherIds[0])}, {fromFavorite: true})`);
+    assert.deepEqual(JSON.parse(app.stored.get(recentKey)), [otherIds[0], ...otherIds.slice(1).reverse()]);
+    searchInput.value = "baleia";
+    searchInput.input();
+    app.nodes.get("recentBeachResults").children[1].children[0].click();
+    assert.equal(app.evaluate("currentDashboardData.beach.id"), otherIds[4]);
+    assert.deepEqual(JSON.parse(app.stored.get(recentKey)),
+        [otherIds[4], otherIds[0], ...otherIds.slice(1, 4).reverse()]);
     assert.equal(searchInput.value, "baleia");
+
+    const reloaded = makeApp("");
+    reloaded.stored.set(recentKey, app.stored.get(recentKey));
+    await reloaded.evaluate("initializeData()");
+    reloaded.evaluate("renderRecentBeaches(loadRecentBeachIds())");
+    assert.equal(reloaded.nodes.get("recentBeachResults").children.length, 5);
+    assert.equal(reloaded.nodes.get("recentBeachResults").children[0].children[0].children[0],
+        reloaded.evaluate(`findBeach(${JSON.stringify(otherIds[4])}).name`));
+    reloaded.stored.set(recentKey, JSON.stringify(["invalid", sulId, null, sulId]));
+    assert.equal(reloaded.evaluate("JSON.stringify(loadRecentBeachIds())"), JSON.stringify([sulId]));
+    reloaded.stored.set(recentKey, "invalid JSON");
+    assert.equal(reloaded.evaluate("loadRecentBeachIds().length"), 0);
+
+    reloaded.stored.set(recentKey, JSON.stringify([sulId, otherIds[0], otherIds[2]]));
+    reloaded.evaluate(`appState.favorites = ${JSON.stringify([otherIds[1], otherIds[0], otherIds[1]])};
+        appState.settings.startupBeach = ${JSON.stringify(otherIds[3])};
+        populateStartupBeachOptions()`);
+    const startupChoices = JSON.parse(reloaded.evaluate("JSON.stringify(startupBeachSelect.options)"));
+    assert.deepEqual(startupChoices.map(option => option.value),
+        ["last", otherIds[1], otherIds[0], sulId, otherIds[2], otherIds[3]]);
+    for (const [index, option] of startupChoices.entries()) {
+        assert.equal(option.textContent.startsWith("♥ "), index === 1 || index === 2);
+    }
+    assert.equal(reloaded.evaluate("startupBeachSelect.value"), otherIds[3]);
+    await reloaded.evaluate(`selectBeach(${JSON.stringify(otherIds[4])}, {fromBrowse: true})`);
+    assert.equal(reloaded.evaluate("startupBeachSelect.options[3].value"), otherIds[4]);
+    assert.equal(reloaded.evaluate("startupBeachSelect.value"), otherIds[3]);
+
     searchInput.value = "";
     searchInput.input();
     assert.equal(searchResults.hidden, true);
@@ -210,6 +266,9 @@ async function checkCatalogue() {
 
     const preview = makeApp("?catalogue=preview");
     await preview.evaluate("initializeData()");
+    await preview.evaluate(`selectBeach(${JSON.stringify(sulId)}, {fromBrowse: true})`);
+    assert.equal(preview.stored.get("praiasDePortugalCataloguePreviewRecentBeaches"), JSON.stringify([sulId]));
+    assert.equal(preview.stored.has(recentKey), false);
     preview.evaluate(`saveSelectedBeach(${JSON.stringify(expected.get(saved))})`);
     assert.equal(preview.stored.get("praiasDePortugalCataloguePreviewSelectedBeach"), expected.get(saved));
     assert.equal(preview.stored.has(selectionKey), false);

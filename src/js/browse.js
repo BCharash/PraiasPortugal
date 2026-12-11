@@ -73,25 +73,42 @@ function initializeBeachSearch() {
     const input = document.getElementById("beachSearchInput");
     const results = document.getElementById("beachSearchResults");
     const empty = document.getElementById("beachSearchEmpty");
-    input.addEventListener("input", () => {
+    function renderSearchResults() {
         const matches = findBeachesByName(input.value);
         empty.hidden = !beachSearchKey(input.value) || matches.length > 0;
         results.hidden = matches.length === 0;
-        results.replaceChildren(...matches.map(beach => {
-            const item = document.createElement("li");
-            const button = document.createElement("button");
-            const location = document.createElement("span");
-            location.textContent = beach.areaName;
-            button.type = "button";
-            button.append(beach.name, location);
-            button.addEventListener("click", () => {
-                selectBeach(beach.id);
-                showDashboard();
-            });
-            item.appendChild(button);
-            return item;
-        }));
+        results.replaceChildren(...matches.map(beach => createBeachResult(beach, clearSearch)));
+    }
+
+    function clearSearch() {
+        input.value = "";
+        renderSearchResults();
+    }
+
+    input.addEventListener("input", renderSearchResults);
+}
+
+function renderRecentBeaches(beachIds) {
+    const section = document.getElementById("recentBeaches");
+    const list = document.getElementById("recentBeachResults");
+    section.hidden = beachIds.length === 0;
+    list.replaceChildren(...beachIds.map(id => createBeachResult(findBeach(id))));
+}
+
+function createBeachResult(beach, onOpen) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    const area = document.createElement("span");
+    area.textContent = beach.areaName;
+    button.type = "button";
+    button.append(beach.name, area);
+    button.addEventListener("click", () => {
+        onOpen?.();
+        selectBeach(beach.id);
+        showDashboard();
     });
+    item.appendChild(button);
+    return item;
 }
 
 

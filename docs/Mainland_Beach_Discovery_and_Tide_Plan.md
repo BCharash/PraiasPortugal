@@ -41,7 +41,7 @@ The [2A pilot](../labs/catalogue/README.md) verified stable identity and review 
 The regular app uses the 173-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Basic finder work can proceed alongside the mainland-wide batch review. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch) · [Mainland-wide review](../labs/catalogue/README.md#mainland-wide-review)
 
 - **3A. Unify selection.** Every finder mode opens the same beach and updates the same Dashboard selection. A passive marker preview leaves the selection and recents alone.
-- **3B. Add recents and favourites.** Keep five unique recently opened beaches, newest first. Make favourites easy to add, remove, and open across finder views.
+- **3B. Recents and favourites.** Beaches keeps five unique explicitly opened beaches on the device, newest first. Opening a recent beach moves it to the top. Favourites can be added, removed and opened from the Beaches tab.
 - **3C. Name search and geographic browsing.** The Beaches tab matches partial names and reviewed aliases regardless of accents or case. Search results show the browse area and open Dashboard through the same selection flow as geographic browsing and favourites. Region → area → beach browsing remains available.
 
 **Review breakpoint:** On desktop and iPhone, verify that each path opens the same beach, recents and favourites behave consistently, and returning restores the finder context. [Finder interaction and navigation design](#shared-map-and-atmora)

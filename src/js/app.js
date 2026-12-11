@@ -300,6 +300,10 @@ const BEACH_STORAGE_KEY =
 const FAVORITES_STORAGE_KEY =
     useCataloguePreview ? "praiasDePortugalCataloguePreviewFavorites" : "praiasDePortugalFavorites";
 
+const RECENT_BEACHES_STORAGE_KEY =
+    useCataloguePreview ? "praiasDePortugalCataloguePreviewRecentBeaches" : "praiasDePortugalRecentBeaches";
+const RECENT_BEACH_LIMIT = 5;
+
 
 //==================================================
 // LANGUAGE SYSTEM
@@ -515,6 +519,7 @@ const translations = {
 
         selectBeach: "Select Beach",
         searchBeaches: "Search by beach name",
+        recentBeaches: "Recent beaches",
         noBeachMatches: "No matching beaches",
 
         region: "Region:",
@@ -813,6 +818,7 @@ const translations = {
         selectBeach:
             "Selecionar praia",
         searchBeaches: "Pesquisar pelo nome da praia",
+        recentBeaches: "Praias recentes",
         noBeachMatches: "Não foram encontradas praias",
 
         region: "Região:",
@@ -1243,6 +1249,30 @@ function saveFavorites() {
 
 }
 
+function loadRecentBeachIds() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(RECENT_BEACHES_STORAGE_KEY));
+        if (Array.isArray(stored)) {
+            return [...new Set(stored.filter(id => typeof id === "string" && findBeach(id)))]
+                .slice(0, RECENT_BEACH_LIMIT);
+        }
+    } catch (error) {
+        // A missing or unreadable history starts empty.
+    }
+    return [];
+}
+
+function recordRecentBeach(beachId) {
+    const recent = [beachId, ...loadRecentBeachIds().filter(id => id !== beachId)]
+        .slice(0, RECENT_BEACH_LIMIT);
+    try {
+        localStorage.setItem(RECENT_BEACHES_STORAGE_KEY, JSON.stringify(recent));
+    } catch (error) {
+        // Opening a beach still works if history cannot be saved.
+    }
+    renderRecentBeaches(recent);
+}
+
 function migrateSavedBeachIds() {
     if (!legacyBeachIds.size) return;
     const selected = legacyBeachIds.get(appState.selectedBeachId);
@@ -1417,6 +1447,8 @@ async function selectBeach(beachId, {fromFavorite = false, fromBrowse = false} =
     if (!findBeach(beachId)) return;
 
     saveSelectedBeach(beachId);
+    recordRecentBeach(beachId);
+    populateStartupBeachOptions();
     if (!fromBrowse) updateBeachSelectors(beachId);
     if (!fromFavorite) favoriteBeachSelect.value = "";
     await displayBeach(beachId);
@@ -1623,22 +1655,6 @@ function toggleFavorite() {
             id => id !== beachId
         );
 
-
-    //--------------------------------------------------
-    // If this was the Startup Beach, revert to
-    // Last selected beach.
-    //--------------------------------------------------
-
-    if (
-        appState.settings.startupBeach === beachId
-    ) {
-
-        appState.settings.startupBeach =
-            "last";
-
-        saveSettings();
-
-    }
 
 }
 
@@ -1858,114 +1874,23 @@ async function restoreSavedBeach() {
 //--------------------------------------------------
 
 function populateStartupBeachOptions() {
-
-
-    //--------------------------------------------------
-    // Keep the current setting
-    //--------------------------------------------------
-
-    const currentValue =
-        appState.settings.startupBeach;
-
-
-    //--------------------------------------------------
-    // Keep "Last selected beach"
-    // Remove existing favorite options
-    //--------------------------------------------------
-
-    while (
-        startupBeachSelect.options.length > 1
-    ) {
-
-        startupBeachSelect.remove(
-            startupBeachSelect.options.length - 1
-        );
-
+    while (startupBeachSelect.options.length > 1) {
+        startupBeachSelect.remove(startupBeachSelect.options.length - 1);
     }
 
+    const currentValue = appState.settings.startupBeach;
+    const favoriteIds = new Set(appState.favorites);
+    // Keep an explicit startup choice available after it drops out of recents.
+    const beachIds = new Set([...favoriteIds, ...loadRecentBeachIds(), currentValue]);
+    for (const id of beachIds) {
+        const beach = findBeach(id);
+        if (!beach) continue;
 
-    //--------------------------------------------------
-    // Add each favorite
-    //--------------------------------------------------
+        const label = favoriteIds.has(id) ? `♥ ${beach.name}` : beach.name;
+        addOption(startupBeachSelect, id, label);
+    }
 
-    appState.favorites.forEach(
-        favoriteId => {
-
-            const favoriteIdString =
-                String(favoriteId);
-
-            let favoriteBeach = null;
-
-
-            //--------------------------------------------------
-            // Search all regions and areas
-            //--------------------------------------------------
-
-            for (const region of getRegions()) {
-
-                const areas =
-                    getAreas(region);
-
-                for (const area of areas) {
-
-                    const beaches =
-                        getBeaches(area.id);
-
-                    const beach =
-                        beaches.find(
-                            item =>
-                                String(item.id) ===
-                                favoriteIdString
-                        );
-
-                    if (beach) {
-
-                        favoriteBeach =
-                            beach;
-
-                        break;
-
-                    }
-
-                }
-
-                if (favoriteBeach)
-                    break;
-
-            }
-
-
-            //--------------------------------------------------
-            // Add favorite if found
-            //--------------------------------------------------
-
-            if (favoriteBeach) {
-
-                const option =
-                    document.createElement("option");
-
-                option.value =
-                    favoriteIdString;
-
-                option.textContent =
-                    favoriteBeach.name;
-
-                startupBeachSelect.appendChild(
-                    option
-                );
-
-            }
-
-        }
-    );
-
-
-    //--------------------------------------------------
-    // Restore current setting
-    //--------------------------------------------------
-
-    startupBeachSelect.value =
-        currentValue;
+    startupBeachSelect.value = findBeach(currentValue) ? currentValue : "last";
 }
 
 
@@ -2264,6 +2189,7 @@ async function initializeApplication() {
 
     populateRegions();
     initializeBeachSearch();
+    renderRecentBeaches(loadRecentBeachIds());
 
 
     //--------------------------------------------------

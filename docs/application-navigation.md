@@ -6,10 +6,11 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 
 ## Select a beach
 
-- **Beaches** searches partial names and reviewed aliases without requiring accents or matching case. Results show the browse area and open the beach on Dashboard. The search stays available when returning to Beaches. Region → area → beach browsing follows coastal order, and favourites can open a saved beach.
+- **Beaches** searches partial names and reviewed aliases without requiring accents or matching case. Opening a search result clears the search and opens the beach on Dashboard. Region → area → beach browsing follows coastal order, and favourites can open a saved beach. Recent beaches below Favourites shows the last five distinct beaches opened on this device.
+- **Startup beach** lists Last selected beach first, then favourites marked with a solid heart, followed by recent beaches. A beach that is both a favourite and recent appears once, with its heart. A saved startup choice remains available if it drops out of either list.
 - Startup preferences choose the opening view and the last or a saved beach. With no valid selection the dashboard can prompt the user to select one.
 - Selection resolves one catalogue identity and updates Dashboard through the same display path. Favourites and startup choices use beach IDs, so accepted label or point corrections preserve saved choices.
-- The Map icon asset is available. The shared discovery map, five recent places, nearby search, route comparisons and attribute filters are upcoming finder work. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
+- The Map icon asset is available. The shared discovery map, nearby search, route comparisons and attribute filters are upcoming finder work. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
 
 ## Dashboard and Settings
 

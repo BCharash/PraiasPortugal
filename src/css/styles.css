@@ -37,9 +37,14 @@
 
 }
 
-.beach-search {
+.beach-search,
+.recent-beaches {
     max-width: 36rem;
     margin-bottom: 1rem;
+}
+
+.recent-beaches {
+    margin-top: 1rem;
 }
 
 .beach-search label {
@@ -55,15 +60,18 @@
     padding: 0.5rem;
 }
 
-#beachSearchResults {
+.beach-result-list {
     list-style: none;
     padding: 0;
     margin: 0.5rem 0 0;
+}
+
+#beachSearchResults {
     max-height: 18rem;
     overflow: auto;
 }
 
-#beachSearchResults button {
+.beach-result-list button {
     width: 100%;
     min-height: 44px;
     padding: 0.5rem;
@@ -71,9 +79,29 @@
     text-align: start;
 }
 
-#beachSearchResults button span {
+.beach-result-list button span {
     display: block;
     font-size: 0.875em;
+}
+
+#recentBeachResults {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.35rem;
+}
+
+#recentBeachResults button {
+    height: 100%;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #8fc1e4;
+    border-radius: 0.375rem;
+    background: #d7edfc;
+    color: #123650;
+    line-height: 1.2;
+}
+
+#recentBeachResults button:hover {
+    background: #c1e3fa;
 }
 
 
