@@ -1370,11 +1370,6 @@
         "metres": 396
       },
       {
-        "name": "Mário Peixe",
-        "category": "restaurant",
-        "metres": 400
-      },
-      {
         "name": "Casa Benfica",
         "category": "cafe",
         "metres": 403
@@ -3201,13 +3196,6 @@
         "metres": 449
       }
     ],
-    "27f07799-a951-8178-847a-43e1a46904a7": [
-      {
-        "name": "A Ilha",
-        "category": "restaurant",
-        "metres": 126
-      }
-    ],
     "292b1b68-923d-8f2d-85fe-b3abb712ca21": [
       {
         "name": "Restaurant Branquinho",
@@ -3465,16 +3453,6 @@
         "name": "O Pescador",
         "category": "bar",
         "metres": 187
-      },
-      {
-        "name": "Restaurante Costa Alenjana",
-        "category": "restaurant",
-        "metres": 199
-      },
-      {
-        "name": "Costa Alentejana",
-        "category": "restaurant",
-        "metres": 200
       },
       {
         "name": "Bar Oceano",
@@ -8040,11 +8018,6 @@
       }
     ],
     "a4eac68b-bf0e-85fb-87f0-bbff42e9050f": [
-      {
-        "name": "Amar",
-        "category": "restaurant",
-        "metres": 43
-      },
       {
         "name": "Café Central",
         "category": "cafe",

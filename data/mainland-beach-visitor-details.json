@@ -1,6 +1,14 @@
 {
   "reviewedOn": "2026-12-11",
   "byBeachId": {
+    "a4eac68b-bf0e-85fb-87f0-bbff42e9050f": {
+      "food": [{"name": "A.Mar", "type": "restaurant", "location": "beachside", "season": "yearRound"}],
+      "sources": {"food": ["https://rotavicentina.com/restaurantes/amar-costa-do-vizir/", "https://www.freguesiadeportocovo.pt/freguesia/empresas/71"]}
+    },
+    "27f07799-a951-8178-847a-43e1a46904a7": {
+      "food": [{"name": "A Ilha", "type": "restaurant", "location": "nearby"}],
+      "sources": {"food": ["https://www.ailhaportocovo.pt/"]}
+    },
     "2625549d-60f7-488f-9168-a46e4ca7be81": {
       "food": [{"name": "Casinha do Mar", "type": "cafe", "location": "nearby", "season": "yearRound"}],
       "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/935/Casinha-do-Mar"]}
@@ -44,9 +52,10 @@
     },
     "14f4d728-a719-49cd-8df1-9cbd3a9f11c6": {
       "food": [
-        {"name": "Tasca do Assa", "type": "restaurant", "location": "nearby", "season": "yearRound"}
+        {"name": "Tasca do Assa", "type": "restaurant", "location": "nearby", "season": "yearRound"},
+        {"name": "Mário Peixe", "type": "restaurant", "location": "nearby", "season": "yearRound"}
       ],
-      "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/889/Tasca-do-Assa"]}
+      "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/889/Tasca-do-Assa", "https://www.guiadeturismo.pt/estabelecimento/958/M%C3%A1rio-Peixe-Restaurante", "https://www.allaboutportugal.pt/pt/nazare/restaurantes/mario-peixe"]}
     },
     "1a431bfc-c153-8277-8a18-61931ad0f39b": {
       "naturism": {"status": "official", "section": "south"},
@@ -81,9 +90,10 @@
     },
     "2e6cbae4-c112-8ab6-8a79-2fd371353c33": {
       "food": [
-        {"name": "The Golden Hour", "type": "restaurant", "location": "nearby", "season": "yearRound"}
+        {"name": "The Golden Hour", "type": "restaurant", "location": "nearby", "season": "yearRound"},
+        {"name": "Costa Alentejana", "type": "restaurant", "location": "nearby", "season": "yearRound"}
       ],
-      "sources": {"food": ["https://www.alcostaalentejana.pt/page/restaurants", "https://www.nit.pt/comida/restaurantes/golden-hour-o-novo-restaurante-onde-pode-assistir-ao-por-sol-enquanto-petisca"]}
+      "sources": {"food": ["https://www.alcostaalentejana.pt/page/restaurants", "https://www.nit.pt/comida/restaurantes/golden-hour-o-novo-restaurante-onde-pode-assistir-ao-por-sol-enquanto-petisca", "https://rotavicentina.com/restaurantes/costa-alentejana-restaurante/"]}
     },
     "39bd2fb9-7571-8fcf-87b2-9a33edd78cb3": {
       "food": [

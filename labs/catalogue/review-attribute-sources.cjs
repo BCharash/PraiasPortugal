@@ -23,6 +23,10 @@ const foodClasses = new Set(["restaurant", "cafe", "bar", "fast_food", "pub", "b
 const foodRadius = 500;
 const surfRadius = 1000;
 const closedFoodListings = new Set(["noah beach house"]);
+const mappedFoodNameAliases = new Map([
+    ["amar", "a mar"],
+    ["restaurante costa alenjana", "costa alentejana"]
+]);
 
 const json = file => fs.readFile(file, "utf8").then(JSON.parse);
 const digest = buffer => createHash("sha256").update(buffer).digest("hex");
@@ -194,7 +198,10 @@ function nearBeachCandidates(beach, publishedFood, food, schools) {
         if (!byName.has(key)) byName.set(key, candidate);
     }
     const existing = new Set(publishedFood.map(venue => normalized(venue.name)));
-    const foodCandidates = [...byName.values()].filter(venue => !existing.has(normalized(venue.name)));
+    const foodCandidates = [...byName.values()].filter(venue => {
+        const name = normalized(venue.name);
+        return !existing.has(name) && !existing.has(mappedFoodNameAliases.get(name));
+    });
     const schoolCandidates = nearby(beach.representativePoint, schools, surfRadius);
     return {mappedFoodCount: byName.size, foodCandidates, schoolCandidates};
 }

@@ -371,12 +371,12 @@ async function checkCatalogue() {
     assert.match(filterCount.textContent, /1 beachFilterConfirmed.*172 beachFilterUncertain/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterYearRoundRestaurant", "include");
-    assert.match(filterCount.textContent, /173\/173.*14 beachFilterConfirmed.*159 beachFilterUncertain/);
+    assert.match(filterCount.textContent, /173\/173.*15 beachFilterConfirmed.*158 beachFilterUncertain/);
     chooseFilter("beachFilterYearRoundRestaurant", "exclude");
-    assert.equal(mapApp.evaluate("mapView.layers.size"), 159);
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 158);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterWinterRestaurant", "include");
-    assert.match(filterCount.textContent, /16 beachFilterConfirmed/);
+    assert.match(filterCount.textContent, /17 beachFilterConfirmed/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterQualityExcellent", "include");
     chooseFilter("beachFilterQualityGood", "include");
@@ -706,7 +706,8 @@ async function checkCatalogue() {
     await app.evaluate(`selectBeach(${JSON.stringify(nazare)})`);
     assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSupervisedInSeason");
     assert.deepEqual(verifiedListings("Food"),
-        ["Tasca do Assa · beachFoodRestaurant · beachFoodNearby · beachFoodYearRound"]);
+        ["Tasca do Assa · beachFoodRestaurant · beachFoodNearby · beachFoodYearRound",
+         "Mário Peixe · beachFoodRestaurant · beachFoodNearby · beachFoodYearRound"]);
     await app.evaluate('selectBeach("daf7c2d3-823e-8744-81c3-bf067a5c33b5")');
     assert.deepEqual(verifiedListings("Food"),
         ["Restaurante da Adraga · beachFoodRestaurant · beachFoodBeachside · beachFoodWinterService"]);
