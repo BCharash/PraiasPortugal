@@ -151,6 +151,7 @@ First-start defaults: Live sky, Sun, Moon, atmospheric background, clouds, plane
 
 | Reading | Applicability | First-start default |
 |---|---|---|
+| Current morning/evening apparition | Mercury and Venus | On |
 | Altitude and direction | All five planets | On |
 | Rise and set | All five planets | On |
 | Apparent magnitude | All five planets | On |
@@ -175,3 +176,5 @@ The expanded cycle graph, proportional discs and numerical cycle extrema describ
 ### Validation
 
 The deterministic browser suite exercises first-start controls, gauge-only collapse, independent switches, daylight stars, stored preferences, settings order, planet-specific field applicability, tooltip selection persistence and existing dashboard/environment regressions. Independent ephemeris comparison, physical iPhone acceptance and offline installed-app relaunch remain outstanding.
+
+Current apparition appears first and follows the selected sky instant. Within 3° of solar conjunction in ecliptic longitude it reads “Near solar conjunction”; this is a presentation threshold, not a visibility assessment. Greatest elongation names its own morning/evening apparition in the event heading. A one-time settings migration adds only the new default-on apparition field and records a version so an explicit deselection survives reloads.

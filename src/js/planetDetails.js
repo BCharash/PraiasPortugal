@@ -65,6 +65,7 @@ function planetPositionText(planet, portuguese) {
 
 // One shared set of choices; applicability keeps Mercury-only readings separate.
 const PLANET_READINGS = [
+    ["apparition", "Current morning/evening apparition (Mercury and Venus)", "Aparição atual matutina/vespertina (Mercúrio e Vénus)", true],
     ["position", "Altitude and direction", "Altura e direção", true],
     ["riseSet", "Rise and set times", "Nascimento e ocaso", true],
     ["magnitude", "Apparent magnitude", "Magnitude aparente", true],
@@ -79,6 +80,15 @@ const PLANET_READINGS = [
     ["transit", "Next solar transit (Mercury and Venus)", "Próximo trânsito solar (Mercúrio e Vénus)", false]
 ];
 const PLANET_EQUATORIAL_RADII_KM = {Mercury:2439.7, Venus:6051.8, Mars:3396.2, Jupiter:71492, Saturn:60268};
+function initializePlanetReadingSettings() {
+    if (appState.settings.planetPopoverReadingsVersion >= 1) return;
+    const saved = appState.settings.planetPopoverReadings;
+    // Introduce only the new default-on field; never re-enable existing choices.
+    if (Array.isArray(saved) && !saved.includes("apparition"))
+        appState.settings.planetPopoverReadings = [...saved, "apparition"];
+    appState.settings.planetPopoverReadingsVersion = 1;
+    saveSettings();
+}
 function planetReadingFields() {
     const saved = appState.settings.planetPopoverReadings;
     return new Set(PLANET_READINGS.filter(([id,,, enabled]) => Array.isArray(saved) ? saved.includes(id) : enabled).map(([id]) => id));
@@ -110,7 +120,16 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
         node.textContent = `${label}: ${value}`;
         container.append(node);
     };
+    const apparition = visibility => visibility === "evening"
+        ? text("Evening apparition", "Aparição vespertina")
+        : text("Morning apparition", "Aparição matutina");
     container.replaceChildren();
+    if (inferior && fields.has("apparition")) {
+        const current = Astronomy.Elongation(body, date);
+        // A 3-degree longitude window avoids flipping the label at conjunction.
+        row(text("Current apparition", "Aparição atual"), current.ecliptic_separation <= 3
+            ? text("Near solar conjunction", "Perto da conjunção solar") : apparition(current.visibility));
+    }
     if (fields.has("position")) row(text("Altitude and direction", "Altura e direção"), planetPositionText(planet, portuguese));
     if (fields.has("magnitude")) row(text("Apparent magnitude", "Magnitude aparente"), number(planet.magnitude));
     if (fields.has("riseSet")) {
@@ -146,7 +165,10 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
         const time = (type === "transit" ? event.peak : event.time).date.getTime();
         const formatted = new Intl.DateTimeFormat(locale, {timeZone:"Europe/Lisbon", day:"numeric", month:"short", year:"numeric"}).format(time);
         let details = `${formatted} · ${Math.ceil((time - instantMs) / 86400000)}d`;
-        if (type === "elongation") details += ` · ${number(event.elongation)}° · ${event.visibility === "evening" ? text("evening", "vespertino") : text("morning", "matutino")}`;
+        if (type === "elongation") {
+            label += ` — ${apparition(event.visibility)}`;
+            details += ` · ${number(event.elongation)}°`;
+        }
         if (type === "transit") details += text(" · global event; local visibility varies", " · evento global; visibilidade local variável");
         row(label, details);
     };

@@ -303,6 +303,7 @@ function initializeCelestialPopovers() {
             item.controls.set(field, {input, caption});
         }
     }
+    initializePlanetReadingSettings();
     const planetSettings = document.getElementById("planetPopoverReadings");
     const planetControls = new Map();
     for (const [field] of PLANET_READINGS) {

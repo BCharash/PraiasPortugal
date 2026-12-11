@@ -62,6 +62,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     check_surf_readings(client)
     check_direction_heads(client)
     check_sky_settings(client, wait_for)
+    check_planet_apparitions(client)
     check_settings_refinements(client, wait_for)
     check_slider_drag(client)
     rows=[]
@@ -395,3 +396,43 @@ def check_sky_settings(client, wait_for):
     client.evaluate("document.querySelector('#planetPopoverReadings input[value=retrograde]').click();document.querySelector('#planetPopoverReadings input[value=transit]').click();showDashboard()")
     assert client.evaluate("previewErrors.length===0"),client.evaluate('previewErrors')
     print('PASS: sky master/gauges, independent Sun/Moon/cloud/atmosphere switches, daytime stars, saved choices and planetary field applicability',flush=True)
+
+
+def check_planet_apparitions(client):
+    result=client.evaluate("""(()=>{
+        const saved={...appState.settings};
+        appState.settings.planetPopoverReadings=['magnitude'];
+        delete appState.settings.planetPopoverReadingsVersion;
+        initializePlanetReadingSettings();
+        const migrated=JSON.stringify(appState.settings.planetPopoverReadings)==='["magnitude","apparition"]';
+        appState.settings.planetPopoverReadings=['magnitude'];
+        initializePlanetReadingSettings();
+        const deselection=!planetReadingFields().has('apparition');
+        appState.settings.planetPopoverReadings=['apparition','elongation'];
+        const observer={latitude:39.17,longitude:-9.35};
+        const render=(body,time,pt=false)=>{
+            const element=document.createElement('div');
+            renderPlanetReadings(element,{id:body},time,observer,pt);
+            return [...element.children].map(node=>node.textContent);
+        };
+        const now=Date.parse('2026-12-11T12:00Z');
+        const mercury=render('Mercury',now),venus=render('Venus',now),mars=render('Mars',now);
+        const eveningTime=Astronomy.SearchMaxElongation('Mercury',new Date(now)).time.date.getTime();
+        const evening=render('Mercury',eveningTime);
+        const conjunction=Astronomy.SearchRelativeLongitude('Mercury',0,new Date(now)).date.getTime();
+        const near=render('Mercury',conjunction);
+        const portuguese=render('Mercury',now,true);
+        appState.settings.planetPopoverReadings=[];
+        const disabled=render('Mercury',now).length===0;
+        appState.settings=saved;saveSettings();
+        return {migrated,deselection,mercury,venus,mars,evening,near,portuguese,disabled};
+    })()""")
+    assert result['migrated'] and result['deselection'] and result['disabled'],result
+    assert result['mercury'][0]=='Current apparition: Morning apparition',result
+    assert result['mercury'][1].startswith('Next greatest elongation — Evening apparition:'),result
+    assert result['venus'][0].startswith('Current apparition:'),result
+    assert result['evening'][0]=='Current apparition: Evening apparition',result
+    assert result['near'][0]=='Current apparition: Near solar conjunction',result
+    assert result['portuguese'][0]=='Aparição atual: Aparição matutina',result
+    assert result['mars']==[],result
+    print('PASS: selected-time morning/evening apparition, event heading, conjunction, localization and one-time settings migration',flush=True)
