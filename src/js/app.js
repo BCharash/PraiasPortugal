@@ -2082,6 +2082,9 @@ async function handleSettingsChange() {
 
 function showPage(page) {
 
+    if (appState.currentPage === "dashboard" && page !== "dashboard")
+        liveSkyController?.returnToLive();
+
     appState.currentPage =
         page;
 
@@ -2171,7 +2174,10 @@ subscribeWeatherUpdates(({beach, weather, status}) => {
 });
 
 document.addEventListener("visibilitychange", () => {
-    if (document.hidden) pauseDataUpdates();
+    if (document.hidden) {
+        liveSkyController?.returnToLive();
+        pauseDataUpdates();
+    }
     else resumeDataUpdates();
 });
 window.addEventListener("pagehide", event => {

@@ -54,7 +54,6 @@ body[data-live-sky="enabled"] #celestialSky::before {
     box-sizing: border-box;
     padding: 3px 9px;
     border-radius: 6px;
-    background: #10192d;
     color: #f8fbff;
     font-weight: 700;
     font-variant-numeric: tabular-nums;

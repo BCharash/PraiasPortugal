@@ -70,15 +70,25 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     const scrubber = document.getElementById("liveSkyScrubber");
     const previewTime = document.getElementById("liveSkyPreviewTime");
     let preview = null, anchor = null, previewPlanets = null, maxPlanetAltitude = 0, scrubFrame = 0;
+    let previewTimer;
     const hourMs = 3600000;
 
     function resetPreview() {
+        clearTimeout(previewTimer);
         if (scrubFrame) cancelAnimationFrame(scrubFrame);
         scrubFrame = 0;
         preview = anchor = previewPlanets = null;
         scrubber.value = "0";
         previewTime.hidden = true;
         previewTime.removeAttribute("datetime");
+    }
+
+    function returnToLive() {
+        if (!preview && scrubber.value === "0") return;
+        resetPreview();
+        if (!renderer || !state?.clock) return;
+        update({...state, clock:environmentContext.clock()});
+        onScrub();
     }
 
     function updatePreview(next) {
@@ -116,7 +126,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
 
     scrubber.addEventListener("input", () => {
-        if (!renderer || !state?.clock || !state.beach || scrubFrame) return;
+        if (!renderer || !state?.clock || !state.beach) return;
+        clearTimeout(previewTimer);
+        if (scrubber.value !== "0") previewTimer = setTimeout(returnToLive, 60000);
+        if (scrubFrame) return;
         scrubFrame = requestAnimationFrame(() => {
             scrubFrame = 0;
             update(state);
@@ -193,6 +206,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     return {
         getPreview: () => preview,
+        returnToLive,
         setOptions(next) {
             options = next;
             if (!options.skyEnabled) {stop();onState(null);return;}
