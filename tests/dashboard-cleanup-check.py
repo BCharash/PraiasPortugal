@@ -406,6 +406,9 @@ def check_sky_settings(client, wait_for):
     assert client.evaluate("""(() => {
         const schedule = window.setTimeout;
         const cancel = window.clearTimeout;
+        const dateNow = Date.now;
+        let now = dateNow();
+        Date.now = () => now;
         const panel = document.getElementById('celestialPopover');
         const previewTimer = Symbol('preview timer');
         let reset;
@@ -422,13 +425,25 @@ def check_sky_settings(client, wait_for):
             const selected = liveSkyPreviewTime.dateTime;
             liveSkyScrubber.dispatchEvent(new Event('change'));
             if (!reset) return false;
+            const originalReset = reset;
             sunPopoverTrigger.click();
             if (panel.hidden || reset || liveSkyPreviewTime.dateTime !== selected) return false;
+            now += 31000;
+            originalReset();
+            if (panel.hidden || liveSkyPreviewTime.dateTime !== selected || reset) return false;
+            window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}));
+            window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+            if (panel.hidden || liveSkyPreviewTime.dateTime !== selected || reset) return false;
             panel.querySelector('.celestial-popover-close').click();
             if (!panel.hidden || !reset || liveSkyPreviewTime.dateTime !== selected) return false;
-            reset();
+            now += 29999;
+            liveSkyController.checkPreviewDeadline();
+            if (liveSkyPreviewTime.dateTime !== selected) return false;
+            now += 1;
+            liveSkyController.checkPreviewDeadline();
             return !liveSkyController.getPreview() && liveSkyScrubber.value === '0';
         } finally {
+            Date.now = dateNow;
             window.setTimeout = schedule;
             window.clearTimeout = cancel;
         }

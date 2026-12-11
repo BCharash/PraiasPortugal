@@ -169,7 +169,7 @@ function renderBeachListingAttribute(id, verified, unverified, source) {
     return !row.hidden;
 }
 
-function renderBeachAttributeSources(sources = {}) {
+function renderBeachAttributeSources(sources = {}, listingSources = []) {
     const details = document.getElementById("beachAttributeSources");
     const list = document.getElementById("beachAttributeSourceLinks");
     const labels = {
@@ -184,18 +184,21 @@ function renderBeachAttributeSources(sources = {}) {
         surfSchools: "beachAttributeSurfSchools",
         naturism: "beachAttributeNaturism"
     };
-    const items = Object.entries(labels).flatMap(([group, label]) => {
+    const links = Object.entries(labels).flatMap(([group, label]) => {
         const urls = sources[group] ?? [];
-        return urls.map((url, index) => {
-            const item = document.createElement("li");
-            const link = document.createElement("a");
-            link.href = url;
-            link.target = "_blank";
-            link.rel = "noopener";
-            link.textContent = translate(label) + (urls.length > 1 ? ` (${index + 1})` : "");
-            item.appendChild(link);
-            return item;
-        });
+        return urls.map((url, index) => ({
+            url, label: translate(label) + (urls.length > 1 ? ` (${index + 1})` : "")
+        }));
+    });
+    const items = [...links, ...listingSources].map(({url, label}) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = label;
+        item.appendChild(link);
+        return item;
     });
     details.hidden = items.length === 0;
     list.replaceChildren(...items);
@@ -280,7 +283,10 @@ function renderBeachAttributes(beach) {
             .filter(Boolean).join(" · ") : "";
     for (const [id, value] of Object.entries(rows)) renderVerifiedBeachAttribute(id, value);
     panel.hidden = !showFood && !showSchools && !Object.values(rows).some(Boolean);
-    renderBeachAttributeSources({...facts.sources, ...visitorDetails.sources});
+    const listingSources = [];
+    if (mappedFood.length) listingSources.push(MAPPED_FOOD_SOURCE);
+    if (mappedSchools.length) listingSources.push(MAPPED_SURF_SOURCE);
+    renderBeachAttributeSources({...facts.sources, ...visitorDetails.sources}, listingSources);
 }
 
 // Re-render accepted state only. Never fetch on units/language/text-size changes.

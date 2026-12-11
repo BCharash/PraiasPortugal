@@ -341,12 +341,13 @@ function initializeCelestialPopovers() {
     const insideTrigger = node => Object.values(bodies).some(item => item.trigger.contains(node));
     const dismiss = (restoreFocus = false) => {
         clearHover();
+        const wasOpen = !panel.hidden;
         const trigger = bodies[active]?.trigger;
         if (restoreFocus && trigger && !trigger.hidden) trigger.focus({preventScroll:true});
         trigger?.setAttribute("aria-expanded", "false");
         active = mode = null;
         panel.hidden = true;
-        liveSkyController?.setTooltipOpen(false);
+        if (wasOpen) liveSkyController?.onTooltipVisibilityChange();
     };
     const positionPanel = () => {
         const rect = bodies[active].trigger.getBoundingClientRect();
@@ -429,12 +430,13 @@ function initializeCelestialPopovers() {
     };
     const show = (body, requestedMode) => {
         if (bodies[body].trigger.hidden || !state) return;
+        const wasClosed = panel.hidden;
         clearHover();
         bodies[active]?.trigger.setAttribute("aria-expanded", "false");
         active = body;
         mode = requestedMode;
         panel.hidden = false;
-        liveSkyController?.setTooltipOpen(true);
+        if (wasClosed) liveSkyController?.onTooltipVisibilityChange();
         bodies[active].trigger.setAttribute("aria-expanded", "true");
         render();
     };
@@ -506,6 +508,7 @@ function initializeCelestialPopovers() {
     new ResizeObserver(schedule).observe(sky);
 
     celestialPopoverController = {
+        dismiss,
         update(celestial, location) {
             state = celestial;
             observer = location;

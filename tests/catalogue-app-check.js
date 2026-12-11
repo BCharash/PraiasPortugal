@@ -688,6 +688,9 @@ async function checkCatalogue() {
         / · \d+ m$/.test(item.children[0].textContent)));
     assert.ok(listingRows("Food").some(item => item.className === "beach-listing-more"));
     assert.ok(listingRows("Food").some(item => item.href === "https://osmfoundation.org/wiki/Licence"));
+    const listingSources = app.nodes.get("beachAttributeSourceLinks").children.map(item => item.children[0].href);
+    assert.ok(listingSources.includes("https://osmfoundation.org/wiki/Licence"));
+    assert.ok(listingSources.includes("https://geo.turismodeportugal.pt/server/rest/services/TDP/SIGTUR_TurismoNautico/FeatureServer/32"));
     const guincho = expected.get("praia-grande-do-guincho");
     assert.ok(guincho);
     await app.evaluate(`selectBeach(${JSON.stringify(guincho)})`);

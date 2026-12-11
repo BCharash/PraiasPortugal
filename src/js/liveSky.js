@@ -69,14 +69,24 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     const scene = document.getElementById("liveSkyScene");
     const scrubber = document.getElementById("liveSkyScrubber");
     const previewTime = document.getElementById("liveSkyPreviewTime");
+    const tooltip = document.getElementById("celestialPopover");
     let preview = null, anchor = null, previewPlanets = null, maxPlanetAltitude = 0, scrubFrame = 0;
-    let previewTimer;
-    let tooltipOpen = false;
+    let previewTimer, previewDeadline = 0;
     const hourMs = 3600000;
     const previewIdleMs = 30000;
 
-    function resetPreview() {
+    function clearPreviewDeadline() {
         clearTimeout(previewTimer);
+        previewTimer = undefined;
+        previewDeadline = 0;
+    }
+
+    function tooltipIsOpen() {
+        return tooltip && !tooltip.hidden;
+    }
+
+    function resetPreview() {
+        clearPreviewDeadline();
         if (scrubFrame) cancelAnimationFrame(scrubFrame);
         scrubFrame = 0;
         preview = anchor = previewPlanets = null;
@@ -86,7 +96,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
 
     function returnToLive() {
-        if (!preview && scrubber.value === "0") return;
+        if (tooltipIsOpen() || (!preview && scrubber.value === "0")) return;
         resetPreview();
         if (!renderer || !state?.clock) return;
         update({...state, clock:environmentContext.clock()});
@@ -128,9 +138,22 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
 
     function schedulePreviewReset() {
-        clearTimeout(previewTimer);
-        if (!tooltipOpen && scrubber.value !== "0") {
-            previewTimer = setTimeout(returnToLive, previewIdleMs);
+        clearPreviewDeadline();
+        if (tooltipIsOpen() || scrubber.value === "0") return;
+        const now = Date.now();
+        previewDeadline = now + previewIdleMs;
+        checkPreviewDeadline(now);
+    }
+
+    function checkPreviewDeadline(now = Date.now()) {
+        if (!previewDeadline || tooltipIsOpen()) return;
+        const remaining = previewDeadline - now;
+        if (remaining <= 0) returnToLive();
+        else if (previewTimer === undefined) {
+            previewTimer = setTimeout(() => {
+                previewTimer = undefined;
+                checkPreviewDeadline();
+            }, remaining);
         }
     }
 
@@ -218,12 +241,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     return {
         getPreview: () => preview,
-        returnToLive,
-        setTooltipOpen(open) {
-            if (tooltipOpen === open) return;
-            tooltipOpen = open;
-            schedulePreviewReset();
-        },
+        checkPreviewDeadline,
+        onTooltipVisibilityChange: schedulePreviewReset,
         setOptions(next) {
             options = next;
             if (!options.skyEnabled) {stop();onState(null);return;}

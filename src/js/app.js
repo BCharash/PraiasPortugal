@@ -2316,7 +2316,7 @@ async function handleSettingsChange() {
 function showPage(page) {
 
     if (appState.currentPage === "dashboard" && page !== "dashboard")
-        liveSkyController?.returnToLive();
+        celestialPopoverController?.dismiss();
 
     appState.currentPage =
         page;
@@ -2332,6 +2332,7 @@ function showPage(page) {
     settingsPage.hidden =
         page !== "settings";
 
+    if (page === "dashboard") liveSkyController?.checkPreviewDeadline();
     if (page === "beaches") void showBeachMap();
 }
 
@@ -2407,22 +2408,22 @@ subscribeWeatherUpdates(({beach, weather, status}) => {
 });
 
 document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-        liveSkyController?.returnToLive();
-        pauseDataUpdates();
+    if (document.hidden) pauseDataUpdates();
+    else {
+        liveSkyController?.checkPreviewDeadline();
+        resumeDataUpdates();
     }
-    else resumeDataUpdates();
 });
 window.addEventListener("pagehide", event => {
-    if (event.persisted) {
-        liveSkyController?.returnToLive();
-        pauseDataUpdates();
-    }
+    if (event.persisted) pauseDataUpdates();
     else {shutdownDataManager();liveSkyController?.destroy();}
 });
 window.addEventListener("pageshow", () => {
     if (document.hidden) pauseDataUpdates();
-    else resumeDataUpdates();
+    else {
+        liveSkyController?.checkPreviewDeadline();
+        resumeDataUpdates();
+    }
 });
 
 async function initializeApplication() {
