@@ -571,6 +571,24 @@
                 </div>
             </div>
 
+            <details id="nearbyFinder" class="beach-selection-method">
+                <summary data-i18n="nearbyBeaches">Nearby</summary>
+                <div class="nearby-controls">
+                    <p id="nearbyOriginLabel" data-i18n="nearbyOriginLabel">Choose starting point</p>
+                    <div class="nearby-origin-options" role="group" aria-labelledby="nearbyOriginLabel">
+                        <button id="nearbyUseLocation" type="button" aria-pressed="false" data-i18n="nearbyUseLocation">Use my location</button>
+                        <button id="nearbyUseBeach" type="button" aria-pressed="false" data-i18n="nearbyUseBeach" disabled>Use selected beach</button>
+                        <button id="nearbyPickPoint" type="button" aria-pressed="false" data-i18n="nearbyPickPoint">Pick on map</button>
+                    </div>
+                    <p id="nearbyOriginStatus" role="status" hidden></p>
+                    <p id="nearbyOriginCoordinates" role="status" hidden><span id="nearbyOriginSource"></span> · <code id="nearbyCoordinatePair"></code></p>
+                    <label for="nearbyRadius" data-i18n="nearbyRadius">Straight-line radius (km)</label>
+                    <input id="nearbyRadius" type="number" min="0.1" step="any" value="25" inputmode="decimal">
+                    <p id="nearbyResultStatus" role="status" hidden></p>
+                    <ul id="nearbyResults" class="beach-result-list" hidden></ul>
+                </div>
+            </details>
+
             <details id="beachMapFinder" class="beach-selection-method">
                 <summary>
                     <img src="icons/Beach%20Map.png" width="36" height="36" alt="">
@@ -582,6 +600,11 @@
                     <p id="beachMapTileError" data-i18n="mapTilesUnavailable" hidden>Some map tiles could not load. Beach pins are still available.</p>
                 </div>
                 <button id="beachMapRetry" type="button" data-i18n="mapRetry" hidden>Retry map</button>
+                <div id="beachMapPointPicker" hidden>
+                    <p data-i18n="nearbyPickInstructions">Tap the map to set the starting point, or pan to the point and use the map centre.</p>
+                    <button id="beachMapUseCentre" type="button" data-i18n="nearbyUseMapCentre" disabled>Use map centre</button>
+                    <button id="beachMapCancelPoint" type="button" data-i18n="nearbyCancelPick">Cancel</button>
+                </div>
                 <div id="beachMap" role="region" aria-label="Map of beaches" data-i18n-aria="mapOfBeaches" hidden></div>
             </details>
 
@@ -611,7 +634,10 @@
             </div>
 
             <section id="recentBeaches" class="recent-beaches beach-selection-method" aria-labelledby="recentBeachesHeading" hidden>
-                <h3 id="recentBeachesHeading" data-i18n="recentBeaches">Recent beaches</h3>
+                <div class="recent-beaches-header">
+                    <h3 id="recentBeachesHeading" data-i18n="recentBeaches">Recent beaches</h3>
+                    <button id="clearRecentBeaches" type="button" data-i18n="clearRecentBeaches">Clear all</button>
+                </div>
                 <ul id="recentBeachResults" class="beach-result-list"></ul>
             </section>
 
@@ -1066,6 +1092,7 @@
 
     <script src="src/js/browse.js"></script>
     <script src="src/js/beachMap.js"></script>
+    <script src="src/js/nearby.js"></script>
 
 
 

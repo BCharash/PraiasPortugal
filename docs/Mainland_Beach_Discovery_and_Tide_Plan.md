@@ -41,7 +41,7 @@ The [2A pilot](../labs/catalogue/README.md) verified stable identity and review 
 The regular app uses the 173-beach mainland catalogue. All 35 original choices map to permanent UUIDs, including saved selections and favourites. Basic finder work can proceed alongside the mainland-wide batch review. [Catalogue switch](Mainland_Catalogue_Integration_Review.md#regular-catalogue-switch) · [Mainland-wide review](../labs/catalogue/README.md#mainland-wide-review)
 
 - **3A. Unify selection.** Every finder mode opens the same beach and updates the same Dashboard selection. A passive marker preview leaves the selection and recents alone.
-- **3B. Recents and favourites.** Beaches keeps five unique explicitly opened beaches on the device, newest first. Opening a recent beach moves it to the top. Favourites can be added, removed and opened from the Beaches tab.
+- **3B. Recents and favourites.** Beaches keeps six unique explicitly opened beaches on the device, newest first. Opening a recent beach moves it to the top. Favourites can be added, removed and opened from the Beaches tab.
 - **3C. Name search and geographic browsing.** The Beaches tab matches partial names and reviewed aliases regardless of accents or case. Search results show the browse area and select the beach in place through the same flow as geographic browsing and favourites. Region → area → beach browsing remains available.
 
 **Review breakpoint:** On desktop and iPhone, verify that each path opens the same beach, recents and favourites behave consistently, and returning restores the finder context. [Finder interaction and navigation design](#shared-map-and-atmora)
@@ -54,9 +54,9 @@ The regular app uses the 173-beach mainland catalogue. All 35 original choices m
 
 **Review breakpoint:** Confirm readable markers, synchronized list and map results, and responsive panning. Beach previews and map movement should not trigger a forecast for every beach. [Shared map and cloud-loading plan](#shared-map-and-atmora)
 
-## 5. Add Near me and driving search
+## 5. Add nearby and driving search
 
-- **5A. Direct distance.** Use current location, a place picked on the map, or the selected beach as the origin. Offer a limit in kilometres and calculate straight-line distances locally from the catalogue.
+- **5A. Direct distance.** Nearby uses current location, a point picked on the map or the selected beach as the origin. It calculates straight-line distances locally to all catalogue pins and ranks results within a radius in kilometres. Check geolocation and map picking on desktop and iPhone.
 - **5B. Road distance and driving time.** Qualify a provider and verify access points in a pilot area. Offer distinct limits for road kilometres and estimated driving time. Distinguish reachable destinations, unavailable routes, and unverified access. Request route geometry for the selected result.
 - **5C. Check result coverage and failures.** A beach farther away by direct distance can be faster to drive to. Use defensible candidate bounds, disclose partial results, and keep direct distances available when routing fails. Protect precise origins and explain when the provider receives coordinates.
 

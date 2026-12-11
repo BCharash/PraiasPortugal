@@ -38,7 +38,7 @@
 }
 
 .beach-search,
-.recent-beaches {
+#recentBeachResults {
     max-width: 36rem;
 }
 
@@ -72,6 +72,59 @@
     overflow: auto;
 }
 
+#nearbyFinder summary,
+#beachMapFinder summary {
+    cursor: pointer;
+    padding-block: 0.5rem;
+}
+
+.nearby-controls {
+    max-width: 36rem;
+}
+
+.nearby-origin-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+#nearbyOriginLabel {
+    margin: 0 0 0.4rem;
+}
+
+.nearby-origin-options button[aria-pressed="true"] {
+    background: #d7edfc;
+    color: #123650;
+}
+
+.nearby-origin-options button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+#nearbyCoordinatePair {
+    user-select: text;
+}
+
+.nearby-origin-options button,
+#beachMapPointPicker button,
+#nearbyRadius {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    font: inherit;
+}
+
+#nearbyRadius {
+    box-sizing: border-box;
+    width: 6rem;
+}
+
+#nearbyResults {
+    max-height: 18rem;
+    overflow: auto;
+}
+
 .beach-result-list button {
     width: 100%;
     min-height: 44px;
@@ -91,9 +144,31 @@
     gap: 0.35rem;
 }
 
-#recentBeachResults button {
+.recent-beaches-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#beachSelection .recent-beaches-header h3 {
+    margin: 0;
+}
+
+#clearRecentBeaches {
+    font: inherit;
+    font-size: 0.875em;
+    padding: 0.25rem 0.5rem;
+}
+
+#recentBeachResults li {
+    position: relative;
+}
+
+#recentBeachResults li > button:first-child {
     height: 100%;
     padding: 0.25rem 0.5rem;
+    padding-inline-end: 2.5rem;
     border: 1px solid #8fc1e4;
     border-radius: 0.375rem;
     background: #d7edfc;
@@ -101,7 +176,26 @@
     line-height: 1.2;
 }
 
-#recentBeachResults button:hover {
+#recentBeachResults li > button:first-child:hover {
+    background: #c1e3fa;
+}
+
+#recentBeachResults .remove-recent-beach {
+    position: absolute;
+    inset-block-start: 0.25rem;
+    inset-inline-end: 0.25rem;
+    width: 2rem;
+    min-height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #123650;
+    text-align: center;
+    text-shadow: none;
+}
+
+#recentBeachResults .remove-recent-beach:hover {
     background: #c1e3fa;
 }
 
@@ -448,11 +542,6 @@ select:focus {
 
 }
 
-#beachMapFinder summary {
-    cursor: pointer;
-    padding-block: 0.5rem;
-}
-
 #beachMapFinder summary img {
     margin-inline-end: 0.25rem;
     object-fit: contain;
@@ -465,6 +554,31 @@ select:focus {
     border-radius: 0.5rem;
     background: #d7e8f4;
     text-shadow: none;
+}
+
+#beachMap[data-picking-origin],
+#beachMap[data-picking-origin] .leaflet-grab {
+    cursor: crosshair;
+}
+
+#beachMap[data-picking-origin] .beach-map-marker {
+    pointer-events: none;
+}
+
+#beachMap[data-picking-origin]::after {
+    content: "+";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    z-index: 650;
+    color: #123650;
+    background: white;
+    border-radius: 50%;
+    width: 1.5rem;
+    line-height: 1.5rem;
+    font-size: 1.25rem;
+    text-align: center;
+    pointer-events: none;
 }
 
 .beach-map-marker::before {

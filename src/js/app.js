@@ -302,7 +302,7 @@ const FAVORITES_STORAGE_KEY =
 
 const RECENT_BEACHES_STORAGE_KEY =
     useCataloguePreview ? "praiasDePortugalCataloguePreviewRecentBeaches" : "praiasDePortugalRecentBeaches";
-const RECENT_BEACH_LIMIT = 5;
+const RECENT_BEACH_LIMIT = 6;
 
 
 //==================================================
@@ -493,6 +493,23 @@ const translations = {
         mapTilesUnavailable: "Some map tiles could not load. Beach pins are still available.",
         mapRetry: "Retry map",
         mapSelectBeach: "Select beach",
+        nearbyBeaches: "Nearby",
+        nearbyOriginLabel: "Choose starting point",
+        nearbyUseLocation: "Use my location",
+        nearbyUseBeach: "Use selected beach",
+        nearbyPickPoint: "Pick on map",
+        nearbyUseMapCentre: "Use map centre",
+        nearbyCancelPick: "Cancel",
+        nearbyPickInstructions: "Tap the map to set the starting point, or pan to the point and use the map centre.",
+        nearbyLocating: "Finding your location…",
+        nearbyDeviceLocation: "Device location",
+        nearbyMapLocation: "Map location",
+        nearbyLocationDenied: "Location permission was denied. Pick a point on the map or use the selected beach.",
+        nearbyLocationUnavailable: "Current location is unavailable. Pick a point on the map or use the selected beach.",
+        nearbyLocationTimedOut: "Your location took too long to resolve. Try again or choose another starting point.",
+        nearbyRadius: "Straight-line radius (km)",
+        nearbyInvalidRadius: "Enter a radius of at least 0.1 km.",
+        nearbyNoResults: "No beaches within this radius.",
         settings: "Settings",
 
         // Dashboard
@@ -527,6 +544,8 @@ const translations = {
         selectBeach: "Select Beach",
         searchBeaches: "Search by beach name",
         recentBeaches: "Recent beaches",
+        clearRecentBeaches: "Clear all",
+        removeRecentBeach: "Remove from recent beaches",
         noBeachMatches: "No matching beaches",
 
         region: "Region:",
@@ -796,6 +815,23 @@ const translations = {
         mapTilesUnavailable: "Parte do mapa não carregou. Os marcadores das praias continuam disponíveis.",
         mapRetry: "Tentar novamente",
         mapSelectBeach: "Selecionar praia",
+        nearbyBeaches: "Nas proximidades",
+        nearbyOriginLabel: "Escolha um ponto de partida",
+        nearbyUseLocation: "Usar a minha localização",
+        nearbyUseBeach: "Usar a praia selecionada",
+        nearbyPickPoint: "Escolher no mapa",
+        nearbyUseMapCentre: "Usar o centro do mapa",
+        nearbyCancelPick: "Cancelar",
+        nearbyPickInstructions: "Toque no mapa para definir o ponto de partida ou desloque o mapa até ao ponto e use o centro.",
+        nearbyLocating: "A obter a sua localização…",
+        nearbyDeviceLocation: "Localização do dispositivo",
+        nearbyMapLocation: "Localização no mapa",
+        nearbyLocationDenied: "A permissão de localização foi recusada. Escolha um ponto no mapa ou use a praia selecionada.",
+        nearbyLocationUnavailable: "A localização atual está indisponível. Escolha um ponto no mapa ou use a praia selecionada.",
+        nearbyLocationTimedOut: "Não foi possível obter a sua localização a tempo. Tente novamente ou escolha outro ponto de partida.",
+        nearbyRadius: "Raio em linha reta (km)",
+        nearbyInvalidRadius: "Introduza um raio de pelo menos 0,1 km.",
+        nearbyNoResults: "Não há praias dentro deste raio.",
         settings: "Definições",
 
         // Painel
@@ -833,6 +869,8 @@ const translations = {
             "Selecionar praia",
         searchBeaches: "Pesquisar pelo nome da praia",
         recentBeaches: "Praias recentes",
+        clearRecentBeaches: "Limpar tudo",
+        removeRecentBeach: "Remover das praias recentes",
         noBeachMatches: "Não foram encontradas praias",
 
         region: "Região:",
@@ -1180,6 +1218,7 @@ function saveSelectedBeach(beachId) {
 
     appState.selectedBeachId =
         beachId;
+    updateNearbySelectedBeachOption();
 
 
     localStorage.setItem(
@@ -1277,14 +1316,18 @@ function loadRecentBeachIds() {
 }
 
 function recordRecentBeach(beachId) {
-    const recent = [beachId, ...loadRecentBeachIds().filter(id => id !== beachId)]
-        .slice(0, RECENT_BEACH_LIMIT);
+    saveRecentBeachIds([beachId, ...loadRecentBeachIds().filter(id => id !== beachId)]
+        .slice(0, RECENT_BEACH_LIMIT));
+}
+
+function saveRecentBeachIds(recent) {
     try {
         localStorage.setItem(RECENT_BEACHES_STORAGE_KEY, JSON.stringify(recent));
     } catch (error) {
-        // Opening a beach still works if history cannot be saved.
+        // The finder remains usable if history cannot be saved.
     }
     renderRecentBeaches(recent);
+    populateStartupBeachOptions();
 }
 
 function migrateSavedBeachIds() {
@@ -1462,7 +1505,6 @@ async function selectBeach(beachId, {fromFavorite = false, fromBrowse = false} =
 
     saveSelectedBeach(beachId);
     recordRecentBeach(beachId);
-    populateStartupBeachOptions();
     if (!fromBrowse) updateBeachSelectors(beachId);
     if (!fromFavorite) favoriteBeachSelect.value = "";
     await displayBeach(beachId);
@@ -2007,6 +2049,8 @@ async function handleSettingsChange() {
 
     applyLanguage();
     applyLiveSkySettings();
+    renderNearbyResults();
+    renderRecentBeaches(loadRecentBeachIds());
 
 
     //--------------------------------------------------
@@ -2203,7 +2247,7 @@ async function initializeApplication() {
 
     populateRegions();
     initializeBeachSearch();
-    renderRecentBeaches(loadRecentBeachIds());
+    initializeRecentBeaches();
 
 
     //--------------------------------------------------
@@ -2257,8 +2301,16 @@ async function initializeApplication() {
         showBeaches
     );
 
-    document.getElementById("beachMapFinder").addEventListener("toggle", showBeachMap);
+    document.getElementById("beachMapFinder").addEventListener("toggle", event => {
+        if (event.currentTarget.open) void showBeachMap();
+        else cancelBeachMapPointPick();
+    });
     document.getElementById("beachMapRetry").addEventListener("click", showBeachMap);
+    document.getElementById("beachMapUseCentre").addEventListener("click", () => {
+        chooseBeachMapPoint(beachMap?.getCenter());
+    });
+    document.getElementById("beachMapCancelPoint").addEventListener("click", cancelBeachMapPointPick);
+    initializeNearbyFinder();
 
     settingsNavButton.addEventListener(
         "click",

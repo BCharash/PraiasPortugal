@@ -4,6 +4,32 @@ const BEACH_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const beachMapAssets = new Map();
 let beachMap = null;
 let beachMapOpening = false;
+let confirmBeachMapPoint = null;
+
+function beginBeachMapPointPick(onPick) {
+    const finder = document.getElementById("beachMapFinder");
+    confirmBeachMapPoint = onPick;
+    finder.open = true;
+    document.getElementById("beachMapPointPicker").hidden = false;
+    document.getElementById("beachMap").dataset.pickingOrigin = "";
+    beachMap?.closePopup();
+    void showBeachMap();
+    finder.scrollIntoView({block: "start"});
+}
+
+function cancelBeachMapPointPick() {
+    confirmBeachMapPoint = null;
+    document.getElementById("beachMapPointPicker").hidden = true;
+    delete document.getElementById("beachMap").dataset.pickingOrigin;
+}
+
+function chooseBeachMapPoint(point) {
+    if (!confirmBeachMapPoint || !point) return;
+    const onPick = confirmBeachMapPoint;
+    cancelBeachMapPointPick();
+    document.getElementById("beachMapFinder").open = false;
+    onPick({latitude: point.lat, longitude: point.lng});
+}
 
 function loadBeachMapAsset(tag, file, integrity) {
     if (!beachMapAssets.has(file)) {
@@ -80,6 +106,7 @@ async function showBeachMap() {
         const tileError = document.getElementById("beachMapTileError");
         container.hidden = false;
         beachMap = leaflet.map(container, {scrollWheelZoom: true});
+        beachMap.on("click", event => chooseBeachMapPoint(event.latlng));
         const icon = leaflet.divIcon({className: "beach-map-marker", iconSize: [24, 24]});
         for (const beach of beaches) {
             const label = `${beach.name} · ${beach.areaName}`;
@@ -101,6 +128,7 @@ async function showBeachMap() {
         tiles.on("tileerror", () => { tileFailed = true; });
         tiles.on("load", () => { tileError.hidden = !tileFailed; });
         tiles.addTo(beachMap);
+        document.getElementById("beachMapUseCentre").disabled = false;
     } catch (loadError) {
         beachMap?.remove();
         beachMap = null;

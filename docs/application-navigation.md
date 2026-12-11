@@ -6,11 +6,12 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 
 ## Select a beach
 
-- **Beaches** searches partial names and reviewed aliases without requiring accents or matching case. Selecting a search result clears the search. Search, geographic browsing, favourites, recents and the finder map all update the selected beach in place. The Dashboard tab shows conditions for that selection. Recent beaches below Favourites shows the last five distinct beaches selected on this device.
+- **Beaches** searches partial names and reviewed aliases without requiring accents or matching case. Selecting a search result clears the search. Search, geographic browsing, favourites, recents and the finder map all update the selected beach in place. The Dashboard tab shows conditions for that selection. Recent beaches below Favourites shows the last six distinct beaches selected on this device. Remove an entry with **×**, or empty the list with **Clear all**.
 - **Startup beach** lists Last selected beach first, then favourites marked with a solid heart, followed by recent beaches. A beach that is both a favourite and recent appears once, with its heart. A saved startup choice remains available if it drops out of either list.
 - Startup preferences choose the opening view and the last or a saved beach. With no valid selection the dashboard can prompt the user to select one.
 - Selection resolves one catalogue identity and updates Dashboard through the same display path. Favourites and startup choices use beach IDs, so accepted label or point corrections preserve saved choices.
 - **Find on map** sits below the Region, Area and Beach controls. Tap a pin to preview the beach name and area, then choose **Select beach** to update those controls and the selected beach details. Panning and previewing leave the selection and Recent beaches alone. Reopening the finder keeps the viewport for the session. The future top-level Atmora map will show beach pins only when **Show beaches** is enabled. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
+- **Nearby** ranks catalogue beaches by straight-line distance within a radius in kilometres. Use current location, a point on the map or the selected beach as a fixed starting point. The distance calculation runs on the device. Precise location is kept in memory for the session. Choosing a result stays in Beaches and updates the geographic selectors.
 
 ## Dashboard and Settings
 

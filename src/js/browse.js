@@ -88,18 +88,34 @@ function initializeBeachSearch() {
     input.addEventListener("input", renderSearchResults);
 }
 
+function initializeRecentBeaches() {
+    document.getElementById("clearRecentBeaches").addEventListener("click", () => saveRecentBeachIds([]));
+    renderRecentBeaches(loadRecentBeachIds());
+}
+
 function renderRecentBeaches(beachIds) {
     const section = document.getElementById("recentBeaches");
     const list = document.getElementById("recentBeachResults");
     section.hidden = beachIds.length === 0;
-    list.replaceChildren(...beachIds.map(id => createBeachResult(findBeach(id))));
+    list.replaceChildren(...beachIds.map(id => {
+        const beach = findBeach(id);
+        const item = createBeachResult(beach);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-recent-beach";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `${translate("removeRecentBeach")}: ${beach.name}`);
+        remove.addEventListener("click", () => saveRecentBeachIds(loadRecentBeachIds().filter(recent => recent !== id)));
+        item.appendChild(remove);
+        return item;
+    }));
 }
 
-function createBeachResult(beach, onOpen) {
+function createBeachResult(beach, onOpen, detail = beach.areaName) {
     const item = document.createElement("li");
     const button = document.createElement("button");
     const area = document.createElement("span");
-    area.textContent = beach.areaName;
+    area.textContent = detail;
     button.type = "button";
     button.append(beach.name, area);
     button.addEventListener("click", () => {

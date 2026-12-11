@@ -22,16 +22,20 @@ function makeApp(search, dataset = {}) {
     const makeNode = () => ({
         children: [],
         dataset: {},
+        attributes: {},
+        setAttribute(name, value) { this.attributes[name] = value; },
         append(...children) { this.children.push(...children); },
         appendChild(child) { this.append(child); },
         replaceChildren(...children) { this.children = children; },
         get options() { return this.children; },
         remove(index) { this.children.splice(index, 1); },
+        scrollIntoView() {},
         addEventListener(event, handler) { this[event] = handler; }
     });
     const context = vm.createContext({
         URLSearchParams, location: {search},
         window: {},
+        navigator: {},
         translate: key => key,
         document: {
             documentElement: {dataset},
@@ -66,7 +70,8 @@ function makeApp(search, dataset = {}) {
     });
     context.startupBeachSelect.append({value: "last", textContent: "Last selected beach"});
     vm.runInContext([read("src/js/data.js"), storageKeys, storageFunctions, read("src/js/display.js"),
-        read("src/js/browse.js"), read("src/js/beachMap.js"), beachSelection, startupOptions].join("\n"), context);
+        read("src/js/browse.js"), read("src/js/beachMap.js"), read("src/js/nearby.js"),
+        beachSelection, startupOptions].join("\n"), context);
     return {evaluate: expression => vm.runInContext(expression, context), stored, nodes, fetches};
 }
 
@@ -125,7 +130,7 @@ async function checkCatalogue() {
     assert.deepEqual(JSON.parse(app.stored.get(recentKey)), [sulId]);
     assert.equal(app.nodes.get("recentBeaches").hidden, false);
 
-    const otherIds = [...expected.values()].filter(id => id !== sulId).slice(0, 5);
+    const otherIds = [...expected.values()].filter(id => id !== sulId).slice(0, 6);
     for (const id of otherIds) {
         await app.evaluate(`selectBeach(${JSON.stringify(id)}, {fromBrowse: true})`);
     }
@@ -135,19 +140,19 @@ async function checkCatalogue() {
     searchInput.value = "baleia";
     searchInput.input();
     app.nodes.get("recentBeachResults").children[1].children[0].click();
-    assert.equal(app.evaluate("currentDashboardData.beach.id"), otherIds[4]);
+    assert.equal(app.evaluate("currentDashboardData.beach.id"), otherIds[5]);
     assert.equal(app.evaluate("appState.currentPage"), "beaches");
     assert.deepEqual(JSON.parse(app.stored.get(recentKey)),
-        [otherIds[4], otherIds[0], ...otherIds.slice(1, 4).reverse()]);
+        [otherIds[5], otherIds[0], ...otherIds.slice(1, 5).reverse()]);
     assert.equal(searchInput.value, "baleia");
 
     const reloaded = makeApp("");
     reloaded.stored.set(recentKey, app.stored.get(recentKey));
     await reloaded.evaluate("initializeData()");
-    reloaded.evaluate("renderRecentBeaches(loadRecentBeachIds())");
-    assert.equal(reloaded.nodes.get("recentBeachResults").children.length, 5);
+    reloaded.evaluate("initializeRecentBeaches()");
+    assert.equal(reloaded.nodes.get("recentBeachResults").children.length, 6);
     assert.equal(reloaded.nodes.get("recentBeachResults").children[0].children[0].children[0],
-        reloaded.evaluate(`findBeach(${JSON.stringify(otherIds[4])}).name`));
+        reloaded.evaluate(`findBeach(${JSON.stringify(otherIds[5])}).name`));
     reloaded.stored.set(recentKey, JSON.stringify(["invalid", sulId, null, sulId]));
     assert.equal(reloaded.evaluate("JSON.stringify(loadRecentBeachIds())"), JSON.stringify([sulId]));
     reloaded.stored.set(recentKey, "invalid JSON");
@@ -167,14 +172,29 @@ async function checkCatalogue() {
     await reloaded.evaluate(`selectBeach(${JSON.stringify(otherIds[4])}, {fromBrowse: true})`);
     assert.equal(reloaded.evaluate("startupBeachSelect.options[3].value"), otherIds[4]);
     assert.equal(reloaded.evaluate("startupBeachSelect.value"), otherIds[3]);
+    const firstRecent = reloaded.nodes.get("recentBeachResults").children[0];
+    assert.equal(firstRecent.children[1].textContent, "×");
+    firstRecent.children[1].click();
+    assert.equal(JSON.parse(reloaded.stored.get(recentKey)).includes(otherIds[4]), false);
+    assert.equal(reloaded.evaluate("appState.selectedBeachId"), otherIds[4]);
+    assert.equal(reloaded.evaluate("startupBeachSelect.options[3].value"), sulId);
+    reloaded.nodes.get("clearRecentBeaches").click();
+    assert.deepEqual(JSON.parse(reloaded.stored.get(recentKey)), []);
+    assert.equal(reloaded.nodes.get("recentBeaches").hidden, true);
+    assert.deepEqual(JSON.parse(reloaded.evaluate("JSON.stringify(startupBeachSelect.options.map(option => option.value))")),
+        ["last", otherIds[1], otherIds[0], otherIds[3]]);
 
     const mapApp = makeApp("");
     await mapApp.evaluate("initializeData()");
+    mapApp.evaluate("initializeNearbyFinder()");
+    assert.equal(mapApp.nodes.get("nearbyUseBeach").disabled, true);
     await mapApp.evaluate("showBeachMap()");
     assert.equal(mapApp.evaluate("document.head.children.length"), 0);
     mapApp.evaluate(`
         const pins = [];
         const mapView = {
+            handlers: {},
+            on(event, handler) { this.handlers[event] = handler; },
             fitBounds(points) { this.bounds = points; },
             invalidateSize() { this.invalidations = (this.invalidations ?? 0) + 1; },
             closePopup() { this.closedPopup = true; }
@@ -209,6 +229,7 @@ async function checkCatalogue() {
     assert.equal(popup.children[1].textContent, "Ericeira");
     assert.equal(mapApp.stored.size, 0);
     popup.children[2].click();
+    assert.equal(mapApp.nodes.get("nearbyUseBeach").disabled, false);
     assert.equal(mapApp.evaluate("currentDashboardData.beach.id"), sulId);
     assert.equal(mapApp.evaluate("appState.currentPage"), "beaches");
     assert.equal(mapApp.evaluate("regionSelect.value"), "Lisboa");
@@ -222,6 +243,75 @@ async function checkCatalogue() {
     assert.equal(mapApp.evaluate("document.head.children.length"), 2);
     mapApp.evaluate("tileLayer.handlers.loading(); tileLayer.handlers.tileerror(); tileLayer.handlers.load()");
     assert.equal(mapApp.nodes.get("beachMapTileError").hidden, false);
+
+    assert.ok(Math.abs(mapApp.evaluate(`straightLineDistanceKm(
+        {latitude:0, longitude:0}, {latitude:0, longitude:1})`) - 111.195) < 0.001);
+    mapApp.evaluate(`
+        const locationRequests = [];
+        navigator.geolocation = {
+            getCurrentPosition(success, error, options) { locationRequests.push({success, error, options}); }
+        };
+        document.getElementById("nearbyRadius").valueAsNumber = 25;
+    `);
+    const savedBeforeNearby = [...mapApp.stored];
+    mapApp.nodes.get("nearbyUseBeach").click();
+    assert.equal(mapApp.nodes.get("nearbyUseBeach").attributes["aria-pressed"], "true");
+    const nearbyList = mapApp.nodes.get("nearbyResults");
+    assert.equal(nearbyList.children[0].children[0].children[1].textContent, "0 km · Ericeira");
+    assert.ok(mapApp.evaluate(`(() => {
+        const matches = findNearbyBeaches(nearbyOrigin, 25);
+        return matches.length > 1 && matches.every(({distance}, i) =>
+            distance <= 25 && (i === 0 || distance >= matches[i - 1].distance));
+    })()`));
+    const radiusInput = mapApp.nodes.get("nearbyRadius");
+    radiusInput.valueAsNumber = NaN;
+    radiusInput.input();
+    assert.equal(mapApp.nodes.get("nearbyResultStatus").textContent, "nearbyInvalidRadius");
+    radiusInput.valueAsNumber = 25;
+    radiusInput.input();
+    mapApp.nodes.get("nearbyUseLocation").click();
+    assert.equal(mapApp.nodes.get("nearbyOriginStatus").textContent, "nearbyLocating");
+    assert.equal(mapApp.nodes.get("nearbyUseBeach").attributes["aria-pressed"], "false");
+    assert.equal(nearbyList.hidden, true);
+    assert.equal(nearbyList.children.length, 0);
+    assert.equal(mapApp.evaluate("locationRequests[0].options.maximumAge"), 0);
+    assert.equal(mapApp.evaluate("locationRequests[0].options.enableHighAccuracy"), true);
+    radiusInput.input();
+    assert.equal(nearbyList.hidden, true);
+    mapApp.evaluate("locationRequests[0].error({code: 1})");
+    assert.equal(mapApp.nodes.get("nearbyOriginStatus").textContent, "nearbyLocationDenied");
+    assert.equal(nearbyList.hidden, true);
+    mapApp.nodes.get("nearbyUseLocation").click();
+    mapApp.evaluate("locationRequests[1].error({code: 3})");
+    assert.equal(mapApp.nodes.get("nearbyOriginStatus").textContent, "nearbyLocationTimedOut");
+    assert.equal(nearbyList.hidden, true);
+    mapApp.nodes.get("nearbyUseLocation").click();
+    mapApp.nodes.get("nearbyPickPoint").click();
+    mapApp.evaluate("mapView.handlers.click({latlng:{lat:39, lng:-15}})");
+    assert.equal(mapApp.nodes.get("nearbyPickPoint").attributes["aria-pressed"], "true");
+    assert.equal(mapApp.nodes.get("nearbyResultStatus").textContent, "nearbyNoResults");
+    assert.equal(mapApp.nodes.get("beachMapPointPicker").hidden, true);
+    assert.equal(mapApp.nodes.get("beachMapFinder").open, false);
+    assert.equal(mapApp.nodes.get("nearbyOriginSource").textContent, "nearbyMapLocation");
+    assert.equal(mapApp.nodes.get("nearbyCoordinatePair").textContent, "39.00000, -15.00000");
+    mapApp.evaluate("locationRequests[2].success({coords:{latitude:0, longitude:0}})");
+    assert.equal(mapApp.nodes.get("nearbyPickPoint").attributes["aria-pressed"], "true");
+    assert.equal(mapApp.evaluate("nearbyOrigin.longitude"), -15);
+    mapApp.nodes.get("nearbyUseLocation").click();
+    mapApp.evaluate(`locationRequests[3].success({
+        coords: {...beaches.find(beach => beach.name === "Praia de Odeceixe-Mar"), accuracy: 47}
+    })`);
+    assert.equal(mapApp.nodes.get("nearbyUseLocation").attributes["aria-pressed"], "true");
+    assert.equal(mapApp.nodes.get("nearbyPickPoint").attributes["aria-pressed"], "false");
+    assert.equal(nearbyList.children[0].children[0].children[0], "Praia de Odeceixe-Mar");
+    assert.equal(mapApp.nodes.get("nearbyOriginSource").textContent, "nearbyDeviceLocation");
+    assert.match(mapApp.nodes.get("nearbyCoordinatePair").textContent, /^37\.\d{5}, -8\.\d{5}$/);
+    assert.deepEqual([...mapApp.stored], savedBeforeNearby);
+    const secondNearbyId = mapApp.evaluate("findNearbyBeaches(nearbyOrigin, 25)[1].beach.id");
+    nearbyList.children[1].children[0].click();
+    assert.equal(mapApp.evaluate("beachSelect.value"), secondNearbyId);
+    assert.equal(mapApp.evaluate("appState.currentPage"), "beaches");
+    assert.equal(nearbyList.children[0].children[0].children[0], "Praia de Odeceixe-Mar");
 
     searchInput.value = "";
     searchInput.input();
