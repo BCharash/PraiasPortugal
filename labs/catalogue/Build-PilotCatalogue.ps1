@@ -90,6 +90,9 @@ $identities = @(foreach ($beach in ($registry.beaches | Sort-Object beachId)) {
     if ($beach.coastDirection) {
         $identity.coastDirection = $beach.coastDirection
     }
+    if ($beach.aliases) {
+        $identity.aliases = @($beach.aliases)
+    }
     if ($point) {
         $identity.representativePoint = [ordered]@{
             latitude = $point.latitude; longitude = $point.longitude

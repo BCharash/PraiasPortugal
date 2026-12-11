@@ -49,6 +49,51 @@ function addOption(select, value, text) {
 
 }
 
+function beachSearchKey(value) {
+    return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function findBeachesByName(query) {
+    const key = beachSearchKey(query);
+    if (!key) return [];
+
+    return beaches.flatMap(beach => {
+        const matchingNames = [beach.name, ...(beach.aliases ?? [])]
+            .map(beachSearchKey).filter(name => name.includes(key));
+        if (!matchingNames.length) return [];
+        return [{beach, exact: matchingNames.includes(key)}];
+    }).sort((first, second) => Number(second.exact) - Number(first.exact) ||
+        first.beach.name.localeCompare(second.beach.name, "pt") ||
+        first.beach.areaName.localeCompare(second.beach.areaName, "pt"))
+        .map(({beach}) => beach);
+}
+
+function initializeBeachSearch() {
+    const input = document.getElementById("beachSearchInput");
+    const results = document.getElementById("beachSearchResults");
+    const empty = document.getElementById("beachSearchEmpty");
+    input.addEventListener("input", () => {
+        const matches = findBeachesByName(input.value);
+        empty.hidden = !beachSearchKey(input.value) || matches.length > 0;
+        results.hidden = matches.length === 0;
+        results.replaceChildren(...matches.map(beach => {
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            const location = document.createElement("span");
+            location.textContent = beach.areaName;
+            button.type = "button";
+            button.append(beach.name, location);
+            button.addEventListener("click", () => {
+                selectBeach(beach.id);
+                showDashboard();
+            });
+            item.appendChild(button);
+            return item;
+        }));
+    });
+}
+
 
 //--------------------------------------------------
 // Region Browsing

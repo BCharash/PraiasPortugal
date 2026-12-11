@@ -514,6 +514,8 @@ const translations = {
         // Beach selection
 
         selectBeach: "Select Beach",
+        searchBeaches: "Search by beach name",
+        noBeachMatches: "No matching beaches",
 
         region: "Region:",
         beachComplex: "Area:",
@@ -810,6 +812,8 @@ const translations = {
 
         selectBeach:
             "Selecionar praia",
+        searchBeaches: "Pesquisar pelo nome da praia",
+        noBeachMatches: "Não foram encontradas praias",
 
         region: "Região:",
         beachComplex:
@@ -1408,6 +1412,16 @@ function populateFavoriteBeachOptions() {
 //--------------------------------------------------
 // Update Geographic Beach Selectors
 //--------------------------------------------------
+
+async function selectBeach(beachId, {fromFavorite = false, fromBrowse = false} = {}) {
+    if (!findBeach(beachId)) return;
+
+    saveSelectedBeach(beachId);
+    if (!fromBrowse) updateBeachSelectors(beachId);
+    if (!fromFavorite) favoriteBeachSelect.value = "";
+    await displayBeach(beachId);
+    updateFavoriteButton();
+}
 
 function updateBeachSelectors(beachId) {
 
@@ -2246,6 +2260,7 @@ async function initializeApplication() {
     //--------------------------------------------------
 
     populateRegions();
+    initializeBeachSearch();
 
 
     //--------------------------------------------------
@@ -2322,29 +2337,7 @@ async function initializeApplication() {
 
 favoriteBeachSelect.addEventListener(
     "change",
-    async () => {
-
-        const beachId =
-            favoriteBeachSelect.value;
-
-        if (!beachId)
-            return;
-
-        saveSelectedBeach(
-            beachId
-        );
-
-        await displayBeach(
-            beachId
-        );
-
-        updateBeachSelectors(
-            beachId
-        );
-
-        updateFavoriteButton();
-
-    }
+    () => selectBeach(favoriteBeachSelect.value, {fromFavorite: true})
 );
 
 
@@ -2446,55 +2439,7 @@ favoriteBeachSelect.addEventListener(
 
     beachSelect.addEventListener(
         "change",
-        async () => {
-
-            const beachId =
-                beachSelect.value;
-
-
-            //--------------------------------------------------
-            // Ignore placeholder
-            //--------------------------------------------------
-
-            if (!beachId)
-                return;
-
-
-            //--------------------------------------------------
-            // Save Selected Beach
-            //--------------------------------------------------
-
-            saveSelectedBeach(
-                beachId
-            );
-
-
-            //--------------------------------------------------
-            // Display Beach
-            //--------------------------------------------------
-
-            await displayBeach(
-                beachId
-            );
-
-
-
-            //--------------------------------------------------
-            // Clear Favorite Selection
-            //--------------------------------------------------
-
-            favoriteBeachSelect.value = "";
-
-            //--------------------------------------------------
-            // Update Favorite Button
-            //--------------------------------------------------
-
-            updateFavoriteButton();
-
-
-            
-
-        }
+        () => selectBeach(beachSelect.value, {fromBrowse: true})
     );
 
 

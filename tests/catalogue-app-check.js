@@ -10,17 +10,26 @@ const loadJson = file => JSON.parse(read(file));
 const app = read("src/js/app.js");
 const storageKeys = app.slice(app.indexOf("const SETTINGS_STORAGE_KEY"), app.indexOf("// LANGUAGE SYSTEM"));
 const storageFunctions = app.slice(app.indexOf("function loadSettings()"), app.indexOf("\n}", app.indexOf("function migrateSavedBeachIds()")) + 2);
+const beachSelection = app.slice(app.indexOf("async function selectBeach("), app.indexOf("function updateBeachSelectors("));
 
 function makeApp(search, dataset = {}) {
     const stored = new Map();
     const nodes = new Map();
     const fetches = [];
+    const makeNode = () => ({
+        children: [],
+        append(...children) { this.children.push(...children); },
+        appendChild(child) { this.append(child); },
+        replaceChildren(...children) { this.children = children; },
+        addEventListener(event, handler) { this[event] = handler; }
+    });
     const context = vm.createContext({
         URLSearchParams, location: {search},
         document: {
             documentElement: {dataset},
+            createElement: makeNode,
             getElementById(id) {
-                if (!nodes.has(id)) nodes.set(id, {});
+                if (!nodes.has(id)) nodes.set(id, makeNode());
                 return nodes.get(id);
             }
         },
@@ -33,14 +42,19 @@ function makeApp(search, dataset = {}) {
             setItem: (id, value) => stored.set(id, value)
         },
         appState: {selectedBeachId: null, favorites: [], settings: {startupBeach: "last"}},
+        favoriteBeachSelect: {},
+        updateBeachSelectors: id => { context.geographicSelection = id; },
+        showDashboard: () => { context.appState.currentPage = "dashboard"; },
         regionSpan: {}, municipalitySpan: {}, districtSpan: {}, latitudeSpan: {}, longitudeSpan: {},
         currentDashboardData: null,
         getDataStatus: () => ({}), getDatasetData: () => null,
-        updateFavoriteButton: () => {}, publishApplicationEnvironment: () => {}, startCelestialAutoUpdate: () => {},
+        updateFavoriteButton: () => {}, updateDashboard: () => {}, publishApplicationEnvironment: () => {},
+        startCelestialAutoUpdate: () => {},
         refreshWeatherDataset: async () => null, isWeatherResultActive: () => false,
         getCurrentMarineConditions: async () => null, refreshDashboardAirQuality: async () => {}
     });
-    vm.runInContext([read("src/js/data.js"), storageKeys, storageFunctions, read("src/js/display.js")].join("\n"), context);
+    vm.runInContext([read("src/js/data.js"), storageKeys, storageFunctions, read("src/js/display.js"),
+        read("src/js/browse.js"), beachSelection].join("\n"), context);
     return {evaluate: expression => vm.runInContext(expression, context), stored, nodes, fetches};
 }
 
@@ -67,6 +81,34 @@ async function checkCatalogue() {
     const stableStorage = [...app.stored];
     app.evaluate("migrateSavedBeachIds()");
     assert.deepEqual([...app.stored], stableStorage);
+
+    assert.ok(app.evaluate('findBeachesByName("  SAO  LOURENCO ").some(beach => beach.name === "Praia de São Lourenço")'));
+    assert.equal(app.evaluate('findBeachesByName("COVA GALA")[0].name'), "Praia da Cova-Gala");
+    assert.equal(app.evaluate('findBeachesByName("praia da baleia")[0].areaName'), "Ericeira");
+    assert.equal(app.evaluate('findBeachesByName("ribeira ou dos pescadores")[0].name'), "Praia dos Pescadores");
+    app.evaluate("initializeBeachSearch()");
+    const searchInput = app.nodes.get("beachSearchInput");
+    const searchResults = app.nodes.get("beachSearchResults");
+    searchInput.value = "no matching beach name";
+    searchInput.input();
+    assert.equal(app.nodes.get("beachSearchEmpty").hidden, false);
+    searchInput.value = "baleia";
+    searchInput.input();
+    assert.equal(app.nodes.get("beachSearchEmpty").hidden, true);
+    const baleia = searchResults.children.map(item => item.children[0])
+        .find(button => button.children[0] === "Praia do Sul");
+    assert.equal(baleia.children[1].textContent, "Ericeira");
+    baleia.click();
+    const sulId = app.evaluate('findBeachesByName("praia da baleia")[0].id');
+    assert.equal(app.stored.get(selectionKey), sulId);
+    assert.equal(app.evaluate("geographicSelection"), sulId);
+    assert.equal(app.evaluate("currentDashboardData.beach.id"), sulId);
+    assert.equal(app.evaluate("appState.currentPage"), "dashboard");
+    assert.equal(searchInput.value, "baleia");
+    searchInput.value = "";
+    searchInput.input();
+    assert.equal(searchResults.hidden, true);
+    assert.equal(app.nodes.get("beachSearchEmpty").hidden, true);
 
     assert.deepEqual(JSON.parse(app.evaluate("JSON.stringify(getRegions())")),
         ["Norte", "Centro", "Oeste", "Lisboa", "Setúbal", "Alentejo", "Algarve"]);

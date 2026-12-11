@@ -62,6 +62,8 @@ async function initializeMainlandCatalogue() {
         return {
             id: beach.beachId,
             name: beach.preferredName,
+            aliases: beach.aliases ?? [],
+            areaName: area.name,
             region: area.region,
             municipality: area.municipality,
             district: area.district,

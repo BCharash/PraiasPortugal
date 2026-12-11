@@ -37,6 +37,45 @@
 
 }
 
+.beach-search {
+    max-width: 36rem;
+    margin-bottom: 1rem;
+}
+
+.beach-search label {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+#beachSearchInput {
+    box-sizing: border-box;
+    width: 100%;
+    font: inherit;
+    min-height: 44px;
+    padding: 0.5rem;
+}
+
+#beachSearchResults {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    max-height: 18rem;
+    overflow: auto;
+}
+
+#beachSearchResults button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem;
+    font: inherit;
+    text-align: start;
+}
+
+#beachSearchResults button span {
+    display: block;
+    font-size: 0.875em;
+}
+
 
 #selectedBeachInformation {
 

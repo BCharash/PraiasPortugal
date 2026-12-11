@@ -1836,7 +1836,11 @@
                                                        "source":  "https://www.portalturismoportugal.com/praias/praia-da-baleia-praia-do-sul/",
                                                        "role":  "representative-beach"
                                                    },
-                           "discoverable":  true
+                           "discoverable":  true,
+                           "aliases":  [
+                                           "Praia da Baleia",
+                                           "Baleia ou do Sul"
+                                       ]
                        },
                        {
                            "beachId":  "70268edc-582f-4dcf-ac4b-6e4dddf7f33b",
@@ -2160,7 +2164,11 @@
                                                        "source":  "https://www.cm-mafra.pt/pages/1025?poi_id=164",
                                                        "role":  "representative-beach"
                                                    },
-                           "discoverable":  true
+                           "discoverable":  true,
+                           "aliases":  [
+                                           "Praia da Ribeira",
+                                           "Ribeira ou dos Pescadores"
+                                       ]
                        },
                        {
                            "beachId":  "8df184b2-5fd3-8e11-8e6f-2b513ba2cc11",
@@ -3014,7 +3022,11 @@
                                                        "source":  "https://www.cm-mafra.pt/pages/1301?poi_id=163",
                                                        "role":  "representative-beach"
                                                    },
-                           "discoverable":  true
+                           "discoverable":  true,
+                           "aliases":  [
+                                           "Praia do Norte",
+                                           "Algodio ou do Norte"
+                                       ]
                        },
                        {
                            "beachId":  "f1898760-12c2-457d-b6c3-65a2ae680532",
