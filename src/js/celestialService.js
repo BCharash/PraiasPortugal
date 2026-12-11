@@ -51,7 +51,7 @@ function getPortugalUtcOffsetSeconds(localDate) {
 }
 
 
-function getCelestialState(weather, clock = null) {
+function getCelestialState(weather, clock = null, useSimulator = true) {
 
     if (!weather)
         return null;
@@ -64,7 +64,8 @@ function getCelestialState(weather, clock = null) {
     // midnight.
     //--------------------------------------------------
 
-    const displayTime = getCelestialSimulationTime(clock?.civilTime ?? weather.currentTime, weather.sunrise);
+    const civilTime = clock?.civilTime ?? weather.currentTime;
+    const displayTime = useSimulator ? getCelestialSimulationTime(civilTime, weather.sunrise) : civilTime;
     const now = parseCelestialTime(displayTime);
     const usesClock = clock && displayTime === clock.civilTime;
     const currentOffset = usesClock

@@ -76,7 +76,7 @@ const PLANET_READINGS = [
     ["elongation", "Next greatest elongation (Mercury and Venus)", "Próxima elongação máxima (Mercúrio e Vénus)", true],
     ["opposition", "Next opposition (Mars, Jupiter and Saturn)", "Próxima oposição (Marte, Júpiter e Saturno)", true],
     ["rings", "Ring opening and trend (Saturn)", "Abertura dos anéis e tendência (Saturno)", true],
-    ["retrograde", "Retrograde status (Mercury)", "Movimento retrógrado (Mercúrio)", true],
+    ["retrograde", "Apparent motion", "Movimento aparente", true],
     ["transit", "Next solar transit (Mercury and Venus)", "Próximo trânsito solar (Mercúrio e Vénus)", false]
 ];
 const PLANET_EQUATORIAL_RADII_KM = {Mercury:2439.7, Venus:6051.8, Mars:3396.2, Jupiter:71492, Saturn:60268};
@@ -147,11 +147,13 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
     const locale = portuguese ? "pt-PT" : "en-GB";
     const text = (en, pt) => portuguese ? pt : en;
     const number = (value, digits = 1) => new Intl.NumberFormat(locale, {maximumFractionDigits:digits, minimumFractionDigits:digits}).format(value);
-    const row = (label, value) => {
+    const line = value => {
         const node = document.createElement("div");
-        node.textContent = `${label}: ${value}`;
+        node.textContent = value;
         container.append(node);
+        return node;
     };
+    const row = (label, value) => line(`${label}: ${value}`);
     const apparition = visibility => visibility === "evening"
         ? text("Evening apparition", "Aparição vespertina")
         : text("Morning apparition", "Aparição matutina");
@@ -159,14 +161,14 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
     if (inferior && fields.has("apparition")) {
         const current = Astronomy.Elongation(body, date);
         // A 3-degree longitude window avoids flipping the label at conjunction.
-        row(text("Current apparition", "Aparição atual"), current.ecliptic_separation <= 3
+        line(current.ecliptic_separation <= 3
             ? text("Near solar conjunction", "Perto da conjunção solar") : apparition(current.visibility));
     }
     if (fields.has("position")) row(text("Altitude and direction", "Altura e direção"), planetPositionText(planet, portuguese));
     if (fields.has("magnitude")) row(text("Apparent magnitude", "Magnitude aparente"), number(planet.magnitude));
     if (fields.has("riseSet")) {
         const events = getPlanetRiseSet(body, instantMs, observer);
-        row(text("Rise / set", "Nascimento / ocaso"), `${formatPlanetEventTime(events.rise, instantMs, portuguese)} / ${formatPlanetEventTime(events.set, instantMs, portuguese)}`);
+        line(`${text("Rise", "Nascimento")} ${formatPlanetEventTime(events.rise, instantMs, portuguese)} / ${text("Set", "Ocaso")} ${formatPlanetEventTime(events.set, instantMs, portuguese)}`);
     }
     const info = Astronomy.Illumination(body, date);
     if (fields.has("diameter")) {
@@ -184,14 +186,22 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
     if (inferior && fields.has("illumination")) row(text("Illuminated fraction", "Fração iluminada"), `${number(info.phase_fraction * 100)}%`);
     if (body === "Mercury" && fields.has("retrograde")) {
         const motion = mercuryApparentMotion(instantMs);
-        const status = Math.abs(motion) < .0001 ? text("Stationary", "Estacionário")
-            : motion < 0 ? text("Retrograde", "Retrógrado") : text("Direct", "Direto");
+        const stationary = Math.abs(motion) < .0001;
+        const retrograde = !stationary && motion < 0;
+        const status = document.createElement("span");
+        status.textContent = stationary ? text("Stationary", "Estacionário")
+            : retrograde ? text("Retrograde", "Retrógrado") : text("Direct", "Direto");
+        if (retrograde) status.classList.add("planet-retrograde");
+        else if (!stationary) status.classList.add("planet-direct");
+        line(`${text("Apparent motion", "Movimento aparente")}: `).append(status);
         const nextStart = nextMercuryRetrogradeStart(instantMs);
         const nextDate = Number.isFinite(nextStart) ? new Intl.DateTimeFormat(locale, {
             timeZone:"Europe/Lisbon", day:"numeric", month:"short", year:"numeric"
         }).format(nextStart) : "—";
-        row(text("Apparent motion", "Movimento aparente"),
-            `${status} · ${text("Next retrograde starts", "Próximo movimento retrógrado começa")}: ${nextDate}`);
+        const nextRetrograde = document.createElement("span");
+        nextRetrograde.textContent = text("retrograde", "retrógrado");
+        nextRetrograde.classList.add("planet-retrograde");
+        line(text("Next ", "Próximo movimento ")).append(nextRetrograde, `: ${nextDate}`);
     }
     if (body === "Saturn" && fields.has("rings")) {
         const change = Math.abs(info.ring_tilt) - Math.abs(Astronomy.Illumination(body, week).ring_tilt);

@@ -148,6 +148,8 @@
     cursor: pointer;
 }
 .celestial-popover dl, .celestial-popover dd { margin: 0; }
+.celestial-popover .planet-retrograde { color: #ffe36b; }
+.celestial-popover .planet-direct { color: #8ce99a; }
 .planet-telescope {
     margin-top: .55rem;
     border-top: 1px solid #fff3;

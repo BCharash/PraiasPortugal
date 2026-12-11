@@ -13,7 +13,10 @@ const WEATHER_HOURLY_FIELDS = [
     "temperature_2m", "relative_humidity_2m", "dew_point_2m", "visibility",
     "cloud_cover_low", "wind_speed_10m", "weather_code"
 ];
-const WEATHER_OPTIONAL_HOURLY_FIELDS = ["wind_gusts_10m", "wind_direction_10m", "is_day", "precipitation_probability", "rain", "showers", "pressure_msl"];
+const WEATHER_OPTIONAL_HOURLY_FIELDS = [
+    "wind_gusts_10m", "wind_direction_10m", "is_day", "precipitation_probability", "rain", "showers", "pressure_msl",
+    "cloud_cover", "cloud_cover_mid", "cloud_cover_high", "shortwave_radiation_instant", "uv_index", "sunshine_duration"
+];
 const WEATHER_DAILY_FIELDS = [
     "temperature_2m_max", "temperature_2m_min", "uv_index_max", "uv_index_clear_sky_max", "precipitation_probability_max",
     "sunrise", "sunset", "sunshine_duration", "moon_phase", "moonrise", "moonset"
@@ -44,7 +47,7 @@ async function getCurrentWeather(beach, {signal} = {}) {
     const cloudUrl = new URL("https://api.open-meteo.com/v1/forecast");
     cloudUrl.search = new URLSearchParams({
         latitude:requested.latitude, longitude:requested.longitude, models:"ecmwf_ifs",
-        current:WEATHER_CLOUD_FIELDS.join(","), hourly:"cloud_cover_low,weather_code",
+        current:WEATHER_CLOUD_FIELDS.join(","), hourly:WEATHER_CLOUD_FIELDS.join(","),
         past_days:5, timezone:"Europe/Lisbon"
     });
     // The optional source cannot hold up otherwise usable weather for more than 3 s.
@@ -91,12 +94,18 @@ function applyEcmwfClouds(weather, data) {
         const times = data.hourly?.time;
         const source = new Map(Array.isArray(times) ? times.flatMap((time, i) => {
             const instant = weatherTime.parseConditionTime(time, data.utc_offset_seconds);
-            return Number.isFinite(instant) ? [[instant, {low:data.hourly.cloud_cover_low?.[i], code:data.hourly.weather_code?.[i]}]] : [];
+            return Number.isFinite(instant) ? [[instant, i]] : [];
         }) : []);
         // Missing ECMWF hours stay missing, rather than silently mixing models.
         const samples = hourly.time.map(time => source.get(weatherTime.parseConditionTime(time, weather.utcOffsetSeconds)));
-        hourly.cloud_cover_low = samples.map(sample => Number.isFinite(sample?.low) && sample.low >= 0 && sample.low <= 100 ? sample.low : null);
-        hourly.weather_code = samples.map(sample => Number.isInteger(sample?.code) && weatherState.condition(sample.code).translationKey ? sample.code : null);
+        for (const field of WEATHER_CLOUD_FIELDS) {
+            hourly[field] = samples.map(index => {
+                const value = data.hourly?.[field]?.[index];
+                if (field === "weather_code")
+                    return Number.isInteger(value) && weatherState.condition(value).translationKey ? value : null;
+                return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+            });
+        }
     }
     const code = current.weather_code;
     return {...weather, cloudCover:current.cloud_cover, cloudCoverLow:current.cloud_cover_low,
@@ -153,7 +162,7 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
                 continue;
             }
             if (field === "is_day") hourly[field] = values.map(value => value === 0 || value === 1 ? value : null);
-            else if (field === "precipitation_probability") hourly[field] = values.map(cover);
+            else if (field === "precipitation_probability" || field.startsWith("cloud_cover")) hourly[field] = values.map(cover);
             else hourly[field] = values.map(value => Number.isFinite(value) && value >= 0 ? value : null);
         }
     }

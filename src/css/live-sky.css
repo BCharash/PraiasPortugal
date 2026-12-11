@@ -33,6 +33,34 @@ body[data-live-sky="enabled"] #celestialSky::before {
     background: none;
     opacity: var(--live-sky-scene-opacity, 1);
 }
+#liveSkyScrubber {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    accent-color: #87c9ff;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+#liveSkyScrubber[hidden] { display: none; }
+#liveSkyPreviewTime {
+    position: absolute;
+    z-index: 4;
+    inset-block-start: 4px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 12px);
+    box-sizing: border-box;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #10192d;
+    color: #f8fbff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    pointer-events: none;
+}
 body[data-live-sky="enabled"] #celestialGraphic {
     z-index: 1;
 }

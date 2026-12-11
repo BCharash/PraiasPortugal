@@ -72,25 +72,12 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardAirRange", low === "--" && high === "--" ? "--" : `${low}–${high}`);
     put("dashboardFeelsLike", airTemperature(weather?.apparentTemperature));
     put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
-    updateDashboardSunshine(weather);
-    put("dashboardCloudCover", Number.isFinite(weather?.cloudCover) ? `${Math.round(weather.cloudCover)}%` : "--");
-    const cloudSource = document.getElementById("dashboardCloudSource");
-    if (cloudSource) {
-        cloudSource.hidden = !weather?.cloudSource;
-        cloudSource.textContent = !weather?.cloudSource ? "" : translate(weather.cloudSource.model === "ecmwf_ifs" ? "cloudSourceEcmwf" : "cloudSourceFallback");
-    }
-    put("dashboardCloudUv", formatUVValue(weather));
-    put("dashboardCloudUvRisk", formatUVRisk(weather));
-    const uvForecast = getDailyUvForecast(weather);
-    const uvNumber = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
-    const uvPeak = value => Number.isFinite(value) && value >= 0 ? uvNumber.format(value) : "--";
-    put("dashboardCloudUvPeak", uvPeak(uvForecast?.peak));
-    put("dashboardCloudUvClearSky", uvPeak(uvForecast?.clearSkyPeak));
-    put("dashboardIrradiance", Number.isFinite(weather?.solarIrradiance) ? `${Math.round(weather.solarIrradiance)} W/m²` : "--");
+    const preview = liveSkyController?.getPreview();
+    updateDashboardCloudSun(preview?.weather ?? weather, preview?.clock);
     const context = environmentContext.create(findBeach(appState.selectedBeachId), weather);
     const celestial = context && getCelestialState(context.celestialWeather, context.clock);
     const sun = celestial?.sun.position;
-    updateLiveSkyDetails({weather, status:currentDashboardData?.weatherStatus}, {solarElevation:sun?.altitude});
+    if (!preview) updateLiveSkyDetails({weather, status:currentDashboardData?.weatherStatus}, {solarElevation:sun?.altitude});
     const minutes = sun?.sunriseTime && sun?.sunsetTime ? Math.round((sun.sunsetTime - sun.sunriseTime) / 60000) : null;
     put("dashboardDaylight", `${translate("daylightDuration")} ${minutes === null ? "--" : `${Math.floor(minutes/60)}h\u00a0${minutes%60}m`}`);
     put("dashboardWind", speed(weather?.windSpeed, 0));
@@ -142,15 +129,40 @@ function updateDashboardAirQuality(quality, pending, failed) {
     status.textContent = message ? translate(message) : "";
 }
 
-function updateDashboardSunshine(weather) {
+function updateDashboardCloudSun(weather, clock) {
+    const put = (id, value) => {
+        const node = document.getElementById(id);
+        if (node) setText(node, value);
+    };
+    updateDashboardSunshine(weather, clock);
+    put("dashboardCloudCover", Number.isFinite(weather?.cloudCover) ? `${Math.round(weather.cloudCover)}%` : "--");
+    const cloudSource = document.getElementById("dashboardCloudSource");
+    if (cloudSource) {
+        cloudSource.hidden = !weather?.cloudSource;
+        cloudSource.textContent = !weather?.cloudSource ? "" : translate(weather.cloudSource.model === "ecmwf_ifs" ? "cloudSourceEcmwf" : "cloudSourceFallback");
+    }
+    put("dashboardCloudUv", formatUVValue(weather));
+    put("dashboardCloudUvRisk", formatUVRisk(weather));
+    const uvForecast = getDailyUvForecast(weather, clock);
+    const uvNumber = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
+    const uvPeak = value => Number.isFinite(value) && value >= 0 ? uvNumber.format(value) : "--";
+    put("dashboardCloudUvPeak", uvPeak(uvForecast?.peak));
+    put("dashboardCloudUvClearSky", uvPeak(uvForecast?.clearSkyPeak));
+    put("dashboardIrradiance", Number.isFinite(weather?.solarIrradiance) ? `${Math.round(weather.solarIrradiance)} W/m²` : "--");
+}
+
+function updateDashboardSunshine(weather, clock) {
     const today = environmentContext.clock().civilTime.slice(0, 10);
-    const seconds = weather?.dailySunshineDurations?.[today] ??
+    const seconds = clock ? weather?.hourlySunshineDuration : weather?.dailySunshineDurations?.[today] ??
         (!weather?.dailySunshineDurations && weather?.currentTime?.slice(0, 10) === today ? weather?.sunshineDuration : null);
     const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
-    const value = Number.isFinite(seconds) ? `${number.format(seconds / 3600)} h` : "--";
+    const value = !Number.isFinite(seconds) ? "--"
+        : clock ? `${Math.round(seconds / 60)} min` : `${number.format(seconds / 3600)} h`;
     for (const id of ["dashboardSunshine", "dashboardSunshineSummary"]) {
         const node = document.getElementById(id);
         if (node) setText(node, value);
+        const label = document.getElementById(`${id}Label`);
+        if (label) setText(label, translate(clock ? "sunshineForecastHour" : "sunshineToday"));
     }
 }
 

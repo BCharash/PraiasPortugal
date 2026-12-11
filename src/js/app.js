@@ -141,7 +141,17 @@ function applyLiveSkySettings() {
 function initializeLiveSky() {
     // Preview documents remove the main controller and supply their own adapter.
     if (typeof createLiveSkyController !== "function") return;
-    liveSkyController=createLiveSkyController({subscribe:subscribeApplicationEnvironment,onState:updateLiveSkyDetails});
+    liveSkyController=createLiveSkyController({
+        subscribe:subscribeApplicationEnvironment,
+        onState(state, inputs) {
+            updateLiveSkyDetails(state, inputs);
+            updateDashboardCloudSun(state ? state.weather : currentDashboardData?.weather,
+                liveSkyController.getPreview()?.clock);
+        },
+        onScrub() {
+            renderConditionsCelestial(currentDashboardData);
+        }
+    });
     for (const [id,[key,type]] of Object.entries(skyControlMap)) {
         const node=document.getElementById(id);
         if (!node) continue;
@@ -387,6 +397,10 @@ const translations = {
         surfPeriod: "Period",
         visibilityLabel: "Visibility",
         sunshineToday: "Sunshine today",
+        sunshineForecastHour: "Sunshine this hour",
+        skyPreviewTime: "Sky preview time",
+        skyPreviewNow: "Now",
+        skyPreviewForecast: "Forecast",
         dashboardReadings: "Dashboard readings",
         dashboardReadingsAll: "All",
         coastalFogLabel: "Coastal fog and mist",
@@ -676,6 +690,10 @@ const translations = {
         surfPeriod: "Período",
         visibilityLabel: "Visibilidade",
         sunshineToday: "Sol hoje",
+        sunshineForecastHour: "Sol nesta hora",
+        skyPreviewTime: "Hora da previsão do céu",
+        skyPreviewNow: "Agora",
+        skyPreviewForecast: "Previsão",
         dashboardReadings: "Dados do painel",
         dashboardReadingsAll: "Todos",
         coastalFogLabel: "Nevoeiro e neblina costeiros",

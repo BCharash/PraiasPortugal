@@ -536,7 +536,8 @@ function updateCelestialGraphicOnly() {
         void refreshDashboardAirQuality(currentDashboardData);
         updateUvGauge(currentDashboardData?.weather);
         updateDashboardRainChance(currentDashboardData?.weather);
-        updateDashboardSunshine(currentDashboardData?.weather);
+        const preview = liveSkyController?.getPreview();
+        updateDashboardSunshine(preview?.weather ?? currentDashboardData?.weather, preview?.clock);
         const tide = getTideInformation(currentDashboardData?.marine);
         if (currentDashboardData) currentDashboardData.tide = tide;
         updateDashboardTide(tide);
@@ -595,7 +596,10 @@ if (typeof document !== "undefined") {
 let planetPlaybackExtraHeight = 0;
 
 function renderConditionsCelestial(data, simulationClock = null) {
-    const context = environmentContext.create(data?.beach, data?.weather, simulationClock?.instantMs);
+    const preview = liveSkyController?.getPreview();
+    const usePreview = preview && preview.beach.id === data?.beach?.id && !simulationClock;
+    const clock = usePreview ? preview.clock : simulationClock;
+    const context = environmentContext.create(data?.beach, data?.weather, clock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
     if (!context) {
         planetPlaybackExtraHeight = 0;
@@ -605,10 +609,11 @@ function renderConditionsCelestial(data, simulationClock = null) {
         return null;
     }
     const weather = context.celestialWeather;
-    initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
-    const celestial = getCelestialState(weather, simulationClock ?? context.clock);
+    if (!usePreview) initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
+    const celestial = getCelestialState(weather, clock ?? context.clock, !usePreview);
     if (celestial && (!celestial.sun.isVisible || appState.settings.skyAtmosphere === false) && appState.settings.skyPlanets !== false) {
-        celestial.planets = getSkyPlanets(celestial.moon.instantMs, weather.latitude, weather.longitude);
+        celestial.planets = (usePreview && preview.planets) ||
+            getSkyPlanets(celestial.moon.instantMs, weather.latitude, weather.longitude);
     }
     const sun = celestial?.sun.position;
     if (sun && appState.settings.skyStars !== false) {
@@ -621,10 +626,10 @@ function renderConditionsCelestial(data, simulationClock = null) {
     }
     if (celestial) celestial.unattenuatedSky = appState.settings.skyAtmosphere === false;
     const moon = celestial?.moon.position;
-    horizonTransitionNearby = (sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
-        (moon && Math.abs(moon.altitude) <= 0.75);
+    horizonTransitionNearby = !usePreview && ((sun && Math.abs(getSunCrossing(sun).daylightMs) <= 6 * 60000) ||
+        (moon && Math.abs(moon.altitude) <= 0.75));
     nextSolarBoundaryMs = Infinity;
-    if (sun && !hasCelestialSimulatorParameter()) {
+    if (sun && !usePreview && !hasCelestialSimulatorParameter()) {
         const rays = getSunRayWindow(sun);
         const next = [rays.start, sun.sunriseTime.getTime(), sun.sunriseEnd?.getTime(),
             sun.sunsetStart?.getTime(), sun.sunsetTime.getTime(), rays.end]
@@ -640,8 +645,9 @@ function renderConditionsCelestial(data, simulationClock = null) {
         const sky = graphic.parentElement;
         const previousHeight = parseFloat(sky.style.getPropertyValue("--sky-extra-height")) || 0;
         const horizon = graphic.clientHeight - previousHeight - SKY_HORIZON_INSET;
-        const highestPlanet = Math.max(0, ...(celestial?.planets ?? [])
-            .filter(planet => planet.inFrame).map(planet => planet.altitude));
+        const highestPlanet = usePreview && appState.settings.skyPlanets !== false
+            ? preview.maxPlanetAltitude
+            : Math.max(0, ...(celestial?.planets ?? []).filter(planet => planet.inFrame).map(planet => planet.altitude));
         const needed = highestPlanet && horizon > 0
             ? Math.max(0, Math.ceil(highestPlanet * getSkyPixelsPerDegree(weather.latitude, horizon) + 22 - horizon))
             : 0;
@@ -684,8 +690,8 @@ function arcGaugeAngle(fraction) {
     return `${-135 + 270 * Math.max(0, Math.min(1, fraction))}deg`;
 }
 
-function getDailyUvForecast(weather) {
-    const today = environmentContext.clock()?.civilTime.slice(0, 10);
+function getDailyUvForecast(weather, clock = environmentContext.clock()) {
+    const today = clock?.civilTime.slice(0, 10);
     return weather?.dailyUvForecasts?.[today] ??
         (!weather?.dailyUvForecasts && weather?.currentTime?.slice(0, 10) === today
             ? {peak: weather.uvIndexMax, clearSkyPeak: weather.uvIndexClearSkyMax}

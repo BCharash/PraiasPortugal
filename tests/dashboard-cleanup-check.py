@@ -375,6 +375,21 @@ def check_sky_settings(client, wait_for):
     client.evaluate("liveSkyToggle.click();loadSettings();applyLiveSkySettings()")
     assert client.evaluate("!skySunToggle.checked && !skyMoonToggle.checked && !skyCloudsToggle.checked && !skyAtmosphereToggle.checked && skyStarsToggle.checked")
     client.evaluate("skySunToggle.click();skyMoonToggle.click();skyCloudsToggle.click();skyAtmosphereToggle.click()")
+    client.evaluate("liveSkyScrubber.value='24';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    wait_for(client,"!liveSkyPreviewTime.hidden && liveSkyController.getPreview()?.clock")
+    assert client.evaluate("""(() => {
+        const selected = liveSkyPreviewTime.dateTime;
+        const preview = liveSkyController.getPreview();
+        const context = environmentContext.create(preview.beach, currentDashboardData.weather, preview.clock.instantMs);
+        const altitude = getCelestialState(context.celestialWeather, preview.clock, false).sun.position.altitude;
+        publishApplicationEnvironment();
+        return liveSkyPreviewTime.dateTime === selected &&
+            liveSkyScrubber.previousElementSibling.id === 'conditionsWidget' &&
+            liveSkyScrubber.nextElementSibling.id === 'cloudSunCard' &&
+            Math.abs(Number(document.querySelector('#liveSkyScene .preview-sky').dataset.solarElevation) - altitude) < 1e-9;
+    })()""")
+    client.evaluate("liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    wait_for(client,"liveSkyPreviewTime.hidden && !liveSkyController.getPreview()")
     result=client.evaluate('''(()=>{
         const observer={latitude:39.17,longitude:-9.35}, time=Date.parse('2026-12-11T12:00Z');
         const original=appState.settings.planetPopoverReadings;
@@ -388,8 +403,8 @@ def check_sky_settings(client, wait_for):
         appState.settings.planetPopoverReadings=original;
         return rows;
     })()''')
-    assert 'Apparent motion' in result['Mercury'] and 'Next solar transit' in result['Mercury']
-    assert 'Next solar transit' in result['Venus'] and 'Apparent motion' not in result['Venus']
+    assert 'Next retrograde:' in result['Mercury'] and 'Next solar transit' in result['Mercury']
+    assert 'Next solar transit' in result['Venus'] and 'Next retrograde:' not in result['Venus']
     assert 'Next opposition' in result['Mars'] and 'Next solar transit' not in result['Mars']
     assert 'Ring opening' in result['Saturn'] and 'Ring opening' not in result['Jupiter']
     client.evaluate("showSettings();document.querySelector('#planetPopoverReadings input[value=retrograde]').click();document.querySelector('#planetPopoverReadings input[value=transit]').click();loadSettings()")
@@ -429,12 +444,12 @@ def check_planet_apparitions(client):
         return {migrated,deselection,mercury,venus,mars,evening,near,portuguese,disabled};
     })()""")
     assert result['migrated'] and result['deselection'] and result['disabled'],result
-    assert result['mercury'][0]=='Current apparition: Morning apparition',result
+    assert result['mercury'][0]=='Morning apparition',result
     assert result['mercury'][1].startswith('Next greatest elongation — Evening apparition:'),result
-    assert result['venus'][0].startswith('Current apparition:'),result
-    assert result['evening'][0]=='Current apparition: Evening apparition',result
-    assert result['near'][0]=='Current apparition: Near solar conjunction',result
-    assert result['portuguese'][0]=='Aparição atual: Aparição matutina',result
+    assert result['venus'][0] in ('Morning apparition', 'Evening apparition'),result
+    assert result['evening'][0]=='Evening apparition',result
+    assert result['near'][0]=='Near solar conjunction',result
+    assert result['portuguese'][0]=='Aparição matutina',result
     assert result['mars']==[],result
     print('PASS: selected-time morning/evening apparition, event heading, conjunction, localization and one-time settings migration',flush=True)
 
@@ -454,11 +469,13 @@ def check_mercury_retrograde(client):
         const render=(body,time,pt=false)=>{
             const element=document.createElement('div');
             renderPlanetReadings(element,{id:body},time,{latitude:39.17,longitude:-9.35},pt);
-            return element.textContent;
+            return {rows:[...element.children].map(node=>node.textContent),
+                highlighted:[...element.querySelectorAll('.planet-retrograde')].map(node=>node.textContent),
+                direct:[...element.querySelectorAll('.planet-direct')].map(node=>node.textContent)};
         };
         const current=render('Mercury',initial),retrograde=render('Mercury',first+86400000),portuguese=render('Mercury',initial,true),venus=render('Venus',initial);
         appState.settings.planetPopoverReadings=[];
-        const disabled=render('Mercury',initial)==='';
+        const disabled=render('Mercury',initial).rows.length===0;
         appState.settings.planetPopoverReadings=saved;
         return {first,cached,before,after,following,atBoundary,rewind,current,retrograde,portuguese,venus,disabled};
     })()""")
@@ -471,8 +488,12 @@ def check_mercury_retrograde(client):
     assert following.date()==datetime.date(2027,6,10),result
     assert result['cached'] and result['before']>0 and result['after']<0,result
     assert abs(result['atBoundary']-result['following'])<60000 and abs(result['rewind']-result['first'])<60000,result
-    assert 'Direct · Next retrograde starts: 9 Feb 2027' in result['current'],result
-    assert 'Retrograde · Next retrograde starts: 10 Jun 2027' in result['retrograde'],result
-    assert 'Próximo movimento retrógrado começa:' in result['portuguese'],result
-    assert result['venus']=='' and result['disabled'],result
+    assert result['current']=={'rows':['Apparent motion: Direct','Next retrograde: 9 Feb 2027'],
+        'highlighted':['retrograde'],'direct':['Direct']},result
+    assert result['retrograde']=={'rows':['Apparent motion: Retrograde','Next retrograde: 10 Jun 2027'],
+        'highlighted':['Retrograde','retrograde'],'direct':[]},result
+    assert result['portuguese']['rows'][0]=='Movimento aparente: Direto',result
+    assert result['portuguese']['highlighted']==['retrógrado'],result
+    assert result['portuguese']['direct']==['Direto'],result
+    assert result['venus']['rows']==[] and result['disabled'],result
     print('PASS: Mercury next retrograde date, station sign change, active-retrograde/boundary handling, cache rewind, localization and existing toggle',flush=True)

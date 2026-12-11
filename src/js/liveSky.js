@@ -42,9 +42,87 @@ function skyTextContrast(stops, top, bottom) {
     return dark >= 5.0 && dark >= light ? "dark" : "light";
 }
 
-function createLiveSkyController({subscribe, onState = () => {}}) {
+function skyForecastWeather(weather, clock) {
+    const hourly = weather?.hourly;
+    const civilHour = clock.civilTime.slice(0, 13) + ":00";
+    const index = hourly?.time?.indexOf(civilHour) ?? -1;
+    const read = field => index >= 0 ? hourly[field]?.[index] ?? null : null;
+    // Open-Meteo's sunshine duration describes the hour ending at its timestamp.
+    const hourMs = 3600000;
+    const hourEnd = environmentContext.clock((Math.floor(clock.instantMs / hourMs) + 1) * hourMs);
+    const sunshineIndex = hourly?.time?.indexOf(hourEnd.civilTime.slice(0, 16)) ?? -1;
+    return {
+        ...weather,
+        cloudCover:read("cloud_cover"),
+        cloudCoverLow:read("cloud_cover_low"),
+        cloudCoverMid:read("cloud_cover_mid"),
+        cloudCoverHigh:read("cloud_cover_high"),
+        weatherCode:read("weather_code"),
+        solarIrradiance:read("shortwave_radiation_instant"),
+        uvIndex:read("uv_index"),
+        hourlySunshineDuration:hourly?.sunshine_duration?.[sunshineIndex] ?? null
+    };
+}
+
+function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {}}) {
     let renderer = null, unsubscribe = null, state = null, options = {};
     const scene = document.getElementById("liveSkyScene");
+    const scrubber = document.getElementById("liveSkyScrubber");
+    const previewTime = document.getElementById("liveSkyPreviewTime");
+    let preview = null, anchor = null, previewPlanets = null, maxPlanetAltitude = 0, scrubFrame = 0;
+    const hourMs = 3600000;
+
+    function resetPreview() {
+        if (scrubFrame) cancelAnimationFrame(scrubFrame);
+        scrubFrame = 0;
+        preview = anchor = previewPlanets = null;
+        scrubber.value = "0";
+        previewTime.hidden = true;
+        previewTime.removeAttribute("datetime");
+    }
+
+    function updatePreview(next) {
+        const hour = Number(scrubber.value);
+        previewTime.hidden = hour === 0;
+        if (!hour) {
+            preview = anchor = previewPlanets = null;
+            previewTime.removeAttribute("datetime");
+            scrubber.setAttribute("aria-valuetext", translate("skyPreviewNow"));
+            return next;
+        }
+        anchor ??= Date.now();
+        const clock = environmentContext.clock(anchor + hour * hourMs);
+        if (!previewPlanets && options.skyPlanets !== false) {
+            const {latitude, longitude} = next.beach;
+            previewPlanets = Array.from({length:24}, (_, index) =>
+                getSkyPlanets(anchor + (index + 1) * hourMs, latitude, longitude));
+            maxPlanetAltitude = Math.max(0, ...previewPlanets.flat()
+                .filter(planet => planet.inFrame).map(planet => planet.altitude));
+        }
+        const planets = previewPlanets?.[hour - 1];
+        const date = new Date(clock.instantMs);
+        const locale = options.language === "pt" ? "pt-PT" : "en-GB";
+        const dateText = new Intl.DateTimeFormat(locale, {
+            timeZone:"Europe/Lisbon", weekday:"short", day:"numeric", month:"short", year:"numeric"
+        }).format(date);
+        const timeText = new Intl.DateTimeFormat(locale, {
+            timeZone:"Europe/Lisbon", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+        }).format(date);
+        previewTime.dateTime = date.toISOString();
+        previewTime.textContent = `${translate("skyPreviewForecast")} · ${dateText} · ${timeText}`;
+        scrubber.setAttribute("aria-valuetext", previewTime.textContent);
+        preview = {...next, clock, weather:skyForecastWeather(next.weather, clock), planets, maxPlanetAltitude};
+        return preview;
+    }
+
+    scrubber.addEventListener("input", () => {
+        if (!renderer || !state?.clock || !state.beach || scrubFrame) return;
+        scrubFrame = requestAnimationFrame(() => {
+            scrubFrame = 0;
+            update(state);
+            onScrub();
+        });
+    });
     const controls = Array.from(document.querySelectorAll(
         "#dashboardSkyControls, #dashboardCurrentConditions"));
     let gradient = "", stops = [], contrastFrame = 0;
@@ -75,27 +153,36 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
     }
     const contrastObserver = new ResizeObserver(scheduleContrast);
     function update(next) {
+        if (next?.beach?.id !== state?.beach?.id || next?.beach?.latitude !== state?.beach?.latitude ||
+            next?.beach?.longitude !== state?.beach?.longitude) resetPreview();
         state = next;
         if (!renderer) return;
         const visible = !!next?.beach && !!next.clock;
         scene.hidden = !visible;
+        scrubber.hidden = !visible;
         renderer.setEnabled(visible);
         renderer.credits.hidden = !visible;
         document.body.dataset.liveSky = visible ? "enabled" : "disabled";
         if (visible) {
+            next = updatePreview(next);
             renderer.update(next.beach,next.weather,{
                 time:next.clock.civilTime,utcOffsetSeconds:next.clock.utcOffsetSeconds,
                 atmosphere:options.skyAtmosphere !== false});
             setGradient(options.skyAtmosphere === false
                 ? "linear-gradient(180deg, #10192d 0%, #10192d 100%)"
                 : renderer.root.style.getPropertyValue("--sky-gradient"));
-        } else setGradient("");
+        } else {
+            resetPreview();
+            setGradient("");
+        }
         onState(next,renderer.getInputs());
     }
     function stop() {
         unsubscribe?.(); unsubscribe = null;
         renderer?.destroy(); renderer = null;
         scene.hidden = true;
+        scrubber.hidden = true;
+        resetPreview();
         setGradient("");
         if (contrastFrame) cancelAnimationFrame(contrastFrame);
         contrastFrame = 0;
@@ -105,6 +192,7 @@ function createLiveSkyController({subscribe, onState = () => {}}) {
         delete document.body.dataset.liveSky;
     }
     return {
+        getPreview: () => preview,
         setOptions(next) {
             options = next;
             if (!options.skyEnabled) {stop();onState(null);return;}

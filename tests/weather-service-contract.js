@@ -22,7 +22,8 @@
             moon_phase:[.96],moonrise:["2026-11-08T06:00"],moonset:["2026-11-08T16:00"]},
         hourly:{time:["2026-11-08T12:00","2026-11-08T13:00"],temperature_2m:[18,19],
             relative_humidity_2m:[70,68],dew_point_2m:[12,12],visibility:[20000,20000],
-            cloud_cover_low:[20,25],wind_speed_10m:[15,16],weather_code:[2,2]}
+            cloud_cover:[60,65],cloud_cover_low:[20,25],cloud_cover_mid:[60,62],cloud_cover_high:[95,93],
+            wind_speed_10m:[15,16],weather_code:[2,2],shortwave_radiation_instant:[200,150],sunshine_duration:[0,1200]}
     };
     window.weatherContractFixture = clone(raw);
     let calls = [];
@@ -206,7 +207,7 @@
 
         const ecmwf = clone(raw);
         Object.assign(ecmwf.current,{cloud_cover:0,cloud_cover_low:0,cloud_cover_mid:0,cloud_cover_high:0,weather_code:0});
-        ecmwf.hourly.cloud_cover_low=[0,5];ecmwf.hourly.weather_code=[0,1];
+        Object.assign(ecmwf.hourly,{cloud_cover:[0,30],cloud_cover_low:[0,5],cloud_cover_mid:[0,20],cloud_cover_high:[0,25],weather_code:[0,1]});
         mock(raw,ecmwf);
         const selected=await getCurrentWeather(beach);
         assert(calls[1].url.searchParams.get("models")==="ecmwf_ifs" && calls[1].url.searchParams.get("past_days")==="5" && !calls[0].url.searchParams.has("models"), "Only secondary cloud request selects ECMWF");
@@ -214,8 +215,10 @@
         assert(selected.cloudSource.model==='ecmwf_ifs' && selected.cloudSource.conditionTimeMs===full.conditionTimeMs, "Cloud source provenance");
         const changed = new Set(['cloudCover','cloudCoverLow','cloudCoverMid','cloudCoverHigh','weatherCode','description','icon','hourly','cloudSource']);
         for (const key of Object.keys(full)) if (!changed.has(key)) assert(JSON.stringify(full[key])===JSON.stringify(selected[key]), 'ECMWF must not change '+key);
-        assert(selected.hourly.cloud_cover_low.join(',')==='0,5' && selected.hourly.weather_code.join(',')==='0,1', "Hourly cloud/code use ECMWF");
-        for (const key of Object.keys(full.hourly)) if (!['cloud_cover_low','weather_code'].includes(key)) assert(JSON.stringify(full.hourly[key])===JSON.stringify(selected.hourly[key]), 'Other hourly series unchanged '+key);
+        for (const key of Object.keys(full.hourly)) {
+            const expected = WEATHER_CLOUD_FIELDS.includes(key) ? ecmwf.hourly[key] : full.hourly[key];
+            assert(JSON.stringify(selected.hourly[key])===JSON.stringify(expected), 'Hourly cloud and weather code use ECMWF; other series stay Best Match '+key);
+        }
         for (const alternative of [null, {...ecmwf,error:true}, {...ecmwf,current:{...ecmwf.current,time:'2026-11-08T11:45'}}, {...ecmwf,current:{...ecmwf.current,cloud_cover_low:null}}]) {
             mock(raw,alternative);const fallback=await getCurrentWeather(beach);
             assert(fallback.cloudSource.status==='fallback' && fallback.cloudCover===60 && fallback.weatherCode===2 && fallback.hourly.cloud_cover_low.join(',')==='20,25', 'Optional source failure/time mismatch falls back as a group');
