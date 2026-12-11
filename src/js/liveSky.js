@@ -72,6 +72,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     let preview = null, anchor = null, previewPlanets = null, maxPlanetAltitude = 0, scrubFrame = 0;
     let previewTimer;
     const hourMs = 3600000;
+    const previewIdleMs = 30000;
 
     function resetPreview() {
         clearTimeout(previewTimer);
@@ -125,17 +126,21 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         return preview;
     }
 
-    scrubber.addEventListener("input", () => {
+    function handleScrub() {
         if (!renderer || !state?.clock || !state.beach) return;
         clearTimeout(previewTimer);
-        if (scrubber.value !== "0") previewTimer = setTimeout(returnToLive, 60000);
+        if (scrubber.value !== "0") previewTimer = setTimeout(returnToLive, previewIdleMs);
         if (scrubFrame) return;
         scrubFrame = requestAnimationFrame(() => {
             scrubFrame = 0;
             update(state);
             onScrub();
         });
-    });
+    }
+
+    scrubber.addEventListener("input", handleScrub);
+    // A native touch slider can commit its final value through change.
+    scrubber.addEventListener("change", handleScrub);
     const controls = Array.from(document.querySelectorAll(
         "#dashboardSkyControls, #dashboardCurrentConditions"));
     let gradient = "", stops = [], contrastFrame = 0;

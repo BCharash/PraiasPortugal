@@ -375,7 +375,21 @@ def check_sky_settings(client, wait_for):
     client.evaluate("liveSkyToggle.click();loadSettings();applyLiveSkySettings()")
     assert client.evaluate("!skySunToggle.checked && !skyMoonToggle.checked && !skyCloudsToggle.checked && !skyAtmosphereToggle.checked && skyStarsToggle.checked")
     client.evaluate("skySunToggle.click();skyMoonToggle.click();skyCloudsToggle.click();skyAtmosphereToggle.click()")
-    client.evaluate("liveSkyScrubber.value='24';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    assert client.evaluate("""(() => {
+        const schedule = window.setTimeout;
+        let resetDelay;
+        window.setTimeout = (callback, delay, ...args) => {
+            resetDelay = delay;
+            return schedule(callback, delay, ...args);
+        };
+        try {
+            liveSkyScrubber.value = '24';
+            liveSkyScrubber.dispatchEvent(new Event('change'));
+            return resetDelay === 30000;
+        } finally {
+            window.setTimeout = schedule;
+        }
+    })()""")
     wait_for(client,"!liveSkyPreviewTime.hidden && liveSkyController.getPreview()?.clock")
     assert client.evaluate("""(() => {
         const selected = liveSkyPreviewTime.dateTime;

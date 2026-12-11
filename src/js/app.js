@@ -2195,7 +2195,10 @@ document.addEventListener("visibilitychange", () => {
     else resumeDataUpdates();
 });
 window.addEventListener("pagehide", event => {
-    if (event.persisted) pauseDataUpdates();
+    if (event.persisted) {
+        liveSkyController?.returnToLive();
+        pauseDataUpdates();
+    }
     else {shutdownDataManager();liveSkyController?.destroy();}
 });
 window.addEventListener("pageshow", () => {

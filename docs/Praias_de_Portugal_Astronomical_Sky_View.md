@@ -16,6 +16,8 @@ The scene represents weather for the selected beach and consumes the shared appl
 
 Composite clouds are the default, with Individual patches available for comparison. Animation defaults to on at speed 0.2 and respects reduced motion. The Opacity controls set separate scene, panel and forecast graph blending. Phone widths use cached moving image layers. Larger layouts use individual SVG patches. [Live Sky controller](../src/js/liveSky.js) · [Drawing implementation](../src/js/skyBackground.js)
 
+The time scrubber previews the sky up to 24 hours ahead. It returns to the live clock after 30 seconds without a slider change. Moving it back to zero returns to live immediately.
+
 ### Projection and horizon
 
 The **250° azimuth window** runs from 55° to 305°, with south at the centre, east on the left and west on the right. The Sun’s daily arc shows its path across the local sky. The display has no separate ecliptic line. Above-horizon planets appear after sunset if they fall inside the azimuth window; with Atmospheric off they can also appear during daylight. The separate planet list below Sky View was removed.
