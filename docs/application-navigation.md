@@ -2,15 +2,15 @@
 
 ## Primary navigation controls
 
-The header provides four primary views: **Dashboard**, **Beaches**, **Map** and **Settings**. The icon buttons keep translated accessible names, equal touch targets and keyboard focus. The right-aligned text-scale slider can shorten and wrap on narrow screens.
+The header provides three primary views: **Dashboard**, **Beaches** and **Settings**. The icon buttons keep translated accessible names, equal touch targets and keyboard focus. The right-aligned text-scale slider can shorten and wrap on narrow screens.
 
 ## Select a beach
 
-- **Beaches** searches partial names and reviewed aliases without requiring accents or matching case. Opening a search result clears the search and opens the beach on Dashboard. Region → area → beach browsing follows coastal order, and favourites can open a saved beach. Recent beaches below Favourites shows the last five distinct beaches opened on this device.
+- **Beaches** searches partial names and reviewed aliases without requiring accents or matching case. Selecting a search result clears the search. Search, geographic browsing, favourites, recents and the finder map all update the selected beach in place. The Dashboard tab shows conditions for that selection. Recent beaches below Favourites shows the last five distinct beaches selected on this device.
 - **Startup beach** lists Last selected beach first, then favourites marked with a solid heart, followed by recent beaches. A beach that is both a favourite and recent appears once, with its heart. A saved startup choice remains available if it drops out of either list.
 - Startup preferences choose the opening view and the last or a saved beach. With no valid selection the dashboard can prompt the user to select one.
 - Selection resolves one catalogue identity and updates Dashboard through the same display path. Favourites and startup choices use beach IDs, so accepted label or point corrections preserve saved choices.
-- **Map** loads the same catalogue as Beaches and starts with all its pins in view. Tap a pin to preview the beach name and area, then choose **Open beach** to go to Dashboard. Panning and previewing leave the current beach and Recent beaches alone. Reopening Map keeps the current viewport for the session. Map tiles come from OpenStreetMap. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
+- **Find on map** sits below the Region, Area and Beach controls. Tap a pin to preview the beach name and area, then choose **Select beach** to update those controls and the selected beach details. Panning and previewing leave the selection and Recent beaches alone. Reopening the finder keeps the viewport for the session. The future top-level Atmora map will show beach pins only when **Show beaches** is enabled. [Delivery plan](Mainland_Beach_Discovery_and_Tide_Plan.md)
 
 ## Dashboard and Settings
 

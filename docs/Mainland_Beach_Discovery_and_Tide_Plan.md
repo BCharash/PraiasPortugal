@@ -42,13 +42,13 @@ The regular app uses the 173-beach mainland catalogue. All 35 original choices m
 
 - **3A. Unify selection.** Every finder mode opens the same beach and updates the same Dashboard selection. A passive marker preview leaves the selection and recents alone.
 - **3B. Recents and favourites.** Beaches keeps five unique explicitly opened beaches on the device, newest first. Opening a recent beach moves it to the top. Favourites can be added, removed and opened from the Beaches tab.
-- **3C. Name search and geographic browsing.** The Beaches tab matches partial names and reviewed aliases regardless of accents or case. Search results show the browse area and open Dashboard through the same selection flow as geographic browsing and favourites. Region → area → beach browsing remains available.
+- **3C. Name search and geographic browsing.** The Beaches tab matches partial names and reviewed aliases regardless of accents or case. Search results show the browse area and select the beach in place through the same flow as geographic browsing and favourites. Region → area → beach browsing remains available.
 
 **Review breakpoint:** On desktop and iPhone, verify that each path opens the same beach, recents and favourites behave consistently, and returning restores the finder context. [Finder interaction and navigation design](#shared-map-and-atmora)
 
 ## 4. Add map browsing and map search
 
-- **4A. Browse the map.** The Map tab pans and zooms across live catalogue coverage. Pins preview the beach name and area, and **Open beach** selects it through the shared Dashboard flow. Returning to Map keeps the viewport for the session. Review pin density and the need for clustering on desktop and iPhone.
+- **4A. Browse the map.** **Find on map** in Beaches pans and zooms across live catalogue coverage. Pins preview the beach name and area. **Select beach** updates the Region, Area and Beach controls and the selected beach details in place. Reopening the finder keeps the viewport for the session. Review pin density and the need for clustering on desktop and iPhone.
 - **4B. Search the visible map.** Provide an explicit **Search this area** action. Apply the same name and attribute filters as the list and keep markers and results synchronized.
 - **4C. Add Atmora layers.** Use the same map for beach discovery and cloud, precipitation, and lightning overlays. Review layer controls and imagery loading after the basic map works.
 
@@ -98,7 +98,7 @@ Run the same searches on desktop, physical iPhone, and the installed PWA. Check 
 
 ## Shared map and Atmora
 
-Use one map with separate discovery entry points from Dashboard and Beaches. Opening from Dashboard centres on the selected beach. On desktop keep map and results synchronized side by side. On phones use a compact Map/List switch and a marker preview with favourite, **View beach** and directions actions. Preserve viewport, filters, route origin and selection on return. A marker preview leaves the dashboard beach selected until **View beach**. Cluster markers at low zoom and use shape and labels alongside colour.
+Use the shared map for discovery inside Beaches and reserve the top-level Map tab for Atmora. The Beaches finder starts with beach pins visible. In Atmora, beach pins are off by default and the **Show beaches** checkbox enables them. On desktop keep map and results synchronized side by side. On phones use a compact Map/List switch and a marker preview. Preserve viewport, filters, route origin and selection on return. A marker preview leaves the selected beach alone until **Select beach**. Cluster markers at low zoom and use shape and labels alongside colour.
 
 Preserve Atmora’s products, playback, history, time and quality controls, thresholds, opacity and existing options. Establish an explicit initialization and context interface before sharing global-script modules. Load the map when needed and acquire device location only on explicit action. Keep marker interaction above weather layers and reuse the canonical beach-selection action. Passive map exploration issues no per-beach weather requests.
 

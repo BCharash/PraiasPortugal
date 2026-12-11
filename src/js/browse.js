@@ -105,7 +105,6 @@ function createBeachResult(beach, onOpen) {
     button.addEventListener("click", () => {
         onOpen?.();
         selectBeach(beach.id);
-        showDashboard();
     });
     item.appendChild(button);
     return item;

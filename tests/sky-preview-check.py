@@ -428,7 +428,7 @@ try:
     results = client.evaluate('''(() => {
         const s = lab.skyPreview.snapshot();
         return {
-            actualLayout: lab.document.querySelectorAll('#mainNavigation button').length === 4,
+            actualLayout: lab.document.querySelectorAll('#mainNavigation button').length === 3,
             defaultBeach: s.beachId === 'praia-de-santa-rita-norte',
             independentSettings: s.settings.language === 'en' && s.settings.temperatureUnit === 'celsius',
             cloudBands: s.weather.cloudCoverLow === 20 && s.weather.cloudCoverMid === 60 && s.weather.cloudCoverHigh === 95,

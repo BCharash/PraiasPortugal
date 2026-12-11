@@ -486,13 +486,13 @@ const translations = {
         weatherUnknown: "Conditions unavailable",
 
         beaches: "Beaches",
-        map: "Map",
+        findOnMap: "Find on map",
         mapOfBeaches: "Map of beaches",
         mapLoading: "Loading map…",
         mapUnavailable: "The map could not load.",
         mapTilesUnavailable: "Some map tiles could not load. Beach pins are still available.",
         mapRetry: "Retry map",
-        mapOpenBeach: "Open beach",
+        mapSelectBeach: "Select beach",
         settings: "Settings",
 
         // Dashboard
@@ -789,13 +789,13 @@ const translations = {
         weatherUnknown: "Condições indisponíveis",
 
         beaches: "Praias",
-        map: "Mapa",
+        findOnMap: "Encontrar no mapa",
         mapOfBeaches: "Mapa de praias",
         mapLoading: "A carregar o mapa…",
         mapUnavailable: "Não foi possível carregar o mapa.",
         mapTilesUnavailable: "Parte do mapa não carregou. Os marcadores das praias continuam disponíveis.",
         mapRetry: "Tentar novamente",
-        mapOpenBeach: "Abrir praia",
+        mapSelectBeach: "Selecionar praia",
         settings: "Definições",
 
         // Painel
@@ -2049,11 +2049,10 @@ function showPage(page) {
     beachesPage.hidden =
         page !== "beaches";
 
-    document.getElementById("mapPage").hidden = page !== "map";
-
     settingsPage.hidden =
         page !== "settings";
 
+    if (page === "beaches") void showBeachMap();
 }
 
 
@@ -2258,10 +2257,7 @@ async function initializeApplication() {
         showBeaches
     );
 
-    document.getElementById("mapNavButton").addEventListener("click", () => {
-        showPage("map");
-        void showBeachMap();
-    });
+    document.getElementById("beachMapFinder").addEventListener("toggle", showBeachMap);
     document.getElementById("beachMapRetry").addEventListener("click", showBeachMap);
 
     settingsNavButton.addEventListener(

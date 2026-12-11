@@ -85,14 +85,6 @@
                 <img src="icons/Beaches.png" alt="">
             </button>
 
-            <button id="mapNavButton"
-                    class="navigation-icon-button"
-                    type="button"
-                    aria-label="Map"
-                    data-i18n-aria="map">
-                <img src="icons/Map.png" alt="">
-            </button>
-
             <button id="settingsNavButton"
                     class="navigation-icon-button"
                     type="button"
@@ -561,67 +553,44 @@
                 <ul id="beachSearchResults" class="beach-result-list" hidden></ul>
             </div>
 
-            <!-- ==================================================
-                 Region
-            =================================================== -->
-
-            <div>
-
-                <label for="regionSelect"
-                       data-i18n="region">
-                    <strong>Region:</strong>
-                </label>
-
-                <br>
-
-                <select id="regionSelect"></select>
-
+            <div class="beach-selection-method">
+                <div>
+                    <label for="regionSelect" data-i18n="region">Region:</label>
+                    <br>
+                    <select id="regionSelect"></select>
+                </div>
+                <div>
+                    <label for="areaSelect" data-i18n="beachComplex">Area:</label>
+                    <br>
+                    <select id="areaSelect"></select>
+                </div>
+                <div>
+                    <label for="beachSelect" data-i18n="beach">Beach:</label>
+                    <br>
+                    <select id="beachSelect"></select>
+                </div>
             </div>
 
-
-            <!-- ==================================================
-            Area
-            =================================================== -->
-
-            <div>
-
-                <label for="areaSelect"
-                    data-i18n="beachComplex">
-                    <strong>Area:</strong>
-                </label>
-
-                <br>
-
-                <select id="areaSelect"></select>
-
-            </div>
-
-            <!-- ==================================================
-                 Beach
-            =================================================== -->
-
-            <div>
-
-                <label for="beachSelect"
-                       data-i18n="beach">
-                    <strong>Beach:</strong>
-                </label>
-
-                <br>
-
-                <select id="beachSelect"></select>
-
-            </div>
-
-
-            <br>
+            <details id="beachMapFinder" class="beach-selection-method">
+                <summary>
+                    <img src="icons/Beach%20Map.png" width="36" height="36" alt="">
+                    <span data-i18n="findOnMap">Find on map</span>
+                </summary>
+                <div role="status">
+                    <p id="beachMapLoading" data-i18n="mapLoading" hidden>Loading map…</p>
+                    <p id="beachMapError" data-i18n="mapUnavailable" hidden>The map could not load.</p>
+                    <p id="beachMapTileError" data-i18n="mapTilesUnavailable" hidden>Some map tiles could not load. Beach pins are still available.</p>
+                </div>
+                <button id="beachMapRetry" type="button" data-i18n="mapRetry" hidden>Retry map</button>
+                <div id="beachMap" role="region" aria-label="Map of beaches" data-i18n-aria="mapOfBeaches" hidden></div>
+            </details>
 
 
             <!-- ==================================================
                  Favorites
             =================================================== -->
 
-            <div>
+            <div class="beach-selection-method">
 
                 <label for="favoriteBeachSelect"
                        data-i18n="favorites">
@@ -641,7 +610,7 @@
 
             </div>
 
-            <section id="recentBeaches" class="recent-beaches" aria-labelledby="recentBeachesHeading" hidden>
+            <section id="recentBeaches" class="recent-beaches beach-selection-method" aria-labelledby="recentBeachesHeading" hidden>
                 <h3 id="recentBeachesHeading" data-i18n="recentBeaches">Recent beaches</h3>
                 <ul id="recentBeachResults" class="beach-result-list"></ul>
             </section>
@@ -738,17 +707,6 @@
 
     </main>
 
-
-    <main id="mapPage" hidden>
-        <h2 data-i18n="map">Map</h2>
-        <div role="status">
-            <p id="beachMapLoading" data-i18n="mapLoading" hidden>Loading map…</p>
-            <p id="beachMapError" data-i18n="mapUnavailable" hidden>The map could not load.</p>
-            <p id="beachMapTileError" data-i18n="mapTilesUnavailable" hidden>Some map tiles could not load. Beach pins are still available.</p>
-        </div>
-        <button id="beachMapRetry" type="button" data-i18n="mapRetry" hidden>Retry map</button>
-        <div id="beachMap" role="region" aria-label="Map of beaches" data-i18n-aria="mapOfBeaches" hidden></div>
-    </main>
 
     <!-- ==========================================================
          Settings Page

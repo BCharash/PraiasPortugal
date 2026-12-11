@@ -40,11 +40,12 @@
 .beach-search,
 .recent-beaches {
     max-width: 36rem;
-    margin-bottom: 1rem;
 }
 
-.recent-beaches {
-    margin-top: 1rem;
+.beach-selection-method {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(174, 193, 214, 0.48);
 }
 
 .beach-search label {
@@ -425,7 +426,6 @@ select:focus {
    ========================================================== */
 
 #beachesPage > h2,
-#mapPage > h2,
 #settingsPage > h2 {
 
     margin:
@@ -448,22 +448,33 @@ select:focus {
 
 }
 
+#beachMapFinder summary {
+    cursor: pointer;
+    padding-block: 0.5rem;
+}
+
+#beachMapFinder summary img {
+    margin-inline-end: 0.25rem;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
 #beachMap {
     height: clamp(19rem, 67vh, 42rem);
     border: 1px solid #536a81;
     border-radius: 0.5rem;
     background: #d7e8f4;
-}
-
-.beach-map-marker {
-    display: grid;
-    place-items: center;
+    text-shadow: none;
 }
 
 .beach-map-marker::before {
     content: "";
-    width: 0.625rem;
-    height: 0.625rem;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
     border: 2px solid white;
     border-radius: 50%;
     background: #146795;
@@ -473,6 +484,13 @@ select:focus {
 .beach-map-popup {
     display: grid;
     gap: 0.25rem;
+    color: #123650;
+}
+
+#beachMap .leaflet-control-zoom a:not(.leaflet-disabled),
+#beachMap .leaflet-popup-close-button,
+.beach-map-popup button {
+    color: #000;
 }
 
 .beach-map-popup button,

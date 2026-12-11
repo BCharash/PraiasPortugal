@@ -1,4 +1,4 @@
-// Load the map library only when the Map tab is opened.
+// Load the map library only when the beach finder map is visible.
 const BEACH_MAP_LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
 const BEACH_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const beachMapAssets = new Map();
@@ -41,19 +41,22 @@ function createBeachMapPopup(beach) {
     area.textContent = beach.areaName;
     const open = document.createElement("button");
     open.type = "button";
-    open.dataset.i18n = "mapOpenBeach";
-    open.textContent = translate("mapOpenBeach");
+    open.dataset.i18n = "mapSelectBeach";
+    open.textContent = translate("mapSelectBeach");
     open.addEventListener("click", () => {
         selectBeach(beach.id);
-        showDashboard();
+        beachMap.closePopup();
     });
     popup.append(name, area, open);
     return popup;
 }
 
 async function showBeachMap() {
+    const finder = document.getElementById("beachMapFinder");
+    const beachesPage = document.getElementById("beachesPage");
+    if (!finder.open || beachesPage.hidden) return;
     if (beachMap) {
-        // The container was hidden while another tab was open.
+        // The container may have been hidden by the disclosure or another tab.
         beachMap.invalidateSize({animate: false});
         return;
     }
@@ -71,12 +74,12 @@ async function showBeachMap() {
             loadBeachMapAsset("link", "leaflet.css", "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="),
             loadBeachMapAsset("script", "leaflet.js", "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=")
         ]);
-        if (document.getElementById("mapPage").hidden) return;
+        if (!finder.open || beachesPage.hidden) return;
 
         const leaflet = window.L;
         const tileError = document.getElementById("beachMapTileError");
         container.hidden = false;
-        beachMap = leaflet.map(container, {scrollWheelZoom: false});
+        beachMap = leaflet.map(container, {scrollWheelZoom: true});
         const icon = leaflet.divIcon({className: "beach-map-marker", iconSize: [24, 24]});
         for (const beach of beaches) {
             const label = `${beach.name} · ${beach.areaName}`;

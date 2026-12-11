@@ -10,7 +10,8 @@ const loadJson = file => JSON.parse(read(file));
 const app = read("src/js/app.js");
 const storageKeys = app.slice(app.indexOf("const SETTINGS_STORAGE_KEY"), app.indexOf("// LANGUAGE SYSTEM"));
 const storageFunctions = app.slice(app.indexOf("function loadSettings()"), app.indexOf("\n}", app.indexOf("function migrateSavedBeachIds()")) + 2);
-const beachSelection = app.slice(app.indexOf("async function selectBeach("), app.indexOf("function updateBeachSelectors("));
+const selectorUpdateStart = app.indexOf("function updateBeachSelectors(");
+const beachSelection = app.slice(app.indexOf("async function selectBeach("), app.indexOf("\n}", selectorUpdateStart) + 2);
 const startupOptionsStart = app.indexOf("function populateStartupBeachOptions()");
 const startupOptions = app.slice(startupOptionsStart, app.indexOf("\n}", startupOptionsStart) + 2);
 
@@ -49,11 +50,12 @@ function makeApp(search, dataset = {}) {
             getItem: id => stored.get(id) ?? null,
             setItem: (id, value) => stored.set(id, value)
         },
-        appState: {selectedBeachId: null, favorites: [], settings: {startupBeach: "last"}},
+        appState: {currentPage: "beaches", selectedBeachId: null, favorites: [], settings: {startupBeach: "last"}},
         favoriteBeachSelect: {},
         startupBeachSelect: makeNode(),
-        updateBeachSelectors: id => { context.geographicSelection = id; },
-        showDashboard: () => { context.appState.currentPage = "dashboard"; },
+        regionSelect: makeNode(),
+        areaSelect: makeNode(),
+        beachSelect: makeNode(),
         regionSpan: {}, municipalitySpan: {}, districtSpan: {}, latitudeSpan: {}, longitudeSpan: {},
         currentDashboardData: null,
         getDataStatus: () => ({}), getDatasetData: () => null,
@@ -114,9 +116,9 @@ async function checkCatalogue() {
     baleia.click();
     const sulId = app.evaluate('findBeachesByName("praia da baleia")[0].id');
     assert.equal(app.stored.get(selectionKey), sulId);
-    assert.equal(app.evaluate("geographicSelection"), sulId);
+    assert.equal(app.evaluate("beachSelect.value"), sulId);
     assert.equal(app.evaluate("currentDashboardData.beach.id"), sulId);
-    assert.equal(app.evaluate("appState.currentPage"), "dashboard");
+    assert.equal(app.evaluate("appState.currentPage"), "beaches");
     assert.equal(searchInput.value, "");
     assert.equal(searchResults.hidden, true);
     assert.equal(searchResults.children.length, 0);
@@ -134,6 +136,7 @@ async function checkCatalogue() {
     searchInput.input();
     app.nodes.get("recentBeachResults").children[1].children[0].click();
     assert.equal(app.evaluate("currentDashboardData.beach.id"), otherIds[4]);
+    assert.equal(app.evaluate("appState.currentPage"), "beaches");
     assert.deepEqual(JSON.parse(app.stored.get(recentKey)),
         [otherIds[4], otherIds[0], ...otherIds.slice(1, 4).reverse()]);
     assert.equal(searchInput.value, "baleia");
@@ -167,11 +170,14 @@ async function checkCatalogue() {
 
     const mapApp = makeApp("");
     await mapApp.evaluate("initializeData()");
+    await mapApp.evaluate("showBeachMap()");
+    assert.equal(mapApp.evaluate("document.head.children.length"), 0);
     mapApp.evaluate(`
         const pins = [];
         const mapView = {
             fitBounds(points) { this.bounds = points; },
-            invalidateSize() { this.invalidations = (this.invalidations ?? 0) + 1; }
+            invalidateSize() { this.invalidations = (this.invalidations ?? 0) + 1; },
+            closePopup() { this.closedPopup = true; }
         };
         const tileLayer = {
             handlers: {},
@@ -179,7 +185,7 @@ async function checkCatalogue() {
             addTo() {}
         };
         window.L = {
-            map: () => mapView,
+            map(container, options) { mapView.options = options; return mapView; },
             divIcon: options => options,
             marker(point, options) {
                 return {
@@ -189,20 +195,26 @@ async function checkCatalogue() {
             },
             tileLayer: () => tileLayer
         };
-        document.getElementById("mapPage").hidden = false;
+        document.getElementById("beachesPage").hidden = false;
+        document.getElementById("beachMapFinder").open = true;
         const openingMap = showBeachMap();
         document.head.children.forEach(asset => asset.onload());
     `);
     await mapApp.evaluate("openingMap");
     assert.equal(mapApp.evaluate("pins.length"), 173);
     assert.equal(mapApp.evaluate("mapView.bounds.length"), 173);
+    assert.equal(mapApp.evaluate("mapView.options.scrollWheelZoom"), true);
     const popup = mapApp.evaluate(`pins[beaches.findIndex(beach => beach.id === ${JSON.stringify(sulId)})].content()`);
     assert.equal(popup.children[0].textContent, "Praia do Sul");
     assert.equal(popup.children[1].textContent, "Ericeira");
     assert.equal(mapApp.stored.size, 0);
     popup.children[2].click();
     assert.equal(mapApp.evaluate("currentDashboardData.beach.id"), sulId);
-    assert.equal(mapApp.evaluate("appState.currentPage"), "dashboard");
+    assert.equal(mapApp.evaluate("appState.currentPage"), "beaches");
+    assert.equal(mapApp.evaluate("regionSelect.value"), "Lisboa");
+    assert.equal(mapApp.evaluate("areaSelect.value"), "ericeira");
+    assert.equal(mapApp.evaluate("beachSelect.value"), sulId);
+    assert.equal(mapApp.evaluate("mapView.closedPopup"), true);
     assert.deepEqual(JSON.parse(mapApp.stored.get(recentKey)), [sulId]);
     await mapApp.evaluate("showBeachMap()");
     assert.equal(mapApp.evaluate("mapView.invalidations"), 1);
