@@ -58,7 +58,7 @@ function findBeachesByName(query) {
     const key = beachSearchKey(query);
     if (!key) return [];
 
-    return beaches.filter(matchesBeachAttributeFilters).flatMap(beach => {
+    return beaches.flatMap(beach => {
         const matchingNames = [beach.name, ...(beach.aliases ?? [])]
             .map(beachSearchKey).filter(name => name.includes(key));
         if (!matchingNames.length) return [];
@@ -80,7 +80,7 @@ function renderBeachSearchResults() {
         input.value = "";
         renderBeachSearchResults();
     }
-    results.replaceChildren(...matches.map(beach => createBeachResult(beach, clearSearch, beach.areaName, beachFilterUnknownText(beach))));
+    results.replaceChildren(...matches.map(beach => createBeachResult(beach, clearSearch)));
 }
 
 function initializeBeachSearch() {

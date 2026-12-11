@@ -340,6 +340,7 @@ async function checkCatalogue() {
     assert.equal(mapApp.evaluate('matchesBeachCondition(undefined, "indifferent")'), true);
     mapApp.evaluate(`
         document.getElementById("beachSearchInput").value = "odeceixe";
+        initializeBeachSearch();
         initializeBeachProfiles(initializeBeachAttributeFilters());
     `);
     const filterCount = mapApp.nodes.get("beachFilterCount");
@@ -362,7 +363,12 @@ async function checkCatalogue() {
     chooseFilter("beachFilterBlueFlag", "exclude");
     assert.equal(filterCount.textContent, "beachFilterMatching (61/173) · 0 beachFilterConfirmed · 61 beachFilterUncertain");
     assert.equal(mapApp.evaluate("mapView.layers.size"), 61);
-    assert.equal(mapApp.nodes.get("beachSearchResults").hidden, true);
+    mapApp.nodes.get("beachSearchInput").input();
+    const filteredNameResults = mapApp.nodes.get("beachSearchResults");
+    assert.equal(filteredNameResults.hidden, false);
+    const nameResultContent = filteredNameResults.children[0].children[0].children;
+    assert.equal(nameResultContent[0], "Praia de Odeceixe-Mar");
+    assert.equal(nameResultContent.length, 2);
     assert.ok(nearbyList.children.every(item => item.children[0].children[2].textContent.includes("beachAttributeBlueFlag")));
     assert.equal(mapApp.evaluate("beachSelect.value"), secondNearbyId);
     assert.equal(mapApp.nodes.get("beachFiltersActive").hidden, false);
@@ -400,7 +406,7 @@ async function checkCatalogue() {
     chooseFilter("beachFilterParking", "exclude");
     assert.equal(filterCount.textContent, "beachFilterMatching (28/173) · 0 beachFilterConfirmed · 28 beachFilterUncertain");
     assert.equal(mapApp.evaluate("mapView.layers.size"), 28);
-    assert.equal(mapApp.nodes.get("beachSearchResults").hidden, true);
+    assert.equal(filteredNameResults.hidden, false);
     mapApp.nodes.get("resetBeachFilters").click();
 
     chooseFilter("beachFilterSupervision", "include");

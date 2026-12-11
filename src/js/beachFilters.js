@@ -68,7 +68,6 @@ function initializeBeachAttributeFilters() {
 
     function applyFilters() {
         renderBeachFilterSummary();
-        renderBeachSearchResults();
         renderNearbyResults();
         renderBeachMapMarkers();
         for (const listener of changeListeners) listener();

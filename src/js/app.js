@@ -627,6 +627,7 @@ const translations = {
 
         selectBeach: "Select Beach",
         searchBeaches: "Search by beach name",
+        browseForBeaches: "Browse for beaches",
         recentBeaches: "Recent beaches",
         clearRecentBeaches: "Clear all",
         removeRecentBeach: "Remove from recent beaches",
@@ -1036,6 +1037,7 @@ const translations = {
         selectBeach:
             "Selecionar praia",
         searchBeaches: "Pesquisar pelo nome da praia",
+        browseForBeaches: "Explorar praias",
         recentBeaches: "Praias recentes",
         clearRecentBeaches: "Limpar tudo",
         removeRecentBeach: "Remover das praias recentes",

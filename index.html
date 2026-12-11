@@ -544,6 +544,45 @@
                 Select Beach
             </h3>
 
+            <div class="beach-lookup">
+                <div class="beach-search">
+                    <label for="beachSearchInput" data-i18n="searchBeaches">Search by beach name</label>
+                    <input id="beachSearchInput" type="search" autocomplete="off" enterkeyhint="search">
+                    <div role="status">
+                        <p id="beachSearchEmpty" data-i18n="noBeachMatches" hidden>No matching beaches</p>
+                    </div>
+                    <ul id="beachSearchResults" class="beach-result-list" hidden></ul>
+                </div>
+
+                <div class="beach-selection-method">
+
+                    <label for="favoriteBeachSelect"
+                           data-i18n="favorites">
+                        <strong>Favorites:</strong>
+                    </label>
+
+                    <br>
+
+                    <select id="favoriteBeachSelect">
+
+                        <option value=""
+                                data-i18n="Select Favorite">
+                            Select a favorite
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <section id="recentBeaches" class="recent-beaches beach-selection-method" aria-labelledby="recentBeachesHeading" hidden>
+                    <div class="recent-beaches-header">
+                        <h3 id="recentBeachesHeading" data-i18n="recentBeaches">Recent beaches</h3>
+                        <button id="clearRecentBeaches" type="button" data-i18n="clearRecentBeaches">Clear all</button>
+                    </div>
+                    <ul id="recentBeachResults" class="beach-result-list"></ul>
+                </section>
+            </div>
+
             <details id="beachFilters">
                 <summary>
                     <span data-i18n="beachFilters">Attribute filters</span>
@@ -603,14 +642,7 @@
                 </dialog>
             </details>
 
-            <div class="beach-search">
-                <label for="beachSearchInput" data-i18n="searchBeaches">Search by beach name</label>
-                <input id="beachSearchInput" type="search" autocomplete="off" enterkeyhint="search">
-                <div role="status">
-                    <p id="beachSearchEmpty" data-i18n="noBeachMatches" hidden>No matching beaches</p>
-                </div>
-                <ul id="beachSearchResults" class="beach-result-list" hidden></ul>
-            </div>
+            <h3 data-i18n="browseForBeaches">Browse for beaches</h3>
 
             <div class="beach-selection-method">
                 <div>
@@ -666,39 +698,6 @@
                 </div>
                 <div id="beachMap" role="region" aria-label="Map of beaches" data-i18n-aria="mapOfBeaches" hidden></div>
             </details>
-
-
-            <!-- ==================================================
-                 Favorites
-            =================================================== -->
-
-            <div class="beach-selection-method">
-
-                <label for="favoriteBeachSelect"
-                       data-i18n="favorites">
-                    <strong>Favorites:</strong>
-                </label>
-
-                <br>
-
-                <select id="favoriteBeachSelect">
-
-                    <option value=""
-                            data-i18n="Select Favorite">
-                        Select a favorite
-                    </option>
-
-                </select>
-
-            </div>
-
-            <section id="recentBeaches" class="recent-beaches beach-selection-method" aria-labelledby="recentBeachesHeading" hidden>
-                <div class="recent-beaches-header">
-                    <h3 id="recentBeachesHeading" data-i18n="recentBeaches">Recent beaches</h3>
-                    <button id="clearRecentBeaches" type="button" data-i18n="clearRecentBeaches">Clear all</button>
-                </div>
-                <ul id="recentBeachResults" class="beach-result-list"></ul>
-            </section>
 
         </div>
 
