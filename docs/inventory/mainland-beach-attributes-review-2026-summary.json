@@ -6,10 +6,11 @@
   "coverage": {
     "apaLinkedBeaches": 162,
     "completeSeasonDates": 162,
-    "unconfirmedParkingWithPositiveRawIndicator": 141,
+    "allThreeFacilitiesListed": 92,
+    "unconfirmedParkingWithPositiveRawIndicator": 135,
     "water_type": {
-      "Coastal or transitional": 154,
-      "Coastal": 8,
+      "Coastal or transitional": 142,
+      "Coastal": 20,
       "Unknown": 11
     },
     "supervision": {
@@ -28,28 +29,56 @@
       "Review": 4
     },
     "parking": {
-      "Unknown": 166,
-      "Yes": 7
+      "Unknown": 160,
+      "Yes": 13
     },
     "accessible_parking": {
       "Unknown": 170,
       "Yes": 3
+    },
+    "apa_listed_parking": {
+      "Yes": 145,
+      "Unknown": 28
+    },
+    "apa_listed_toilets": {
+      "Yes": 149,
+      "Unknown": 24
+    },
+    "apa_listed_showers": {
+      "Unknown": 70,
+      "Yes": 103
     }
   },
   "sources": {
     "awardList": "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/",
     "apaBeachLayer": "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
     "profileSnapshots": {
+      "10174971004": "46d99db2d729efcfc496e95d34a7cb7d301cc3d39a34b6be1a6ba43c02633ca8",
+      "11700071940": "99cbf1a17b7984ddaab1c60bc757d2289c2514d285b060810021a930ec000cb1",
       "8979629794": "2a3849f43397270a2be05a59919d1120cfd89130c2c04121ff5739d2be7574fb",
+      "8979629950": "845532337569044381d41217867bcc1d47accac50702aedbb5f8b650df5079b4",
+      "8979629966": "1054b25329e8bb046f4630225365620fcedee25d71bde751952860d0ffd08d36",
+      "8979630144": "4d89924b47af3ea7181358bf39aed1e8e54e1dbbc040f3d1352539ff2f8b24a3",
+      "8979630214": "dfb5dded0c4a702157cdbb9036083cbee7203fc5ddc76872e88ca0611b73dd40",
       "8979630260": "00e32351c95c2a5ade0fd0e10094b4c21c0d6629e96adfe38cc8dda86956db7b",
+      "8979630346": "e815e0b243d4407bffeccf12a2b802b953d7f49d4df4592f4bec737557bfc137",
       "8979630442": "e2193c61951e1f47b15a7a93db3643f26694cc7f7a4b5df0e509b3f9a4e23e29",
       "8979630472": "23c19d82ac9ef5a7ff42883bbb77fcb4e448c7a0388493caa5699b6fdbde1f6c",
       "8979630478": "d6f982ee6f65faf642c9b5dddfe4beb6df7d49f2135b3d4d7b9b2efe46c02cb2",
+      "8979630490": "3a00457de6b89363468742e69989f71d123ac4766e97d726d43d3ff8d894146d",
+      "8979630554": "a8b188f17c90428ac4e8d29b579d600f992a267eb9766a9c4c2e3619100766ed",
       "8979630564": "382d1d44f0694d3052e881fd3a5a9069467fb4fc8fad1e4222b419f474d3c259",
+      "8979630572": "3095849bca2250b27d659d6330d5b52c5f775b3f6c60b3934885514d2ffd8647",
       "8979630636": "2d169c55a8b0cdb53feaa4a6d8b36ad4ba5ffb719d3ccef3dfde376aa704151e",
       "8979630684": "c8bb443aac326b6976b88591e1a99b1d8d22ee77b92f445970c019236634ae7d",
+      "8979630732": "1481a0b2b51fa478fc07f59abf7397c0e8fdabedadafd27f4ccdc917fea70621",
+      "8979630764": "4b95fad88be0fd68aa67e96552a3bd6490d291d909c19ffe296e60fe995a5d38",
+      "8979630780": "1a0e8311e71f789adfdb1300169600a25e0fcb267fdeb1e189468b0d114d8cc4",
       "8979630830": "4ae34a013062feadd6eb8d303ac645b668b718c19ee5d18964861f4111e98212",
-      "9636731676": "a25738f738f4b2fec99321d51df941d48f18f7665865e3434901599950e546b9"
+      "9636731652": "cfc9b1ccdfdcf6b27f288842af16ec9dcfb589c135ce2569ba69e848a2afae7c",
+      "9636731654": "46e310ebe9b352c942298b372c72c59fbcc623189d82882c6d9e919ea5e05d52",
+      "9636731676": "a25738f738f4b2fec99321d51df941d48f18f7665865e3434901599950e546b9",
+      "9636731686": "fc050cf2e877f08a2bc34fe78edfddfece16a70c62514f265bbbbe9561fc719d"
     },
     "awardDetailCodes": {
       "algodio": "PTCW8F",
@@ -176,7 +205,8 @@
     "Annex supervision is a dated designation. It gives no daily staffing hours. Named-part and shared links have limited scope.",
     "Award matches use municipality, reviewed names and pin proximity. Award and flag-flying status are separate source facts.",
     "No matched listing stays Unknown. A nearby award may cover a different beach or section.",
-    "Raw APA facility indicators are audit evidence. The review column uses positive public profile or municipal evidence.",
+    "The APA-listed columns use positive indicators across the linked sites. Shared links, inactive indicators and the parking conflict at Tamariz stay unknown.",
+    "The independent parking review column uses positive public profile or municipal evidence.",
     "Accessible parking requires evidence of reserved spaces."
   ]
 }

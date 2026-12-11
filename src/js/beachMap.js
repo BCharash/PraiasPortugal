@@ -2,6 +2,7 @@
 const BEACH_MAP_LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
 const BEACH_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const beachMapAssets = new Map();
+const beachMapMarkers = new Map();
 let beachMap = null;
 let beachMapOpening = false;
 let confirmBeachMapPoint = null;
@@ -65,6 +66,13 @@ function createBeachMapPopup(beach) {
     name.textContent = beach.name;
     const area = document.createElement("span");
     area.textContent = beach.areaName;
+    popup.append(name, area);
+    const uncertainty = beachFilterUnknownText(beach);
+    if (uncertainty) {
+        const note = document.createElement("span");
+        note.textContent = uncertainty;
+        popup.appendChild(note);
+    }
     const open = document.createElement("button");
     open.type = "button";
     open.dataset.i18n = "mapSelectBeach";
@@ -73,8 +81,19 @@ function createBeachMapPopup(beach) {
         selectBeach(beach.id);
         beachMap.closePopup();
     });
-    popup.append(name, area, open);
+    popup.appendChild(open);
     return popup;
+}
+
+function renderBeachMapMarkers() {
+    if (!beachMap) return;
+    beachMap.closePopup();
+    for (const [beach, marker] of beachMapMarkers) {
+        const visible = matchesBeachAttributeFilters(beach);
+        const attached = beachMap.hasLayer(marker);
+        if (visible && !attached) marker.addTo(beachMap);
+        else if (!visible && attached) beachMap.removeLayer(marker);
+    }
 }
 
 async function showBeachMap() {
@@ -110,10 +129,11 @@ async function showBeachMap() {
         const icon = leaflet.divIcon({className: "beach-map-marker", iconSize: [24, 24]});
         for (const beach of beaches) {
             const label = `${beach.name} · ${beach.areaName}`;
-            leaflet.marker([beach.latitude, beach.longitude], {icon, title: label})
-                .bindPopup(() => createBeachMapPopup(beach))
-                .addTo(beachMap);
+            const marker = leaflet.marker([beach.latitude, beach.longitude], {icon, title: label})
+                .bindPopup(() => createBeachMapPopup(beach));
+            beachMapMarkers.set(beach, marker);
         }
+        renderBeachMapMarkers();
 
         const points = beaches.map(beach => [beach.latitude, beach.longitude]);
         if (points.length) beachMap.fitBounds(points, {padding: [24, 24], maxZoom: 14});
@@ -132,6 +152,7 @@ async function showBeachMap() {
     } catch (loadError) {
         beachMap?.remove();
         beachMap = null;
+        beachMapMarkers.clear();
         container.hidden = true;
         error.hidden = retry.hidden = false;
         console.error("Could not initialize the beach map.", loadError);

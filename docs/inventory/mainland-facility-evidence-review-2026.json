@@ -1,0 +1,657 @@
+{
+  "status": "Review only",
+  "reviewDate": "2026-12-11",
+  "sourceSeason": 2026,
+  "catalogueBeaches": 173,
+  "sampledApaSites": 26,
+  "sources": {
+    "layer": "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+    "attributeDefinitions": "https://infoagua.apambiente.pt/pt/praias/praia-info",
+    "rawAttributesSha256": "0ab4efb59c4a5e600de799d9b12c6b8b8b2e8b953421a32866131a13181f00f0"
+  },
+  "catalogueCoverage": {
+    "parking": {
+      "rawPositive": 146,
+      "rawInactive": 14,
+      "missing": 11,
+      "sharedLink": 2
+    },
+    "toilets": {
+      "rawPositive": 149,
+      "rawInactive": 11,
+      "missing": 11,
+      "sharedLink": 2
+    },
+    "showers": {
+      "rawInactive": 57,
+      "rawPositive": 103,
+      "missing": 11,
+      "sharedLink": 2
+    }
+  },
+  "allThreeRawPositive": 93,
+  "sampleComparisons": {
+    "parking": {
+      "inactiveAgreement": 11,
+      "positiveAgreement": 15
+    },
+    "toilets": {
+      "positiveAgreement": 21,
+      "inactiveAgreement": 5
+    },
+    "showers": {
+      "positiveAgreement": 17,
+      "inactiveAgreement": 9
+    }
+  },
+  "independentChecks": [
+    {
+      "case": "Carcavelos",
+      "scope": "Two APA sections and a municipal beach declaration",
+      "source": "https://ambiente.cascais.pt/pt/page/praia-carcavelos-acessibilidade",
+      "finding": "Both profiles mark all three facilities active. The 2026 municipal declaration separately corroborates parking, adapted toilets and an accessible shower."
+    },
+    {
+      "case": "Leirosa",
+      "scope": "Named beach and independently documented facilities",
+      "source": "https://www.cm-figfoz.pt/pages/804",
+      "finding": "The municipal accessibility table supports toilets and parking, with one reserved space. The APA profile marks showers active. The linked municipal June 2026 update independently confirms adapted toilets at Leirosa, Cabedelo and Quiaios.",
+      "datedSource": "https://www.cm-figfoz.pt/pages/1010?news_id=3240"
+    },
+    {
+      "case": "Cordoama",
+      "scope": "Named beach",
+      "source": "https://www.visitportugal.com/pt-pt/content/praia-da-cordoama",
+      "finding": "The national tourism listing names beach parking. Toilets and showers are positive in the sampled APA profile."
+    },
+    {
+      "case": "Tamariz",
+      "scope": "General parking versus reserved spaces",
+      "source": "https://ambiente.cascais.pt/pt/espacos/praias/praia-do-tamariz",
+      "furtherSource": "https://ambiente.cascais.pt/pt/page/praia-do-tamariz-acessibilidade",
+      "finding": "APA parking is active. The municipality's overview gives no dedicated general parking and describes limited roadside spaces. The 2026 accessibility page lists four reserved spaces. Keep general parking uncertain and accessible parking separate."
+    },
+    {
+      "case": "Matosinhos",
+      "scope": "Three APA sections versus nearby commercial parking",
+      "source": "https://www.visitportugal.com/pt-pt/content/praia-de-matosinhos",
+      "furtherSource": "https://www.saba.pt/pt/estacionamento-praia-de-matosinhos-matosinhos",
+      "finding": "All three sections show inactive parking and active toilets and showers. VisitPortugal lists showers. A parking operator lists nearby options. Inactive beach parking does not establish a lack of nearby parking."
+    },
+    {
+      "case": "Quarteira",
+      "scope": "Three APA sections and a historic beach facilities map",
+      "source": "https://bandeiraazul.abaae.pt/plataforma/public/beaches/143/map_file/Mapa%20de%20Servi%C3%A7os_Quarteira.pdf#page=1",
+      "finding": "All three profiles show inactive parking. The dated facilities map marks a parking area. Its current status and exact relation to the sections need review."
+    },
+    {
+      "case": "Galápos and Galapinhos",
+      "scope": "Adjacent beaches with different facility records",
+      "source": "https://visitsetubal.com/praias/praia-de-galapos/",
+      "furtherSource": "https://visitsetubal.com/noticias/acesso-as-praias-em-seguranca-preserva-arrabida/",
+      "finding": "The municipal visitor listing corroborates toilets at Galápos. Galapinhos has an inactive toilet indicator. Access and parking restrictions cover the wider coast and do not resolve beach-level availability."
+    },
+    {
+      "case": "Caxias and São Bruno",
+      "scope": "One APA site and bathing-water link shared by two app beaches",
+      "source": "https://apambiente.pt/sites/default/files/_SNIAMB_A_APA/Comunicacao/Epoca_balnear/PerfisAB/ARH_TejoOeste/PerfisAguasBalneares/OEIRAS/Caxias_PTCQ9L.pdf#page=2",
+      "furtherSource": "https://www.visitportugal.com/pt-pt/content/praia-de-caxias",
+      "finding": "The APA profile lists parking, toilets and showers for the linked site. The water profile and VisitPortugal describe the frontage across multiple stretches. Keep the facilities attached to the shared site until an entrance or stretch can be identified."
+    }
+  ],
+  "policyForNextPilot": [
+    "Use APA-listed toilets and showers as positive visitor attributes when the site matches the catalogue beach. Keep facility evidence scoped to named sections where applicable.",
+    "Use APA-listed beach parking as a distinct attribute from nearby street parking, park-and-ride options, accessible spaces and verified driving entrances. Keep contradictory cases in review.",
+    "Treat raw zero as an inactive publisher indicator. Keep the physical facility unknown unless explicit, current evidence supports absence for the relevant scope.",
+    "Avoid copying a shared site into both catalogue beaches without beach-level evidence. Explicitly label the source and season. Candidate combination counts are not guarantees of operational facilities."
+  ],
+  "samples": [
+    {
+      "siteId": "10174971004",
+      "apaSite": "Quarteira Central",
+      "catalogueBeaches": [
+        "Praia de Quarteira"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004",
+      "profileSha256": "46d99db2d729efcfc496e95d34a7cb7d301cc3d39a34b6be1a6ba43c02633ca8",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "11700071940",
+      "apaSite": "Furadouro Sul",
+      "catalogueBeaches": [
+        "Praia do Furadouro Sul"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11700071940",
+      "profileSha256": "99cbf1a17b7984ddaab1c60bc757d2289c2514d285b060810021a930ec000cb1",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979629794",
+      "apaSite": "Fuseta - Mar",
+      "catalogueBeaches": [
+        "Praia da Fuseta-Mar"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629794",
+      "profileSha256": "2a3849f43397270a2be05a59919d1120cfd89130c2c04121ff5739d2be7574fb",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979629950",
+      "apaSite": "Cordoama",
+      "catalogueBeaches": [
+        "Praia da Cordoama"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629950",
+      "profileSha256": "845532337569044381d41217867bcc1d47accac50702aedbb5f8b650df5079b4",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979629966",
+      "apaSite": "Quarteira Nascente",
+      "catalogueBeaches": [
+        "Praia de Quarteira"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629966",
+      "profileSha256": "1054b25329e8bb046f4630225365620fcedee25d71bde751952860d0ffd08d36",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630144",
+      "apaSite": "Azarujinha",
+      "catalogueBeaches": [
+        "Praia da Azarujinha"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630144",
+      "profileSha256": "4d89924b47af3ea7181358bf39aed1e8e54e1dbbc040f3d1352539ff2f8b24a3",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630214",
+      "apaSite": "Bordeira",
+      "catalogueBeaches": [
+        "Praia da Bordeira"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630214",
+      "profileSha256": "dfb5dded0c4a702157cdbb9036083cbee7203fc5ddc76872e88ca0611b73dd40",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979630260",
+      "apaSite": "Coxos",
+      "catalogueBeaches": [
+        "Praia dos Coxos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260",
+      "profileSha256": "00e32351c95c2a5ade0fd0e10094b4c21c0d6629e96adfe38cc8dda86956db7b",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979630346",
+      "apaSite": "Santa Rita - Norte",
+      "catalogueBeaches": [
+        "Praia de Santa Rita Norte"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630346",
+      "profileSha256": "e815e0b243d4407bffeccf12a2b802b953d7f49d4df4592f4bec737557bfc137",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630442",
+      "apaSite": "Fuseta - Ria",
+      "catalogueBeaches": [
+        "Praia da Fuseta-Ria"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442",
+      "profileSha256": "e2193c61951e1f47b15a7a93db3643f26694cc7f7a4b5df0e509b3f9a4e23e29",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630472",
+      "apaSite": "Carcavelos Nascente",
+      "catalogueBeaches": [
+        "Praia de Carcavelos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472",
+      "profileSha256": "23c19d82ac9ef5a7ff42883bbb77fcb4e448c7a0388493caa5699b6fdbde1f6c",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630478",
+      "apaSite": "Caxias",
+      "catalogueBeaches": [
+        "Praia de Caxias",
+        "Praia de São Bruno"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630478",
+      "profileSha256": "d6f982ee6f65faf642c9b5dddfe4beb6df7d49f2135b3d4d7b9b2efe46c02cb2",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630490",
+      "apaSite": "Leirosa",
+      "catalogueBeaches": [
+        "Praia da Leirosa"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630490",
+      "profileSha256": "3a00457de6b89363468742e69989f71d123ac4766e97d726d43d3ff8d894146d",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630554",
+      "apaSite": "Galapos",
+      "catalogueBeaches": [
+        "Praia de Galápos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554",
+      "profileSha256": "a8b188f17c90428ac4e8d29b579d600f992a267eb9766a9c4c2e3619100766ed",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979630564",
+      "apaSite": "Tamariz",
+      "catalogueBeaches": [
+        "Praia do Tamariz"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564",
+      "profileSha256": "382d1d44f0694d3052e881fd3a5a9069467fb4fc8fad1e4222b419f474d3c259",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630572",
+      "apaSite": "Matosinhos (Norte)",
+      "catalogueBeaches": [
+        "Praia de Matosinhos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630572",
+      "profileSha256": "3095849bca2250b27d659d6330d5b52c5f775b3f6c60b3934885514d2ffd8647",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630636",
+      "apaSite": "Odeceixe - Mar",
+      "catalogueBeaches": [
+        "Praia de Odeceixe-Mar"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636",
+      "profileSha256": "2d169c55a8b0cdb53feaa4a6d8b36ad4ba5ffb719d3ccef3dfde376aa704151e",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979630684",
+      "apaSite": "Cavacos",
+      "catalogueBeaches": [
+        "Praia dos Cavacos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684",
+      "profileSha256": "c8bb443aac326b6976b88591e1a99b1d8d22ee77b92f445970c019236634ae7d",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979630732",
+      "apaSite": "Santa Rita - Sul",
+      "catalogueBeaches": [
+        "Praia de Santa Rita Sul"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630732",
+      "profileSha256": "1481a0b2b51fa478fc07f59abf7397c0e8fdabedadafd27f4ccdc917fea70621",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "8979630764",
+      "apaSite": "Galapinhos",
+      "catalogueBeaches": [
+        "Praia de Galapinhos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630764",
+      "profileSha256": "4b95fad88be0fd68aa67e96552a3bd6490d291d909c19ffe296e60fe995a5d38",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979630780",
+      "apaSite": "Murtinheira",
+      "catalogueBeaches": [
+        "Praia da Murtinheira"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630780",
+      "profileSha256": "1a0e8311e71f789adfdb1300169600a25e0fcb267fdeb1e189468b0d114d8cc4",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 0,
+        "profile": "inactive"
+      }
+    },
+    {
+      "siteId": "8979630830",
+      "apaSite": "Baleia ou do Sul",
+      "catalogueBeaches": [
+        "Praia do Sul"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630830",
+      "profileSha256": "4ae34a013062feadd6eb8d303ac645b668b718c19ee5d18964861f4111e98212",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "9636731652",
+      "apaSite": "Matosinhos (Centro)",
+      "catalogueBeaches": [
+        "Praia de Matosinhos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731652",
+      "profileSha256": "cfc9b1ccdfdcf6b27f288842af16ec9dcfb589c135ce2569ba69e848a2afae7c",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "9636731654",
+      "apaSite": "Matosinhos (Sul)",
+      "catalogueBeaches": [
+        "Praia de Matosinhos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731654",
+      "profileSha256": "46e310ebe9b352c942298b372c72c59fbcc623189d82882c6d9e919ea5e05d52",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "9636731676",
+      "apaSite": "Carcavelos Poente",
+      "catalogueBeaches": [
+        "Praia de Carcavelos"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731676",
+      "profileSha256": "a25738f738f4b2fec99321d51df941d48f18f7665865e3434901599950e546b9",
+      "parking": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    },
+    {
+      "siteId": "9636731686",
+      "apaSite": "Quarteira Poente",
+      "catalogueBeaches": [
+        "Praia de Quarteira"
+      ],
+      "profile": "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731686",
+      "profileSha256": "fc050cf2e877f08a2bc34fe78edfddfece16a70c62514f265bbbbe9561fc719d",
+      "parking": {
+        "raw": 0,
+        "profile": "inactive"
+      },
+      "toilets": {
+        "raw": 1,
+        "profile": "active"
+      },
+      "showers": {
+        "raw": 1,
+        "profile": "active"
+      }
+    }
+  ]
+}

@@ -17,6 +17,7 @@ INVENTORY = ROOT / "docs" / "inventory"
 APA_PROFILE = "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/"
 ABA = "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/"
 UNKNOWN = "Unknown"
+APA_FACILITY_FIELDS = {"parking": "estacionamento", "toilets": "sanitarios", "showers": "duche"}
 CASC = "https://ambiente.cascais.pt/pt/"
 PARKING_REVIEW = {
     "1258e47a-f334-4599-970e-a13a88a6e5a3": ("Yes", "Yes", CASC + "page/praia-carcavelos-acessibilidade",
@@ -170,6 +171,16 @@ def build_rows(catalogue, result, reconciliation, raw_sites, awards, profiles, a
             parking_source = " | ".join(APA_PROFILE + site for site in direct)
             notes.append("The sampled profile has an inactive parking indicator. Parking beyond that profile's scope remains unknown.")
 
+        # A partial or shared site match cannot establish a beach-wide facility.
+        apa_facilities = {}
+        if sites and scope != "shared-bathing-water":
+            apa_facilities = {
+                name: all(raw_sites.get(site, {}).get(field) == 1 for site in sites)
+                for name, field in APA_FACILITY_FIELDS.items()
+            }
+        if parking_note and parking == UNKNOWN:
+            apa_facilities.pop("parking", None)
+
         award_status, candidates = match_award(beach, link, awards[name_key(beach["municipality"])], award_codes)
         award_matched = award_status.startswith("Matched")
         if award_status == "Matched by code":
@@ -181,6 +192,8 @@ def build_rows(catalogue, result, reconciliation, raw_sites, awards, profiles, a
             "season_end_2026": obs.get("season_end", ""), "supervision": supervision,
             "blue_flag_2026": "Yes" if award_matched else UNKNOWN,
             "parking": parking, "accessible_parking": accessible,
+            **{f"apa_listed_{name}": "Yes" if apa_facilities.get(name) else UNKNOWN
+               for name in APA_FACILITY_FIELDS},
             "apa_water_code": link["code"] if link else "", "apa_link_scope": scope,
             "annex_named_beach": obs.get("named_bathing_beach", ""), "annex_source": link["source"] if link else "",
             "apa_site_profiles": " | ".join(APA_PROFILE + site for site in sites),
@@ -230,6 +243,10 @@ def publish_attributes(rows):
             record["accessibleParking"] = True
         if record.get("parking") or record.get("accessibleParking"):
             sources["parking"] = row["parking_evidence"].split(" | ")
+        facilities = {name: True for name in APA_FACILITY_FIELDS if row[f"apa_listed_{name}"] == "Yes"}
+        if facilities:
+            record["apaFacilities"] = facilities
+            sources["facilities"] = row["apa_site_profiles"].split(" | ")
         if sources:
             record["sources"] = sources
         if record:
@@ -276,7 +293,8 @@ def main():
         writer.writerows(rows)
 
     counts = {field: dict(Counter(row[field] for row in rows)) for field in
-              ("water_type", "supervision", "blue_flag_2026", "award_match", "parking", "accessible_parking")}
+              ("water_type", "supervision", "blue_flag_2026", "award_match", "parking", "accessible_parking",
+               *(f"apa_listed_{name}" for name in APA_FACILITY_FIELDS))}
     parking_candidates = sum(any(raw.endswith("=1") for raw in row["apa_raw_parking_by_site"].split(" | "))
                              for row in rows if row["parking"] == UNKNOWN)
     review_keys = ("beach_id", "beach", "municipality", "award_names_and_offsets", "award_sources")
@@ -284,6 +302,8 @@ def main():
         "status": "Review only", "snapshotDate": args.snapshot_date, "season": 2026, "beaches": len(rows),
         "coverage": {"apaLinkedBeaches": sum(bool(row["apa_water_code"]) for row in rows),
                      "completeSeasonDates": sum(bool(row["season_start_2026"] and row["season_end_2026"]) for row in rows),
+                     "allThreeFacilitiesListed": sum(all(row[f"apa_listed_{name}"] == "Yes" for name in APA_FACILITY_FIELDS)
+                                                     for row in rows),
                      "unconfirmedParkingWithPositiveRawIndicator": parking_candidates, **counts},
         "sources": {"awardList": ABA,
                     "apaBeachLayer": "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
@@ -299,7 +319,8 @@ def main():
             "Annex supervision is a dated designation. It gives no daily staffing hours. Named-part and shared links have limited scope.",
             "Award matches use municipality, reviewed names and pin proximity. Award and flag-flying status are separate source facts.",
             "No matched listing stays Unknown. A nearby award may cover a different beach or section.",
-            "Raw APA facility indicators are audit evidence. The review column uses positive public profile or municipal evidence.",
+            "The APA-listed columns use positive indicators across the linked sites. Shared links, inactive indicators and the parking conflict at Tamariz stay unknown.",
+            "The independent parking review column uses positive public profile or municipal evidence.",
             "Accessible parking requires evidence of reserved spaces."
         ]
     }

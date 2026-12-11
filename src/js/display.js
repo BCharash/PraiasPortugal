@@ -71,7 +71,8 @@ function renderBeachAttributeSources(sources = {}) {
         water: "beachAttributeWaterSource",
         season: "beachAttributeSeasonSource",
         award: "beachAttributeBlueFlagSource",
-        parking: "beachAttributeParkingSource"
+        parking: "beachAttributeParkingSource",
+        facilities: "beachAttributeFacilitiesSource"
     };
     const items = Object.entries(labels).flatMap(([group, label]) => {
         const urls = sources[group] ?? [];
@@ -98,6 +99,7 @@ function renderBeachAttributes(beach) {
     const facts = beach.attributes ?? {};
     const unknown = translate("beachAttributeUnknown");
     const yes = translate("beachAttributeYes");
+    const listed = translate("beachAttributeApaListed");
     const year = document.getElementById("beachAttributesYear");
     year.hidden = !beach.attributeYear;
     year.textContent = beach.attributeYear
@@ -118,7 +120,7 @@ function renderBeachAttributes(beach) {
         : unknown;
     const parking = facts.parking
         ? yes + (facts.parkingYear ? ` · ${translate("beachAttributeReported")} ${facts.parkingYear}` : "")
-        : unknown;
+        : facts.apaFacilities?.parking ? listed : unknown;
 
     setText(document.getElementById("beachAttributeWater"),
         translate(BEACH_WATER_LABELS[facts.waterType] ?? "beachAttributeUnknown"));
@@ -126,6 +128,8 @@ function renderBeachAttributes(beach) {
     setText(document.getElementById("beachAttributeSupervision"), supervision);
     setText(document.getElementById("beachAttributeBlueFlag"), award);
     setText(document.getElementById("beachAttributeParking"), parking);
+    setText(document.getElementById("beachAttributeToilets"), facts.apaFacilities?.toilets ? listed : unknown);
+    setText(document.getElementById("beachAttributeShowers"), facts.apaFacilities?.showers ? listed : unknown);
     setText(document.getElementById("beachAttributeAccessibleParking"), facts.accessibleParking ? yes : unknown);
     renderBeachAttributeSources(facts.sources);
 }

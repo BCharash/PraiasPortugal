@@ -27,6 +27,7 @@ function makeApp(search, dataset = {}, unavailable = []) {
         append(...children) { this.children.push(...children); },
         appendChild(child) { this.append(child); },
         replaceChildren(...children) { this.children = children; },
+        value: "",
         get options() { return this.children; },
         remove(index) { this.children.splice(index, 1); },
         scrollIntoView() {},
@@ -71,7 +72,7 @@ function makeApp(search, dataset = {}, unavailable = []) {
     });
     context.startupBeachSelect.append({value: "last", textContent: "Last selected beach"});
     vm.runInContext([read("src/js/data.js"), storageKeys, storageFunctions, read("src/js/display.js"),
-        read("src/js/browse.js"), read("src/js/beachMap.js"), read("src/js/nearby.js"),
+        read("src/js/browse.js"), read("src/js/beachFilters.js"), read("src/js/beachMap.js"), read("src/js/nearby.js"),
         beachSelection, startupOptions].join("\n"), context);
     return {evaluate: expression => vm.runInContext(expression, context), stored, nodes, fetches};
 }
@@ -197,7 +198,10 @@ async function checkCatalogue() {
         const pins = [];
         const mapView = {
             handlers: {},
+            layers: new Set(),
             on(event, handler) { this.handlers[event] = handler; },
+            hasLayer(marker) { return this.layers.has(marker); },
+            removeLayer(marker) { this.layers.delete(marker); },
             fitBounds(points) { this.bounds = points; },
             invalidateSize() { this.invalidations = (this.invalidations ?? 0) + 1; },
             closePopup() { this.closedPopup = true; }
@@ -213,7 +217,7 @@ async function checkCatalogue() {
             marker(point, options) {
                 return {
                     bindPopup(content) { pins.push({point, options, content}); return this; },
-                    addTo() {}
+                    addTo(map) { map.layers.add(this); }
                 };
             },
             tileLayer: () => tileLayer
@@ -226,6 +230,7 @@ async function checkCatalogue() {
     await mapApp.evaluate("openingMap");
     assert.equal(mapApp.evaluate("pins.length"), 173);
     assert.equal(mapApp.evaluate("mapView.bounds.length"), 173);
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
     assert.equal(mapApp.evaluate("mapView.options.scrollWheelZoom"), true);
     const popup = mapApp.evaluate(`pins[beaches.findIndex(beach => beach.id === ${JSON.stringify(sulId)})].content()`);
     assert.equal(popup.children[0].textContent, "Praia do Sul");
@@ -319,6 +324,72 @@ async function checkCatalogue() {
     assert.equal(mapApp.evaluate("beachSelect.value"), secondNearbyId);
     assert.equal(mapApp.evaluate("appState.currentPage"), "beaches");
     assert.equal(nearbyList.children[0].children[0].children[0], "Praia de Odeceixe-Mar");
+
+    assert.equal(mapApp.evaluate('matchesBeachCondition(false, "exclude")'), true);
+    assert.equal(mapApp.evaluate('matchesBeachCondition(undefined, "exclude")'), true);
+    assert.equal(mapApp.evaluate('matchesBeachCondition(undefined, "include")'), true);
+    assert.equal(mapApp.evaluate('matchesBeachCondition(undefined, "indifferent")'), true);
+    mapApp.evaluate(`
+        document.getElementById("beachSearchInput").value = "odeceixe";
+        document.getElementById("beachFilterWaterType").value = "coastal";
+        initializeBeachAttributeFilters();
+    `);
+    const filterCount = mapApp.nodes.get("beachFilterCount");
+    const filterRadios = id => mapApp.nodes.get(id).children[0].children.map(label => label.children[0]);
+    function chooseFilter(id, mode) {
+        const radios = filterRadios(id);
+        const selected = radios.find(radio => radio.value === mode);
+        for (const radio of radios) radio.checked = radio === selected;
+        selected.change();
+    }
+    assert.deepEqual(filterRadios("beachFilterToilets").map(radio => [radio.type, radio.value, radio.checked]),
+        [["radio", "include", false], ["radio", "indifferent", true], ["radio", "exclude", false]]);
+    assert.equal(filterCount.textContent, "beachFilterMatching (173/173)");
+    assert.equal(mapApp.nodes.get("beachFilterAwardYear").textContent, " (2026)");
+    chooseFilter("beachFilterBlueFlag", "include");
+    assert.equal(filterCount.textContent, "beachFilterMatching (173/173) · 112 beachFilterConfirmed · 61 beachFilterUncertain");
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
+    assert.equal(mapApp.nodes.get("beachSearchResults").hidden, false);
+    assert.equal(nearbyList.hidden, false);
+    chooseFilter("beachFilterBlueFlag", "exclude");
+    assert.equal(filterCount.textContent, "beachFilterMatching (61/173) · 0 beachFilterConfirmed · 61 beachFilterUncertain");
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 61);
+    assert.equal(mapApp.nodes.get("beachSearchResults").hidden, true);
+    assert.ok(nearbyList.children.every(item => item.children[0].children[2].textContent.includes("beachAttributeBlueFlag")));
+    assert.equal(mapApp.evaluate("beachSelect.value"), secondNearbyId);
+    assert.equal(mapApp.nodes.get("beachFiltersActive").hidden, false);
+    chooseFilter("beachFilterBlueFlag", "indifferent");
+    chooseFilter("beachFilterWater", "include");
+    assert.equal(filterCount.textContent, "beachFilterMatching (173/173) · 20 beachFilterConfirmed · 153 beachFilterUncertain");
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
+    chooseFilter("beachFilterWater", "exclude");
+    assert.equal(filterCount.textContent, "beachFilterMatching (153/173) · 0 beachFilterConfirmed · 153 beachFilterUncertain");
+    const waterType = mapApp.nodes.get("beachFilterWaterType");
+    waterType.value = "transitional";
+    waterType.change();
+    assert.equal(filterCount.textContent, "beachFilterMatching (173/173) · 20 beachFilterConfirmed · 153 beachFilterUncertain");
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
+    assert.equal(mapApp.evaluate('beachFilterUnknownText(beaches.find(beach => !beach.attributes?.waterType))'),
+        "beachAttributeUnknown · beachAttributeWater");
+    assert.equal(mapApp.evaluate('matchesBeachAttributeFilters({attributes:{waterType:"transitional"}})'), false);
+    mapApp.nodes.get("resetBeachFilters").click();
+    assert.equal(filterCount.textContent, "beachFilterMatching (173/173)");
+    assert.equal(mapApp.nodes.get("beachFiltersActive").hidden, true);
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
+    assert.equal(mapApp.nodes.get("beachSearchInput").value, "odeceixe");
+    assert.equal(radiusInput.valueAsNumber, 25);
+    assert.equal(nearbyList.hidden, false);
+    for (const id of ["beachFilterToilets", "beachFilterShowers", "beachFilterParking"]) {
+        chooseFilter(id, "include");
+    }
+    assert.equal(filterCount.textContent, "beachFilterMatching (173/173) · 92 beachFilterConfirmed · 81 beachFilterUncertain");
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 173);
+    assert.match(nearbyList.children[0].children[0].children[2].textContent, /beachAttributeShowers/);
+    chooseFilter("beachFilterParking", "exclude");
+    assert.equal(filterCount.textContent, "beachFilterMatching (28/173) · 0 beachFilterConfirmed · 28 beachFilterUncertain");
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 28);
+    assert.equal(mapApp.nodes.get("beachSearchResults").hidden, true);
+    mapApp.nodes.get("resetBeachFilters").click();
 
     searchInput.value = "";
     searchInput.input();
@@ -415,6 +486,8 @@ async function checkCatalogue() {
     assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal");
     assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeAwarded");
     assert.equal(app.nodes.get("beachAttributeAccessibleParking").textContent, "beachAttributeYes");
+    assert.equal(app.nodes.get("beachAttributeToilets").textContent, "beachAttributeApaListed");
+    assert.equal(app.nodes.get("beachAttributeShowers").textContent, "beachAttributeApaListed");
     assert.ok(app.nodes.get("beachAttributeSourceLinks").children.some(item =>
         item.children[0].href.endsWith("/praia-carcavelos-acessibilidade")));
     const guincho = expected.get("praia-grande-do-guincho");

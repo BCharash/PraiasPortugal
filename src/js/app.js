@@ -522,6 +522,10 @@ const translations = {
         beachAttributeSupervision: "Supervision",
         beachAttributeBlueFlag: "Blue Flag",
         beachAttributeParking: "Parking",
+        beachAttributeBeachParking: "Beach parking",
+        beachAttributeToilets: "Toilets",
+        beachAttributeShowers: "Showers",
+        beachAttributeApaListed: "Listed by APA",
         beachAttributeAccessibleParking: "Accessible parking",
         beachAttributeUnknown: "Unknown",
         beachAttributeYes: "Yes",
@@ -537,6 +541,20 @@ const translations = {
         beachAttributeSeasonSource: "Bathing season and supervision",
         beachAttributeBlueFlagSource: "Blue Flag award",
         beachAttributeParkingSource: "Parking and access",
+        beachAttributeFacilitiesSource: "APA facility profile",
+        beachFilters: "Attribute filters",
+        beachFiltersActive: "· Active",
+        beachFilterFacilities: "Facilities listed by APA",
+        beachFilterWaterAndAwards: "Water and awards",
+        beachFilterTransitional: "Estuary / river mouth (transitional)",
+        beachFilterIndifferent: "Indifferent",
+        beachFilterInclude: "Include",
+        beachFilterExclude: "Exclude",
+        beachFilterHelp: "Include and Exclude use confirmed values when available. Beaches with unknown values stay in the results and are marked.",
+        beachFilterMatching: "Catalogue results",
+        beachFilterConfirmed: "confirmed",
+        beachFilterUncertain: "with unknown values",
+        beachFilterReset: "Reset filters",
 
         ipmaWarnings: "IPMA warnings",
         ipmaOfficialWarnings: "Official IPMA warnings",
@@ -865,6 +883,10 @@ const translations = {
         beachAttributeSupervision: "Vigilância",
         beachAttributeBlueFlag: "Bandeira Azul",
         beachAttributeParking: "Estacionamento",
+        beachAttributeBeachParking: "Estacionamento na praia",
+        beachAttributeToilets: "Instalações sanitárias",
+        beachAttributeShowers: "Duches",
+        beachAttributeApaListed: "Indicado pela APA",
         beachAttributeAccessibleParking: "Estacionamento acessível",
         beachAttributeUnknown: "Desconhecido",
         beachAttributeYes: "Sim",
@@ -880,6 +902,20 @@ const translations = {
         beachAttributeSeasonSource: "Época balnear e vigilância",
         beachAttributeBlueFlagSource: "Galardão Bandeira Azul",
         beachAttributeParkingSource: "Estacionamento e acesso",
+        beachAttributeFacilitiesSource: "Perfil de equipamentos da APA",
+        beachFilters: "Filtros de características",
+        beachFiltersActive: "· Ativos",
+        beachFilterFacilities: "Equipamentos indicados pela APA",
+        beachFilterWaterAndAwards: "Água e galardões",
+        beachFilterTransitional: "Estuário / foz (transição)",
+        beachFilterIndifferent: "Indiferente",
+        beachFilterInclude: "Incluir",
+        beachFilterExclude: "Excluir",
+        beachFilterHelp: "Incluir e Excluir usam valores confirmados quando disponíveis. As praias com valores desconhecidos ficam assinaladas nos resultados.",
+        beachFilterMatching: "Resultados no catálogo",
+        beachFilterConfirmed: "com confirmação",
+        beachFilterUncertain: "com valores desconhecidos",
+        beachFilterReset: "Repor filtros",
         noBeachSelected:
             "Nenhuma praia selecionada",
 
@@ -1089,6 +1125,7 @@ function applyLanguage() {
     });
 
     renderBeachAttributes(currentDashboardData?.beach);
+    renderBeachFilterSummary();
 
     //--------------------------------------------------
     // Dashboard Default Beach Text
@@ -2292,6 +2329,7 @@ async function initializeApplication() {
 
     populateRegions();
     initializeBeachSearch();
+    initializeBeachAttributeFilters();
     initializeRecentBeaches();
 
 

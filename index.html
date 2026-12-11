@@ -544,6 +544,37 @@
                 Select Beach
             </h3>
 
+            <details id="beachFilters">
+                <summary>
+                    <span data-i18n="beachFilters">Attribute filters</span>
+                    <span id="beachFiltersActive" data-i18n="beachFiltersActive" hidden>· Active</span>
+                </summary>
+                <h4 data-i18n="beachFilterFacilities">Facilities listed by APA</h4>
+                <div class="beach-filter-controls">
+                    <fieldset id="beachFilterToilets"><legend data-i18n="beachAttributeToilets">Toilets</legend></fieldset>
+                    <fieldset id="beachFilterShowers"><legend data-i18n="beachAttributeShowers">Showers</legend></fieldset>
+                    <fieldset id="beachFilterParking"><legend data-i18n="beachAttributeBeachParking">Beach parking</legend></fieldset>
+                </div>
+                <h4 data-i18n="beachFilterWaterAndAwards">Water and awards</h4>
+                <div class="beach-filter-controls">
+                    <fieldset id="beachFilterWater">
+                        <legend data-i18n="beachAttributeWater">Water type</legend>
+                        <select id="beachFilterWaterType" data-i18n-aria="beachAttributeWater" aria-label="Water type">
+                            <option value="coastal" data-i18n="beachAttributeCoastal">Coastal</option>
+                            <option value="transitional" data-i18n="beachFilterTransitional">Estuary / river mouth (transitional)</option>
+                        </select>
+                    </fieldset>
+                    <fieldset id="beachFilterBlueFlag">
+                        <legend><span data-i18n="beachAttributeBlueFlag">Blue Flag</span><span id="beachFilterAwardYear"></span></legend>
+                    </fieldset>
+                </div>
+                <p data-i18n="beachFilterHelp">Include and Exclude use confirmed values when available. Beaches with unknown values stay in the results and are marked.</p>
+                <div class="beach-filter-footer">
+                    <p id="beachFilterCount" role="status"></p>
+                    <button id="resetBeachFilters" type="button" data-i18n="beachFilterReset">Reset filters</button>
+                </div>
+            </details>
+
             <div class="beach-search">
                 <label for="beachSearchInput" data-i18n="searchBeaches">Search by beach name</label>
                 <input id="beachSearchInput" type="search" autocomplete="off" enterkeyhint="search">
@@ -738,6 +769,8 @@
                     <div><dt data-i18n="beachAttributeSupervision">Supervision</dt><dd id="beachAttributeSupervision"></dd></div>
                     <div><dt data-i18n="beachAttributeBlueFlag">Blue Flag</dt><dd id="beachAttributeBlueFlag"></dd></div>
                     <div><dt data-i18n="beachAttributeParking">Parking</dt><dd id="beachAttributeParking"></dd></div>
+                    <div><dt data-i18n="beachAttributeToilets">Toilets</dt><dd id="beachAttributeToilets"></dd></div>
+                    <div><dt data-i18n="beachAttributeShowers">Showers</dt><dd id="beachAttributeShowers"></dd></div>
                     <div><dt data-i18n="beachAttributeAccessibleParking">Accessible parking</dt><dd id="beachAttributeAccessibleParking"></dd></div>
                 </dl>
                 <details id="beachAttributeSources" hidden>
@@ -1108,6 +1141,7 @@
     <script src="src/js/dataManager.js"></script>
 
     <script src="src/js/browse.js"></script>
+    <script src="src/js/beachFilters.js"></script>
     <script src="src/js/beachMap.js"></script>
     <script src="src/js/nearby.js"></script>
 

@@ -15,7 +15,8 @@ function straightLineDistanceKm(first, second) {
 }
 
 function findNearbyBeaches(origin, radiusKm) {
-    return beaches.map(beach => ({beach, distance: straightLineDistanceKm(origin, beach)}))
+    return beaches.filter(matchesBeachAttributeFilters)
+        .map(beach => ({beach, distance: straightLineDistanceKm(origin, beach)}))
         .filter(({distance}) => distance <= radiusKm)
         .sort((first, second) => first.distance - second.distance ||
             first.beach.name.localeCompare(second.beach.name, "pt"));
@@ -50,7 +51,8 @@ function renderNearbyResults() {
     const distanceFormat = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
     results.hidden = !matches.length;
     results.replaceChildren(...matches.map(({beach, distance}) =>
-        createBeachResult(beach, undefined, `${distanceFormat.format(distance)} km · ${beach.areaName}`)));
+        createBeachResult(beach, undefined, `${distanceFormat.format(distance)} km · ${beach.areaName}`,
+            beachFilterUnknownText(beach))));
 }
 
 function setNearbyOrigin(point, originButton) {

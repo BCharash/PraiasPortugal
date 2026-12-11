@@ -35,7 +35,7 @@ Use explicit named `latitude` and `longitude` fields in stored point records. Co
 
 An attribute definition describes its type, allowed values or units, and whether it applies to a whole beach, section, specific access point, season, or visit time. A resolved assertion can have a verified value, including an explicit `false`. A missing value, conflict, stale assertion, and not-applicable status remain distinguishable. Store source assertions separately from the result accepted for filtering.
 
-For an active condition, **Include** requires confirmed true and **Exclude** requires confirmed false. **Indifferent** leaves the candidate in scope regardless of that condition. Show uncertain results only when that mode is selected, and indicate which evidence is missing or unresolved. For example, a confirmed parking area with unknown accessible-space provision supports “has parking.” A seasonal lifeguard designation can support the seasonal filter while a search for a staffed beach at a particular hour still has insufficient evidence.
+For an active condition, **Include** keeps confirmed positives and **Exclude** keeps confirmed negatives. **Indifferent** ignores the condition. Unknown evidence leaves that condition indifferent for the beach, and the result identifies the missing or unresolved attribute. For example, a confirmed parking area with unknown accessible-space provision supports “has parking.” A seasonal lifeguard designation can support the seasonal filter while a search for a staffed beach at a particular hour still has insufficient evidence.
 
 ### Driving and tide behaviour
 

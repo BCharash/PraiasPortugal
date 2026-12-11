@@ -64,17 +64,19 @@ The regular app uses the 173-beach mainland catalogue. All 35 original choices m
 
 ## 6. Build the attribute search engine
 
+The pilot applies APA-listed toilets, showers and beach parking, water type, and Blue Flag to name search, Nearby and map pins. APA facility indicators describe the published record. Inactive indicators and facilities with unresolved scope remain unknown for the beach. The combined coastal-or-transitional category remains unknown for either specific water type, and a beach without a matched Blue Flag award remains unknown. A beach with unknown evidence stays eligible for that condition and is marked in the results. [Facility evidence review](inventory/mainland-facility-evidence-review-2026.json)
+
 **6A. Define attributes and evidence.** Start with official bathing status, water type, seasonal supervision, awards, accessible facilities, and parking. Add other amenities, access difficulty, physical characteristics, use restrictions, and recreation where the evidence supports them. Store source, verification date, validity, and scope. Distinguish an award, a physical facility, and a service operating at the planned time.
 
 **6B. Apply three choices to each filter.** Each filter acts on a condition such as “has accessible parking,” “surface is sand,” or “parking is within 250 m.”
 
 | Filter | Condition confirmed true | Condition confirmed false | Unknown |
 |---|---|---|---|
-| **Include** | Match | No match | No match |
+| **Include** | Match | No match | Keep and mark unknown |
 | **Indifferent** | Match | Match | Match |
-| **Exclude** | No match | Match | No match |
+| **Exclude** | No match | Match | Keep and mark unknown |
 
-Include requires the condition. Exclude requires evidence that the condition is false. Missing, stale, and unresolved evidence stay distinguishable. An optional **Show uncertain matches** mode can surface those candidates with the reason clearly labelled. Active requirements combine across attributes. Multiple included values in the same category can be alternatives. Numeric conditions specify units and bounds.
+Include keeps confirmed positives and Exclude keeps confirmed negatives. Unknown evidence leaves that condition indifferent for the beach and appears on the result. Missing, stale, and unresolved evidence stay distinguishable. Active requirements combine across attributes. Multiple included values in the same category can be alternatives. Numeric conditions specify units and bounds.
 
 **6C. Reuse filters in every finder mode.** Apply them to recents, favourites, names, map results, nearby results, and geographic browsing. Show active constraints and result counts. Offer a quick reset and add saved profiles after the basic controls are usable on iPhone.
 

@@ -58,7 +58,7 @@ function findBeachesByName(query) {
     const key = beachSearchKey(query);
     if (!key) return [];
 
-    return beaches.flatMap(beach => {
+    return beaches.filter(matchesBeachAttributeFilters).flatMap(beach => {
         const matchingNames = [beach.name, ...(beach.aliases ?? [])]
             .map(beachSearchKey).filter(name => name.includes(key));
         if (!matchingNames.length) return [];
@@ -69,23 +69,23 @@ function findBeachesByName(query) {
         .map(({beach}) => beach);
 }
 
-function initializeBeachSearch() {
+function renderBeachSearchResults() {
     const input = document.getElementById("beachSearchInput");
     const results = document.getElementById("beachSearchResults");
     const empty = document.getElementById("beachSearchEmpty");
-    function renderSearchResults() {
-        const matches = findBeachesByName(input.value);
-        empty.hidden = !beachSearchKey(input.value) || matches.length > 0;
-        results.hidden = matches.length === 0;
-        results.replaceChildren(...matches.map(beach => createBeachResult(beach, clearSearch)));
-    }
-
+    const matches = findBeachesByName(input.value);
+    empty.hidden = !beachSearchKey(input.value) || matches.length > 0;
+    results.hidden = matches.length === 0;
     function clearSearch() {
         input.value = "";
-        renderSearchResults();
+        renderBeachSearchResults();
     }
+    results.replaceChildren(...matches.map(beach => createBeachResult(beach, clearSearch, beach.areaName, beachFilterUnknownText(beach))));
+}
 
-    input.addEventListener("input", renderSearchResults);
+function initializeBeachSearch() {
+    document.getElementById("beachSearchInput").addEventListener("input", renderBeachSearchResults);
+    renderBeachSearchResults();
 }
 
 function initializeRecentBeaches() {
@@ -111,13 +111,18 @@ function renderRecentBeaches(beachIds) {
     }));
 }
 
-function createBeachResult(beach, onOpen, detail = beach.areaName) {
+function createBeachResult(beach, onOpen, detail = beach.areaName, filterNote = "") {
     const item = document.createElement("li");
     const button = document.createElement("button");
     const area = document.createElement("span");
     area.textContent = detail;
     button.type = "button";
     button.append(beach.name, area);
+    if (filterNote) {
+        const note = document.createElement("span");
+        note.textContent = filterNote;
+        button.appendChild(note);
+    }
     button.addEventListener("click", () => {
         onOpen?.();
         selectBeach(beach.id);

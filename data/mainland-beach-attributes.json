@@ -10,12 +10,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/aberta-nova/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630186"
         ]
       }
     },
@@ -27,12 +34,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/atlantica/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630372"
         ]
       }
     },
@@ -44,12 +58,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/carvalhal/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630326"
         ]
       }
     },
@@ -61,12 +83,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/comporta/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630694"
         ]
       }
     },
@@ -78,12 +107,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/gale-fontainhas/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630044"
         ]
       }
     },
@@ -95,12 +132,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/melides/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630606"
         ]
       }
     },
@@ -112,12 +156,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/pego/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629812"
         ]
       }
     },
@@ -129,12 +180,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/troia-bico-das-lulas/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630336"
         ]
       }
     },
@@ -146,12 +204,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/troia-gale/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630362"
         ]
       }
     },
@@ -163,12 +228,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/alteirinhos/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630616"
         ]
       }
     },
@@ -180,12 +253,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/farol/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630608"
         ]
       }
     },
@@ -196,9 +276,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630364"
         ]
       }
     },
@@ -210,12 +297,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/zambujeira-do-mar/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630180"
         ]
       }
     },
@@ -227,12 +322,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/costa-de-santo-andre/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630610"
         ]
       }
     },
@@ -244,12 +346,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fonte-do-cortico/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630224"
         ]
       }
     },
@@ -261,12 +370,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/grande-de-porto-covo/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629824"
         ]
       }
     },
@@ -278,12 +395,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ilha-do-pessegueiro/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629960"
         ]
       }
     },
@@ -294,9 +418,16 @@
         "2026-09-19"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630344"
         ]
       }
     },
@@ -308,12 +439,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-torpes/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630822"
         ]
       }
     },
@@ -324,9 +462,17 @@
         "2026-09-19"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630580"
         ]
       }
     },
@@ -338,12 +484,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/vieirinha-vale-de-figueiros/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630060"
         ]
       }
     },
@@ -355,12 +508,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/arrifes/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630500"
         ]
       }
     },
@@ -372,12 +533,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/evaristo/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630188"
         ]
       }
     },
@@ -389,12 +558,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/falesia-acoteias/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630400"
         ]
       }
     },
@@ -406,12 +583,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/gale-leste/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630390"
         ]
       }
     },
@@ -423,12 +608,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/manuel-lourenco/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630802"
         ]
       }
     },
@@ -440,12 +633,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/maria-luisa/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630850"
         ]
       }
     },
@@ -457,12 +658,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/olhos-dagua/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630726"
         ]
       }
     },
@@ -474,12 +683,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/oura/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630082"
         ]
       }
     },
@@ -491,12 +708,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santa-eulalia/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630534"
         ]
       }
     },
@@ -508,12 +733,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-rafael/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630604"
         ]
       }
     },
@@ -525,25 +758,46 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/arrifana/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630816"
         ]
       }
     },
     "bd6bd4d1-34b9-89e9-860d-c040d7c03b5f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "parking": true,
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630214"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630214"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630214"
         ]
       }
     },
@@ -555,12 +809,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/monte-clerigo/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630714"
         ]
       }
     },
@@ -573,6 +835,10 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
@@ -585,6 +851,9 @@
         ],
         "parking": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
         ]
       }
     },
@@ -594,9 +863,15 @@
         "2026-06-01",
         "2026-09-30"
       ],
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629772"
         ]
       }
     },
@@ -608,12 +883,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/cabeco/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630116"
         ]
       }
     },
@@ -624,9 +906,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630246"
         ]
       }
     },
@@ -637,9 +927,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630140"
         ]
       }
     },
@@ -650,9 +948,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630130"
         ]
       }
     },
@@ -664,12 +970,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/almargem/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630424"
         ]
       }
     },
@@ -681,12 +994,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ancao/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630728"
         ]
       }
     },
@@ -698,12 +1019,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/forte-novo/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629808"
         ]
       }
     },
@@ -715,29 +1044,51 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/loule-velho/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630470"
         ]
       }
     },
     "32b98254-43cc-4394-82fe-51fea066c2d5": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629966",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731686",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/quarteira/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629966",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731686",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10174971004"
         ]
       }
     },
@@ -749,12 +1100,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/quinta-do-lago/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630720"
         ]
       }
     },
@@ -766,12 +1125,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/vale-de-lobo/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630526"
         ]
       }
     },
@@ -783,12 +1150,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/armona-ria/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630748"
         ]
       }
     },
@@ -799,6 +1173,9 @@
         "2026-09-30"
       ],
       "parking": true,
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
@@ -807,6 +1184,9 @@
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
+        ],
+        "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
         ]
       }
@@ -819,6 +1199,9 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "toilets": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629794"
@@ -828,6 +1211,9 @@
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fuseta-mar/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629794"
         ]
       }
     },
@@ -840,6 +1226,11 @@
       "seasonalSupervision": true,
       "blueFlag": true,
       "parking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442"
@@ -852,6 +1243,9 @@
         ],
         "parking": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442"
         ]
       }
     },
@@ -863,12 +1257,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/alvor-poente/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629972"
         ]
       }
     },
@@ -879,9 +1281,15 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630810"
         ]
       }
     },
@@ -893,12 +1301,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/rocha/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630088"
         ]
       }
     },
@@ -910,12 +1326,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/tres-castelos/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630854"
         ]
       }
     },
@@ -927,12 +1351,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/vau/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630008"
         ]
       }
     },
@@ -944,12 +1376,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/armacao-de-pera/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630312"
         ]
       }
     },
@@ -959,9 +1399,15 @@
         "2026-06-01",
         "2026-09-30"
       ],
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630150"
         ]
       }
     },
@@ -972,26 +1418,47 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630502"
         ]
       }
     },
     "d92f70d5-a6db-832b-8171-fb1ba9fae608": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-01",
         "2026-09-30"
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "parking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629950"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/cordoama/"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629950"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629950"
         ]
       }
     },
@@ -1003,12 +1470,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ingrina/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630190"
         ]
       }
     },
@@ -1020,12 +1495,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/mareta/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630798"
         ]
       }
     },
@@ -1037,12 +1520,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/martinhal/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630316"
         ]
       }
     },
@@ -1054,12 +1545,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/tonel/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630070"
         ]
       }
     },
@@ -1071,12 +1570,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/zavial/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630286"
         ]
       }
     },
@@ -1088,12 +1595,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santo-antonio/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630618"
         ]
       }
     },
@@ -1105,12 +1619,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/sao-jacinto/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630804"
         ]
       }
     },
@@ -1120,9 +1641,15 @@
         "2026-06-13",
         "2026-09-13"
       ],
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629806"
         ]
       }
     },
@@ -1134,12 +1661,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/tocha/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630196"
         ]
       }
     },
@@ -1150,9 +1685,16 @@
         "2026-09-20"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630276"
         ]
       }
     },
@@ -1163,9 +1705,17 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630030"
         ]
       }
     },
@@ -1180,12 +1730,19 @@
       "awardAreas": [
         "Cabedelo Sul"
       ],
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/cabedelo-sul/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630308"
         ]
       }
     },
@@ -1197,46 +1754,83 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/cova-gala/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630126"
         ]
       }
     },
     "17c199dd-0241-8e71-878b-7ef18e6aab6d": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "parking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630490"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/leirosa/"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630490"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630490"
         ]
       }
     },
     "c69ba7d8-81ae-8566-86f0-84785616172a": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "parking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630780"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/murtinheira/"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630780"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630780"
         ]
       }
     },
@@ -1248,12 +1842,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/quiaios/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629918"
         ]
       }
     },
@@ -1265,12 +1867,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/pedrogao-sul/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630054"
         ]
       }
     },
@@ -1282,12 +1891,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/praia-velha/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629984"
         ]
       }
     },
@@ -1298,9 +1915,17 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630774"
         ]
       }
     },
@@ -1312,12 +1937,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/poco-da-cruz/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630686"
         ]
       }
     },
@@ -1328,9 +1961,16 @@
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630338"
         ]
       }
     },
@@ -1342,23 +1982,34 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/torreira/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630650"
         ]
       }
     },
     "7e4d4461-7748-4103-b105-f76576cd3469": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-15"
       ],
       "seasonalSupervision": true,
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11700071940"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ]
@@ -1371,9 +2022,17 @@
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630392"
         ]
       }
     },
@@ -1385,12 +2044,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/osso-da-baleia/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630544"
         ]
       }
     },
@@ -1402,12 +2069,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/areao/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630174"
         ]
       }
     },
@@ -1419,25 +2093,43 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/avencas/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630718"
         ]
       }
     },
     "aae09d3c-7a54-4f16-a2af-781aebb9b211": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-05-01",
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630144"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630144"
         ]
       }
     },
@@ -1451,6 +2143,11 @@
       "blueFlag": true,
       "parking": true,
       "accessibleParking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472",
@@ -1464,6 +2161,10 @@
         ],
         "parking": [
           "https://ambiente.cascais.pt/pt/page/praia-carcavelos-acessibilidade"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731676"
         ]
       }
     },
@@ -1476,12 +2177,20 @@
       "seasonalSupervision": true,
       "parking": true,
       "accessibleParking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "parking": [
           "https://ambiente.cascais.pt/pt/page/praia-da-conceicao-acessibilidade"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630378"
         ]
       }
     },
@@ -1493,12 +2202,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/crismina/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630250"
         ]
       }
     },
@@ -1509,9 +2226,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630600"
         ]
       }
     },
@@ -1528,6 +2253,11 @@
         "Guincho Norte",
         "Guincho Sul"
       ],
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
@@ -1535,6 +2265,10 @@
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/guincho-norte/",
           "https://bandeiraazul.abaae.pt/local-galardoado/guincho-sul/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630698",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/11797921516"
         ]
       }
     },
@@ -1545,9 +2279,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629900"
         ]
       }
     },
@@ -1559,12 +2300,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/parede/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630354"
         ]
       }
     },
@@ -1575,9 +2324,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630458"
         ]
       }
     },
@@ -1588,9 +2345,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629924"
         ]
       }
     },
@@ -1602,12 +2366,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-do-estoril/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630036"
         ]
       }
     },
@@ -1619,6 +2391,10 @@
       ],
       "seasonalSupervision": true,
       "accessibleParking": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564"
@@ -1628,6 +2404,9 @@
         ],
         "parking": [
           "https://ambiente.cascais.pt/pt/page/praia-do-tamariz-acessibilidade"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564"
         ]
       }
     },
@@ -1639,12 +2418,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/algodio/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630778"
         ]
       }
     },
@@ -1656,6 +2443,9 @@
       ],
       "seasonalSupervision": true,
       "parking": true,
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260"
@@ -1664,6 +2454,9 @@
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260"
+        ],
+        "facilities": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260"
         ]
       }
@@ -1676,12 +2469,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/foz-do-lizandro-mar/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629964"
         ]
       }
     },
@@ -1692,9 +2493,17 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630078"
         ]
       }
     },
@@ -1706,12 +2515,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/s-lourenco/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630374"
         ]
       }
     },
@@ -1725,6 +2542,11 @@
       "blueFlag": true,
       "parking": true,
       "parkingYear": 2024,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "water": [
           "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630830"
@@ -1737,6 +2559,9 @@
         ],
         "parking": [
           "https://www.cm-mafra.pt/cmmafra/uploads/document/file/17600/ata_n_o_4_2024___16_fevereiro.pdf#page=171"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630830"
         ]
       }
     },
@@ -1760,9 +2585,17 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629896"
         ]
       }
     },
@@ -1774,12 +2607,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santo-amaro/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630468"
         ]
       }
     },
@@ -1804,12 +2645,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/torre/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629904"
         ]
       }
     },
@@ -1821,12 +2670,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/adraga/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630570"
         ]
       }
     },
@@ -1838,12 +2695,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/magoito/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630744"
         ]
       }
     },
@@ -1854,9 +2719,17 @@
         "2026-08-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/10146368834"
         ]
       }
     },
@@ -1867,9 +2740,17 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630462"
         ]
       }
     },
@@ -1881,12 +2762,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/marinhas-cepaes/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630832"
         ]
       }
     },
@@ -1898,12 +2787,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fao-ofir/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630220"
         ]
       }
     },
@@ -1914,9 +2811,16 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629828"
         ]
       }
     },
@@ -1926,9 +2830,16 @@
         "2026-06-13",
         "2026-09-13"
       ],
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629946"
         ]
       }
     },
@@ -1940,25 +2851,46 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/funtao/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630560"
         ]
       }
     },
     "1df5cdd4-1c62-4ccb-9eed-27d05946b04f": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630572",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731652",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731654"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630572",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731652",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731654"
         ]
       }
     },
@@ -1969,9 +2901,16 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629774"
         ]
       }
     },
@@ -1983,12 +2922,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/carreco/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629820"
         ]
       }
     },
@@ -2000,12 +2947,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/canide-sul/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630866"
         ]
       }
     },
@@ -2017,12 +2971,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/madalena-norte/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630834"
         ]
       }
     },
@@ -2034,12 +2995,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/valadares-norte/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630512"
         ]
       }
     },
@@ -2050,9 +3018,16 @@
         "2026-08-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630716"
         ]
       }
     },
@@ -2063,9 +3038,16 @@
         "2026-08-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630398"
         ]
       }
     },
@@ -2077,12 +3059,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/areal-sul/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630176"
         ]
       }
     },
@@ -2094,12 +3084,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/areia-branca/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630596"
         ]
       }
     },
@@ -2111,12 +3109,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/peralta/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630090"
         ]
       }
     },
@@ -2128,12 +3134,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/porto-dinheiro/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630808"
         ]
       }
     },
@@ -2144,9 +3158,17 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630202"
         ]
       }
     },
@@ -2158,12 +3180,21 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/nazare/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630860",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731682"
         ]
       }
     },
@@ -2175,12 +3206,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/salgado/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630384"
         ]
       }
     },
@@ -2192,12 +3230,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/bom-sucesso/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630092"
         ]
       }
     },
@@ -2209,12 +3255,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630740"
         ]
       }
     },
@@ -2226,12 +3280,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/consolacao/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630350"
         ]
       }
     },
@@ -2243,12 +3305,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/centro-sta-cruz/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630094"
         ]
       }
     },
@@ -2260,12 +3330,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/fisica-sta-cruz/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630434"
         ]
       }
     },
@@ -2277,12 +3355,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/formosa/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630852"
         ]
       }
     },
@@ -2294,12 +3380,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/navio/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630546"
         ]
       }
     },
@@ -2311,12 +3405,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/porto-novo/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630550"
         ]
       }
     },
@@ -2328,46 +3430,84 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santa-helena/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630208"
         ]
       }
     },
     "2e0d75d4-f777-4920-9da8-63ff1495aa1e": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "parking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630346"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santa-rita-norte/"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630346"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630346"
         ]
       }
     },
     "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-13",
         "2026-09-13"
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "parking": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630732"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/santa-rita-sul/"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630732"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630732"
         ]
       }
     },
@@ -2378,9 +3518,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629952"
         ]
       }
     },
@@ -2391,9 +3538,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630096"
         ]
       }
     },
@@ -2405,12 +3559,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/infante/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630692"
         ]
       }
     },
@@ -2422,12 +3583,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/mata/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630332"
         ]
       }
     },
@@ -2438,9 +3606,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630556"
         ]
       }
     },
@@ -2451,9 +3626,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630072"
         ]
       }
     },
@@ -2464,9 +3646,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630058"
         ]
       }
     },
@@ -2477,9 +3666,16 @@
         "2026-09-30"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629978"
         ]
       }
     },
@@ -2491,12 +3687,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/sereia/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630510"
         ]
       }
     },
@@ -2507,9 +3710,15 @@
         "2026-09-13"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "parking": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630066"
         ]
       }
     },
@@ -2521,12 +3730,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/california/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630454"
         ]
       }
     },
@@ -2536,9 +3752,16 @@
         "2026-06-04",
         "2026-09-13"
       ],
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629992"
         ]
       }
     },
@@ -2550,12 +3773,19 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/ouro/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630496"
         ]
       }
     },
@@ -2567,12 +3797,20 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/albarquel/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630022"
         ]
       }
     },
@@ -2584,38 +3822,58 @@
       ],
       "seasonalSupervision": true,
       "blueFlag": true,
+      "apaFacilities": {
+        "parking": true,
+        "toilets": true,
+        "showers": true
+      },
       "sources": {
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ],
         "award": [
           "https://bandeiraazul.abaae.pt/local-galardoado/figueirinha/"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630120"
         ]
       }
     },
     "b531b54e-4dda-4b15-9ecc-2faf12cfeeb9": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-15"
       ],
       "seasonalSupervision": true,
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630764"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
         ]
       }
     },
     "25655771-538b-4ad2-a31a-61c2e068d5cc": {
-      "waterType": "coastal-or-transitional",
+      "waterType": "coastal",
       "season": [
         "2026-06-04",
         "2026-09-15"
       ],
       "seasonalSupervision": true,
+      "apaFacilities": {
+        "toilets": true
+      },
       "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554"
+        ],
         "season": [
           "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "facilities": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630554"
         ]
       }
     }
