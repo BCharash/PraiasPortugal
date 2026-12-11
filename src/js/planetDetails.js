@@ -108,6 +108,38 @@ function nextPlanetTooltipEvent(body, type, instantMs) {
         return event;
     } catch { return null; }
 }
+// Signed apparent longitude change over two hours, unwrapped across 0/360°.
+function mercuryApparentMotion(instantMs) {
+    const longitude = offset => Astronomy.Ecliptic(Astronomy.GeoVector("Mercury", new Date(instantMs + offset), true)).elon;
+    return ((longitude(3600000) - longitude(-3600000) + 540) % 360) - 180;
+}
+let mercuryRetrogradeStartCache;
+function nextMercuryRetrogradeStart(instantMs) {
+    const cached = mercuryRetrogradeStartCache;
+    if (cached && instantMs >= cached.start && instantMs < cached.time) return cached.time;
+    try {
+        const day = 86400000;
+        let left = instantMs, leftMotion = mercuryApparentMotion(left);
+        // Daily brackets cover the next Mercury cycle; only direct-to-retrograde
+        // crossings qualify, so a retrograde already underway is skipped.
+        for (let step = 1; step <= 200; step++) {
+            let right = instantMs + step * day;
+            const rightMotion = mercuryApparentMotion(right);
+            if (leftMotion >= 0 && rightMotion < 0) {
+                while (right - left > 60000) {
+                    const middle = (left + right) / 2;
+                    if (mercuryApparentMotion(middle) >= 0) left = middle;
+                    else right = middle;
+                }
+                mercuryRetrogradeStartCache = {start:instantMs, time:right};
+                return right;
+            }
+            left = right;
+            leftMotion = rightMotion;
+        }
+    } catch { /* Leave unavailable dates blank rather than inventing a result. */ }
+    return null;
+}
 function renderPlanetReadings(container, planet, instantMs, observer, portuguese) {
     const fields = planetReadingFields();
     const body = planet.id, inferior = body === "Mercury" || body === "Venus";
@@ -151,9 +183,15 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
     }
     if (inferior && fields.has("illumination")) row(text("Illuminated fraction", "Fração iluminada"), `${number(info.phase_fraction * 100)}%`);
     if (body === "Mercury" && fields.has("retrograde")) {
-        const longitude = offset => Astronomy.Ecliptic(Astronomy.GeoVector(body, new Date(instantMs + offset), true)).elon;
-        const motion = ((longitude(3600000) - longitude(-3600000) + 540) % 360) - 180;
-        row(text("Apparent motion", "Movimento aparente"), Math.abs(motion) < .0001 ? text("Stationary", "Estacionário") : motion < 0 ? text("Retrograde", "Retrógrado") : text("Direct", "Direto"));
+        const motion = mercuryApparentMotion(instantMs);
+        const status = Math.abs(motion) < .0001 ? text("Stationary", "Estacionário")
+            : motion < 0 ? text("Retrograde", "Retrógrado") : text("Direct", "Direto");
+        const nextStart = nextMercuryRetrogradeStart(instantMs);
+        const nextDate = Number.isFinite(nextStart) ? new Intl.DateTimeFormat(locale, {
+            timeZone:"Europe/Lisbon", day:"numeric", month:"short", year:"numeric"
+        }).format(nextStart) : "—";
+        row(text("Apparent motion", "Movimento aparente"),
+            `${status} · ${text("Next retrograde starts", "Próximo movimento retrógrado começa")}: ${nextDate}`);
     }
     if (body === "Saturn" && fields.has("rings")) {
         const change = Math.abs(info.ring_tilt) - Math.abs(Astronomy.Illumination(body, week).ring_tilt);

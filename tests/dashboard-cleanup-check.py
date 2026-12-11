@@ -63,6 +63,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     check_direction_heads(client)
     check_sky_settings(client, wait_for)
     check_planet_apparitions(client)
+    check_mercury_retrograde(client)
     check_settings_refinements(client, wait_for)
     check_slider_drag(client)
     rows=[]
@@ -436,3 +437,42 @@ def check_planet_apparitions(client):
     assert result['portuguese'][0]=='Aparição atual: Aparição matutina',result
     assert result['mars']==[],result
     print('PASS: selected-time morning/evening apparition, event heading, conjunction, localization and one-time settings migration',flush=True)
+
+
+def check_mercury_retrograde(client):
+    result=client.evaluate("""(()=>{
+        const initial=Date.parse('2026-12-11T12:00Z');
+        const first=nextMercuryRetrogradeStart(initial);
+        const cached=nextMercuryRetrogradeStart(initial+86400000)===first;
+        const before=mercuryApparentMotion(first-3600000);
+        const after=mercuryApparentMotion(first+3600000);
+        const following=nextMercuryRetrogradeStart(first+86400000);
+        const atBoundary=nextMercuryRetrogradeStart(first);
+        const rewind=nextMercuryRetrogradeStart(initial);
+        const saved=appState.settings.planetPopoverReadings;
+        appState.settings.planetPopoverReadings=['retrograde'];
+        const render=(body,time,pt=false)=>{
+            const element=document.createElement('div');
+            renderPlanetReadings(element,{id:body},time,{latitude:39.17,longitude:-9.35},pt);
+            return element.textContent;
+        };
+        const current=render('Mercury',initial),retrograde=render('Mercury',first+86400000),portuguese=render('Mercury',initial,true),venus=render('Venus',initial);
+        appState.settings.planetPopoverReadings=[];
+        const disabled=render('Mercury',initial)==='';
+        appState.settings.planetPopoverReadings=saved;
+        return {first,cached,before,after,following,atBoundary,rewind,current,retrograde,portuguese,venus,disabled};
+    })()""")
+    # Independent calendar cross-check: Mercury stations retrograde 9 Feb 2027.
+    # https://cafeastrology.com/events/mercury-turns-retrograde-in-pisces-2027/
+    import datetime
+    first=datetime.datetime.fromtimestamp(result['first']/1000,datetime.timezone.utc)
+    following=datetime.datetime.fromtimestamp(result['following']/1000,datetime.timezone.utc)
+    assert first.date()==datetime.date(2027,2,9),result
+    assert following.date()==datetime.date(2027,6,10),result
+    assert result['cached'] and result['before']>0 and result['after']<0,result
+    assert abs(result['atBoundary']-result['following'])<60000 and abs(result['rewind']-result['first'])<60000,result
+    assert 'Direct · Next retrograde starts: 9 Feb 2027' in result['current'],result
+    assert 'Retrograde · Next retrograde starts: 10 Jun 2027' in result['retrograde'],result
+    assert 'Próximo movimento retrógrado começa:' in result['portuguese'],result
+    assert result['venus']=='' and result['disabled'],result
+    print('PASS: Mercury next retrograde date, station sign change, active-retrograde/boundary handling, cache rewind, localization and existing toggle',flush=True)

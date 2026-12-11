@@ -162,7 +162,7 @@ First-start defaults: Live sky, Sun, Moon, atmospheric background, clouds, plane
 | Next greatest elongation, including morning/evening | Mercury and Venus | On |
 | Next opposition | Mars, Jupiter and Saturn | On |
 | Ring opening angle and opening/closing trend | Saturn | On |
-| Apparent retrograde/direct/stationary status | Mercury | On |
+| Apparent retrograde/direct/stationary status and next retrograde start date | Mercury | On |
 | Next solar transit | Mercury and Venus | Off |
 
 Use a single shared settings list with applicability stated in the labels. Mercury retrograde describes apparent astronomical motion. Solar transit dates refer to global events, include the year, and do not assert visibility from the selected beach. All event dates and countdowns use the selected instant; this checkpoint follows the app's existing Lisbon clock convention.
@@ -178,3 +178,5 @@ The expanded cycle graph, proportional discs and numerical cycle extrema describ
 The deterministic browser suite exercises first-start controls, gauge-only collapse, independent switches, daylight stars, stored preferences, settings order, planet-specific field applicability, tooltip selection persistence and existing dashboard/environment regressions. Independent ephemeris comparison, physical iPhone acceptance and offline installed-app relaunch remain outstanding.
 
 Current apparition appears first and follows the selected sky instant. Within 3° of solar conjunction in ecliptic longitude it reads “Near solar conjunction”; this is a presentation threshold, not a visibility assessment. Greatest elongation names its own morning/evening apparition in the event heading. A one-time settings migration adds only the new default-on apparition field and records a version so an explicit deselection survives reloads.
+
+Mercury’s Apparent motion reading includes the next future direct-to-retrograde station date under the existing retrograde switch. The search brackets longitude-motion sign changes daily over at most 200 days, refines to a one-minute bracket, and caches the result until the station. When already retrograde, the date refers to the following retrograde start. Dates follow the selected sky instant and existing Lisbon formatting.
