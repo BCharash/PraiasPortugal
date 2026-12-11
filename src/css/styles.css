@@ -207,6 +207,45 @@
 
 }
 
+#beachAttributes {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(174, 193, 214, 0.48);
+}
+
+#beachAttributes h4 {
+    margin: 0 0 0.25rem;
+}
+
+#selectedBeachInformation #beachAttributes p {
+    margin: 0 0 0.75rem;
+    font-size: 0.875em;
+}
+
+#beachAttributes dl {
+    margin: 0;
+}
+
+#beachAttributes dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 0.5rem;
+    padding-block: 0.3rem;
+}
+
+#beachAttributes dd {
+    margin: 0;
+}
+
+#beachAttributeSources {
+    margin-top: 0.5rem;
+    text-shadow: none;
+}
+
+#beachAttributeSources summary {
+    cursor: pointer;
+}
+
 
 /* ==========================================================
    Favorite Beach

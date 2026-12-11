@@ -95,7 +95,7 @@ The user’s role is to spot-check a manageable batch and resolve specific local
 
 ## Where beach information will live
 
-Only the core catalogue exists as live app data today. The additional JSON outputs below are planned. Use permanent `beachId` references and generate each file from reviewed records, with a matching catalogue version where files are loaded together.
+The app loads the core catalogue and a separate [2026 attributes dataset](../data/mainland-beach-attributes.json) keyed by permanent beach ID. The [attribute review table](inventory/mainland-beach-attributes-review-2026.csv) retains candidate matches and raw source indicators. The generator publishes supported fields with their source links. Access points and tide assignments are planned separately.
 
 | Dataset | Contents |
 |---|---|

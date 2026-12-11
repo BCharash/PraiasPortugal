@@ -15,7 +15,7 @@ const beachSelection = app.slice(app.indexOf("async function selectBeach("), app
 const startupOptionsStart = app.indexOf("function populateStartupBeachOptions()");
 const startupOptions = app.slice(startupOptionsStart, app.indexOf("\n}", startupOptionsStart) + 2);
 
-function makeApp(search, dataset = {}) {
+function makeApp(search, dataset = {}, unavailable = []) {
     const stored = new Map();
     const nodes = new Map();
     const fetches = [];
@@ -48,6 +48,7 @@ function makeApp(search, dataset = {}) {
         },
         fetch: async file => {
             fetches.push(file);
+            if (unavailable.includes(file)) return {ok: false};
             return {ok: true, json: async () => loadJson(file)};
         },
         localStorage: {
@@ -92,7 +93,7 @@ async function checkCatalogue() {
     app.evaluate("loadSettings(); loadSelectedBeach(); loadFavorites()");
     await app.evaluate("initializeData()");
     app.evaluate("migrateSavedBeachIds()");
-    assert.deepEqual(app.fetches, ["data/mainland-catalogue.json"]);
+    assert.deepEqual(app.fetches, ["data/mainland-beach-attributes.json", "data/mainland-catalogue.json"]);
     assert.equal(app.stored.get(selectionKey), expected.get(saved));
     assert.deepEqual(JSON.parse(app.stored.get(settingsKey)), {startupBeach: expected.get(startup), language: "pt"});
     assert.deepEqual(JSON.parse(app.stored.get(favoritesKey)), legacy.map(beach => expected.get(beach.id)));
@@ -186,6 +187,8 @@ async function checkCatalogue() {
 
     const mapApp = makeApp("");
     await mapApp.evaluate("initializeData()");
+    mapApp.evaluate("renderBeachAttributes(null)");
+    assert.equal(mapApp.nodes.get("beachAttributes").hidden, true);
     mapApp.evaluate("initializeNearbyFinder()");
     assert.equal(mapApp.nodes.get("nearbyUseBeach").disabled, true);
     await mapApp.evaluate("showBeachMap()");
@@ -229,6 +232,10 @@ async function checkCatalogue() {
     assert.equal(popup.children[1].textContent, "Ericeira");
     assert.equal(mapApp.stored.size, 0);
     popup.children[2].click();
+    assert.equal(mapApp.nodes.get("beachAttributes").hidden, false);
+    assert.equal(mapApp.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeAwarded");
+    assert.equal(mapApp.nodes.get("beachAttributeParking").textContent, "beachAttributeYes · beachAttributeReported 2024");
+    assert.equal(mapApp.nodes.get("beachAttributeAccessibleParking").textContent, "beachAttributeUnknown");
     assert.equal(mapApp.nodes.get("nearbyUseBeach").disabled, false);
     assert.equal(mapApp.evaluate("currentDashboardData.beach.id"), sulId);
     assert.equal(mapApp.evaluate("appState.currentPage"), "beaches");
@@ -403,6 +410,21 @@ async function checkCatalogue() {
     assert.ok(coxos);
     const nazare = wholeBeachBatch.beaches.find(beach => beach.areaId === "nazare").beachId;
     const saoJacinto = strongPinBatch.beaches.find(beach => beach.areaId === "aveiro").beachId;
+    await app.evaluate(`selectBeach(${JSON.stringify(expected.get("praia-de-carcavelos"))})`);
+    assert.match(app.nodes.get("beachAttributeSeason").textContent, /1 May – 30 Sept?\.?$/);
+    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal");
+    assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeAwarded");
+    assert.equal(app.nodes.get("beachAttributeAccessibleParking").textContent, "beachAttributeYes");
+    assert.ok(app.nodes.get("beachAttributeSourceLinks").children.some(item =>
+        item.children[0].href.endsWith("/praia-carcavelos-acessibilidade")));
+    const guincho = expected.get("praia-grande-do-guincho");
+    assert.ok(guincho);
+    await app.evaluate(`selectBeach(${JSON.stringify(guincho)})`);
+    assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent,
+        "beachAttributeAwarded · Guincho Norte, Guincho Sul");
+    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal · Guincho Norte");
+    await app.evaluate(`selectBeach(${JSON.stringify(nazare)})`);
+    assert.equal(app.nodes.get("beachAttributeSupervision").textContent, "beachAttributeSeasonal");
     for (const id of [coxos.id, nazare, saoJacinto, reviewedPinBatch.beaches[0].beachId]) {
         app.evaluate(`appState.favorites.push(${JSON.stringify(id)}); saveFavorites(); loadFavorites()`);
         assert.ok(JSON.parse(app.stored.get(favoritesKey)).includes(id));
@@ -429,6 +451,13 @@ async function checkCatalogue() {
     await lab.evaluate("initializeData()");
     assert.deepEqual(lab.fetches, ["data/areas.json", "data/beaches.json"]);
     assert.equal(lab.evaluate("beaches.length"), 35);
+
+    const withoutAttributes = makeApp("", {}, ["data/mainland-beach-attributes.json"]);
+    await withoutAttributes.evaluate("initializeData()");
+    await withoutAttributes.evaluate(`selectBeach(${JSON.stringify(sulId)})`);
+    assert.equal(withoutAttributes.nodes.get("selectedBeachName").textContent, "Praia do Sul");
+    assert.equal(withoutAttributes.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeUnknown");
+    assert.equal(withoutAttributes.nodes.get("beachAttributeSources").hidden, true);
 }
 
 checkCatalogue().then(() => console.log("Catalogue migration, browsing, favourites, Dashboard display, and preview compatibility passed."),

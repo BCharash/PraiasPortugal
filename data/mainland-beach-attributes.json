@@ -1,0 +1,2623 @@
+{
+  "schemaVersion": 1,
+  "year": 2026,
+  "byBeachId": {
+    "92a10da2-3bae-87eb-8cf7-5e8880b35f88": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/aberta-nova/"
+        ]
+      }
+    },
+    "90747e6d-9f80-8608-8ea2-8eb0ba4bc211": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/atlantica/"
+        ]
+      }
+    },
+    "86951a81-1540-898a-8661-0d9ff7ebd923": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/carvalhal/"
+        ]
+      }
+    },
+    "2d27286e-8653-80dd-8ec6-eb5a9ccaa12b": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/comporta/"
+        ]
+      }
+    },
+    "b3b2b63b-d89f-836e-8257-447420803c37": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/gale-fontainhas/"
+        ]
+      }
+    },
+    "50caa37b-2693-8455-8a0b-08a7323405c9": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/melides/"
+        ]
+      }
+    },
+    "4d7a8353-2ab8-8bad-8cbf-bbc8deeaa403": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/pego/"
+        ]
+      }
+    },
+    "a08d3015-8948-8181-8a12-05653aa9b791": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/troia-bico-das-lulas/"
+        ]
+      }
+    },
+    "ef0a413c-0900-8fa0-86be-bbf29b55cf64": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/troia-gale/"
+        ]
+      }
+    },
+    "1a431bfc-c153-8277-8a18-61931ad0f39b": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/alteirinhos/"
+        ]
+      }
+    },
+    "5e34a5f9-1b25-80d7-8840-ce94fc2caebb": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/farol/"
+        ]
+      }
+    },
+    "23bab3b8-01a2-88e0-87f7-5e3d919126ae": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "2e6cbae4-c112-8ab6-8a79-2fd371353c33": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/zambujeira-do-mar/"
+        ]
+      }
+    },
+    "611dcb2b-06d5-83ca-8d12-533f7dc5426c": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/costa-de-santo-andre/"
+        ]
+      }
+    },
+    "2b8fbfe2-373d-8c0d-87f2-2aced79006f0": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/fonte-do-cortico/"
+        ]
+      }
+    },
+    "a4eac68b-bf0e-85fb-87f0-bbff42e9050f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-19"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/grande-de-porto-covo/"
+        ]
+      }
+    },
+    "27f07799-a951-8178-847a-43e1a46904a7": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-19"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/ilha-do-pessegueiro/"
+        ]
+      }
+    },
+    "a2bf0d8b-f15b-877b-8d6e-b769eaf52f74": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-19"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "b4925214-72b7-8e48-89ef-fbebe80335de": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/s-torpes/"
+        ]
+      }
+    },
+    "c9486e8f-33a4-81b9-86fc-3ea141b13f9e": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-19"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "98b7487d-8b4e-806e-82b4-0ca110505ddc": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-19"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/vieirinha-vale-de-figueiros/"
+        ]
+      }
+    },
+    "d0ee2a28-0b5a-8c9d-8070-6b310fd121f0": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/arrifes/"
+        ]
+      }
+    },
+    "648fc447-0837-801d-8536-7ee02c870e3e": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/evaristo/"
+        ]
+      }
+    },
+    "d6f2fd77-49c7-8e5f-82cc-0e9084845f67": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/falesia-acoteias/"
+        ]
+      }
+    },
+    "1f827ba1-c875-87da-8413-aab5437727e1": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/gale-leste/"
+        ]
+      }
+    },
+    "f7adbc4f-7d23-89d8-8da5-739f205e13b8": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/manuel-lourenco/"
+        ]
+      }
+    },
+    "759c47e1-f7f3-8427-8b67-9626c7aec616": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/maria-luisa/"
+        ]
+      }
+    },
+    "c58f03f0-e02e-88a5-8738-af2f5df585de": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/olhos-dagua/"
+        ]
+      }
+    },
+    "7ced6cfb-7200-88a7-86d4-36c0a426bed8": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/oura/"
+        ]
+      }
+    },
+    "fd0e0d3f-4a02-8267-8bab-83be53dbbe03": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/santa-eulalia/"
+        ]
+      }
+    },
+    "f6a44827-4bd6-8709-880d-dfa186b06ee1": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-15",
+        "2026-10-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/s-rafael/"
+        ]
+      }
+    },
+    "141de33a-b256-8564-81ac-c6a455c82eb6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/arrifana/"
+        ]
+      }
+    },
+    "bd6bd4d1-34b9-89e9-860d-c040d7c03b5f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "e6552a02-45a8-8e3e-824d-757fd4adfe3f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/monte-clerigo/"
+        ]
+      }
+    },
+    "a398497a-e831-8e5b-8c1a-00e870c931ed": {
+      "waterType": "coastal",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "parking": true,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/odeceixe-mar/"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630636"
+        ]
+      }
+    },
+    "42aa60a7-0e6b-8def-802e-f6f30b744d99": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "08e692bd-4efc-8420-881a-d17f73a07aa6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/cabeco/"
+        ]
+      }
+    },
+    "0e790a0f-ca31-87a2-86b3-fb69102b89e7": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "30a4070b-08f6-8e83-811b-769b55af1008": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "23f47bbb-ea02-8a48-89a2-0a6c9eedf291": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "47928c87-37a6-811c-85ac-cf17e61c81de": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/almargem/"
+        ]
+      }
+    },
+    "c2a13302-3672-834a-840a-0ed66efc5326": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/ancao/"
+        ]
+      }
+    },
+    "a136a476-b6db-88f9-8e71-1f35c3891fb6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/forte-novo/"
+        ]
+      }
+    },
+    "8df184b2-5fd3-8e11-8e6f-2b513ba2cc11": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/loule-velho/"
+        ]
+      }
+    },
+    "32b98254-43cc-4394-82fe-51fea066c2d5": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/quarteira/"
+        ]
+      }
+    },
+    "4df4a65b-3128-8608-8ad3-a068fe25518e": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/quinta-do-lago/"
+        ]
+      }
+    },
+    "b406f69a-bb25-8a8f-80e4-1b3f85afb4d9": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/vale-de-lobo/"
+        ]
+      }
+    },
+    "01f58c6b-c0a3-8116-8e2e-2695e8728fd7": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/armona-ria/"
+        ]
+      }
+    },
+    "37e56c21-c84c-4ab5-8587-c2d2fbf0d61e": {
+      "waterType": "coastal",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "parking": true,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630684"
+        ]
+      }
+    },
+    "2565d3b6-52de-805c-8eec-38f80aa366ca": {
+      "waterType": "coastal",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979629794"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/fuseta-mar/"
+        ]
+      }
+    },
+    "a6ff5251-a960-84c7-851b-e5e33c2f2415": {
+      "waterType": "coastal",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "parking": true,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/fuseta-ria/"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630442"
+        ]
+      }
+    },
+    "57f99baf-6afe-8c53-801a-a7724b9d475c": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/alvor-poente/"
+        ]
+      }
+    },
+    "d6b6b98e-b48a-88b3-8635-6e0675064527": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "52a486ab-914f-8a45-8ba0-1472a1ec6a1f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/rocha/"
+        ]
+      }
+    },
+    "292b1b68-923d-8f2d-85fe-b3abb712ca21": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/tres-castelos/"
+        ]
+      }
+    },
+    "156025c2-0484-81c2-8d50-316ecb5c3250": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/vau/"
+        ]
+      }
+    },
+    "ef50d7ec-72dd-8d66-8f7a-da20a5c06191": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/armacao-de-pera/"
+        ]
+      }
+    },
+    "7d93448d-1d11-8350-8b82-045cd08bde50": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "73ee9935-5a0e-8167-893b-17c6077f7a15": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "d92f70d5-a6db-832b-8171-fb1ba9fae608": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/cordoama/"
+        ]
+      }
+    },
+    "5ee06d3c-6df8-8a83-8247-294aade20363": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/ingrina/"
+        ]
+      }
+    },
+    "037809fc-a504-856a-8c65-cbc6848bedee": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/mareta/"
+        ]
+      }
+    },
+    "2ac4471c-d6a0-8ed3-8c73-af166ad6ee92": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/martinhal/"
+        ]
+      }
+    },
+    "20b3e755-fd2a-8adb-8111-1deb5a7685e3": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/tonel/"
+        ]
+      }
+    },
+    "02bb49b7-e2cd-8667-8a2b-e107108c998b": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/zavial/"
+        ]
+      }
+    },
+    "c18d9f47-2757-8d00-8ad8-9de94f54af51": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/santo-antonio/"
+        ]
+      }
+    },
+    "81c6a26a-1119-47cd-a2d8-0b83c0efd916": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/sao-jacinto/"
+        ]
+      }
+    },
+    "8ca1d032-3885-877d-8c86-9853251ecef5": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "39bd2fb9-7571-8fcf-87b2-9a33edd78cb3": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/tocha/"
+        ]
+      }
+    },
+    "87e9cc96-8d05-8b01-881d-a6a13bd27698": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-20"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "4609dd83-d773-8c09-8300-e472469e00e1": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "851ff906-a062-4eec-bf95-eedbcaaca52d": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "awardAreas": [
+        "Cabedelo Sul"
+      ],
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/cabedelo-sul/"
+        ]
+      }
+    },
+    "247f0fb6-b6c4-88d7-819b-0e16b490a517": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/cova-gala/"
+        ]
+      }
+    },
+    "17c199dd-0241-8e71-878b-7ef18e6aab6d": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/leirosa/"
+        ]
+      }
+    },
+    "c69ba7d8-81ae-8566-86f0-84785616172a": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/murtinheira/"
+        ]
+      }
+    },
+    "3c30c112-1a5a-826e-8691-f8517bd80fb6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/quiaios/"
+        ]
+      }
+    },
+    "3ca7c4a3-2706-8d23-88ca-be955aa5d4cb": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/pedrogao-sul/"
+        ]
+      }
+    },
+    "4808967c-a238-837d-86b3-f7a2d22bdea6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/praia-velha/"
+        ]
+      }
+    },
+    "2625549d-60f7-488f-9168-a46e4ca7be81": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "ac123cd8-d60e-840f-84ba-1b20d163d335": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/poco-da-cruz/"
+        ]
+      }
+    },
+    "25ad16ba-4108-87cd-8d1b-c36b38c854bf": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "5a9f7188-3b1d-4704-a3c4-39e70c28dece": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/torreira/"
+        ]
+      }
+    },
+    "7e4d4461-7748-4103-b105-f76576cd3469": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "3a6c9b9d-5c92-83ba-822c-58dcf2b1a799": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "50d28960-9cac-8e71-8f99-8ec05bb168f0": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/osso-da-baleia/"
+        ]
+      }
+    },
+    "2ab25ef8-54ab-8650-89eb-3567c6e15de9": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/areao/"
+        ]
+      }
+    },
+    "47d23dae-f5aa-43c8-bce8-f9814a6d6895": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/avencas/"
+        ]
+      }
+    },
+    "aae09d3c-7a54-4f16-a2af-781aebb9b211": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "1258e47a-f334-4599-970e-a13a88a6e5a3": {
+      "waterType": "coastal",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "parking": true,
+      "accessibleParking": true,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630472",
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731676"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/carcavelos/"
+        ],
+        "parking": [
+          "https://ambiente.cascais.pt/pt/page/praia-carcavelos-acessibilidade"
+        ]
+      }
+    },
+    "676a5735-95c8-450c-91db-ba2da9a37bb3": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "parking": true,
+      "accessibleParking": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "parking": [
+          "https://ambiente.cascais.pt/pt/page/praia-da-conceicao-acessibilidade"
+        ]
+      }
+    },
+    "90fdd6d0-fea7-4cd3-8d45-a62e81cf530d": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/crismina/"
+        ]
+      }
+    },
+    "68c01dda-c35f-4d99-9b26-3cc3b3e36b48": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "b73f1144-d7a1-492e-9962-31a311dbec9f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "supervisionArea": "Guincho Norte",
+      "blueFlag": true,
+      "awardAreas": [
+        "Guincho Norte",
+        "Guincho Sul"
+      ],
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/guincho-norte/",
+          "https://bandeiraazul.abaae.pt/local-galardoado/guincho-sul/"
+        ]
+      }
+    },
+    "ad3f49b1-fef8-495e-b9c3-06c37cfcb198": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "e4eb4a53-b4c6-4bff-b42f-b60b5ea6e70c": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/parede/"
+        ]
+      }
+    },
+    "761f90b3-dc26-4263-9137-9b8160994c08": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "24c43c9e-2a1a-4b5e-bf7d-72e6939997ee": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "83b2f712-a573-4d6b-b856-fefde7113b81": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/s-pedro-do-estoril/"
+        ]
+      }
+    },
+    "099ecf76-7147-48b1-8ca9-117975cf279c": {
+      "waterType": "coastal",
+      "season": [
+        "2026-05-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "accessibleParking": true,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630564"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "parking": [
+          "https://ambiente.cascais.pt/pt/page/praia-do-tamariz-acessibilidade"
+        ]
+      }
+    },
+    "f0064512-eee0-4e8c-ae2e-4acb5f3793a5": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/algodio/"
+        ]
+      }
+    },
+    "388fc714-bf32-4ec7-ad46-228102bffe44": {
+      "waterType": "coastal",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "parking": true,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "parking": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630260"
+        ]
+      }
+    },
+    "25b088b3-435c-4865-aed2-7eac68ba83e3": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/foz-do-lizandro-mar/"
+        ]
+      }
+    },
+    "8cd36392-5742-4152-8629-a1f7ba95d28e": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "3b1ef6f1-a506-4f3a-8d15-85617f2dc64d": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/s-lourenco/"
+        ]
+      }
+    },
+    "6c3a3e1c-f5f9-4474-a661-c6c56deeed1f": {
+      "waterType": "coastal",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "parking": true,
+      "parkingYear": 2024,
+      "sources": {
+        "water": [
+          "https://infoagua.apambiente.pt/pt/praias/praia-detalhe/8979630830"
+        ],
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/baleia/"
+        ],
+        "parking": [
+          "https://www.cm-mafra.pt/cmmafra/uploads/document/file/17600/ata_n_o_4_2024___16_fevereiro.pdf#page=171"
+        ]
+      }
+    },
+    "277fb4e1-fd63-4937-8526-43a71e5547a5": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "sharedSeason": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "92573b51-a712-41e2-a0cc-8b75b9841d89": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "8205659e-dcdc-428e-b28a-763615043df4": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/santo-amaro/"
+        ]
+      }
+    },
+    "61a27330-417c-46a2-8844-951b667e684c": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "sharedSeason": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/torre/"
+        ]
+      }
+    },
+    "daf7c2d3-823e-8744-81c3-bf067a5c33b5": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/adraga/"
+        ]
+      }
+    },
+    "baf581ef-5a55-806b-8be3-c2ae7c4e9dd6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-05-30",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/magoito/"
+        ]
+      }
+    },
+    "5eedf273-373b-8b44-8210-9c333d13ccdd": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-27",
+        "2026-08-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "45975943-7746-88bd-810d-ede5ed36fa1d": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "2b4ecb33-45c6-89cb-8038-5839d61cd7ad": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/marinhas-cepaes/"
+        ]
+      }
+    },
+    "fb2ec4ba-9b65-81dc-8d5d-848a9064e882": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/fao-ofir/"
+        ]
+      }
+    },
+    "ee4f5dc5-36ba-88bc-8b10-2a1bd1048632": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "9e5ec023-b676-896c-8942-58160a480f01": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "fd4c84a3-be28-81e9-8d0b-ef03ff7af046": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/funtao/"
+        ]
+      }
+    },
+    "1df5cdd4-1c62-4ccb-9eed-27d05946b04f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "17c503a7-935e-892e-89e0-0c48d2c2be43": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "7d111f9f-91fb-84fe-8d9b-0933e0cb1904": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/carreco/"
+        ]
+      }
+    },
+    "14f481fa-2d91-8c65-8f27-e8daee9901cc": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/canide-sul/"
+        ]
+      }
+    },
+    "5eef5eef-b38c-84f5-872b-65133d87934d": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/madalena-norte/"
+        ]
+      }
+    },
+    "585b781a-cbc6-8739-8156-30ec18ea5f87": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/valadares-norte/"
+        ]
+      }
+    },
+    "1e4edb60-e870-8072-8e89-6e9889ce30e6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-27",
+        "2026-08-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "5158c601-c59c-8d6e-845b-dfce7ce96a2f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-27",
+        "2026-08-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "c9077e4b-edf6-8765-89cd-cf101700ae42": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-20",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/areal-sul/"
+        ]
+      }
+    },
+    "0adee982-9b2a-8503-8537-583bd4a8dc18": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-20",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/areia-branca/"
+        ]
+      }
+    },
+    "22bff942-4838-8965-87f6-6df9427a8046": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-20",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/peralta/"
+        ]
+      }
+    },
+    "5dc86d5b-5c74-8f26-8958-225232508f3b": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-20",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/porto-dinheiro/"
+        ]
+      }
+    },
+    "99e8f943-018a-88de-831a-23f5606a796c": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-20",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "14f4d728-a719-49cd-8df1-9cbd3a9f11c6": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-20",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/nazare/"
+        ]
+      }
+    },
+    "eb8a6b10-62fc-80d5-8e4d-f366a2f8110e": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-07-01",
+        "2026-08-31"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/salgado/"
+        ]
+      }
+    },
+    "a0f79e8a-4cc1-87c1-8c46-92fde185185e": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/bom-sucesso/"
+        ]
+      }
+    },
+    "e749d730-299c-4cb7-b6cd-7819e9689fbb": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/baleal-norte/"
+        ]
+      }
+    },
+    "17adb0cc-0a23-84cc-8e3b-8c10e333ad49": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/consolacao/"
+        ]
+      }
+    },
+    "14cd52a4-dd84-421a-9327-6656d2613c95": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/centro-sta-cruz/"
+        ]
+      }
+    },
+    "fb020fed-222e-42cf-9c3d-df36f239c1b4": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/fisica-sta-cruz/"
+        ]
+      }
+    },
+    "0716f8ef-527a-4aea-ac4f-5a14723f3116": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/formosa/"
+        ]
+      }
+    },
+    "f9119ef9-f89f-86c2-8339-6167438a7ad1": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/navio/"
+        ]
+      }
+    },
+    "ccdaae37-dc17-4956-b33e-039a7cb89fec": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/porto-novo/"
+        ]
+      }
+    },
+    "0ffa69a7-56d0-869b-8402-3f685ba32b1a": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/santa-helena/"
+        ]
+      }
+    },
+    "2e0d75d4-f777-4920-9da8-63ff1495aa1e": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/santa-rita-norte/"
+        ]
+      }
+    },
+    "7ef7a620-c8ea-45c1-8c77-3dfcb77968a4": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-13",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/santa-rita-sul/"
+        ]
+      }
+    },
+    "799f3bb1-0791-8d6c-8411-593555c20d22": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "ded85f75-a682-8857-8bec-cf84b088bd5a": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "ae3aeb5f-32b2-8364-870b-7567c4028bc2": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/infante/"
+        ]
+      }
+    },
+    "1e257753-98f4-8758-894a-29814d94527a": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/mata/"
+        ]
+      }
+    },
+    "9d149b1f-36f4-8c4e-8281-3e7863a7334f": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "03d3419f-e5a5-8648-8b9f-c148dc38eacc": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "b314959e-df4a-8942-8e06-ecb7093f026c": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "4fc21eb4-4c2a-8bcb-8c1e-92ea5d1aa596": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "666d2ad7-5fa2-8739-831b-9a2b02aaf635": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-01",
+        "2026-09-30"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/sereia/"
+        ]
+      }
+    },
+    "e5b4300c-cba7-8fbd-88d5-7e0d1db9f7f0": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "f390753d-059d-8d2c-8595-d429685dfe81": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/california/"
+        ]
+      }
+    },
+    "09f2685d-93c8-82de-83f5-41af4e4d21eb": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-13"
+      ],
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "e124e82a-d5d6-4c3d-bc00-21a4baab1a55": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-13"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/ouro/"
+        ]
+      }
+    },
+    "5bcc576d-f3d2-8c2c-8bd9-13e88e96f1b3": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/albarquel/"
+        ]
+      }
+    },
+    "c9cd7be9-80e0-8fed-8219-90d645616878": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "blueFlag": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ],
+        "award": [
+          "https://bandeiraazul.abaae.pt/local-galardoado/figueirinha/"
+        ]
+      }
+    },
+    "b531b54e-4dda-4b15-9ecc-2faf12cfeeb9": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    },
+    "25655771-538b-4ad2-a31a-61c2e068d5cc": {
+      "waterType": "coastal-or-transitional",
+      "season": [
+        "2026-06-04",
+        "2026-09-15"
+      ],
+      "seasonalSupervision": true,
+      "sources": {
+        "season": [
+          "https://diariodarepublica.pt/dr/detalhe/portaria/204-a-2026-1102518728"
+        ]
+      }
+    }
+  }
+}

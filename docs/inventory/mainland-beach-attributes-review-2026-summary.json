@@ -1,0 +1,182 @@
+{
+  "status": "Review only",
+  "snapshotDate": "2026-12-11",
+  "season": 2026,
+  "beaches": 173,
+  "coverage": {
+    "apaLinkedBeaches": 162,
+    "completeSeasonDates": 162,
+    "unconfirmedParkingWithPositiveRawIndicator": 141,
+    "water_type": {
+      "Coastal or transitional": 154,
+      "Coastal": 8,
+      "Unknown": 11
+    },
+    "supervision": {
+      "Seasonal (published designation)": 153,
+      "Unknown": 19,
+      "Seasonal (named part of beach)": 1
+    },
+    "blue_flag_2026": {
+      "Yes": 112,
+      "Unknown": 61
+    },
+    "award_match": {
+      "Matched": 88,
+      "Matched by code": 24,
+      "No matched listing": 57,
+      "Review": 4
+    },
+    "parking": {
+      "Unknown": 166,
+      "Yes": 7
+    },
+    "accessible_parking": {
+      "Unknown": 170,
+      "Yes": 3
+    }
+  },
+  "sources": {
+    "awardList": "https://bandeiraazul.abaae.pt/galardoados/galardoados-2026/",
+    "apaBeachLayer": "https://sniambgeoogc.apambiente.pt/getogc/rest/services/SNIAmb/Praias/MapServer/0",
+    "profileSnapshots": {
+      "8979629794": "2a3849f43397270a2be05a59919d1120cfd89130c2c04121ff5739d2be7574fb",
+      "8979630260": "00e32351c95c2a5ade0fd0e10094b4c21c0d6629e96adfe38cc8dda86956db7b",
+      "8979630442": "e2193c61951e1f47b15a7a93db3643f26694cc7f7a4b5df0e509b3f9a4e23e29",
+      "8979630472": "23c19d82ac9ef5a7ff42883bbb77fcb4e448c7a0388493caa5699b6fdbde1f6c",
+      "8979630478": "d6f982ee6f65faf642c9b5dddfe4beb6df7d49f2135b3d4d7b9b2efe46c02cb2",
+      "8979630564": "382d1d44f0694d3052e881fd3a5a9069467fb4fc8fad1e4222b419f474d3c259",
+      "8979630636": "2d169c55a8b0cdb53feaa4a6d8b36ad4ba5ffb719d3ccef3dfde376aa704151e",
+      "8979630684": "c8bb443aac326b6976b88591e1a99b1d8d22ee77b92f445970c019236634ae7d",
+      "8979630830": "4ae34a013062feadd6eb8d303ac645b668b718c19ee5d18964861f4111e98212",
+      "9636731676": "a25738f738f4b2fec99321d51df941d48f18f7665865e3434901599950e546b9"
+    },
+    "awardDetailCodes": {
+      "algodio": "PTCW8F",
+      "armacao-de-pera": "PTCN7V",
+      "cabedelo-sul": "PTCN7L",
+      "centro-sta-cruz": "PTCJ2E",
+      "crismina": "PTCL8D",
+      "fao-ofir": "PTCL2X",
+      "fisica-sta-cruz": "PTCQ3K",
+      "furadouro": "PTCU9X",
+      "gale-fontainhas": "PTCH3F",
+      "grande-de-porto-covo": "PTCD9C",
+      "guincho-norte": "PTCV7Q",
+      "guincho-sul": "PTCV7Q",
+      "ilha-do-pessegueiro": "PTCF7C",
+      "infante": "PTCV7J",
+      "lagoa-de-albufeira-mar": "PTCD9J",
+      "leirosa": "PTCQ9U",
+      "murtinheira": "PTCW8K",
+      "peralta": "PTCH9X",
+      "pisao-sta-cruz": "PTCW9X",
+      "quarteira": "PTCF7K",
+      "quiaios": "PTCF2L",
+      "s-torpes": "PTCX3M",
+      "santa-helena": "PTCK9V",
+      "santa-rita-sul": "PTCW2K",
+      "santo-amaro": "PTCQ8P",
+      "sereia": "PTCT3K",
+      "torreira": "PTCV2K",
+      "troia-bico-das-lulas": "PTCN9M"
+    },
+    "awardsSha256": "62ee057ccb54440b09a78af5da4a9aec91633bd953578432266d6c23104ba913",
+    "apaAttributesSha256": "0ab4efb59c4a5e600de799d9b12c6b8b8b2e8b953421a32866131a13181f00f0"
+  },
+  "needsAwardReview": [
+    {
+      "beach_id": "4609dd83-d773-8c09-8300-e472469e00e1",
+      "beach": "Praia do Cabedelinho",
+      "municipality": "Figueira da Foz",
+      "award_names_and_offsets": "Cabedelo Sul (1474 m)",
+      "award_sources": "https://bandeiraazul.abaae.pt/local-galardoado/cabedelo-sul/"
+    },
+    {
+      "beach_id": "7e4d4461-7748-4103-b105-f76576cd3469",
+      "beach": "Praia do Furadouro Sul",
+      "municipality": "Ovar",
+      "award_names_and_offsets": "Furadouro (857 m)",
+      "award_sources": "https://bandeiraazul.abaae.pt/local-galardoado/furadouro/"
+    },
+    {
+      "beach_id": "9d149b1f-36f4-8c4e-8281-3e7863a7334f",
+      "beach": "Praia da Morena",
+      "municipality": "Almada",
+      "award_names_and_offsets": "Infante (204 m) | Sereia (252 m)",
+      "award_sources": "https://bandeiraazul.abaae.pt/local-galardoado/infante/ | https://bandeiraazul.abaae.pt/local-galardoado/sereia/"
+    },
+    {
+      "beach_id": "09f2685d-93c8-82de-83f5-41af4e4d21eb",
+      "beach": "Lagoa de Albufeira",
+      "municipality": "Sesimbra",
+      "award_names_and_offsets": "Lagoa de Albufeira – Mar (471 m)",
+      "award_sources": "https://bandeiraazul.abaae.pt/local-galardoado/lagoa-de-albufeira-mar/"
+    }
+  ],
+  "withoutReviewedApaLink": [
+    {
+      "beach_id": "f1898760-12c2-457d-b6c3-65a2ae680532",
+      "beach": "Praia do Abano",
+      "municipality": "Cascais"
+    },
+    {
+      "beach_id": "3452e5b3-be89-4ad7-99d7-d7743fb5025d",
+      "beach": "Praia da Bafureira",
+      "municipality": "Cascais"
+    },
+    {
+      "beach_id": "3bc9c76b-5bb7-45d6-bc4d-9827527da3b1",
+      "beach": "Praia da Ribeira de Cascais",
+      "municipality": "Cascais"
+    },
+    {
+      "beach_id": "f34d0c14-dd1f-485f-a19a-e5e1afce568f",
+      "beach": "Praia de Santa Marta",
+      "municipality": "Cascais"
+    },
+    {
+      "beach_id": "6b225703-84e2-4860-a7fe-25d81fd652f0",
+      "beach": "Praia de Algés",
+      "municipality": "Oeiras"
+    },
+    {
+      "beach_id": "85d66d36-452e-476f-9331-50916ed31ef9",
+      "beach": "Praia da Cruz Quebrada",
+      "municipality": "Oeiras"
+    },
+    {
+      "beach_id": "31870be3-40a1-4602-958a-d27adc0fd537",
+      "beach": "Praia do Dafundo",
+      "municipality": "Oeiras"
+    },
+    {
+      "beach_id": "76b0efc4-e775-44b8-a278-c450e0a6f611",
+      "beach": "Praia das Fontainhas",
+      "municipality": "Oeiras"
+    },
+    {
+      "beach_id": "70268edc-582f-4dcf-ac4b-6e4dddf7f33b",
+      "beach": "Praia da Giribita",
+      "municipality": "Oeiras"
+    },
+    {
+      "beach_id": "f4021811-8a52-41c9-8ee3-d6952eef9630",
+      "beach": "Praia da Laje",
+      "municipality": "Oeiras"
+    },
+    {
+      "beach_id": "b73c6b21-f662-4160-8f60-d56383923b87",
+      "beach": "Praia Velha",
+      "municipality": "Oeiras"
+    }
+  ],
+  "interpretation": [
+    "Coastal or transitional is the scope of the pinned mainland Annex. Exact types require matching public profiles.",
+    "Annex supervision is a dated designation. It gives no daily staffing hours. Named-part and shared links have limited scope.",
+    "Award matches use municipality, reviewed names and pin proximity. Award and flag-flying status are separate source facts.",
+    "No matched listing stays Unknown. A nearby award may cover a different beach or section.",
+    "Raw APA facility indicators are audit evidence. The review column uses positive public profile or municipal evidence.",
+    "Accessible parking requires evidence of reserved spaces."
+  ]
+}

@@ -58,6 +58,78 @@ Parameters:
 
 let beachDisplayGeneration = 0;
 
+const BEACH_WATER_LABELS = {
+    coastal: "beachAttributeCoastal",
+    transitional: "beachAttributeTransitional",
+    "coastal-or-transitional": "beachAttributeCoastalOrTransitional"
+};
+
+function renderBeachAttributeSources(sources = {}) {
+    const details = document.getElementById("beachAttributeSources");
+    const list = document.getElementById("beachAttributeSourceLinks");
+    const labels = {
+        water: "beachAttributeWaterSource",
+        season: "beachAttributeSeasonSource",
+        award: "beachAttributeBlueFlagSource",
+        parking: "beachAttributeParkingSource"
+    };
+    const items = Object.entries(labels).flatMap(([group, label]) => {
+        const urls = sources[group] ?? [];
+        return urls.map((url, index) => {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = translate(label) + (urls.length > 1 ? ` (${index + 1})` : "");
+            item.appendChild(link);
+            return item;
+        });
+    });
+    details.hidden = items.length === 0;
+    list.replaceChildren(...items);
+}
+
+function renderBeachAttributes(beach) {
+    const panel = document.getElementById("beachAttributes");
+    panel.hidden = !beach;
+    if (!beach) return;
+
+    const facts = beach.attributes ?? {};
+    const unknown = translate("beachAttributeUnknown");
+    const yes = translate("beachAttributeYes");
+    const year = document.getElementById("beachAttributesYear");
+    year.hidden = !beach.attributeYear;
+    year.textContent = beach.attributeYear
+        ? `${translate("beachAttributesPublished")} · ${beach.attributeYear}` : "";
+
+    let season = unknown;
+    if (facts.season) {
+        const locale = document.documentElement.lang === "pt" ? "pt-PT" : "en-GB";
+        const format = new Intl.DateTimeFormat(locale, {month: "short", day: "numeric", timeZone: "UTC"});
+        season = facts.season.map(date => format.format(new Date(date))).join(" – ");
+        if (facts.sharedSeason) season += ` · ${translate("beachAttributeSharedWater")}`;
+    }
+    const supervision = facts.seasonalSupervision
+        ? translate("beachAttributeSeasonal") + (facts.supervisionArea ? ` · ${facts.supervisionArea}` : "")
+        : unknown;
+    const award = facts.blueFlag
+        ? translate("beachAttributeAwarded") + (facts.awardAreas ? ` · ${facts.awardAreas.join(", ")}` : "")
+        : unknown;
+    const parking = facts.parking
+        ? yes + (facts.parkingYear ? ` · ${translate("beachAttributeReported")} ${facts.parkingYear}` : "")
+        : unknown;
+
+    setText(document.getElementById("beachAttributeWater"),
+        translate(BEACH_WATER_LABELS[facts.waterType] ?? "beachAttributeUnknown"));
+    setText(document.getElementById("beachAttributeSeason"), season);
+    setText(document.getElementById("beachAttributeSupervision"), supervision);
+    setText(document.getElementById("beachAttributeBlueFlag"), award);
+    setText(document.getElementById("beachAttributeParking"), parking);
+    setText(document.getElementById("beachAttributeAccessibleParking"), facts.accessibleParking ? yes : unknown);
+    renderBeachAttributeSources(facts.sources);
+}
+
 // Re-render accepted state only. Never fetch on units/language/text-size changes.
 function renderCurrentDashboard() {
     publishApplicationEnvironment();
@@ -95,6 +167,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         marineStatus:"loading", marinePending:true, manualRefreshPending:manualRefresh};
     currentDashboardData = data;
     setText(document.getElementById("selectedBeachName"), beach.name);
+    renderBeachAttributes(beach);
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);
     setText(districtSpan, beach.district);

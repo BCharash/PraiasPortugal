@@ -515,6 +515,28 @@ const translations = {
         // Dashboard
 
         noBeachSelected: "No beach selected",
+        beachAttributes: "Attributes",
+        beachAttributesPublished: "Published records",
+        beachAttributeWater: "Water type",
+        beachAttributeSeason: "Bathing season",
+        beachAttributeSupervision: "Supervision",
+        beachAttributeBlueFlag: "Blue Flag",
+        beachAttributeParking: "Parking",
+        beachAttributeAccessibleParking: "Accessible parking",
+        beachAttributeUnknown: "Unknown",
+        beachAttributeYes: "Yes",
+        beachAttributeCoastal: "Coastal",
+        beachAttributeTransitional: "Transitional",
+        beachAttributeCoastalOrTransitional: "Coastal or transitional",
+        beachAttributeSeasonal: "Seasonal designation",
+        beachAttributeSharedWater: "Shared bathing water",
+        beachAttributeAwarded: "Awarded",
+        beachAttributeReported: "Reported in",
+        beachAttributeSources: "Sources",
+        beachAttributeWaterSource: "APA beach profile",
+        beachAttributeSeasonSource: "Bathing season and supervision",
+        beachAttributeBlueFlagSource: "Blue Flag award",
+        beachAttributeParkingSource: "Parking and access",
 
         ipmaWarnings: "IPMA warnings",
         ipmaOfficialWarnings: "Official IPMA warnings",
@@ -836,6 +858,28 @@ const translations = {
 
         // Painel
 
+        beachAttributes: "Características",
+        beachAttributesPublished: "Dados publicados",
+        beachAttributeWater: "Tipo de água",
+        beachAttributeSeason: "Época balnear",
+        beachAttributeSupervision: "Vigilância",
+        beachAttributeBlueFlag: "Bandeira Azul",
+        beachAttributeParking: "Estacionamento",
+        beachAttributeAccessibleParking: "Estacionamento acessível",
+        beachAttributeUnknown: "Desconhecido",
+        beachAttributeYes: "Sim",
+        beachAttributeCoastal: "Costeira",
+        beachAttributeTransitional: "De transição",
+        beachAttributeCoastalOrTransitional: "Costeira ou de transição",
+        beachAttributeSeasonal: "Designação sazonal",
+        beachAttributeSharedWater: "Água balnear partilhada",
+        beachAttributeAwarded: "Galardoada",
+        beachAttributeReported: "Registado em",
+        beachAttributeSources: "Fontes",
+        beachAttributeWaterSource: "Perfil da praia na APA",
+        beachAttributeSeasonSource: "Época balnear e vigilância",
+        beachAttributeBlueFlagSource: "Galardão Bandeira Azul",
+        beachAttributeParkingSource: "Estacionamento e acesso",
         noBeachSelected:
             "Nenhuma praia selecionada",
 
@@ -1044,6 +1088,7 @@ function applyLanguage() {
 
     });
 
+    renderBeachAttributes(currentDashboardData?.beach);
 
     //--------------------------------------------------
     // Dashboard Default Beach Text
