@@ -365,18 +365,18 @@ async function checkCatalogue() {
     assert.deepEqual(
         [...filterMarkup.matchAll(/<fieldset id="([^"]+)"/g)].map(([, id]) => id)
             .filter(id => mapApp.nodes.get(id).hidden),
-        ["beachFilterSeasonalRestaurant", "beachFilterCafe"]
+        ["beachFilterSeasonalRestaurant"]
     );
     chooseFilter("beachFilterOfficialNaturism", "include");
     assert.match(filterCount.textContent, /1 beachFilterConfirmed.*172 beachFilterUncertain/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterYearRoundRestaurant", "include");
-    assert.match(filterCount.textContent, /173\/173.*13 beachFilterConfirmed.*160 beachFilterUncertain/);
+    assert.match(filterCount.textContent, /173\/173.*14 beachFilterConfirmed.*159 beachFilterUncertain/);
     chooseFilter("beachFilterYearRoundRestaurant", "exclude");
-    assert.equal(mapApp.evaluate("mapView.layers.size"), 160);
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 159);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterWinterRestaurant", "include");
-    assert.match(filterCount.textContent, /15 beachFilterConfirmed/);
+    assert.match(filterCount.textContent, /16 beachFilterConfirmed/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterQualityExcellent", "include");
     chooseFilter("beachFilterQualityGood", "include");
@@ -519,7 +519,7 @@ async function checkCatalogue() {
     const storedProfiles = JSON.parse(mapApp.stored.get(profileStorage));
     storedProfiles[1].radiusKm = 25;
     storedProfiles[1].filters.modes.beachFilterSeason = "include";
-    storedProfiles[1].filters.modes.beachFilterCafe = "include";
+    storedProfiles[1].filters.modes.beachFilterSeasonalRestaurant = "include";
     storedProfiles[1].filters.waterType = "transitional";
     storedProfiles[1].filters.modes.beachFilterWater = "exclude";
     profilesReloaded.stored.set(profileStorage, JSON.stringify(storedProfiles));
@@ -534,7 +534,7 @@ async function checkCatalogue() {
     profilesReloaded.evaluate('document.getElementById("nearbyRadius").valueAsNumber = 12');
     const restoredRadius = profilesReloaded.nodes.get("nearbyRadius");
     profilesReloaded.nodes.get("applyBeachProfile").click();
-    assert.equal(profilesReloaded.evaluate('beachFilterModes.has("beachFilterCafe")'), false);
+    assert.equal(profilesReloaded.evaluate('beachFilterModes.has("beachFilterSeasonalRestaurant")'), false);
     assert.equal(restoredRadius.valueAsNumber, 12);
     assert.equal(profilesReloaded.nodes.get("beachProfileRecallStatus").textContent, "beachProfileApplied");
     assert.equal(profilesReloaded.nodes.get("beachFilterCount").textContent,

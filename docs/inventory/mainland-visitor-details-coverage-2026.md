@@ -12,17 +12,18 @@ The counts below come from the [visitor details dataset](../../data/mainland-bea
 
 | Detail | Confirmed coverage |
 |---|---:|
-| At least one named food or drink venue | 19 / 173 |
-| At least one named restaurant | 17 / 173 |
+| At least one named food or drink venue | 23 / 173 |
+| At least one named restaurant | 20 / 173 |
+| At least one named café | 1 / 173 |
 | At least one named snack bar or kiosk | 3 / 173 |
-| At least one year-round restaurant | 13 / 173 |
+| At least one year-round restaurant | 14 / 173 |
 | Regular winter restaurant service with a documented closure | 2 / 173 |
 | At least one seasonal food or drink venue | 2 / 173 |
 | At least one surf school | 11 / 173 |
 | Naturism information | 7 / 173 |
 | Section-specific accessibility in the visitor dataset | 1 / 173 |
 
-The 19 beaches with food details have 21 named venues. Year-round entries have a source that describes service across seasons. Comporta Café and Restaurante da Adraga have regular winter service with a documented winter closure and are listed separately. The two seasonal venues are snack bars. Naturism records include one official section, five beaches with customary use and one nearby official beach.
+The 23 beaches with food details have 26 named venues. Year-round entries have a source that describes service across seasons. Comporta Café and Restaurante da Adraga have regular winter service with a documented winter closure and are listed separately. The two seasonal venues are snack bars. Naturism records include one official section, five beaches with customary use and one nearby official beach.
 
 ## Initial six-beach food source sample
 

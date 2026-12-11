@@ -22,16 +22,16 @@ Reviewed 11 December 2026 against all 173 catalogue beaches. Each row describes 
 | Good annual water quality | 14 | 146 | 13 |
 | Sufficient annual water quality | 4 | 156 | 13 |
 | Poor annual water quality | 1 | 159 | 13 |
-| Food and drink available | 19 | 0 | 154 |
-| Restaurant | 17 | 0 | 156 |
-| Year-round restaurant | 13 | 0 | 160 |
-| Restaurant with winter service | 15 | 0 | 158 |
+| Food and drink available | 23 | 0 | 150 |
+| Restaurant | 20 | 0 | 153 |
+| Year-round restaurant | 14 | 0 | 159 |
+| Restaurant with winter service | 16 | 0 | 157 |
 | Seasonal restaurant | 0 | 0 | 173 |
-| Café | 0 | 0 | 173 |
+| Café | 1 | 0 | 172 |
 | Snack bar | 2 | 0 | 171 |
 | Kiosk | 1 | 0 | 172 |
-| Food at the beach | 13 | 0 | 160 |
-| Food nearby | 6 | 0 | 167 |
+| Food at the beach | 16 | 0 | 157 |
+| Food nearby | 7 | 0 | 166 |
 | Seasonal food venue | 2 | 0 | 171 |
 | Surf schools | 11 | 0 | 162 |
 | Official naturism designation | 1 | 0 | 172 |

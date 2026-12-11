@@ -1,6 +1,22 @@
 {
   "reviewedOn": "2026-12-11",
   "byBeachId": {
+    "2625549d-60f7-488f-9168-a46e4ca7be81": {
+      "food": [{"name": "Casinha do Mar", "type": "cafe", "location": "nearby", "season": "yearRound"}],
+      "sources": {"food": ["https://www.guiadeturismo.pt/estabelecimento/935/Casinha-do-Mar"]}
+    },
+    "4df4a65b-3128-8608-8ad3-a068fe25518e": {
+      "food": [{"name": "Gigi's", "type": "restaurant", "location": "beachside"}],
+      "sources": {"food": ["https://www.quintadolago.com/en/restaurants/gigis/"]}
+    },
+    "57f99baf-6afe-8c53-801a-a7724b9d475c": {
+      "food": [{"name": "Cinco Quinas", "type": "restaurant", "location": "beachside", "season": "yearRound"}],
+      "sources": {"food": ["https://cincoquinas.freemaps.net/pt/"]}
+    },
+    "f390753d-059d-8d2c-8595-d429685dfe81": {
+      "food": [{"name": "O Canhão 2", "type": "restaurant", "location": "beachside"}],
+      "sources": {"food": ["https://www.restauranteocanhao.pt/localizacao-canhao-ii/"]}
+    },
     "037809fc-a504-856a-8c65-cbc6848bedee": {
       "food": [{"name": "Restaurante O Raposo", "type": "restaurant", "location": "beachside"}],
       "sources": {"food": ["https://cm-viladobispo.pt/pois/restaurante-o-raposo"]}
@@ -182,9 +198,10 @@
     },
     "e124e82a-d5d6-4c3d-bc00-21a4baab1a55": {
       "food": [
-        {"name": "Portofino", "type": "restaurant", "location": "beachside", "season": "yearRound"}
+        {"name": "Portofino", "type": "restaurant", "location": "beachside", "season": "yearRound"},
+        {"name": "Aukanaii Beach Bar & Restaurante", "type": "restaurant", "location": "beachside", "season": "yearRound"}
       ],
-      "sources": {"food": ["https://www.portofino.pt/en", "https://www.aiyellow.com/portofino_restaurantes_bar_sesimbra/"]}
+      "sources": {"food": ["https://www.portofino.pt/en", "https://www.aiyellow.com/portofino_restaurantes_bar_sesimbra/", "https://aukanaii.eatbu.com/?lang=pt", "https://www.tripadvisor.com.br/Restaurant_Review-g227946-d27971202-Reviews-Aukanaii_Beach_Bar-Sesimbra_Setubal_District_Alentejo.html"]}
     },
     "e6552a02-45a8-8e3e-824d-757fd4adfe3f": {
       "surfSchools": [{"name": "Boa Onda Surf School", "season": "bathingSeason"}],

@@ -4789,13 +4789,6 @@
         "metres": 83
       }
     ],
-    "4df4a65b-3128-8608-8ad3-a068fe25518e": [
-      {
-        "name": "Gigi's",
-        "category": "restaurant",
-        "metres": 95
-      }
-    ],
     "4fc21eb4-4c2a-8bcb-8c1e-92ea5d1aa596": [
       {
         "name": "Restaurante O Golfinho",
@@ -5239,11 +5232,6 @@
         "name": "Dunas",
         "category": "restaurant",
         "metres": 120
-      },
-      {
-        "name": "Cinco Quinas",
-        "category": "restaurant",
-        "metres": 224
       },
       {
         "name": "Windsurf",
@@ -10083,11 +10071,6 @@
         "name": "Onda Selvagem",
         "category": "restaurant",
         "metres": 73
-      },
-      {
-        "name": "O Canhão 2",
-        "category": "restaurant",
-        "metres": 98
       },
       {
         "name": "La Villa",
