@@ -133,6 +133,18 @@ function initializeDashboardReadingSettings() {
     };
     container.addEventListener("change", changeReading);
     document.getElementById("celestialReadingSettings").addEventListener("change", changeReading);
+    for (const [toggleId, readings] of [
+        ["skySunToggle", ["sunPath", "sunRiseSet", "solarMeridian"]],
+        ["skyMoonToggle", ["moonPath", "moonRiseSet", "lunarMeridian"]]
+    ]) {
+        document.getElementById(toggleId).addEventListener("change", event => {
+            for (const field of readings) {
+                if (event.target.checked) hidden.delete(field);
+                else hidden.add(field);
+            }
+            persist();
+        });
+    }
     apply();
 }
 

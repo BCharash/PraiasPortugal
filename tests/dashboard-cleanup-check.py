@@ -366,15 +366,23 @@ def check_sky_settings(client, wait_for):
     assert client.evaluate("!!document.getElementById('liveSkySettings').nextElementSibling.querySelector('#sunPopoverReadings') && !!document.getElementById('sunPopoverReadings').closest('section').nextElementSibling.querySelector('#moonPopoverReadings') && !!document.getElementById('moonPopoverReadings').closest('section').nextElementSibling.querySelector('#planetPopoverReadings')")
     client.evaluate("skyAtmosphereToggle.click();showDashboard();renderConditionsCelestial(currentDashboardData,{instantMs:Date.parse('2026-11-08T12:00Z')})")
     assert client.evaluate("document.querySelectorAll('.bright-star-field circle').length>0 && document.body.style.getPropertyValue('--live-sky-gradient').includes('#10192d')")
-    client.evaluate("skySunToggle.click();skyMoonToggle.click();skyCloudsToggle.click()")
+    client.evaluate("""window.celestialReadingsChecked = (fields, checked) => fields.every(field =>
+        document.querySelector('#celestialReadingSettings input[data-reading=' + field + ']').checked === checked);
+        window.sunReadings = ['sunPath', 'sunRiseSet', 'solarMeridian'];
+        window.moonReadings = ['moonPath', 'moonRiseSet', 'lunarMeridian'];
+        skySunToggle.click();""")
+    assert client.evaluate("celestialReadingsChecked(sunReadings, false) && celestialReadingsChecked(moonReadings, true)")
+    client.evaluate("skyMoonToggle.click();skyCloudsToggle.click()")
+    assert client.evaluate("celestialReadingsChecked(moonReadings, false)")
     wait_for(client,"sunPopoverTrigger.hidden && moonPopoverTrigger.hidden")
     assert client.evaluate("getComputedStyle(document.querySelector('[data-dashboard-reading=sunPath]')).display==='none' && getComputedStyle(document.querySelector('[data-dashboard-reading=moonPath]')).display==='none' && getComputedStyle(document.querySelector('.preview-sky-clouds')).display==='none'")
     client.evaluate("liveSkyToggle.click()")
     assert client.evaluate("getComputedStyle(celestialGraphic).display==='none' && document.getElementById('celestialSky').clientHeight===100 && document.getElementById('temperaturePanel').getBoundingClientRect().height>0 && document.querySelector('[data-dashboard-reading=uvGauge]').getBoundingClientRect().height>0 && getComputedStyle(document.getElementById('dashboardRefresh')).display!=='none'")
-    # Master switches must not rewrite the individual choices.
     client.evaluate("liveSkyToggle.click();loadSettings();applyLiveSkySettings()")
     assert client.evaluate("!skySunToggle.checked && !skyMoonToggle.checked && !skyCloudsToggle.checked && !skyAtmosphereToggle.checked && skyStarsToggle.checked")
+    assert client.evaluate("sunReadings.concat(moonReadings).every(field => appState.settings.hiddenDashboardReadings.includes(field))")
     client.evaluate("skySunToggle.click();skyMoonToggle.click();skyCloudsToggle.click();skyAtmosphereToggle.click()")
+    assert client.evaluate("celestialReadingsChecked(sunReadings.concat(moonReadings), true)")
     assert client.evaluate("""(() => {
         const schedule = window.setTimeout;
         let resetDelay;
