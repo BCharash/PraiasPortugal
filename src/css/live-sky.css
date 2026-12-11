@@ -118,7 +118,13 @@ body[data-live-sky="enabled"] .preview-sky-credits {
 
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #liveSkySettings .sky-toggle-row h3, #liveSkySettings .sky-toggle-row label { margin: 0; }
-#liveSkySettings .sky-toggle-row input[type="checkbox"] { flex: 0 0 auto; width: auto; margin: 0; }
+#liveSkySettings input[type="checkbox"] {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+}
+#liveSkySettings .dashboard-reading-options label { align-items: center; }
 #liveSkySettings hr { border: 0; border-top: 1px solid currentColor; margin: .65rem 0; opacity: .25; }
 
 /* One adjustable surface per panel; opaque/stacked wrappers hid the slider. */
