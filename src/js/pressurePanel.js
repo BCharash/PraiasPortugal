@@ -32,7 +32,6 @@ function updateDashboardPressure(weather) {
     trend.textContent = pressureTendency(delta) ?? "--";
     trend.setAttribute("aria-label", Number.isFinite(delta) ? `${translate("pressureTrendLabel")}: ${pressureNumber(delta, settings, true, true)} ${unit} / 3 h` : unavailable);
     const date = time => Number.isFinite(time) ? new Intl.DateTimeFormat(settings.language, {timeZone:"Europe/Lisbon", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit", timeZoneName:"short"}).format(time) : "--";
-    document.getElementById("pressureReference").textContent = `${translate("pressureReference")}: ${date(model.reference)}`;
     const histogram = document.getElementById("pressureHistogram");
     histogram.replaceChildren();
     const boundary = i => {

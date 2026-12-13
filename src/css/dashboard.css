@@ -199,7 +199,7 @@
     min-width: 0;
     padding: 6px 8px;
     border: 1px solid #405470;
-    border-radius: 6px;
+    border-radius: 10px;
     background: #182942;
     color: #f4f8ff;
 }
@@ -785,6 +785,7 @@
     font-size: calc(1em - 4px);
     font-weight: 500;
 }
+.shared-environment-unit .environment-value-qualifier { display: none; }
 @media (max-width: 679px) {
     #dashboardAqiCategory::before { content: none; }
     .environment-value-qualifier { font-size: .65em; }
@@ -803,10 +804,29 @@
 .environment-card-inline-trend { flex: 0 0 auto; }
 .environment-card-inline-trend[hidden] { display: none; }
 .environment-card-inline-trend .environment-card-value,
-.environment-card-secondary :is(#dashboardPressureTrend, #dashboardTideTrend),
-.environment-card-details :is(#dashboardPressureTrend, #dashboardTideTrend) {
+.environment-card-secondary #dashboardPressureTrend,
+.environment-card-details #dashboardPressureTrend {
     font-size: 1.25rem;
 }
+.tide-trend-curve:not([hidden]) {
+    display: inline-block;
+    width: 2.65rem;
+    height: auto;
+    vertical-align: middle;
+}
+.tide-trend-curve path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+.tide-trend-curve circle {
+    fill: currentColor;
+    stroke: #182942;
+    stroke-width: 1.4;
+}
+.tide-trend-curve[hidden],
+.tide-trend-curve circle[hidden] { display: none; }
 .environment-card-reading[data-dashboard-reading="pressure"] {
     align-items: center;
     column-gap: .65rem;

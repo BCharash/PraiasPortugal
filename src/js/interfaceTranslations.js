@@ -5,14 +5,14 @@ const interfaceTranslations = (() => {
         en: {
             showMoreLanguages: "Show more languages…", showFewerLanguages: "Show fewer languages…", humidityCardLabel: "Humidity",
             pressureUnavailable: "Unavailable", pressureVeryLow: "Very low", pressureLow: "Low", pressureNormal: "Normal",
-            pressureHigh: "High", pressureVeryHigh: "Very high", pressureReference: "Model reference",
+            pressureHigh: "High", pressureVeryHigh: "Very high",
             pressureForecast: "Forecast", pressurePastModel: "Past model",
             sunPopoverSettings: "Sun popover", moonPopoverSettings: "Moon popover", planetPopoverSettings: "Planet tooltips"
         },
         pt: {
             showMoreLanguages: "Mostrar mais idiomas…", showFewerLanguages: "Mostrar menos idiomas…", humidityCardLabel: "Humidade",
             pressureUnavailable: "Indisponível", pressureVeryLow: "Muito baixa", pressureLow: "Baixa", pressureNormal: "Normal",
-            pressureHigh: "Alta", pressureVeryHigh: "Muito alta", pressureReference: "Referência do modelo",
+            pressureHigh: "Alta", pressureVeryHigh: "Muito alta",
             pressureForecast: "Previsão", pressurePastModel: "Modelo passado",
             sunPopoverSettings: "Detalhes do Sol", moonPopoverSettings: "Detalhes da Lua", planetPopoverSettings: "Detalhes dos planetas"
         }
@@ -99,7 +99,6 @@ pressureLow|Niedrig|Baja|Basse|Bassa|Laag|Niskie
 pressureNormal|Normal|Normal|Normale|Normale|Normaal|Normalne
 pressureHigh|Hoch|Alta|Haute|Alta|Hoog|Wysokie
 pressureVeryHigh|Sehr hoch|Muy alta|Très haute|Molto alta|Zeer hoog|Bardzo wysokie
-pressureReference|Modellreferenz|Referencia del modelo|Référence du modèle|Riferimento del modello|Modelreferentie|Odniesienie modelu
 pressureForecast|Vorhersage|Previsión|Prévision|Previsione|Verwachting|Prognoza
 pressurePastModel|Früheres Modell|Modelo anterior|Modèle passé|Modello passato|Eerder model|Model historyczny
 airQuality|Luftqualität|Calidad del aire|Qualité de l’air|Qualità dell’aria|Luchtkwaliteit|Jakość powietrza
@@ -114,7 +113,7 @@ aqiModerate|Mäßig|Moderada|Modérée|Moderata|Matig|Umiarkowana
 aqiPoor|Schlecht|Mala|Mauvaise|Scarsa|Slecht|Zła
 aqiVeryPoor|Sehr schlecht|Muy mala|Très mauvaise|Molto scarsa|Zeer slecht|Bardzo zła
 aqiExtremelyPoor|Extrem schlecht|Extremadamente mala|Extrêmement mauvaise|Estremamente scarsa|Extreem slecht|Skrajnie zła
-saharanDust|Saharastaub|Polvo sahariano|Poussières du Sahara|Polvere sahariana|Saharastof|Pył saharyjski
+saharanDust|Sahara|Sáhara|Sahara|Sahara|Sahara|Sahara
 airQualityLoading|Luftqualität wird geprüft…|Comprobando la calidad del aire…|Vérification de la qualité de l’air…|Controllo della qualità dell’aria…|Luchtkwaliteit controleren…|Sprawdzanie jakości powietrza…
 airQualityUnavailable|Luftqualität nicht verfügbar|Calidad del aire no disponible|Qualité de l’air indisponible|Qualità dell’aria non disponibile|Luchtkwaliteit niet beschikbaar|Brak danych o jakości powietrza
 airQualityRetained|Letzter verfügbarer Luftqualitätswert|Se muestra la última lectura de calidad del aire|Dernière mesure disponible de la qualité de l’air|Ultimo rilevamento disponibile della qualità dell’aria|Laatste beschikbare luchtkwaliteitsmeting|Ostatni dostępny odczyt jakości powietrza

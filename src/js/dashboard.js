@@ -63,15 +63,17 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     };
     const temperatureDecimals = getTemperatureUnit() === "fahrenheit" ? 0 : 1;
     const temperatureUnit = getTemperatureSymbol();
-    const airTemperature = value => Number.isFinite(value)
-        ? `${convertTemperature(value).toFixed(temperatureDecimals)}${temperatureUnit}` : "--";
+    const temperatureValue = value => Number.isFinite(value)
+        ? convertTemperature(value).toFixed(temperatureDecimals) : null;
+    const airTemperature = value => value === null ? "--" : `${value} ${temperatureUnit}`;
     const speedUnit = getWindSpeedSymbol();
     const speed = (value, decimals) => Number.isFinite(value)
         ? `${convertWindSpeed(value).toFixed(decimals)} ${speedUnit}` : "--";
-    updateDashboardMeasurement("dashboardAirReading", airTemperature(weather?.airTemperature), temperatureUnit);
-    const low = airTemperature(weather?.lowTemperature), high = airTemperature(weather?.highTemperature);
-    updateDashboardMeasurement("dashboardAirRange", low === "--" && high === "--" ? "--" : `${low}–${high}`, temperatureUnit);
-    updateDashboardMeasurement("dashboardFeelsLike", airTemperature(weather?.apparentTemperature), temperatureUnit);
+    updateDashboardMeasurement("dashboardAirReading", airTemperature(temperatureValue(weather?.airTemperature)), temperatureUnit);
+    const low = temperatureValue(weather?.lowTemperature), high = temperatureValue(weather?.highTemperature);
+    const range = low !== null && high !== null ? `${low}–${airTemperature(high)}` : airTemperature(low ?? high);
+    updateDashboardMeasurement("dashboardAirRange", range, temperatureUnit);
+    updateDashboardMeasurement("dashboardFeelsLike", airTemperature(temperatureValue(weather?.apparentTemperature)), temperatureUnit);
     updateDashboardMeasurement("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--", "%");
     const preview = liveSkyController?.getPreview();
     updateDashboardCloudSun(preview?.weather ?? weather, preview?.clock);
@@ -242,10 +244,22 @@ function updateDashboardTide(tide) {
     const unit = getTideHeightSymbol();
     updateDashboardMeasurement("dashboardTide", height, unit);
     const trendElement = document.getElementById("dashboardTideTrend");
-    setText(trendElement, trend?.symbol ?? "--");
+    const curve = document.getElementById("dashboardTideTrendCurve");
+    curve.toggleAttribute("hidden", !trend);
+    document.getElementById("dashboardTideTrendUnavailable").hidden = Boolean(trend);
     if (trend) {
         trendElement.setAttribute("role", "img");
         trendElement.setAttribute("aria-label", trend.label);
+        const startY = trend.direction === "rising" ? 19 : trend.direction === "falling" ? 5 : 12;
+        const endY = 24 - startY;
+        curve.querySelector("path").setAttribute("d", `M 3 ${startY} C 15 ${startY} 27 ${endY} 39 ${endY}`);
+        const dot = curve.querySelector("circle");
+        dot.toggleAttribute("hidden", trend.progress === null);
+        if (trend.progress !== null) {
+            const t = trend.progress;
+            dot.setAttribute("cx", 3 + 36 * t);
+            dot.setAttribute("cy", startY + (endY - startY) * t * t * (3 - 2 * t));
+        }
     } else {
         trendElement.removeAttribute("role");
         trendElement.removeAttribute("aria-label");

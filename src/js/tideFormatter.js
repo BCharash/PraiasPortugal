@@ -40,12 +40,14 @@ function formatCurrentTideHeight(tide) {
 /*
  * Format the tide trend.
  */
-function formatTideTrend(tide) {
-    if (tide?.isSteady) return {symbol: "→", label: translate("tideSteady")};
-    if (tide?.isRising == null) return null;
-    return tide.isRising
-        ? {symbol: "↑", label: translate("tideRising")}
-        : {symbol: "↓", label: translate("tideFalling")};
+function formatTideTrend(tide, now = Date.now()) {
+    if (!tide?.isSteady && tide?.isRising == null) return null;
+    const direction = tide.isSteady ? "steady" : tide.isRising ? "rising" : "falling";
+    const label = translate({rising:"tideRising", falling:"tideFalling", steady:"tideSteady"}[direction]);
+    const start = tide.previous?.instantMs, end = tide.next?.instantMs;
+    const progress = Number.isFinite(start) && Number.isFinite(end) && start <= now && now < end
+        ? (now - start) / (end - start) : null;
+    return {direction, label, progress};
 }
 
 function formatTideEvent(event, timezone, showDate = true) {

@@ -368,12 +368,20 @@ function syncReadingDisclosures() {
         if (secondary) {
             const hasValue = row => [...row.querySelectorAll(".environment-card-value, .wave-secondary > span")].some(node => {
                 const value = node.textContent.trim();
-                return value !== "" && value !== "--";
+                return (value !== "" && value !== "--") || Boolean(node.querySelector(".tide-trend-curve:not([hidden])"));
             });
             const inlineTrend = pane.querySelector(".environment-card-inline-trend");
             secondary.hidden = ![...secondary.children].some(row => available(row) && hasValue(row));
             if (inlineTrend) inlineTrend.hidden = hidden.has(inlineTrend.dataset.dashboardReading) || !hasValue(inlineTrend);
             pane.dataset.hasSecondary = String(!secondary.hidden);
+        }
+        if (pane.id === "windCard") {
+            const speed = document.getElementById("dashboardWind");
+            const gusts = document.getElementById("dashboardWindGusts");
+            const shareUnit = !hidden.has("windSpeed") && speed.querySelector(".environment-value-qualifier") &&
+                !gusts.closest(".environment-card-primary") &&
+                (!speed.closest(".pane-details") || gusts.closest(".pane-details"));
+            gusts.classList.toggle("shared-environment-unit", Boolean(shareUnit));
         }
         const enabled = extras.some(available);
         pane.dataset.expandable = String(enabled);
