@@ -96,7 +96,7 @@ function initializeEnvironmentCard(pane, title, readings, values) {
             }
             if (ENVIRONMENT_HIDDEN_LABELS.has(field))
                 label.classList.add("environment-card-label-hidden");
-            row.append(label, value);
+            row.append(label, " ", value);
         } else {
             row.classList.remove("environment-line");
             row.firstElementChild.dataset.i18n = key;

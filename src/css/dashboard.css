@@ -771,12 +771,13 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
-.environment-card-primary [data-dashboard-reading="aqi"] { column-gap: .65rem; }
+.environment-card-primary [data-dashboard-reading="aqi"] { display: block; }
 .environment-card-primary [data-dashboard-reading="aqi"] > :first-child {
-    flex-basis: auto;
+    margin-inline-end: .45rem;
     font-size: 1rem;
     font-weight: 600;
 }
+#dashboardAqiNumber,
 #dashboardAqiCategory { white-space: nowrap; }
 #dashboardAqiCategory::before { content: "· "; }
 .environment-measurement { white-space: nowrap; }
