@@ -144,9 +144,11 @@ function initializeLiveSky() {
     liveSkyController=createLiveSkyController({
         subscribe:subscribeApplicationEnvironment,
         onState(state, inputs) {
+            const preview = liveSkyController.getPreview();
+            const weather = state ? state.weather : currentDashboardData?.weather;
             updateLiveSkyDetails(state, inputs);
-            updateDashboardCloudSun(state ? state.weather : currentDashboardData?.weather,
-                liveSkyController.getPreview()?.clock);
+            updateDashboardCloudSun(weather, preview?.clock);
+            updateDashboardWeatherGauges(weather, preview?.clock);
         },
         onScrub() {
             renderConditionsCelestial(currentDashboardData);

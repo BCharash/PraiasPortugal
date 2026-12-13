@@ -47,12 +47,20 @@ function skyForecastWeather(weather, clock) {
     const civilHour = clock.civilTime.slice(0, 13) + ":00";
     const index = hourly?.time?.indexOf(civilHour) ?? -1;
     const read = field => index >= 0 ? hourly[field]?.[index] ?? null : null;
+    const date = civilHour.slice(0, 10);
+    const temperatureRange = weather?.dailyTemperatureRanges?.[date] ??
+        (weather?.currentTime?.slice(0, 10) === date
+            ? {low: weather.lowTemperature, high: weather.highTemperature}
+            : null);
     // Open-Meteo's sunshine duration describes the hour ending at its timestamp.
     const hourMs = 3600000;
     const hourEnd = environmentContext.clock((Math.floor(clock.instantMs / hourMs) + 1) * hourMs);
     const sunshineIndex = hourly?.time?.indexOf(hourEnd.civilTime.slice(0, 16)) ?? -1;
     return {
         ...weather,
+        airTemperature:read("temperature_2m"),
+        lowTemperature:temperatureRange?.low ?? null,
+        highTemperature:temperatureRange?.high ?? null,
         cloudCover:read("cloud_cover"),
         cloudCoverLow:read("cloud_cover_low"),
         cloudCoverMid:read("cloud_cover_mid"),

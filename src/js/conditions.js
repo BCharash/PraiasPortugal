@@ -534,9 +534,9 @@ function updateCelestialGraphicOnly() {
     if (appState.currentPage === "dashboard") {
         updateAlerts(currentDashboardData?.beach);
         void refreshDashboardAirQuality(currentDashboardData);
-        updateUvGauge(currentDashboardData?.weather);
-        updateDashboardRainChance(currentDashboardData?.weather);
         const preview = liveSkyController?.getPreview();
+        if (!preview) updateUvGauge(currentDashboardData?.weather);
+        updateDashboardRainChance(currentDashboardData?.weather);
         updateDashboardSunshine(preview?.weather ?? currentDashboardData?.weather, preview?.clock);
         const tide = getTideInformation(currentDashboardData?.marine);
         if (currentDashboardData) currentDashboardData.tide = tide;
@@ -698,8 +698,8 @@ function getDailyUvForecast(weather, clock = environmentContext.clock()) {
             : null);
 }
 
-function updateUvGauge(weather) {
-    const daily = getDailyUvForecast(weather);
+function updateUvGauge(weather, clock) {
+    const daily = getDailyUvForecast(weather, clock);
     const peak = daily?.peak;
     const clearSkyPeak = daily?.clearSkyPeak;
     const valid = value => Number.isFinite(value) && value >= 0;
@@ -724,12 +724,31 @@ function updateUvGauge(weather) {
     }
 }
 
+function updateDashboardWeatherGauges(weather, clock) {
+    const finite = Number.isFinite;
+    airTempElement.textContent = formatAirTemperature(weather);
+    for (const [id, value] of [["dashboardTempMin", weather?.lowTemperature], ["dashboardTempMax", weather?.highTemperature]]) {
+        const label = document.getElementById(id);
+        if (label) label.textContent = finite(value) ? `${Math.round(convertTemperature(value))}°` : "--";
+    }
+    const range = document.getElementById("dashboardTemperatureRange");
+    const validRange = finite(weather?.airTemperature) && finite(weather?.lowTemperature) && finite(weather?.highTemperature) &&
+        weather.highTemperature > weather.lowTemperature;
+    const marker = document.getElementById("dashboardTempMarker");
+    if (marker) marker.hidden = !validRange;
+    if (range) {
+        if (validRange) {
+            const fraction = (weather.airTemperature - weather.lowTemperature) / (weather.highTemperature - weather.lowTemperature);
+            range.style.setProperty("--temperature-angle", arcGaugeAngle(fraction));
+        } else range.style.removeProperty("--temperature-angle");
+    }
+
+    updateUvGauge(weather, clock);
+}
+
 function updateConditions(data) {
     const weather = data.weather;
     window.testWeather = weather;
-    const put = (id, value) => { const node=document.getElementById(id); if(node) node.textContent=value; };
-    const marker = (id, show) => { const node=document.getElementById(id); if(node) node.hidden=!show; };
-    const finite = Number.isFinite;
     const freshness = data.weatherStatus?.freshness;
     const summary = weather
         ? `${formatConditions(weather)}${freshness === "stale" ? ` · ${translate("weatherStale")}` : ""}`
@@ -745,21 +764,8 @@ function updateConditions(data) {
         ? "--" : visibility >= 1000 ? `${distance.format(visibility / 1000)} km` : `${distance.format(visibility)} m`;
     updateDashboardRainChance(weather);
 
-    airTempElement.textContent = formatAirTemperature(weather);
-    put("dashboardTempMin", finite(weather?.lowTemperature) ? `${Math.round(convertTemperature(weather.lowTemperature))}°` : "--");
-    put("dashboardTempMax", finite(weather?.highTemperature) ? `${Math.round(convertTemperature(weather.highTemperature))}°` : "--");
-    const range = document.getElementById("dashboardTemperatureRange");
-    const validRange = finite(weather?.airTemperature) && finite(weather?.lowTemperature) && finite(weather?.highTemperature) &&
-        weather.highTemperature > weather.lowTemperature;
-    marker("dashboardTempMarker",validRange);
-    if (range) {
-        if (validRange) {
-            const fraction = (weather.airTemperature - weather.lowTemperature) / (weather.highTemperature - weather.lowTemperature);
-            range.style.setProperty("--temperature-angle", arcGaugeAngle(fraction));
-        } else range.style.removeProperty("--temperature-angle");
-    }
-
-    updateUvGauge(weather);
+    const preview = liveSkyController?.getPreview();
+    updateDashboardWeatherGauges(preview?.weather ?? weather, preview?.clock);
     renderConditionsCelestial(data);
 }
 

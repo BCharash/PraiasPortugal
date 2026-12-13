@@ -132,6 +132,12 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         : 0;
     const first = field => Array.isArray(daily[field]) ? daily[field][currentDay] : null;
     const civil = value => weatherTime.parseConditionTime(value, 0) !== null ? value : null;
+    const dailyTemperatureRanges = Array.isArray(daily.time)
+        ? Object.fromEntries(daily.time.flatMap((date, index) => civil(`${date}T00:00`) ? [[date, {
+            low: number(daily.temperature_2m_min?.[index]),
+            high: number(daily.temperature_2m_max?.[index])
+        }]] : []))
+        : null;
     const dailyUvForecasts = Array.isArray(daily.time)
         ? Object.fromEntries(daily.time.flatMap((date, index) => civil(`${date}T00:00`) ? [[date, {
             peak: number(daily.uv_index_max?.[index]),
@@ -180,6 +186,7 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         seaLevelPressure: number(current.pressure_msl),
         solarIrradiance: number(current.shortwave_radiation),
         highTemperature: number(first("temperature_2m_max")), lowTemperature: number(first("temperature_2m_min")),
+        dailyTemperatureRanges,
         windSpeed: number(current.wind_speed_10m), windDirection: number(current.wind_direction_10m), windGusts: number(current.wind_gusts_10m),
         cloudCover: cover(current.cloud_cover), cloudCoverLow: cover(current.cloud_cover_low),
         cloudCoverMid: cover(current.cloud_cover_mid), cloudCoverHigh: cover(current.cloud_cover_high),
