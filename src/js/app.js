@@ -2350,6 +2350,11 @@ function showPage(page) {
     if (appState.currentPage === "dashboard" && page !== "dashboard")
         celestialPopoverController?.dismiss();
 
+    if (appState.currentPage === "settings" && page !== "settings") {
+        for (const section of settingsPage.querySelectorAll("details[open]"))
+            section.open = false;
+    }
+
     appState.currentPage =
         page;
 
