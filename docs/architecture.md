@@ -22,6 +22,8 @@ The weather contract defines identity matching, cancellation, deadlines, retry, 
 
 Dashboard groups independent readings and synchronized forecast charts. A collapsed or hidden panel does not become an acquisition owner. Preference changes do not request new environmental data merely to reformat readings. Units for tide height, wave height, speed and pressure are presentation choices for distinct quantities.
 
+`dashboardPreferences.js` applies saved Air and Sea primary selections and secondary placements. It groups related expanded readings and treats open disclosures as transient UI state. Navigation clears open disclosures in Settings. The page declares both the standard and Apple mobile web app capability tags alongside the manifest. [Dashboard reading controls](application-navigation.md#dashboard-readings)
+
 Sky View builds an environment context from the selected beach and a Lisbon civil clock. Provider-grid coordinates and cached weather times remain metadata. Astronomy advances locally and does not request weather. The illustrative weather renderer subscribes to accepted state and draws clouds independently of astronomical geometry. Planet, star and telescope layers use bundled data and the resolved viewing instant. [Clock contract](environment-context.md) · [Sky View](Praias_de_Portugal_Astronomical_Sky_View.md)
 
 ## Module boundaries

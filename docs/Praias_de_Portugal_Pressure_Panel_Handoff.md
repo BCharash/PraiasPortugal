@@ -5,9 +5,8 @@
 The collapsible pressure card uses the dashboard’s disclosure controls, unit preferences, and the Best Match hourly pressure series. The [6 December change record](archive/dashboard-checkpoints.md#dashboard-changes--6-december-2026) lists the implementation commits.
 
 ### Collapsed state (default)
-- Left: compact monochrome semicircular gauge alongside two text lines, with five ticks and a needle at one of five discrete positions: −90°, −45°, 0°, +45°, +90° relative to vertical (very low through very high).
-- Right, first line: current mean sea-level pressure and selected unit, without a label.
-- Right, below: preceding three-hour tendency, using ↑, ↑↑, ↑↑↑, ↓, ↓↓, ↓↓↓ or ↔ (steady). Do not use a single right arrow for steady.
+- The default primary reading pairs a monochrome semicircular gauge on the left with the current mean sea-level pressure and a smaller unit. The gauge has five ticks and five needle positions from −90° to +90° relative to vertical.
+- The preceding three-hour tendency uses ↑, ↑↑, ↑↑↑, ↓, ↓↓, ↓↓↓ or ↔ (steady). When set to **Always visible**, the arrow follows the gauge and value on the same line if they fit and wraps when needed.
 - Tap the summary to expand or collapse it. The corner chevron indicates the state, and the header stays visible when expanded.
 - Gauge and arrows must remain legible without color; no red/green good/bad encoding. No animation required.
 

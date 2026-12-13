@@ -2015,6 +2015,6 @@ Coastal stations are point observations. Distance from a mapped shoreline is sep
 
 **Proposed.**
 
-A compact time scrubber could reuse the simulator’s resolved instant for all celestial objects and telescope details, with a clear time label and **Now** to resume the live clock. Test both sides of midnight and DST and keep the clock consistent if adding beach-local time later.
+The Live Sky time scrubber is implemented. Its **Now** position resumes live readings, and forecast positions update the sky, temperature and UV for the selected hour. Midnight and DST remain part of the review whenever the clock or preview changes. [Live Sky scrubber](Praias_de_Portugal_Astronomical_Sky_View.md#live-sky-weather-renderer)
 
 Bright-star identification could use the closest visible HYG position on hover or touch and show a common name or catalogue ID, magnitude and current direction. Keep the field unlabeled at rest and avoid hundreds of tab stops. Give existing celestial controls priority wherever targets overlap. Compass ticks, Jovian moon labels and Saturn zoom are additional refinements. [Sky View proposals](Praias_de_Portugal_Astronomical_Sky_View.md#proposed-improvements)

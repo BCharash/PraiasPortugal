@@ -16,7 +16,7 @@ The scene represents weather for the selected beach and consumes the shared appl
 
 Composite clouds are the default, with Individual patches available for comparison. Animation defaults to on at speed 0.2 and respects reduced motion. The Opacity controls set separate scene, panel and forecast graph blending. Phone widths use cached moving image layers. Larger layouts use individual SVG patches. [Live Sky controller](../src/js/liveSky.js) · [Drawing implementation](../src/js/skyBackground.js)
 
-The time scrubber previews the sky up to 24 hours ahead. It returns to the live clock after 30 seconds without a slider change. Moving it back to zero returns to live immediately.
+The time scrubber previews the sky up to 24 hours ahead. The temperature and UV gauges show the selected Lisbon civil hour’s forecast, with temperature limits and UV scale and peak from that date when available. Moving the slider back to **Now** restores current readings immediately. The preview also returns to live after 30 seconds of inactivity while the celestial popover is closed. Scrubbing uses the accepted forecast snapshot. [Weather display contract](weather-service-contract.md#display-and-verification)
 
 ### Projection and horizon
 
@@ -74,9 +74,7 @@ Automated checks covered the six existing environment and Sky View checks, night
 
 ### Time scrubber
 
-Add a compact timeline to Sky View for moving through the selected beach’s evening and overnight sky. Use the existing simulator’s resolved-instant path so the Sun, Moon, planets, stars, constellation lines, popover readings and telescope preview follow the same selected instant. Show the date and time next to the slider and provide **Now** to return to the live clock. Keep sky geometry independent of the availability of forecast weather.
-
-Use the existing Lisbon clock for the initial version so the slider and all popovers agree. If the app moves to beach-local time, update the clock, simulator and event formatting together, including Azores and daylight-saving changes. Check dragging and keyboard stepping across midnight, date rollover in rise/set labels, touch behaviour on narrow screens, and redraw performance with the telescope open.
+The [Live Sky scrubber](#live-sky-weather-renderer) uses the Lisbon clock. Follow-up review covers dragging and keyboard stepping across midnight, date rollover in rise/set labels, touch behaviour on narrow screens, and redraw performance with the telescope open. If the app moves to beach-local time, update the clock, simulator and event formatting together, including Azores and daylight-saving changes.
 
 ### Bright-star tooltips
 

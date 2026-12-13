@@ -24,4 +24,12 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 
 Dashboard keeps current conditions, warnings, Sky View, Air/Sea readings and forecast charts in one scrollable view. Opening Settings does not change the selected beach. View visibility and focus are independent from weather freshness and lookup ownership.
 
-Settings controls language, units, text scale, startup, Live Sky and dashboard readings. Individual readings and group choices can hide configured panes. Sky conditions and status feedback remain available independently. [Architecture](architecture.md) · [Sky View controls](Praias_de_Portugal_Astronomical_Sky_View.md#settings) · [Weather status](weather-service-contract.md#display-and-verification)
+Settings controls language, units, text scale, startup, dashboard readings and Live Sky. Leaving Settings closes its open sections. The next visit starts with the sections collapsed and the saved choices applied. Sky conditions and status feedback remain available independently. [Architecture](architecture.md) · [Sky View controls](Praias_de_Portugal_Astronomical_Sky_View.md#settings) · [Weather status](weather-service-contract.md#display-and-verification)
+
+### Dashboard readings
+
+Open **Settings → Dashboard readings**, between **Units** and **Live Sky**. Each Air and Sea card has a **Primary reading** selector. Set each secondary reading to **Always visible**, **On expand**, or **Hidden**. **Reset to default** restores that card’s default choices. The **All** checkbox controls visibility for the whole group. Hiding every reading removes the card. Other dashboard groups use reading checkboxes.
+
+Primary readings use the same font and weight. A card with no visible secondary values uses the larger primary size, even if an inline pressure or tide arrow is visible. Values and units stay together with a space between them. Units and AQI categories use smaller, lighter text, with extra room for the category to stay on one line on narrow cards.
+
+Expanded readings that describe the primary reading appear directly underneath it. For example, Surf period and direction appear together beneath Surf height when both are set to **On expand**. Primary swell and wind waves have their own groups, separated by dividers. Hidden groups leave no empty dividers. Pressure and tide trend arrows set to **Always visible** sit beside the corresponding primary value when there is room and wrap when needed.
