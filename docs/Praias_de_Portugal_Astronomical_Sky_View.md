@@ -16,9 +16,13 @@ The scene represents weather for the selected beach and consumes the shared appl
 
 Composite clouds are the default, with Individual patches available for comparison. Animation defaults to on at speed 0.2 and respects reduced motion. The Opacity controls set separate scene, panel and forecast graph blending. Phone widths use cached moving image layers. Larger layouts use individual SVG patches. [Live Sky controller](../src/js/liveSky.js) · [Drawing implementation](../src/js/skyBackground.js)
 
-Live Sky samples the sky behind dashboard text and accounts for the tint and opacity of any panel underneath it. Dashboard text generally uses light colours and a stronger centred halo where the resulting background is brighter. The lower **Days shown** label and footer attributions can switch to dark navy with a light halo when the sky behind them gives navy better contrast.
-
 The time scrubber previews the sky up to 24 hours ahead. The conditions text and the temperature and UV gauges show the selected Lisbon civil hour’s forecast, with temperature limits and UV scale and peak from that date when available. Moving the slider back to **Now** restores current readings immediately. The preview also returns to live after 30 seconds of inactivity while the celestial popover is closed. Scrubbing uses the accepted forecast snapshot. [Weather display contract](weather-service-contract.md#display-and-verification)
+
+### Dashboard text contrast
+
+Live Sky samples the gradient behind visible dashboard text and accounts for the tint and opacity of any panel underneath it. The centred halo strengthens over brighter backgrounds and fades where the text already has enough contrast. It updates as the sky changes, as you scroll, and when you adjust panel opacity.
+
+The upper **Days shown** label and the **Now** time or date stay white. The lower **Days shown** label and footer attributions switch to dark navy with a light halo when white falls below 4.5:1 contrast and navy reaches at least 4.5:1. They return to white over darker sky. These labels and attributions sit directly over the sky and respond independently of tile opacity. Attribution links remain underlined. [Live Sky controller](../src/js/liveSky.js)
 
 ### Projection and horizon
 
