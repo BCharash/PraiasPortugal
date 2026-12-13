@@ -2,6 +2,8 @@
 
 Sky View and Live Sky share the selected beach and a Lisbon civil-clock convention. The astronomical renderer follows its resolved instant during normal use and development playback. Planet, star, constellation and telescope readings use that same instant. [Sky View](Praias_de_Portugal_Astronomical_Sky_View.md)
 
+The national preview loader retains each location's IANA time-zone ID. The shared civil clock still uses Europe/Lisbon. The next preview phase carries the selected location's zone through weather queries, astronomy, charts and warning displays. It also verifies IPMA warning-area assignments, which currently cover Lisboa in the app. Add an Azores daylight-saving and repeated-hour regression during that work. [National preview resumption](Praias_v098_Implementation_Plan.md#resume-here)
+
 ## Interface and implementation
 
 `src/js/environmentContext.js` has no requests, timers, DOM or storage:

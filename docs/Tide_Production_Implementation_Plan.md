@@ -4,6 +4,8 @@
 
 ## Decision and document authority
 
+The v0.98 preview review authorizes work on coastal tidal continuity in preview. At the next checkpoint, distinguish named station references, offshore model sea level and verified local predictions. Keep existing useful coastal information available where its applicability can be stated, and retain the inland and ineligible-site request guard. The default mainland tidal behavior stays in service during preview development. [National preview decisions](Praias_v098_Implementation_Plan.md#approved-decisions-and-next-review)
+
 Use qualified harmonic predictions as the proposed primary source of astronomical high- and low-water times. Select the tidal source automatically through a reviewed, versioned beach-to-source mapping. The user selects a beach, never a station or model.
 
 The recommended first delivery uses predictions generated ahead of time by the qualified scientific engine, delivered as small same-origin static files. Do not initially interpolate between gauge stations or implement a second harmonic engine in the browser. Apply a local correction only where its provenance and applicability are established.

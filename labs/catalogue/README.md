@@ -1,6 +1,20 @@
 # Mainland catalogue lab
 
-The default catalogue contains 173 beaches. Physical iPhone acceptance remains open. [Catalogue handoff](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
+The default catalogue contains 173 beaches. The v0.98 national preview contains 963 selectable identities. Physical iPhone acceptance remains open. [Mainland catalogue handoff](../../docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) · [National preview checkpoint](../../docs/Praias_v098_Implementation_Plan.md#resume-here)
+
+## National v0.98 preview checks
+
+Run the v0.98 archive checker against the original ZIP and generate a staged release from its unmodified extracted contents. Choose a staging directory that does not exist. Keep the ZIP, original source snapshots and staging output separate from the public app payload.
+
+```powershell
+& ./labs/catalogue/Test-ProductionV098.ps1 -ArchivePath 'path/to/Praias_Production_v098.zip'
+Expand-Archive -LiteralPath 'path/to/Praias_Production_v098.zip' -DestinationPath 'path/to/extracted-v098'
+node ./labs/catalogue/build-production-v098.cjs 'path/to/extracted-v098' 'path/to/new-stage'
+node ./tests/catalogue-app-check.js
+node ./tests/catalogue-app-check.js --benchmark
+```
+
+The working preview reads `data/v098/discovery.json`. Compare that file with the staged discovery payload when reviewing an import change. The Node benchmark measures catalogue, filter and map setup code with test doubles. Use browser and iPhone runs for rendering, network and interaction acceptance. [Device checklist](../../docs/Praias_v098_Implementation_Plan.md#browser-and-iphone-checks-still-open)
 
 The pilot reads the [reviewed pilot registry](pilot-registry.json), [2026 Annex I draft](../../docs/inventory/mainland-annex-i-2026-draft.csv), and [legacy catalogue](../../data/beaches.json). It emits a standalone JSON report. Permanent UUIDs come from the registry. The generator resolves approved pilot links by exact code, expected water name, and municipality. Source omissions and conflicts remain in the review report while the beach identity persists. Cases awaiting an identity decision are kept outside the UUID list.
 

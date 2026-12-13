@@ -18,7 +18,7 @@ The language selector in `index.html` lists language names as they appear in the
 3. Display applies a result only when the generation and selected location still match. Dashboard consumers render the accepted weather/marine data, model-derived quantities and unavailable states.
 4. Saved presentation changes rerender available data. Manual refresh and the visible lifecycle scheduler own network refresh.
 
-The weather contract defines identity matching, cancellation, deadlines, retry, staleness and expiry. Marine sea-level data currently drives the production tide estimate. Air quality, warnings and lightning keep their own acquisition and presentation boundaries. [Weather contract](weather-service-contract.md) · [Sources](data-sources.md)
+The weather contract defines identity matching, cancellation, deadlines, retry, staleness and expiry. Marine sea-level data drives the default mainland tide estimate. The national preview allows labelled offshore reference forecasts for 538 identities and aborts or discards superseded marine requests. Station information, offshore model sea level and verified local tide predictions have separate applicability rules in the next preview phase. Air quality, warnings and lightning keep their own acquisition and presentation boundaries. [Weather contract](weather-service-contract.md) · [Sources](data-sources.md) · [Preview capability table](Praias_v098_Implementation_Plan.md#water-data-and-applicability)
 
 ## Dashboard and Sky View
 

@@ -8,6 +8,7 @@ Use the [architecture](architecture.md) for responsibility boundaries and the [d
 | Interface languages | `src/js/app.js` for the selector and translation lookup, `src/js/interfaceTranslations.js` for additional locale strings and date locale selection |
 | Browse and selected beach | `src/js/data.js`, `src/js/browse.js`, `src/js/beachHeader.js`, `src/js/display.js` |
 | Catalogue data and generation | `data/mainland-catalogue.json`, `data/areas.json`, `data/beaches.json`, `labs/catalogue/Build-PilotCatalogue.ps1`, `labs/catalogue/pilot-registry.json` |
+| National catalogue preview | `index.html?catalogue=national`, `data/v098/discovery.json`, `labs/catalogue/Test-ProductionV098.ps1`, `labs/catalogue/build-production-v098.cjs`, `tests/catalogue-app-check.js` |
 | Dashboard | `src/js/dashboard.js`, `conditions.js`, `dashboardCharts.js`, `dashboardPreferences.js`, `pressurePanel.js`, `alerts.js`, `lightning.js` under `src/js/` |
 | Weather acquisition and display | `weatherService.js`, `weatherTime.js`, `weatherState.js`, `weatherRequests.js`, `weatherScheduler.js`, `dataManager.js`, `weatherFormatter.js`, `coastalConditions.js` under `src/js/` |
 | Sea and tide | `marineService.js`, `marineFormatter.js`, `tideService.js`, `tideFormatter.js` under `src/js/`; isolated research in `labs/tides/` |
