@@ -237,7 +237,7 @@ try:
         sharedData:currentDashboardData.weather===getDatasetData('weather'),
         beachMetadata:currentDashboardData.weather.requestedBeachId===appState.selectedBeachId,
         weatherValues:currentDashboardData.weather.relativeHumidity===70 && currentDashboardData.weather.uvIndex===3 && currentDashboardData.weather.windSpeed===15,
-        temperature:document.getElementById('dashboardAirTemp').textContent==='18°C',
+        temperature:document.getElementById('dashboardAirTemp').textContent==='18 °C',
         noSky:!document.querySelector('.preview-sky') && document.body.classList.contains('background-sunny'),
         noErrors:previewErrors.length===0
     }))()''')
@@ -271,19 +271,19 @@ try:
     client.evaluate("history.replaceState(null,'','?service-probe');stopCelestialSimulatorRun();delete window.celestialSimulatorTime;document.getElementById('celestialSimulator').remove();updateCelestialGraphicOnly()")
     assert client.evaluate('previewErrors.length===0')
     print('PASS: actual Conditions clocks and SVG paths identical across three zones; civil simulator midnight and solar tick make no requests',flush=True)
-    assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='14°' && document.getElementById('dashboardTempMax').textContent==='21°'")
+    assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='14 °' && document.getElementById('dashboardTempMax').textContent==='21 °'")
     position=client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-angle')")
     assert abs(float(position.removesuffix('deg')) - (-135 + 270 * 4 / 7)) < 0.001
     client.evaluate("temperatureUnitSelect.value='fahrenheit'; temperatureUnitSelect.dispatchEvent(new Event('change'))")
     wait_for(client,"currentDashboardData.weather && getDataStatus('weather').refreshing===false")
     client.evaluate("showDashboard()")
-    assert client.evaluate("document.getElementById('dashboardAirTemp').textContent==='64°F' && previewErrors.length===0")
+    assert client.evaluate("document.getElementById('dashboardAirTemp').textContent==='64 °F' && previewErrors.length===0")
     assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='57°' && document.getElementById('dashboardTempMax').textContent==='70°'")
     assert client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-angle')") == position
     client.evaluate("temperatureUnitSelect.value='celsius'; temperatureUnitSelect.dispatchEvent(new Event('change'))")
     wait_for(client,"getDataStatus('weather').refreshing===false")
     client.evaluate("showDashboard()")
-    assert client.evaluate("document.getElementById('dashboardAirTemp').textContent==='18°C' && document.getElementById('dashboardTempMin').textContent==='14°' && document.getElementById('dashboardTempMax').textContent==='21°'")
+    assert client.evaluate("document.getElementById('dashboardAirTemp').textContent==='18 °C' && document.getElementById('dashboardTempMin').textContent==='14 °' && document.getElementById('dashboardTempMax').textContent==='21 °'")
     assert client.evaluate("serviceProbe.weatherRequests===1"), 'Fresh weather must be reused during unit changes'
     assert client.evaluate("serviceProbe.marineRequests===1"), 'Unit changes must not fetch marine data'
     client.evaluate("window.northId=legacyBeachIds.get('praia-de-santa-rita-norte'); window.southId=legacyBeachIds.get('praia-de-santa-rita-sul'); window.portoId=legacyBeachIds.get('praia-de-porto-novo'); serviceProbe.deferMarine=true; saveSelectedBeach(southId); window.oldDisplay=displayBeach(southId); void 0")
@@ -299,7 +299,7 @@ try:
     assert client.evaluate("!currentDashboardData.weatherPending && currentDashboardData.weather.airTemperature===18")
     client.evaluate("serviceProbe.deferMarine=false; serviceProbe.weatherFailure=true; clearWeatherDataset(); saveSelectedBeach(northId); window.caseWork=displayBeach(northId); void 0")
     client.evaluate("caseWork")
-    assert client.evaluate("currentDashboardData.weather===null && currentDashboardData.marine.sea.temperature===17 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardSeaTemp').textContent==='17.0°C'")
+    assert client.evaluate("currentDashboardData.weather===null && currentDashboardData.marine.sea.temperature===17 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardSeaTemp').textContent==='17.0 °C'")
     assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherUnavailable') && document.getElementById('celestialGraphic').querySelector('svg') && document.getElementById('dashboardTempMarker').hidden && document.getElementById('dashboardUVCurrentMarker').hidden")
     if args.screenshot:
         shot=pathlib.Path(args.screenshot);capture=client.call('Page.captureScreenshot',{'format':'png'})
@@ -330,7 +330,7 @@ try:
     client.evaluate("caseWork")
     before=client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")
     client.evaluate("temperatureUnitSelect.value='fahrenheit';windSpeedUnitSelect.value='knots';waveHeightUnitSelect.value='feet';languageSelect.value='pt';textSizeSlider.value='3';handleSettingsChange();showDashboard()")
-    assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherPartlyCloudy') && document.getElementById('dashboardAirTemp').textContent==='64°F' && document.getElementById('dashboardWind').textContent.includes('kn')")
+    assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherPartlyCloudy') && document.getElementById('dashboardAirTemp').textContent==='64 °F' && document.getElementById('dashboardWind').textContent.includes('kn')")
     assert client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")==before
     client.call('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':False})
     assert client.evaluate("document.getElementById('dashboardCurrentConditions').scrollWidth<=document.getElementById('dashboardCurrentConditions').clientWidth"), 'Translated unavailable condition text overflows its row'
@@ -389,7 +389,7 @@ try:
     print('MAIN_APP_SERVICE',smoke,'Fahrenheit rerender passed',flush=True)
     client.call('Page.navigate',{'url':origin+'/index.html?hold-marine&alternate-startup'})
     wait_for(client,"typeof currentDashboardData!=='undefined' && !!currentDashboardData?.weather && currentDashboardData.marinePending")
-    assert client.evaluate("appState.selectedBeachId===legacyBeachIds.get('praia-de-santa-rita-sul') && currentDashboardData.beach.id===appState.selectedBeachId && document.getElementById('dashboardAirTemp').textContent==='18°C'")
+    assert client.evaluate("appState.selectedBeachId===legacyBeachIds.get('praia-de-santa-rita-sul') && currentDashboardData.beach.id===appState.selectedBeachId && document.getElementById('dashboardAirTemp').textContent==='18 °C'")
     client.evaluate("document.getElementById('settingsNavButton').click()")
     assert client.evaluate("appState.currentPage==='settings' && !settingsPage.hidden")
     client.evaluate("document.getElementById('dashboardNavButton').click();serviceProbe.pendingMarine[0]()")

@@ -779,20 +779,25 @@
 }
 #dashboardAqiCategory { white-space: nowrap; }
 #dashboardAqiCategory::before { content: "· "; }
-@media (max-width: 679px) {
-    #dashboardAqiCategory {
-        font-size: .7rem;
-        font-weight: 500;
-    }
-    #dashboardAqiCategory::before { content: none; }
+.environment-measurement { white-space: nowrap; }
+.environment-value-qualifier {
+    font-size: calc(1em - 4px);
+    font-weight: 500;
 }
-.environment-card-primary .environment-card-value {
-    font-size: clamp(1.4rem, 9.5cqi, 1.65rem);
+@media (max-width: 679px) {
+    #dashboardAqiCategory::before { content: none; }
+    .environment-value-qualifier { font-size: .65em; }
+    #dashboardAqiCategory { font-size: min(.65em, max(calc(.7rem + 2px), 9cqi)); }
+}
+.environment-card-primary > .environment-card-reading > .environment-card-value {
+    font-family: inherit;
+    font-size: clamp(1.4rem, 1.15rem + .55vw, 1.65rem);
+    font-weight: 700;
     line-height: 1.12;
     color: var(--reading-color, #f8fbff);
 }
-.configurable-environment-card[data-has-secondary="false"] .environment-card-primary .environment-card-value {
-    font-size: clamp(1.8rem, 11cqi, 2rem);
+.configurable-environment-card[data-has-secondary="false"] .environment-card-primary > .environment-card-reading > .environment-card-value {
+    font-size: clamp(1.8rem, 1.6rem + .45vw, 2rem);
 }
 .environment-card-inline-trend { flex: 0 0 auto; }
 .environment-card-inline-trend[hidden] { display: none; }

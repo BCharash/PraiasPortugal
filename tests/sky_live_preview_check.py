@@ -30,7 +30,7 @@ def check_live_preview(client, wait_for, origin, bootstrap, args):
         client.evaluate(f"liveApp.document.getElementById('{page}NavButton').click()")
         assert client.evaluate("liveApp.document.querySelector('.preview-sky')===liveApp.originalSky")
     client.evaluate("liveApp.eval(\"temperatureUnitSelect.value='fahrenheit';languageSelect.value='pt';handleSettingsChange()\")")
-    assert client.evaluate("liveApp.document.getElementById('dashboardAirTemp').textContent==='64°F'")
+    assert client.evaluate("liveApp.document.getElementById('dashboardAirTemp').textContent==='64 °F'")
     assert client.evaluate('[liveApp.serviceProbe.weatherRequests,liveApp.serviceProbe.marineRequests]')==before
     client.evaluate("liveApp.dispatchEvent(new liveApp.PageTransitionEvent('pagehide',{persisted:true}));liveApp.dispatchEvent(new liveApp.PageTransitionEvent('pageshow',{persisted:true}))")
     assert client.evaluate("liveApp.document.querySelector('.preview-sky')===liveApp.originalSky && liveApp.eval('environmentSubscribers.size')===1")

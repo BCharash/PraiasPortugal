@@ -367,7 +367,7 @@ function syncReadingDisclosures() {
             const inlineTrend = pane.querySelector(".environment-card-inline-trend");
             secondary.hidden = ![...secondary.children].some(row => available(row) && hasValue(row));
             if (inlineTrend) inlineTrend.hidden = hidden.has(inlineTrend.dataset.dashboardReading) || !hasValue(inlineTrend);
-            pane.dataset.hasSecondary = String(!secondary.hidden || Boolean(inlineTrend && !inlineTrend.hidden));
+            pane.dataset.hasSecondary = String(!secondary.hidden);
         }
         const enabled = extras.some(available);
         pane.dataset.expandable = String(enabled);

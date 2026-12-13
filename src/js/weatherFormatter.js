@@ -18,7 +18,7 @@ function formatAirTemperature(weather) {
     const temperature =
         convertTemperature(weather.airTemperature);
 
-    return `${temperature.toFixed(0)}${getTemperatureSymbol()}`;
+    return `${temperature.toFixed(0)} ${getTemperatureSymbol()}`;
 
 }
 

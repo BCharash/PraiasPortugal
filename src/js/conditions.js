@@ -730,7 +730,7 @@ function updateDashboardWeatherGauges(weather, clock) {
     airTempElement.textContent = formatAirTemperature(weather);
     for (const [id, value] of [["dashboardTempMin", weather?.lowTemperature], ["dashboardTempMax", weather?.highTemperature]]) {
         const label = document.getElementById(id);
-        if (label) label.textContent = finite(value) ? `${Math.round(convertTemperature(value))}°` : "--";
+        if (label) label.textContent = finite(value) ? `${Math.round(convertTemperature(value))} °` : "--";
     }
     const range = document.getElementById("dashboardTemperatureRange");
     const validRange = finite(weather?.airTemperature) && finite(weather?.lowTemperature) && finite(weather?.highTemperature) &&

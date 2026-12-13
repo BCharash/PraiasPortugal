@@ -62,15 +62,17 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
         if (node) setText(node, value);
     };
     const temperatureDecimals = getTemperatureUnit() === "fahrenheit" ? 0 : 1;
+    const temperatureUnit = getTemperatureSymbol();
     const airTemperature = value => Number.isFinite(value)
-        ? `${convertTemperature(value).toFixed(temperatureDecimals)}${getTemperatureSymbol()}` : "--";
+        ? `${convertTemperature(value).toFixed(temperatureDecimals)}${temperatureUnit}` : "--";
+    const speedUnit = getWindSpeedSymbol();
     const speed = (value, decimals) => Number.isFinite(value)
-        ? `${convertWindSpeed(value).toFixed(decimals)} ${getWindSpeedSymbol()}` : "--";
-    put("dashboardAirReading", airTemperature(weather?.airTemperature));
+        ? `${convertWindSpeed(value).toFixed(decimals)} ${speedUnit}` : "--";
+    updateDashboardMeasurement("dashboardAirReading", airTemperature(weather?.airTemperature), temperatureUnit);
     const low = airTemperature(weather?.lowTemperature), high = airTemperature(weather?.highTemperature);
-    put("dashboardAirRange", low === "--" && high === "--" ? "--" : `${low}–${high}`);
-    put("dashboardFeelsLike", airTemperature(weather?.apparentTemperature));
-    put("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--");
+    updateDashboardMeasurement("dashboardAirRange", low === "--" && high === "--" ? "--" : `${low}–${high}`, temperatureUnit);
+    updateDashboardMeasurement("dashboardFeelsLike", airTemperature(weather?.apparentTemperature), temperatureUnit);
+    updateDashboardMeasurement("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--", "%");
     const preview = liveSkyController?.getPreview();
     updateDashboardCloudSun(preview?.weather ?? weather, preview?.clock);
     const context = environmentContext.create(findBeach(appState.selectedBeachId), weather);
@@ -79,19 +81,19 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     if (!preview) updateLiveSkyDetails({weather, status:currentDashboardData?.weatherStatus}, {solarElevation:sun?.altitude});
     const minutes = sun?.sunriseTime && sun?.sunsetTime ? Math.round((sun.sunsetTime - sun.sunriseTime) / 60000) : null;
     put("dashboardDaylight", `${translate("daylightDuration")} ${minutes === null ? "--" : `${Math.floor(minutes/60)}h\u00a0${minutes%60}m`}`);
-    put("dashboardWind", speed(weather?.windSpeed, 0));
+    updateDashboardMeasurement("dashboardWind", speed(weather?.windSpeed, 0), speedUnit);
     const gusts = formatWindGusts(weather);
-    put("dashboardWindGusts", gusts);
+    updateDashboardMeasurement("dashboardWindGusts", gusts, speedUnit);
     document.getElementById("dashboardWindGusts").title = gusts === "--" ? "" : `${translate("windGustsLabel")} ${gusts}`;
     updateDashboardDirection("dashboardWindDirection", weather?.windDirection);
     updateDashboardAirQuality(airQuality, airQualityPending, airQualityFailed);
     updateDashboardPressure(weather);
 
-    put("dashboardSeaTemp", Number.isFinite(marine?.sea?.temperature) ? formatSeaTemperature(marine) : "--");
-    put("dashboardWaterCurrent", speed(marine?.current?.velocity, 1));
+    updateDashboardMeasurement("dashboardSeaTemp", Number.isFinite(marine?.sea?.temperature) ? formatSeaTemperature(marine) : "--", temperatureUnit);
+    updateDashboardMeasurement("dashboardWaterCurrent", speed(marine?.current?.velocity, 1), speedUnit);
     updateDashboardDirection("dashboardCurrentDirection", marine?.current?.direction);
-    put("dashboardSurf", dashboardWaveHeight(marine?.waves?.height));
-    put("dashboardSurfPeriod", dashboardWavePeriod(marine?.waves?.period));
+    updateDashboardMeasurement("dashboardSurf", dashboardWaveHeight(marine?.waves?.height), getWaveHeightSymbol());
+    updateDashboardMeasurement("dashboardSurfPeriod", dashboardWavePeriod(marine?.waves?.period), "s");
     updateDashboardDirection("dashboardSurfDirection", marine?.waves?.direction);
     updateDashboardWaveComponent("Swell", marine?.swell);
     updateDashboardWaveComponent("WindWave", marine?.windWaves, 1);
@@ -103,6 +105,31 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
         : marine ? "marineRetained" : "marineUnavailable");
 }
 
+
+function updateDashboardMeasurement(id, formatted, unit) {
+    const node = document.getElementById(id);
+    if (node) node.replaceChildren(dashboardMeasurementContent(formatted, unit));
+}
+
+function dashboardMeasurementContent(formatted, unit) {
+    const content = document.createDocumentFragment();
+    const escapedUnit = unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const measurements = new RegExp(`([+−-]?\\d+(?:[.,\\u00a0\\u202f]\\d+)*) ?(${escapedUnit})(?![\\p{L}\\p{N}])`, "gu");
+    let end = 0;
+    for (const match of formatted.matchAll(measurements)) {
+        const [text, value, symbol] = match;
+        const measurement = document.createElement("span");
+        measurement.className = "environment-measurement";
+        const unitLabel = document.createElement("span");
+        unitLabel.className = "environment-value-qualifier";
+        unitLabel.textContent = symbol;
+        measurement.append(`${value} `, unitLabel);
+        content.append(formatted.slice(end, match.index), measurement);
+        end = match.index + text.length;
+    }
+    content.append(formatted.slice(end));
+    return content;
+}
 
 function updateDashboardAirQuality(quality, pending, failed) {
     const number = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
@@ -123,7 +150,7 @@ function updateDashboardAirQuality(quality, pending, failed) {
         ["dashboardDust", quality?.dust, false]
     ]) {
         const reading = document.getElementById(id);
-        reading.textContent = Number.isFinite(value) ? `${number.format(value)} µg/m³` : "--";
+        updateDashboardMeasurement(id, Number.isFinite(value) ? `${number.format(value)} µg/m³` : "--", "µg/m³");
         reading.classList.toggle("air-quality-elevated", elevated);
     }
     const message = pending ? "airQualityLoading" : failed && quality ? "airQualityRetained"
@@ -183,8 +210,8 @@ function updateDashboardWaveComponent(name, waves, periodDecimals) {
     // Settings owns visibility. Calm (zero) and unavailable readings still belong
     // in the selected disclosure; their values distinguish them without hiding rows.
     row.hidden = false;
-    setText(document.getElementById(`${base}Height`), dashboardWaveHeight(waves?.height));
-    setText(document.getElementById(`${base}Period`), dashboardWavePeriod(waves?.period, periodDecimals));
+    updateDashboardMeasurement(`${base}Height`, dashboardWaveHeight(waves?.height), getWaveHeightSymbol());
+    updateDashboardMeasurement(`${base}Period`, dashboardWavePeriod(waves?.period, periodDecimals), "s");
     updateDashboardDirection(`${base}Direction`, waves?.direction);
 }
 
@@ -206,13 +233,14 @@ function updateDashboardDirection(id, degrees) {
     if (current) arrow.textContent = "↑";
     else arrow.innerHTML = '<svg viewBox="0 0 12 12" focusable="false"><path d="M6 1 10.25 11 6 7.2 1.75 11Z"/></svg>';
     node.title = `${Math.round(bearing) % 360}°`;
-    node.replaceChildren(arrow, `${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`);
+    node.replaceChildren(arrow, dashboardMeasurementContent(`${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`, "°"));
 }
 
 function updateDashboardTide(tide) {
     const height = formatCurrentTideHeight(tide);
     const trend = formatTideTrend(tide);
-    setText(document.getElementById("dashboardTide"), height);
+    const unit = getTideHeightSymbol();
+    updateDashboardMeasurement("dashboardTide", height, unit);
     const trendElement = document.getElementById("dashboardTideTrend");
     setText(trendElement, trend?.symbol ?? "--");
     if (trend) {
@@ -224,8 +252,8 @@ function updateDashboardTide(tide) {
     }
     const day = ms => new Intl.DateTimeFormat("en-CA", {timeZone:tide?.timezone, year:"numeric", month:"2-digit", day:"2-digit"}).format(ms);
     const showDate = !tide?.previous || !tide?.next || day(tide.previous.instantMs) !== day(tide.next.instantMs);
-    setText(document.getElementById("dashboardPreviousTide"), formatTideEvent(tide?.previous, tide?.timezone, showDate));
-    setText(document.getElementById("dashboardNextTide"), formatTideEvent(tide?.next, tide?.timezone, showDate));
+    updateDashboardMeasurement("dashboardPreviousTide", formatTideEvent(tide?.previous, tide?.timezone, showDate), unit);
+    updateDashboardMeasurement("dashboardNextTide", formatTideEvent(tide?.next, tide?.timezone, showDate), unit);
 }
 
 function updateDashboardRefresh(data) {

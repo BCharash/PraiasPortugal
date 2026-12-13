@@ -29,6 +29,7 @@
           content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#0b132b">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Praias de Portugal</title>
@@ -365,12 +366,12 @@
                         <details id="windCard" class="dashboard-data-card reading-disclosure" aria-label="windLabel" data-i18n-aria="windLabel" data-dashboard-pane="wind">
                             <summary>
                             <div class="environment-line"><span class="metric-symbol" role="img" data-i18n-aria="windLabel" aria-label="windLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M2 16h6a3 3 0 1 1-3 3"/></svg></span><strong id="dashboardWind" data-dashboard-reading="windSpeed">--</strong>
-                                <span id="dashboardWindGusts" data-dashboard-reading="windGusts"></span>
+                                <span id="dashboardWindGusts" data-dashboard-reading="windGusts">--</span>
                                 </div><div class="environment-line"><span id="dashboardWindDirection" data-dashboard-reading="windDirection">--</span></div>
                             </summary>
                         </details>
                         <details class="dashboard-data-card reading-disclosure" aria-label="airQualityIndex" data-i18n-aria="airQualityIndex" data-dashboard-pane="airQuality">
-                            <summary class="environment-line"><span id="airQualityHeading" data-i18n="airQualityIndex">Air Quality Index</span> <strong id="dashboardAqi" data-dashboard-reading="aqi"><span id="dashboardAqiNumber">--</span> <span id="dashboardAqiCategory" hidden></span></strong></summary>
+                            <summary class="environment-line"><span id="airQualityHeading" data-i18n="airQualityIndex">Air Quality Index</span> <strong id="dashboardAqi" data-dashboard-reading="aqi"><span id="dashboardAqiNumber">--</span> <span id="dashboardAqiCategory" class="environment-value-qualifier" hidden></span></strong></summary>
                             <div class="pane-details" data-dashboard-pane="airQualityDetails">
                                 <dl class="environment-metrics">
                                     <div data-dashboard-reading="pm25"><dt>PM₂.₅</dt><dd id="dashboardPm25">--</dd></div>

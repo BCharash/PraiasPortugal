@@ -22,7 +22,7 @@ function updateDashboardPressure(weather) {
     const model = pressureTimeline(weather), category = pressureCategory(model.value);
     const unavailable = pressureText("Unavailable", "Indisponível");
     const categories = pressureText(["Very low", "Low", "Normal", "High", "Very high"], ["Muito baixa", "Baixa", "Normal", "Alta", "Muito alta"]);
-    document.getElementById("dashboardPressure").textContent = Number.isFinite(model.value) ? `${pressureNumber(model.value, settings)} ${unit}` : "--";
+    updateDashboardMeasurement("dashboardPressure", Number.isFinite(model.value) ? `${pressureNumber(model.value, settings)} ${unit}` : "--", unit);
     const needle = document.getElementById("pressureNeedle");
     needle.hidden = category === null;
     needle.style.display = category === null ? "none" : "";
