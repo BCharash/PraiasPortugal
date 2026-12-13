@@ -241,10 +241,8 @@ def check_cloud_layout_and_controls(client):
     image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})
     Path('/tmp/praias-cloud-sun-expanded.png').write_bytes(base64.b64decode(image['data']))
     client.evaluate("document.getElementById('cloudSunCard').open=false;document.querySelector('[data-dashboard-pane=airQuality]').open=false")
-    client.evaluate("document.getElementById('dashboardSkyControls').dataset.skyInk='dark'")
-    assert client.evaluate("[document.getElementById('dashboardRefreshTime'),document.querySelector('#refreshDetails > summary')].every(e=>getComputedStyle(e).color==='rgb(7, 27, 51)' && getComputedStyle(e).textShadow==='none')")
+    assert client.evaluate("[document.getElementById('dashboardRefreshTime'),document.querySelector('#refreshDetails > summary')].every(e=>getComputedStyle(e).color==='rgb(248, 251, 255)')")
     assert client.evaluate("getComputedStyle(document.getElementById('dashboardSkyControls')).backgroundColor==='rgba(0, 0, 0, 0)' && getComputedStyle(document.getElementById('dashboardSkyControls')).borderTopWidth==='0px'")
-    client.evaluate("delete document.getElementById('dashboardSkyControls').dataset.skyInk")
 
 
 def check_surf_readings(client):
@@ -376,7 +374,16 @@ def check_settings_refinements(client, wait_for):
     capture=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})
     Path('/tmp/praias-settings-sky-375.png').write_bytes(base64.b64decode(capture['data']))
     client.evaluate("liveSkyToggle.click()")
-    assert client.evaluate("skyTextContrast([{position:0,rgb:[.533,.533,.533]},{position:1,rgb:[.533,.533,.533]}],0,1)==='light' && skyTextContrast(skyGradientStops('linear-gradient(180deg, #ffffff 0%, #ffffff 100%)'),0,1)==='dark' && skyTextContrast(skyGradientStops('linear-gradient(180deg, #020617 0%, #020617 100%)'),0,1)==='light'")
+    assert client.evaluate("""(() => {
+        const sky=skyGradientStops('linear-gradient(180deg, #aab4bf 0%, #aab4bf 100%)');
+        const tint=[27,39,71].map(channel=>channel/255);
+        const transparent=skyHaloOpacity(sky,[.25,.5],tint,0);
+        const translucent=skyHaloOpacity(sky,[.25,.5],tint,.5);
+        const opaque=skyHaloOpacity(sky,[.25,.5],tint,1);
+        const dark=skyGradientStops('linear-gradient(180deg, #020617 0%, #020617 100%)');
+        return transparent>translucent && translucent>opaque && opaque===0 &&
+            skyHaloOpacity(dark,[.5],tint,0)===0;
+    })()""")
     client.evaluate("skySpeedSlider.value='0.2';skySpeedSlider.dispatchEvent(new Event('input'));showDashboard();scrollTo(0,0)")
     print('PASS: Language first, compact sky toggles, no motion notice, speed 2 and shifted sky contrast')
 

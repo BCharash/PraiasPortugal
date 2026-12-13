@@ -95,14 +95,8 @@
 }
 
 :is(#dashboardRefresh, #dashboardRefreshStatus, #liveSkyDetails summary, #dashboardCurrentConditions) {
-    color: var(--sky-text, #f8fbff);
-    text-shadow: var(--sky-text-shadow, 0 1px 2px #071b33, 0 1px 5px #071b33);
-}
-
-[data-sky-ink="dark"] {
-    --sky-text: #071b33;
-    --sky-text-shadow: none;
-    --sky-icon-shadow: none;
+    color: #f8fbff;
+    text-shadow: 0 1px 2px #071b33, 0 1px 5px #071b33;
 }
 
 :is(#dashboardRefresh, #liveSkyDetails summary):focus-visible {
@@ -862,7 +856,7 @@
     #mainNavigation #textSizeSlider { flex: 1 1 0; width: 0; }
 }
 
-/* Plain, shadow-free controls use contrasting ink directly on the live background. */
+/* Live Sky adds its halo to these transparent controls. */
 #dashboardSkyControls,
 #dashboardSkyControls #dashboardRefresh,
 #dashboardSkyControls #dashboardRefreshTime,
@@ -870,7 +864,7 @@
 #dashboardSkyControls #refreshDetails *,
 #dashboardSkyControls #refreshReport,
 #dashboardSkyControls #refreshReport * {
-    color: var(--sky-text, #f8fbff);
+    color: #f8fbff;
     text-shadow: none;
 }
 #dashboardSkyControls .dashboard-refresh-icon { filter: none; }

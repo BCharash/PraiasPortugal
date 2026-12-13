@@ -104,7 +104,7 @@ body[data-live-sky="enabled"] :is(.dashboard-widget,.settings-section) {
 body[data-live-sky="enabled"] #conditionsWidget {
     background: rgb(16 25 45 / calc(1 - var(--live-sky-scene-opacity, 1)));
 }
-body[data-live-sky="enabled"] :is(#applicationHeader,#dashboardPage,#beachesPage,#settingsPage) {
+body[data-live-sky="enabled"] :is(#applicationHeader,#beachesPage,#settingsPage) {
     text-shadow: 0 1px 3px #000, 0 0 4px #000;
 }
 body[data-live-sky="enabled"] :is(#applicationHeader,#dashboardStatus,#dashboardDataCards,#beachSelection) {
@@ -114,6 +114,24 @@ body[data-live-sky="enabled"] :is(#applicationHeader,#dashboardStatus,#dashboard
 body[data-live-sky="enabled"] .preview-sky-credits {
     background: rgba(11,21,48,var(--live-sky-panel-opacity,.45));
     text-shadow: 0 1px 3px #000;
+}
+body[data-live-sky="enabled"] #dashboardPage .app-build .preview-sky-credits {
+    background: transparent;
+    text-shadow: inherit;
+}
+body[data-live-sky="enabled"] #dashboardPage :is(.forecast-chart-controls > label, .forecast-chart-range, .app-build),
+body[data-live-sky="enabled"] #dashboardPage .app-build :is(.preview-sky-credits, a) {
+    color: #fff;
+}
+body[data-live-sky="enabled"] #dashboardPage .app-build a {
+    text-decoration: underline;
+}
+
+body[data-live-sky="enabled"] #dashboardPage[data-sky-halo],
+body[data-live-sky="enabled"] #dashboardPage :is(
+    [data-sky-halo], #dashboardSkyControls *, #cloudSunCard #liveSkyDetails dl
+) {
+    text-shadow: var(--sky-dashboard-halo, none);
 }
 
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

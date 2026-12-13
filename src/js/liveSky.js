@@ -1,5 +1,17 @@
 /* Main-app sky consumer. Weather requests and solar ticks remain app-owned. */
-const SKY_CONTROL_INKS = ["#071b33", "#f8fbff"];
+const SKY_TILES = ".dashboard-data-card, #cloudSunCard";
+const SKY_HALO_TARGETS = [
+    "#dashboardPage", "#dashboardStatus", "#alertsWidget", "#dashboardLightning",
+    "#dashboardSkyControls", "#dashboardCurrentConditions", "#currentConditionsForecast",
+    "#celestialGraphic", "#conditionsOverlay", "#liveSkyPreviewTime",
+    SKY_TILES, "#dashboardAirHeading", "#dashboardSeaHeading", "#dashboardMarineStatus",
+    "#dashboardChartsHeading", ".forecast-chart-controls > *", ".forecast-chart-range", ".forecast-chart-card",
+    "#dashboardPage .app-build", "#dashboardPage dialog"
+].join(", ");
+
+function clampSkyChannel(value) {
+    return Math.max(0, Math.min(1, value));
+}
 
 function skyGradientStops(gradient) {
     return Array.from(gradient.matchAll(/#([\da-f]{6})\s+([\d.]+)%/gi), ([, hex, percent]) => ({
@@ -8,38 +20,39 @@ function skyGradientStops(gradient) {
     }));
 }
 
-function skyTextContrast(stops, top, bottom) {
-    if (stops.length < 2) return "light";
-    const clamp = value => Math.max(0, Math.min(1, value));
+function skyLuminances(rgb) {
     const toLinear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
     const luminance = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;
-    const lightness = rgb => {
-        const [r, g, b] = rgb.map(toLinear);
-        // Machado et al. full protanopia simulation in linear RGB.
-        const protan = [
-            .152286 * r + 1.052583 * g - .204868 * b,
-            .114503 * r + .786281 * g + .099216 * b,
-            -.003882 * r - .048116 * g + 1.051998 * b
-        ].map(clamp);
-        return [luminance([r, g, b]), luminance(protan)];
-    };
-    const sample = position => {
-        const upper = stops.findIndex(stop => stop.position >= position);
-        if (upper <= 0) return stops[upper === 0 ? 0 : stops.length - 1].rgb;
-        const start = stops[upper - 1], end = stops[upper];
-        const fraction = (position - start.position) / (end.position - start.position);
-        return start.rgb.map((value, i) => value + (end.rgb[i] - value) * fraction);
-    };
-    const positions = [clamp(top), clamp((top + bottom) / 2), clamp(bottom)];
-    const backgrounds = positions.map(position => lightness(sample(position)));
-    const contrast = color => {
-        const ink = lightness(color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255));
-        return Math.min(...backgrounds.flatMap(background => background.map((value, i) =>
-            (Math.max(ink[i], value) + .05) / (Math.min(ink[i], value) + .05))));
-    };
-    const dark = contrast(SKY_CONTROL_INKS[0]), light = contrast(SKY_CONTROL_INKS[1]);
-    // Prefer the shadowed light ink a little sooner on medium-bright skies.
-    return dark >= 5.0 && dark >= light ? "dark" : "light";
+    const [r, g, b] = rgb.map(toLinear);
+    // Machado et al. full protanopia simulation in linear RGB.
+    const protan = [
+        .152286 * r + 1.052583 * g - .204868 * b,
+        .114503 * r + .786281 * g + .099216 * b,
+        -.003882 * r - .048116 * g + 1.051998 * b
+    ].map(clampSkyChannel);
+    return [luminance([r, g, b]), luminance(protan)];
+}
+
+function sampleSkyGradient(stops, position) {
+    const upper = stops.findIndex(stop => stop.position >= position);
+    if (upper <= 0) return stops[upper === 0 ? 0 : stops.length - 1].rgb;
+    const start = stops[upper - 1], end = stops[upper];
+    const fraction = (position - start.position) / (end.position - start.position);
+    return start.rgb.map((value, i) => value + (end.rgb[i] - value) * fraction);
+}
+
+function skyMinimumContrast(backgrounds, color) {
+    const ink = skyLuminances(color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255));
+    return Math.min(...backgrounds.flatMap(background => background.map((value, i) =>
+        (Math.max(ink[i], value) + .05) / (Math.min(ink[i], value) + .05))));
+}
+
+function skyHaloOpacity(stops, positions, tint, opacity) {
+    const backgrounds = positions.map(position => {
+        const sky = sampleSkyGradient(stops, position);
+        return skyLuminances(sky.map((channel, i) => channel * (1 - opacity) + tint[i] * opacity));
+    });
+    return clampSkyChannel((5 - skyMinimumContrast(backgrounds, "#c4d5e9")) / 3.5) * .78;
 }
 
 function skyForecastWeather(weather, clock) {
@@ -179,21 +192,64 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     scrubber.addEventListener("input", handleScrub);
     // A native touch slider can commit its final value through change.
     scrubber.addEventListener("change", handleScrub);
-    const controls = Array.from(document.querySelectorAll(
-        "#dashboardSkyControls, #dashboardCurrentConditions"));
+    const haloTargets = Array.from(document.querySelectorAll(SKY_HALO_TARGETS));
+    const celestialSky = document.getElementById("celestialSky");
     let gradient = "", stops = [], contrastFrame = 0;
-    function updateControlContrast() {
+    function measureHalo(target, viewportHeight, scene) {
+        const bounds = target.getBoundingClientRect();
+        if (!bounds.height || bounds.bottom <= 0 || bounds.top >= viewportHeight) return null;
+        const isSceneText = scene && celestialSky.contains(target);
+        const fill = (isSceneText ? scene.fill : getComputedStyle(target).backgroundColor).match(/[\d.]+/g)?.map(Number);
+        if (!fill || fill.length < 3) return null;
+        const [red, green, blue, opacity = 1] = fill;
+        const tint = [red, green, blue].map(channel => channel / 255);
+        let visibleBounds = [bounds];
+        if (target.matches(SKY_TILES)) {
+            const summary = "summary .environment-card-reading, .cloud-summary-primary, " +
+                ":scope[data-sunshine-fits='true'] .cloud-summary-sun, :scope > .metric-secondary";
+            const readings = target.querySelectorAll(target.open
+                ? summary + ", .pane-details .environment-card-reading, .environment-metrics > div, .pane-details .metric-secondary"
+                : summary);
+            const visibleReadings = [...readings].map(reading => reading.getBoundingClientRect())
+                .filter(({height, top, bottom}) => height && bottom > 0 && top < viewportHeight);
+            if (visibleReadings.length) visibleBounds = visibleReadings;
+        }
+        const positions = visibleBounds.flatMap(({top, bottom}) => {
+            const origin = isSceneText ? scene.top : 0;
+            const span = isSceneText ? scene.height : viewportHeight;
+            const first = Math.max(top, origin, 0), last = Math.min(bottom, origin + span, viewportHeight);
+            if (first > last) return [];
+            return [first, (first + last) / 2, last].map(y => clampSkyChannel((y - origin) / span));
+        });
+        return positions.length ? skyHaloOpacity(stops, positions, tint, isSceneText ? (options.skySceneOpacity ?? 0) / 100 : opacity) : 0;
+    }
+
+    function updateDashboardHalo() {
         contrastFrame = 0;
         if (!stops.length) return;
         const height = Math.max(1, window.innerHeight);
-        const measurements = controls.map(control => [control, control.getBoundingClientRect()]);
-        for (const [control, {top, bottom, height:controlHeight}] of measurements) {
-            if (!controlHeight) continue;
-            control.dataset.skyInk = skyTextContrast(stops, top / height, bottom / height);
+        let scene = null;
+        if (celestialSky) {
+            const bounds = celestialSky.getBoundingClientRect();
+            const style = getComputedStyle(celestialSky);
+            const horizon = parseFloat(style.getPropertyValue("--sky-horizon-inset")) || 70;
+            if (bounds.height > horizon) scene = {top: bounds.top, height: bounds.height - horizon, fill: style.backgroundColor};
+        }
+        const measurements = haloTargets.map(target => [target, measureHalo(target, height, scene)]);
+        for (const [target, opacity] of measurements) {
+            if (opacity === null) continue;
+            const smallText = target.matches(".forecast-chart-controls > label, .forecast-chart-range, .app-build");
+            const core = Math.min(.98, opacity * (smallText ? 1.65 : 1));
+            const edge = opacity * (smallText ? 1.1 : .65);
+            const halo = opacity > .01
+                ? `0 0 1px rgb(7 27 51 / ${core.toFixed(2)}), 0 0 ${smallText ? 2 : 3}px rgb(7 27 51 / ${edge.toFixed(2)})`
+                : "none";
+            target.dataset.skyHalo = "";
+            target.style.setProperty("--sky-dashboard-halo", halo);
         }
     }
     function scheduleContrast() {
-        if (!contrastFrame && stops.length) contrastFrame = requestAnimationFrame(updateControlContrast);
+        if (!contrastFrame && stops.length) contrastFrame = requestAnimationFrame(updateDashboardHalo);
     }
     function setGradient(value) {
         if (value !== gradient) {
@@ -202,7 +258,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (value) document.body.style.setProperty("--live-sky-gradient", value);
             else {
                 document.body.style.removeProperty("--live-sky-gradient");
-                for (const control of controls) delete control.dataset.skyInk;
+                for (const target of haloTargets) {
+                    delete target.dataset.skyHalo;
+                    target.style.removeProperty("--sky-dashboard-halo");
+                }
             }
         }
         scheduleContrast();
@@ -260,7 +319,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     creditMount:document.getElementById("liveSkyAttribution"),
                     decorativeStars:false
                 });
-                controls.forEach(control => contrastObserver.observe(control));
+                haloTargets.forEach(target => contrastObserver.observe(target));
                 window.addEventListener("scroll", scheduleContrast, {passive:true});
                 window.addEventListener("resize", scheduleContrast);
             }
