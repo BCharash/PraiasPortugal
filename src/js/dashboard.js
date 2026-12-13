@@ -110,8 +110,12 @@ function updateDashboardAirQuality(quality, pending, failed) {
     const status = document.getElementById("dashboardAirQualityStatus");
     const aqiText = document.getElementById("dashboardAqi");
     const categories = ["aqiGood", "aqiFair", "aqiModerate", "aqiPoor", "aqiVeryPoor", "aqiExtremelyPoor"];
-    const band = Number.isFinite(aqi) ? Math.min(5, Math.max(0, Math.ceil(aqi / 20) - 1)) : 0;
-    aqiText.textContent = Number.isFinite(aqi) ? `${number.format(aqi)} · ${translate(categories[band])}` : "--";
+    const hasAqi = Number.isFinite(aqi);
+    const band = hasAqi ? Math.min(5, Math.max(0, Math.ceil(aqi / 20) - 1)) : 0;
+    const category = document.getElementById("dashboardAqiCategory");
+    setText(document.getElementById("dashboardAqiNumber"), hasAqi ? number.format(aqi) : "--");
+    setText(category, hasAqi ? translate(categories[band]) : "");
+    category.hidden = !hasAqi;
     aqiText.classList.toggle("air-quality-elevated", band >= 2);
     for (const [id, value, elevated] of [
         ["dashboardPm25", quality?.pm25, quality?.pm25 > 15],

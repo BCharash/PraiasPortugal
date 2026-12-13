@@ -370,7 +370,7 @@
                             </summary>
                         </details>
                         <details class="dashboard-data-card reading-disclosure" aria-label="airQualityIndex" data-i18n-aria="airQualityIndex" data-dashboard-pane="airQuality">
-                            <summary class="environment-line"><span id="airQualityHeading" data-i18n="airQualityIndex">Air Quality Index</span> <strong id="dashboardAqi" data-dashboard-reading="aqi">--</strong></summary>
+                            <summary class="environment-line"><span id="airQualityHeading" data-i18n="airQualityIndex">Air Quality Index</span> <strong id="dashboardAqi" data-dashboard-reading="aqi"><span id="dashboardAqiNumber">--</span> <span id="dashboardAqiCategory" hidden></span></strong></summary>
                             <div class="pane-details" data-dashboard-pane="airQualityDetails">
                                 <dl class="environment-metrics">
                                     <div data-dashboard-reading="pm25"><dt>PM₂.₅</dt><dd id="dashboardPm25">--</dd></div>
@@ -1011,6 +1011,11 @@
 
         </section>
 
+        <section id="dashboardReadingsSettings" class="settings-section">
+            <h3 data-i18n="dashboardReadings">Dashboard readings</h3>
+            <div id="dashboardReadingGroups"></div>
+        </section>
+
         <section id="liveSkySettings" class="settings-section" aria-labelledby="liveSkySettingsHeading">
             <div class="sky-toggle-row"><h3 id="liveSkySettingsHeading" data-i18n="liveSky">Live sky — celestial and atmospheric</h3>
                 <input id="liveSkyToggle" type="checkbox" aria-labelledby="liveSkySettingsHeading"></div>
@@ -1060,10 +1065,6 @@
         <section class="settings-section" aria-labelledby="planetPopoverSettingsHeading">
             <h3 id="planetPopoverSettingsHeading">Planet tooltips</h3>
             <div id="planetPopoverReadings" class="celestial-popover-settings"></div>
-        </section>
-        <section id="dashboardReadingsSettings" class="settings-section">
-            <h3 data-i18n="dashboardReadings">Dashboard readings</h3>
-            <div id="dashboardReadingGroups"></div>
         </section>
         <section class="settings-section" aria-labelledby="lightningSettingsHeading">
             <h3 id="lightningSettingsHeading" data-i18n="lightning">Lightning</h3>

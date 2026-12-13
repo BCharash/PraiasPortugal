@@ -777,6 +777,15 @@
     font-size: 1rem;
     font-weight: 600;
 }
+#dashboardAqiCategory { white-space: nowrap; }
+#dashboardAqiCategory::before { content: "· "; }
+@media (max-width: 679px) {
+    #dashboardAqiCategory {
+        font-size: .7rem;
+        font-weight: 500;
+    }
+    #dashboardAqiCategory::before { content: none; }
+}
 .environment-card-primary .environment-card-value {
     font-size: clamp(1.4rem, 9.5cqi, 1.65rem);
     line-height: 1.12;
