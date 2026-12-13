@@ -5,6 +5,7 @@ Use the [architecture](architecture.md) for responsibility boundaries and the [d
 | Area | Runtime or maintenance entry points |
 |---|---|
 | Entry and preference state | `index.html`, `manifest.json`, `src/js/app.js`, `src/js/preferences.js` |
+| Interface languages | `src/js/app.js` for the selector and translation lookup, `src/js/interfaceTranslations.js` for additional locale strings and date locale selection |
 | Browse and selected beach | `src/js/data.js`, `src/js/browse.js`, `src/js/beachHeader.js`, `src/js/display.js` |
 | Catalogue data and generation | `data/mainland-catalogue.json`, `data/areas.json`, `data/beaches.json`, `labs/catalogue/Build-PilotCatalogue.ps1`, `labs/catalogue/pilot-registry.json` |
 | Dashboard | `src/js/dashboard.js`, `conditions.js`, `dashboardCharts.js`, `dashboardPreferences.js`, `pressurePanel.js`, `alerts.js`, `lightning.js` under `src/js/` |

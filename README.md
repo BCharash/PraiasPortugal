@@ -7,6 +7,7 @@ Open `index.html` through Live Server from the repository root. Browse **Beaches
 The default mainland catalogue contains **173 beaches in 47 browse areas**. [Catalogue handoff](docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 
 - [Documentation index](docs/README.md)
+- [Language, dashboard readings, and Settings](docs/application-navigation.md#dashboard-and-settings)
 - [Design journal](docs/design-journal.md#decision-index)
 - [Current architecture](docs/architecture.md) and [roadmap](docs/architecture-roadmap.md)
 - [Sky View and telescope previews](docs/Praias_de_Portugal_Astronomical_Sky_View.md)

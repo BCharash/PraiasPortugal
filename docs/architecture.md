@@ -9,6 +9,8 @@ PraiasPortugal is a static, framework-free browser app for visitors to the Portu
 - `data.js` loads the generated catalogue and resolves legacy IDs. Startup choice, last selected beach, favourites, language, units, text scale, dashboard readings and sky options are persisted by the app. A successful legacy-ID migration preserves the user's selection and favourites. [Catalogue work](Mainland_Catalogue_Expansion_and_Attributes.md)
 - Request generations, accepted snapshots and refresh backoff live with the data owner. Popover state, chart cursor, simulator time and the active view are transient. Valid measurements stay numeric in normalized units. Formatting applies units and locale at the UI boundary.
 
+The language selector in `index.html` lists language names as they appear in their own languages. `app.js` saves the selected language, updates the document language, and reapplies translated text and accessible names. The six added languages use `interfaceTranslations.js`, with English as the fallback for missing keys. Show more and Show fewer control the selector’s temporary display state. A saved Dutch or Polish selection stays visible in the compact list. [Language settings](application-navigation.md#language)
+
 ## Selection and data flow
 
 1. A beach selection resolves a registry record and starts a display generation.

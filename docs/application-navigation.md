@@ -30,6 +30,8 @@ Settings controls language, units, text scale, startup, dashboard readings and L
 
 The language selector starts with **Português** and **English**, followed by **Deutsch**, **Español**, **Français** and **Italiano**. Choose **Show more languages…** for **Nederlands** and **Polski**. **Show fewer languages…** collapses the list and keeps the selected language visible. Changing language updates the interface immediately and saves the choice on this device.
 
+The Air card uses a short translated humidity label, such as **Humidity**, **Humidade** or **Humedad**. Dashboard readings and screen readers use the full local term for relative humidity. Beach names keep their catalogue spelling, and official IPMA warning descriptions stay in the published Portuguese. Some detailed astronomy popover text uses English or Portuguese. [Sky View](Praias_de_Portugal_Astronomical_Sky_View.md#settings)
+
 ### Dashboard readings
 
 Open **Settings → Dashboard readings**, between **Units** and **Live Sky**. Each Air and Sea card has a **Primary reading** selector. Set each secondary reading to **Always visible**, **On expand**, or **Hidden**. **Reset to default** restores that card’s default choices. The **All** checkbox controls visibility for the whole group. Hiding every reading removes the card. Other dashboard groups use reading checkboxes.
