@@ -1,0 +1,169 @@
+# Praias de Portugal v0.98 implementation plan
+
+Status: Breakpoint 3 approved and implemented in preview. Review of the preview and remaining device checks is pending. The production ZIP is the integration baseline. The [Codex handoff](Praias_Codex_Integration_v098.md) and its bundled contracts inform the decisions below.
+
+## Baseline inspection
+
+| Catalogue | Selectable identities |
+|---|---:|
+| Mainland coastal and transitional | 649 |
+| Mainland inland | 166 |
+| Azores | 88 |
+| Madeira | 60 |
+| Total | 963 |
+
+All 61 manifest-listed archive entries matched their declared size and SHA-256. All 173 shipped UUIDs and their legacy ID mappings are present. Three representative-point comparisons differ at floating-point precision, at Leirosa, Cova-Gala and Murtinheira. Carry forward the shipped coordinates at cutover and record later accepted corrections in a protected ledger.
+
+The archive defines five parents and twelve sections. Eleven new sections have provisional APA pins and resolved attributes, with consolidated hydrology missing for those same eleven UUIDs. Guincho Norte already exists. The 963 total describes selectable identities. Physical-place counts account for parent and section scope.
+
+The app loads one mainland catalogue through [data.js](../src/js/data.js). The loader omits relationship and time-zone fields. [beachFilters.js](../src/js/beachFilters.js) reads legacy attributes and visitor details. [display.js](../src/js/display.js) starts marine requests upon selection, the [environment clock](../src/js/environmentContext.js) uses Lisbon time, and [alerts.js](../src/js/alerts.js) maps Lisboa only.
+
+## First steps and breakpoints after approval
+
+| Breakpoint | Work to that point | Evidence and stop condition |
+|---|---|---|
+| 1. Baseline and compatibility report | Record the current revision, run the existing catalogue and environment checks, and capture the browser state to exercise during migration. Build a repeatable, read-only ZIP comparison covering checksums, UUIDs, legacy mappings, coordinates, areas, relationship integrity and required versus sparse sidecars. | Report the four catalogue totals, all 173 preserved IDs, pin differences and expected hydrology gaps. An unexplained identity, pin or relationship difference blocks generation. A pre-existing test failure is recorded and investigated before using the affected check as a release gate. |
+| 2. Validated import output | Build the deterministic importer and compact discovery payload in a staging location. Keep original evidence references and coordinate roles. Compare two runs of the same inputs and run the identity migration and coordinate protection checks. | Identical output across runs, complete resolved-attribute coverage, no orphaned joins and all existing saved-ID targets resolving. Stop at this checkpoint and present the import and compatibility report before wiring the national loader. |
+| 3. Preview loader and selection | Wire the validated release through app data initialization in preview. Restore saved selection, favourites, recents and startup choices. Exercise one site in each territory, a mainland inland site, a parent and a co-located section. Add request gating as part of this preview so new selections can exercise the dashboard safely. | Preview smoke tests pass. No request or data carryover for ineligible sites, and the current default experience still passes regression checks. Selection or provider regressions block expansion of the preview. |
+
+Breakpoints 1 and 2 precede application wiring. The first review package will include the validation report, any exceptions requiring a decision, and the results of the existing regression checks. The production switch and live maintenance publication have separate review gates.
+
+### Breakpoint 1 results
+
+Baseline revision `ade4bd8c2a2b262e749ea0d61095ec9d758e6c85`. The [read-only archive checker](../labs/catalogue/Test-ProductionV098.ps1) validates the packaged baseline and emits JSON. Run it from the repository root.
+
+```powershell
+& ./labs/catalogue/Test-ProductionV098.ps1 -ArchivePath 'path/to/Praias_Production_v098.zip'
+```
+
+The checker reported zero validation errors, 173 retained UUIDs and 35 retained legacy mappings. Resolved attributes cover all 963 identities. The record indexes agree with hydrology coverage, including the eleven documented gaps. The three pin differences are below `1e-12` degrees. This threshold distinguishes reportable movement from floating-point differences during comparison. The cutover still carries forward the exact shipped coordinates.
+
+The catalogue regression passed, including legacy saved-choice migration, browsing, favourites, Dashboard display and preview compatibility. The environment contract passed all six checks under UTC, America/Los_Angeles and Atlantic/Azores using the same JavaScript sources in a Node harness. The headless browser could not start its GPU process in this workspace, so browser verification remains open for preview.
+
+For the browser upgrade fixture, seed separate legacy-slug and current-UUID cases in a fresh test profile. Include a selected beach, favourites, ordered recents, a saved startup UUID distinct from the last selection, and a named filter profile with Include and Exclude modes. Use the existing production storage keys for the upgrade case and check preview-key isolation separately. Assert the UUIDs, recent ordering, startup resolution, and profile choices after reload and repeat migration. The existing catalogue regression already covers saved-choice migration in its isolated test harness. The full browser fixture will run against the preview.
+
+### Breakpoint 2 results
+
+The [staging importer](../labs/catalogue/build-production-v098.cjs) verifies the archive manifest, checks identity and sidecar joins, and writes a fresh staging directory. Extract the ZIP into a dedicated input directory and choose an output directory that does not exist.
+
+```powershell
+Expand-Archive -LiteralPath 'path/to/Praias_Production_v098.zip' -DestinationPath 'path/to/extracted-v098'
+node labs/catalogue/build-production-v098.cjs 'path/to/extracted-v098' 'path/to/new-stage'
+```
+
+Two builds produced identical manifests and all 65 listed files matched their hashes and sizes in both builds. A same-size corrupted input failed checksum validation before an output directory was created. The existing catalogue regression passed again.
+
+The staged `discovery.json` is 938,681 bytes uncompressed. It contains 963 identities and 165 areas, with source-file scope attached to each identity. It carries forward all 173 shipped representative-point records and resolves all 35 legacy selections. It includes a sparse filter-state map where omitted attributes mean unknown. Hydrology candidates retain their evidence status, and eleven new sections have no consolidated hydrology entry. Water-history links resolve to packaged codes. The full source documents, original coordinate records, and detailed evidence remain available under `source/`. The staging manifest was written last.
+
+The staging output is held outside the application tree. Preview loader wiring, browser upgrade testing, provider eligibility and production publication remain at later breakpoints.
+
+### Breakpoint 3 results
+
+Open `index.html?catalogue=national` through the usual local web server to try the national preview. It loads the validated [discovery payload](../data/v098/discovery.json) by itself. The default route and the earlier `?catalogue=preview` route retain their mainland catalogue paths.
+
+The national preview reads production selections, favourites, recents, settings and named profiles until their corresponding preview keys are written. All national preview writes are isolated. In **Beaches**, **Browse area** offers All Portugal, Mainland coastal and estuaries, Mainland inland, Azores and Madeira. Scope limits the geographic selectors, finder map, Nearby results and attribute match counts. Attribute filters are independent and the active profile stays applied when scope changes. Name search, favourites and recents remain national. Opening a result outside the current browse area synchronizes the selectors. Parents and sections link in both directions, and exact co-location keeps each UUID selectable.
+
+Existing filter keys for supported facilities, accessibility, seasonal supervision, Blue Flag and regulatory water category read the v0.98 resolved evidence in preview. Active unknown values pass with disclosure. Unavailable profile criteria remain in stored profiles. The preview has no full historical quality, visitor listings or evidence presentation yet. Every existing UUID and the 35 legacy mappings resolve, and all 173 shipped representative-point records remain exact. The eleven new sections without consolidated hydrology are expected gaps and their pins remain provisional.
+
+#### Water data and applicability
+
+| Capability | Preview behavior and evidence required |
+|---|---|
+| Offshore model forecast | 538 catalogue records carry coastal classification and explicit reference-only policy. The preview requests the provider's sea grid and labels waves, currents and modelled sea surface temperature as offshore. It shows the returned grid coordinates when supplied. This policy supports 404 mainland coastal, 78 Azores and 56 Madeira sites. |
+| Local bathing conditions | Require a source with site or water-body coverage and observation or forecast validity. Annual water quality remains historical. |
+| Reference-station tides | Require a named station, its location, provider and datum. Show their scope as the station. No station feed or assignment is wired in this preview. |
+| Verified local tide predictions | Require verified tidal connectivity, a provider assignment and a reviewed transfer method and datum where needed. The preview excludes model sea level from its requests and tide charts. |
+| Nearby measured water temperature | Requires the observation location, distance or linked water body, source and observation time. Offshore modelled surface temperature uses its own label. |
+
+The other 425 identities, including all 166 mainland inland sites, make zero offshore requests. Weather remains independent of marine scope. Selection aborts an outstanding preview marine request and rejects late responses by display generation and beach identity. The regression deliberately delivers a coastal response after switching inland and verifies that the inland dashboard stays clear. The current mainland route retains its existing environmental behavior. [Open-Meteo Marine Forecast API](https://open-meteo.com/en/docs/marine-weather-api)
+
+#### Test results and performance
+
+The catalogue regression passed for the production baseline and national preview. It covers saved-ID migration and repeated restoration, isolated writes, separate startup and last-selected IDs, a named filter profile, direct name search outside the active scope, favourites and recents outside scope, inclusive unknown evidence, each territory and mainland inland, section links, a synthetic shared pin, manual refresh, delayed response isolation and offshore request and chart contracts. The weather request contract passed 11 checks and the environment contract passed six. The separate weather service contract still stops at the existing temperature formatter assertion. Its fixture expects `18°C` and the formatter inserts a space. Both files match the baseline revision.
+
+Run `node tests/catalogue-app-check.js --benchmark` to reproduce the measurements. The table shows median and p95 milliseconds from 20 samples per route on the Windows workspace using Node. The harness alternates routes, discards five warm-up passes, reads the actual catalogue files and uses mock DOM and Leaflet objects. The startup path includes reads, JSON parsing, initial browse setup and filter initialization. Map open includes marker creation and attachment. The filter operation updates counts, Nearby output and attached markers. These timings exclude browser paint, tile fetch, provider latency and device overhead.
+
+| Operation | Mainland median / p95 | National median / p95 |
+|---|---:|---:|
+| Catalogue startup | 3.91 / 4.45 ms | 10.52 / 15.96 ms |
+| Map open and marker setup | 0.39 / 0.54 ms | 1.73 / 2.37 ms |
+| Apply two attribute filters with map open | 0.61 / 0.83 ms | 2.48 / 3.10 ms |
+| First two name queries | 1.27 / 1.37 ms | 5.64 / 6.97 ms |
+
+| Startup cost | Mainland | National |
+|---|---:|---:|
+| Catalogue HTTP requests | 5 | 1 |
+| Uncompressed catalogue response bytes | 631,221 | 971,711 |
+| Estimated gzip payload bytes | 60,758 | 87,971 |
+| Marker objects in All Portugal view | 173 | 963 |
+| Saved-state storage for the same five-key fixture | 1,612 bytes | 1,762 bytes |
+
+The local server returned the national discovery file and preview page over HTTP. The gzip figures are estimates from compressing each response body separately. Saved-state figures count keys and values as UTF-16, excluding browser overhead. The preview writes no catalogue data into localStorage, IndexedDB or Cache Storage. Keeping both complete copies of the benchmark preferences adds about 1.76 kB alongside the existing 1.61 kB. Test payloads and rendered content differ in coverage, so these numbers establish a comparison for the current routes. The main device risk is the 963-marker All Portugal map.
+
+#### Browser and iPhone checks still open
+
+Headless Edge failed at GPU startup in this workspace. The in-process GPU fallback timed out on a minimal page. Local HTTP and Node tests completed. The following checks require interactive browsers.
+
+1. In desktop Edge or Chrome and on the oldest supported iPhone in Safari, use a test origin reachable from the device. Open the default and national routes in fresh tabs with the same startup preference. Measure five cold and five warm loads from navigation to usable Beach controls, and record the median and slowest run plus actual transferred catalogue bytes from the network inspector. Repeat on the phone's normal connection or a representative slower link.
+2. On iPhone, type a broad query and a full beach name, apply Include and Exclude filters with Nearby and the map open, and switch between all four areas. Record delayed input, scrolling stalls and any long frame around the update. Compare first map paint and pan or pinch responsiveness in All Portugal and a single area. Record device model, iOS version, network, OS memory reloads and visible marker count where possible.
+3. Use a fresh browser profile with legacy slug and UUID fixtures. Open the national URL, select a beach outside the active area through search, favourites and recents, apply an existing named profile, and reload twice. Check saved startup and last selection, original saved lists and profile contents, recent ordering, and default-route settings. Inspect storage before and after the first write.
+4. Open an eligible coastal beach, then switch quickly to an inland site and an unverified section while the offshore request is loading. Confirm that weather still works, no inland marine request starts, and offshore values disappear immediately. Verify the offshore labels and chart on iPhone, including portrait layout and VoiceOver. Confirm the working preview paths with a live marine response.
+
+#### Decisions for the next review
+
+- Confirm that sea-grid forecasts should load automatically for the 538 reference-eligible previews. Review station selection, local tide transfer and observation coverage separately once verified providers are available.
+- Review the iPhone run before accepting the All Portugal map behavior. If marker attachment or panning is visibly slower, compare viewport-based marker attachment against clustering before changing the finder.
+- Confirm the next delivery slice after accepting this preview. Dedicated territory and physical-environment controls, complete filter and evidence coverage, section-aware physical counts, and location clock and warning mapping are open. Default switching and live automated publication each require explicit approval.
+
+## Delivery phases
+
+### 1. Import and identity preservation
+
+Treat v0.98 as an immutable release. Join the four catalogues and sidecars by UUID, using the record indexes to distinguish expected sparse records from missing files. Keep verified beach codes, monitored-water codes, and representative points in their separate roles. Validate unique UUIDs, area references, coordinates, legacy aliases, parent–section reciprocity and cycles, attribute enums, and water-code references. Ship a compact discovery payload and load detailed evidence, history, and listings on demand. Preserve the existing legacy-slug migration, retain unresolved saved IDs through load failures, and verify repeated upgrades.
+
+### 2. Territory, water environment, and section navigation
+
+Add separate territory and water environment selectors. Territory supports All, Mainland, Azores and Madeira. Use mainland regions or island groups at the next level. Water environment supports All, classified physical environments and an unclassified state. Keep regulatory category, physical environment, tidal influence and salinity independent. Show provisional evidence as provisional. Use stable IDs and translated labels, preserve coastal ordering where applicable, and use consistent local ordering elsewhere.
+
+Apply browse scope consistently to the geographic picker, Nearby, the finder map and their counts. Keep name search, favourites and recents national, and synchronize browse selectors when opening a result through those paths. Keep parents and sections searchable and independently selectable, link them in both directions, and count matching sections as physical places. Show parent-only matches separately when scope is unresolved. Expand co-located marker groups to offer each UUID.
+
+### 3. Resolved filters and provenance
+
+Read the 28 contracted attributes from v0.98 resolved records. Retain visitor-specific filters through explicit evidence mappings and migrate existing profile settings. Use a shared matcher across discovery surfaces.
+
+| Evidence state | Include | Indifferent | Exclude |
+|---|---|---|---|
+| Present | Pass | Pass | Fail |
+| Absent | Fail | Pass | Pass |
+| Unknown | Pass and disclose | Pass | Pass and disclose |
+| Not applicable | Fail | Pass | Pass |
+
+Combine conditions with AND and values within a categorical group with OR. Identify unknown active conditions on results and distinguish confirmed and uncertain matches in counts. Resolve missing, conflicting, stale, provisional or wrong-scope evidence to unknown when confirmation is required. Sections use their own facility and award evidence. Preserve mixed surfaces, and distinguish official naturism designations from customary use.
+
+Show water quality by verified bathing-water code and year. Display each linked water separately and preserve original Portuguese statuses and qualifiers. Show award years and supervision dates. Give live advisories their own presentation. Show mapped food and surf listings as nearby observations, with source and distance, alongside independently verified beachside services. In the evidence view include source, scope, date or year, verification status, and original value where supplied. Surface missing provenance references as evidence gaps.
+
+**Gate:** Bundled filter vectors pass, existing profiles migrate, and tests cover temporal evidence, unknown matches, and section scope.
+
+### 4. Hydrology, local time, and warnings
+
+Use the per-site capability gate introduced in preview to control dashboard requests, charts and cards. Weather and astronomy apply to every valid pin. Offshore conditions require verified coverage for that view. Local tides require verified tidal connectivity, provider or station, and datum. Local temperature requires a verified provider for the site or water body. Inland sites have no marine fallback. Unverified sections keep water capabilities unverified until documented local evidence supports them. Preserve verified existing coastal coverage through explicit assignments, and prevent stale readings from appearing after a site change.
+
+Carry the selected site's time zone through forecast requests and rendering, astronomy, charts, and warnings. Extend IPMA mapping through verified warning-area assignments and show a coverage state for unmapped locations.
+
+**Gate:** Exercise verified open coast, sheltered or tidal water, inland water, an unverified section, rapid switching, and Azores daylight-saving behavior. Ineligible locations issue zero marine requests.
+
+### 5. Preview, cutover, and rollback
+
+Run the catalogue, weather, request-ownership, environment, and dashboard regressions. Use seeded browser state for the upgrade tests and exercise mobile layout, accessibility, translations, grouped map pins and performance at national scale. Review the national preview before making it the default.
+
+Publish immutable versioned assets and switch the catalogue pointer only after validation. Persist a complete last-known-good release. The repo has a web manifest and no service worker registration was found during inspection, so assess and implement the offline catalogue path with browser verification. Test failed fetches, hash failures, mixed asset versions, offline reload and rollback. Rollback must preserve saved preferences and UUIDs.
+
+**Gate:** Approve the default switch only after preview acceptance, saved-state regression tests and a successful rollback drill.
+
+### 6. Periodic maintenance
+
+Implement two independent controls per source. Scheduled acquisition, validation and dry-run reporting start disabled and can be enabled first for qualified adapters with read-only acquisition permissions. Run discovery, acquisition, fingerprinting, parsing, reconciliation, validation and staging on the registry cadence. Check complete ArcGIS pagination and PDF year and code coverage. Archive raw evidence by hash outside the public payload, preserve annual histories, and reapply the UUID, alias and protected-coordinate ledger on every rebuild. Keep live advisories on a separate refresh path.
+
+Use the handoff thresholds initially as review triggers: row drop above 5%, changes to more than 10% of records, or coordinate movement above 150 m. Protected pins require review regardless of distance. Queue ambiguous identities and source conflicts with evidence and reproducible diffs. Deduplicate notifications, retry transient failures and continue unrelated safe updates. Separate acquisition and publication permissions, serialize publication, and retain at least two accepted releases.
+
+**Gate:** The maintenance vectors, repeatability and failure scenarios pass. Enable scheduled dry runs after fixture tests, complete live acquisition and licence review. Keep production publication disabled independently. Review first diffs, repeated complete dry runs and rollback for each adapter before seeking approval for unattended publishing, then enable publication progressively by source. Routine success stays quiet and the maintainer handles actionable exceptions. The ZIP references raw snapshots that it does not contain. Obtain those when the affected source needs baseline verification. The packaged v0.98 data supports the application integration independently.

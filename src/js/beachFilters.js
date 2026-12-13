@@ -68,6 +68,32 @@ const BEACH_FILTER_CHOICES = [
     ["indifferent", "beachFilterIndifferent"],
     ["exclude", "beachFilterExclude"]
 ];
+const BEACH_FILTER_BY_ID = new Map(BEACH_FILTER_CONDITIONS.map(condition => [condition.id, condition]));
+const RESOLVED_FILTER_FIELDS = {
+    beachFilterToilets: "toilets", beachFilterShowers: "showers", beachFilterParking: "parking",
+    beachFilterAccessibleParking: "accessibleParking", beachFilterFirstAid: "firstAid",
+    beachFilterBeachSupport: "beachSupport", beachFilterBathingSupport: "bathingSupport",
+    beachFilterAccessibleBeach: "beachAccessibility", beachFilterAmphibiousChair: "amphibiousChair",
+    beachFilterSupervision: "seasonalSupervision", beachFilterBlueFlag: "blueFlag",
+    beachFilterRestaurant: "restaurant"
+};
+const RESOLVED_FILTER_VALUES = {present: true, absent: false, notApplicable: false};
+
+function readBeachFilterCondition({id, read}, beach) {
+    if (beach.resolvedAttributes) {
+        const field = RESOLVED_FILTER_FIELDS[id];
+        if (field) {
+            const value = beach.resolvedAttributes[field];
+            if (field === "blueFlag" && !value?.awardYears?.includes(beach.attributeYear)) return undefined;
+            return RESOLVED_FILTER_VALUES[value?.state];
+        }
+        if (id === WATER_FILTER_IDS.coastal || id === WATER_FILTER_IDS.transitional) {
+            const category = beach.waterEnvironment?.officialCategory;
+            return category === "inland" ? false : read({waterType: category});
+        }
+    }
+    return read(beach.attributes ?? {}, beach.visitorDetails ?? {});
+}
 
 function matchesWaterType(type, expected) {
     // Including both categories allows either water type.
@@ -94,20 +120,21 @@ function hasFood(visitor, predicate) {
     return visitor.food?.some(predicate) ? true : undefined;
 }
 
-function beachFilterConditions(beach) {
-    const facts = beach.attributes ?? {};
-    const visitor = beach.visitorDetails ?? {};
-    return BEACH_FILTER_CONDITIONS.map(({id, label, read}) => ({
-        label, value: read(facts, visitor), mode: beachFilterModes.get(id) ?? "indifferent"
-    }));
-}
-
 function matchesBeachAttributeFilters(beach) {
-    return beachFilterConditions(beach).every(({value, mode}) => matchesBeachCondition(value, mode));
+    for (const [id, mode] of beachFilterModes) {
+        const condition = BEACH_FILTER_BY_ID.get(id);
+        if (condition && !matchesBeachCondition(readBeachFilterCondition(condition, beach), mode)) return false;
+    }
+    return true;
 }
 
 function unknownBeachFilterConditions(beach) {
-    return beachFilterConditions(beach).filter(({value, mode}) => value === undefined && mode !== "indifferent");
+    const unknown = [];
+    for (const id of beachFilterModes.keys()) {
+        const condition = BEACH_FILTER_BY_ID.get(id);
+        if (condition && readBeachFilterCondition(condition, beach) === undefined) unknown.push(condition);
+    }
+    return unknown;
 }
 
 function beachFilterUnknownText(beach) {
@@ -116,23 +143,23 @@ function beachFilterUnknownText(beach) {
 }
 
 function renderBeachFilterSummary() {
+    const scopedBeaches = beaches.filter(matchesBeachCatalogueScope);
     const active = beachFilterModes.size > 0;
     let confirmed = 0;
     let uncertain = 0;
     if (active) {
-        for (const beach of beaches) {
-            const conditions = beachFilterConditions(beach);
-            if (!conditions.every(({value, mode}) => matchesBeachCondition(value, mode))) continue;
-            if (conditions.some(({value, mode}) => value === undefined && mode !== "indifferent")) uncertain++;
+        for (const beach of scopedBeaches) {
+            if (!matchesBeachAttributeFilters(beach)) continue;
+            if (unknownBeachFilterConditions(beach).length) uncertain++;
             else confirmed++;
         }
     } else {
-        confirmed = beaches.length;
+        confirmed = scopedBeaches.length;
     }
     const shown = confirmed + uncertain;
-    const total = `${translate("beachFilterMatching")} (${shown}/${beaches.length})`;
+    const total = `${translate("beachFilterMatching")} (${shown}/${scopedBeaches.length})`;
     document.getElementById("beachFilterCount").textContent = active
-        ? `${total} · ${confirmed} ${translate("beachFilterConfirmed")} · ${uncertain} ${translate("beachFilterUncertain")} · ${beaches.length - shown} ${translate("beachFilterRemoved")}`
+        ? `${total} · ${confirmed} ${translate("beachFilterConfirmed")} · ${uncertain} ${translate("beachFilterUncertain")} · ${scopedBeaches.length - shown} ${translate("beachFilterRemoved")}`
         : total;
     const year = beaches.find(beach => beach.attributeYear)?.attributeYear;
     document.getElementById("beachFilterAwardYear").textContent = year ? ` (${year})` : "";
@@ -150,9 +177,10 @@ function initializeBeachAttributeFilters() {
     }
 
     const radios = new Map();
-    for (const {id, read} of BEACH_FILTER_CONDITIONS) {
+    for (const condition of BEACH_FILTER_CONDITIONS) {
+        const {id} = condition;
         const fieldset = document.getElementById(id);
-        const hasConfirmedBeach = beaches.some(beach => read(beach.attributes ?? {}, beach.visitorDetails ?? {}) === true);
+        const hasConfirmedBeach = beaches.some(beach => readBeachFilterCondition(condition, beach) === true);
         fieldset.hidden = !hasConfirmedBeach;
         if (!hasConfirmedBeach) continue;
 

@@ -39,7 +39,7 @@
  * Returns:
  *     Marine conditions.
  */
-async function getCurrentMarineConditions(beach, {signal} = {}) {
+async function getCurrentMarineConditions(beach, {signal, offshoreReference = false} = {}) {
 
     const fetchedAt = new Date().toISOString();
 
@@ -47,6 +47,7 @@ async function getCurrentMarineConditions(beach, {signal} = {}) {
         `https://marine-api.open-meteo.com/v1/marine` +
         `?latitude=${beach.latitude}` +
         `&longitude=${beach.longitude}` +
+        (offshoreReference ? "&cell_selection=sea" : "") +
         `&timezone=auto` +
         `&forecast_days=7` +
         `&past_days=5` +
@@ -71,8 +72,8 @@ async function getCurrentMarineConditions(beach, {signal} = {}) {
         `tertiary_swell_wave_direction,` +
         `tertiary_swell_wave_period,` +
         `ocean_current_velocity,` +
-        `ocean_current_direction,` +
-        `sea_level_height_msl` +
+        `ocean_current_direction` +
+        (offshoreReference ? "" : ",sea_level_height_msl") +
         `&hourly=` +
         `sea_surface_temperature,` +
         `wave_height,` +
@@ -94,8 +95,8 @@ async function getCurrentMarineConditions(beach, {signal} = {}) {
         `tertiary_swell_wave_direction,` +
         `tertiary_swell_wave_period,` +
         `ocean_current_velocity,` +
-        `ocean_current_direction,` +
-        `sea_level_height_msl` +
+        `ocean_current_direction` +
+        (offshoreReference ? "" : ",sea_level_height_msl") +
         `&daily=` +
         `wave_height_max,` +
         `wave_direction_dominant,` +
@@ -146,6 +147,8 @@ async function getCurrentMarineConditions(beach, {signal} = {}) {
 
         source: "Open-Meteo Marine API",
 
+        modelLatitude: data.latitude,
+        modelLongitude: data.longitude,
         fetchedAt,
         timezone: data.timezone,
         utcOffsetSeconds: data.utc_offset_seconds,

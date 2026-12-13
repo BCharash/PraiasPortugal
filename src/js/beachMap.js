@@ -88,12 +88,37 @@ function createBeachMapPopup(beach) {
 function renderBeachMapMarkers() {
     if (!beachMap) return;
     beachMap.closePopup();
-    for (const [beach, marker] of beachMapMarkers) {
-        const visible = matchesBeachAttributeFilters(beach);
+    for (const [group, marker] of beachMapMarkers) {
+        const visible = group.some(beach => matchesBeachCatalogueScope(beach) && matchesBeachAttributeFilters(beach));
         const attached = beachMap.hasLayer(marker);
         if (visible && !attached) marker.addTo(beachMap);
         else if (!visible && attached) beachMap.removeLayer(marker);
     }
+}
+
+function beachMapGroups() {
+    const groups = new Map();
+    for (const beach of beaches) {
+        const key = useNationalCataloguePreview ? JSON.stringify([beach.latitude, beach.longitude]) : beach.id;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(beach);
+    }
+    return groups.values();
+}
+
+function createBeachMapGroupPopup(group) {
+    const visible = group.filter(beach => matchesBeachCatalogueScope(beach) && matchesBeachAttributeFilters(beach));
+    if (visible.length === 1) return createBeachMapPopup(visible[0]);
+    const popup = document.createElement("div");
+    popup.append(...visible.map(createBeachMapPopup));
+    return popup;
+}
+
+function fitBeachMapToCatalogueScope() {
+    if (!beachMap) return;
+    const points = beaches.filter(matchesBeachCatalogueScope).map(beach => [beach.latitude, beach.longitude]);
+    if (points.length) beachMap.fitBounds(points, {padding: [24, 24], maxZoom: 14});
+    else beachMap.setView([39.5, -8.5], 6);
 }
 
 async function showBeachMap() {
@@ -127,17 +152,16 @@ async function showBeachMap() {
         beachMap = leaflet.map(container, {scrollWheelZoom: true});
         beachMap.on("click", event => chooseBeachMapPoint(event.latlng));
         const icon = leaflet.divIcon({className: "beach-map-marker", iconSize: [24, 24]});
-        for (const beach of beaches) {
-            const label = `${beach.name} · ${beach.areaName}`;
+        for (const group of beachMapGroups()) {
+            const [beach] = group;
+            const label = group.map(item => `${item.name} · ${item.areaName}`).join(" / ");
             const marker = leaflet.marker([beach.latitude, beach.longitude], {icon, title: label})
-                .bindPopup(() => createBeachMapPopup(beach));
-            beachMapMarkers.set(beach, marker);
+                .bindPopup(() => createBeachMapGroupPopup(group));
+            beachMapMarkers.set(group, marker);
         }
         renderBeachMapMarkers();
 
-        const points = beaches.map(beach => [beach.latitude, beach.longitude]);
-        if (points.length) beachMap.fitBounds(points, {padding: [24, 24], maxZoom: 14});
-        else beachMap.setView([39.5, -8.5], 6);
+        fitBeachMapToCatalogueScope();
 
         const tiles = leaflet.tileLayer(BEACH_MAP_TILES, {
             maxZoom: 19,

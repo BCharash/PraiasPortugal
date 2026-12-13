@@ -55,7 +55,7 @@ function updateDashboard(dashboardData) {
 
 }
 
-function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus, airQuality, airQualityPending, airQualityFailed}) {
+function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus, marineScope, airQuality, airQualityPending, airQualityFailed}) {
     const put = (id, value) => {
         const node = document.getElementById(id);
         // The isolated sky preview omits the cloud disclosure.
@@ -102,9 +102,18 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     updateDashboardTide(tide);
 
     const status = document.getElementById("dashboardMarineStatus");
+    const offshore = marineScope === "offshore-reference";
+    if (offshore && marine) {
+        status.hidden = false;
+        const coverage = translate(marineStatus === "error" ? "marineOffshoreRetained" : "marineOffshoreReference");
+        const grid = Number.isFinite(marine.modelLatitude) && Number.isFinite(marine.modelLongitude)
+            ? ` ${translate("marineModelGrid")} ${marine.modelLatitude.toFixed(2)}, ${marine.modelLongitude.toFixed(2)}.` : "";
+        status.textContent = coverage + grid;
+        return;
+    }
     status.hidden = Boolean(marine && marineStatus === "ready");
     status.textContent = status.hidden ? "" : translate(marinePending ? "marineLoading"
-        : marine ? "marineRetained" : "marineUnavailable");
+        : marine ? "marineRetained" : marineStatus === "unverified" ? "marineUnverified" : "marineUnavailable");
 }
 
 
@@ -294,7 +303,7 @@ function updateDashboardRefresh(data) {
         if (data.weatherModelUnchanged === weatherTime) weather += ` (${translate("refreshModelUnchanged")})`;
     }
 
-    let marine = translate("refreshMarineUnavailable");
+    let marine = translate(data.marineStatus === "unverified" ? "marineUnverified" : "refreshMarineUnavailable");
     if (data.marinePending) marine = translate("refreshMarineLoading");
     else if (data.marineStatus === "error") {
         marine = data.marine ? withTime("refreshMarineRetained", Date.parse(data.marine.fetchedAt))

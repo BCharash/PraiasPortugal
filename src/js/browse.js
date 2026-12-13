@@ -54,15 +54,19 @@ function beachSearchKey(value) {
         .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
+const beachSearchNames = new WeakMap();
+
 function findBeachesByName(query) {
     const key = beachSearchKey(query);
     if (!key) return [];
 
     return beaches.flatMap(beach => {
-        const matchingNames = [beach.name, ...(beach.aliases ?? [])]
-            .map(beachSearchKey).filter(name => name.includes(key));
-        if (!matchingNames.length) return [];
-        return [{beach, exact: matchingNames.includes(key)}];
+        let names = beachSearchNames.get(beach);
+        if (!names) {
+            names = [beach.name, ...(beach.aliases ?? [])].map(beachSearchKey);
+            beachSearchNames.set(beach, names);
+        }
+        return names.some(name => name.includes(key)) ? [{beach, exact: names.includes(key)}] : [];
     }).sort((first, second) => Number(second.exact) - Number(first.exact) ||
         first.beach.name.localeCompare(second.beach.name, "pt") ||
         first.beach.areaName.localeCompare(second.beach.areaName, "pt"))
@@ -134,6 +138,30 @@ function createBeachResult(beach, onOpen, detail = beach.areaName) {
 /*
  * Populate the Region drop-down list.
  */
+
+function setBeachCatalogueScope(scope) {
+    beachCatalogueScope = scope;
+    document.getElementById("beachCatalogueScope").value = scope;
+    populateRegions();
+    renderBeachFilterSummary();
+    renderNearbyResults();
+    renderBeachMapMarkers();
+    fitBeachMapToCatalogueScope();
+}
+
+function syncBeachCatalogueScope(beachId) {
+    const beach = findBeach(beachId);
+    if (beach && !matchesBeachCatalogueScope(beach)) setBeachCatalogueScope(beach.scope);
+}
+
+function initializeBeachCatalogueScope() {
+    if (!useNationalCataloguePreview) return;
+    const control = document.getElementById("beachCatalogueScope");
+    const lookup = document.getElementById("beachLookup");
+    lookup.before(document.getElementById("beachGeographicBrowseHeading"), document.getElementById("beachGeographicBrowse"));
+    document.getElementById("beachCatalogueScopeControl").hidden = false;
+    control.addEventListener("change", () => setBeachCatalogueScope(control.value));
+}
 
 function populateRegions() {
 

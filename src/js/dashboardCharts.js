@@ -25,6 +25,7 @@ function forecastSampleTime(value, offset) {
 function buildForecastChartSeries(data) {
     const temperature = getTemperatureSymbol(), speed = getWindSpeedSymbol(), height = getWaveHeightSymbol();
     const marine = data?.marine, weather = data?.weather;
+    const offshore = data?.marineScope === "offshore-reference";
     const series = (label, unit, axis, color, dash, source, values, convert) => {
         const times = source?.hourly?.time;
         const offset = source?.utcOffsetSeconds ?? 0;
@@ -51,10 +52,12 @@ function buildForecastChartSeries(data) {
             {...series("chartRainfall", "mm", 1, "#b8a5ff", "", weather, rainfall, value => value), bars:true}
         ],
         [
-            series("waterTemperature", temperature, 0, "#ffda83", "", marine, marine?.hourly?.seaTemperature, convertTemperature),
-            series("surfHeight", height, 1, "#82ddf4", "", marine, marine?.hourly?.waves?.height, convertWaveHeight),
-            series("tideLabel", height, 1, "#d5b9ff", "5 4", marine, marine?.hourly?.tide?.seaLevel,
-                value => convertTideHeight(value + HYDROGRAPHIC_ZERO_OFFSET))
+            series(offshore ? "offshoreSurfaceTemperature" : "waterTemperature",
+                temperature, 0, "#ffda83", "", marine, marine?.hourly?.seaTemperature, convertTemperature),
+            series(offshore ? "offshoreWaveHeight" : "surfHeight",
+                height, 1, "#82ddf4", "", marine, marine?.hourly?.waves?.height, convertWaveHeight),
+            ...(!offshore ? [series("tideLabel", height, 1, "#d5b9ff", "5 4", marine, marine?.hourly?.tide?.seaLevel,
+                value => convertTideHeight(value + HYDROGRAPHIC_ZERO_OFFSET))] : [])
         ]
     ];
 }
@@ -241,6 +244,14 @@ function updateDashboardChartClock() {
 function renderDashboardCharts() {
     const controls = forecastChartElements();
     if (!controls.days) return;
+    const seaHeading = document.getElementById("seaChartHeading");
+    const marineScope = dashboardChartData?.marineScope;
+    if (marineScope === "offshore-reference") controls.sea.title = "chartOffshoreReference";
+    if (seaHeading) {
+        seaHeading.textContent = translate(controls.sea.title);
+        const card = seaHeading.closest("details");
+        if (card) card.hidden = marineScope === "unverified";
+    }
     const now = Date.now(), days = Number(controls.days.value);
     dashboardChartMinute = Math.floor(now / 60000);
     const groups = buildForecastChartSeries(dashboardChartData);

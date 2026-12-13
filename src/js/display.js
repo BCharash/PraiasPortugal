@@ -57,6 +57,7 @@ Parameters:
 */
 
 let beachDisplayGeneration = 0;
+let previewMarineRequest = null;
 
 const BEACH_WATER_LABELS = {
     coastal: "beachAttributeCoastal",
@@ -309,25 +310,51 @@ function beachMapUrl(beach) {
     return `https://www.google.com/maps/search/?api=1&query=${beach.latitude},${beach.longitude}`;
 }
 
+function renderBeachRelationships(beach) {
+    const container = document.getElementById("beachRelationships");
+    if (!container) return;
+    const relatedIds = beach?.parentBeachId ? [beach.parentBeachId] : beach?.sectionBeachIds ?? [];
+    const related = relatedIds.map(findBeach).filter(Boolean);
+    container.hidden = !related.length;
+    container.replaceChildren(...related.map(item => {
+        const button = document.createElement("button");
+        button.type = "button";
+        const label = translate(beach.parentBeachId ? "beachParent" : "beachSection");
+        button.textContent = `${label} · ${item.name}`;
+        button.addEventListener("click", () => selectBeach(item.id));
+        return button;
+    }));
+}
+
 async function displayBeach(beachId, {forceWeather = false, manualRefresh = false} = {}) {
     const found = findBeach(beachId);
     if (!found || appState.selectedBeachId !== found.id) return;
     const beach = {...found};
     const generation = ++beachDisplayGeneration;
+    previewMarineRequest?.abort();
+    previewMarineRequest = null;
     const current = () => generation === beachDisplayGeneration && appState.selectedBeachId === beach.id &&
         findBeach(beach.id)?.latitude === beach.latitude && findBeach(beach.id)?.longitude === beach.longitude;
     const previous = currentDashboardData?.beach.id === beach.id &&
         currentDashboardData.beach.latitude === beach.latitude && currentDashboardData.beach.longitude === beach.longitude
         ? currentDashboardData : null;
     const beforeWeather = getDataStatus("weather",beach);
+    const offshoreReference = useNationalCataloguePreview && beach.scope !== "mainland-inland" &&
+        beach.waterEnvironment?.officialCategory === "coastal" &&
+        beach.waterEnvironment.offshoreForecast === "reference-only";
+    const marineEligible = !useNationalCataloguePreview || offshoreReference;
+    const marineScope = useNationalCataloguePreview ? offshoreReference ? "offshore-reference" : "unverified" : null;
     const data = {beach, weather:getDatasetData("weather",beach),
-        marine:manualRefresh ? previous?.marine ?? null : null, tide:manualRefresh ? previous?.tide ?? null : null,
+        marine:marineEligible && manualRefresh ? previous?.marine ?? null : null,
+        tide:marineEligible && manualRefresh ? previous?.tide ?? null : null,
         airQuality:previous?.airQuality ?? null, airQualityFailed:previous?.airQualityFailed ?? false,
         airQualityNextCheck:previous?.airQualityNextCheck ?? 0,
         weatherStatus:beforeWeather, weatherPending:true,
-        marineStatus:"loading", marinePending:true, manualRefreshPending:manualRefresh};
+        marineScope, marineStatus:marineEligible ? "loading" : "unverified",
+        marinePending:marineEligible, manualRefreshPending:manualRefresh};
     currentDashboardData = data;
     setText(document.getElementById("selectedBeachName"), beach.name);
+    renderBeachRelationships(beach);
     renderBeachAttributes(beach);
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);
@@ -354,18 +381,25 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         data.weatherPending = false;
         renderCurrentDashboard();
     });
-    const marineWork = (async () => {
+    const marineWork = marineEligible && (async () => {
+        const request = offshoreReference ? new AbortController() : null;
+        previewMarineRequest = request;
+        const timer = request ? setTimeout(() => request.abort(), 10000) : null;
+        const signal = request?.signal ?? (manualRefresh ? AbortSignal.timeout(10000) : undefined);
         try {
-            const marine = await getCurrentMarineConditions(beach, {signal:manualRefresh ? AbortSignal.timeout(10000) : undefined});
+            const marine = await getCurrentMarineConditions(beach, {signal, offshoreReference});
             if (!current()) return;
             if (marine) {
-                data.tide = getTideInformation(marine);
+                data.tide = offshoreReference ? null : getTideInformation(marine);
                 data.marine = marine;
                 data.marineStatus = "ready";
             } else data.marineStatus = data.marine ? "error" : "unavailable";
         } catch (error) {
             if (!current()) return;
             data.marineStatus = "error";
+        } finally {
+            if (timer !== null) clearTimeout(timer);
+            if (request && previewMarineRequest === request) previewMarineRequest = null;
         }
         if (!current()) return;
         data.marinePending = false;

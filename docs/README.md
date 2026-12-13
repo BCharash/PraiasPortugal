@@ -17,6 +17,7 @@ Start with the [design journal](design-journal.md#decision-index) for the decisi
 
 | Document | Use it for |
 |---|---|
+| [v0.98 production integration plan](Praias_v098_Implementation_Plan.md) | National catalogue rollout, first implementation breakpoints and release gates |
 | [Catalogue handoff](Mainland_Catalogue_Expansion_and_Attributes.md#resume-here) | Current 173-beach catalogue and outstanding reviews |
 | [Identity policy](Mainland_Beach_Identity_Policy.md) and [data contract](Mainland_Beach_Catalogue_Data_Contract.md) | Stable IDs, source roles, attributes, access and review rules |
 | [National catalogue audit](PraiasPortugal_National_Beach_Catalogue_Attribute_Audit_and_Architecture.md) | Geography, source inventory and possible attributes |

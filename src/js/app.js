@@ -297,16 +297,16 @@ const textSizeSlider =
 //--------------------------------------------------
 
 const SETTINGS_STORAGE_KEY =
-    "praiasDePortugalSettings";
+    nationalPreviewStorageKey("praiasDePortugalSettings");
 
 const BEACH_STORAGE_KEY =
-    useCataloguePreview ? "praiasDePortugalCataloguePreviewSelectedBeach" : "praiasDePortugalSelectedBeach";
+    useCataloguePreview ? "praiasDePortugalCataloguePreviewSelectedBeach" : nationalPreviewStorageKey("praiasDePortugalSelectedBeach");
 
 const FAVORITES_STORAGE_KEY =
-    useCataloguePreview ? "praiasDePortugalCataloguePreviewFavorites" : "praiasDePortugalFavorites";
+    useCataloguePreview ? "praiasDePortugalCataloguePreviewFavorites" : nationalPreviewStorageKey("praiasDePortugalFavorites");
 
 const RECENT_BEACHES_STORAGE_KEY =
-    useCataloguePreview ? "praiasDePortugalCataloguePreviewRecentBeaches" : "praiasDePortugalRecentBeaches";
+    useCataloguePreview ? "praiasDePortugalCataloguePreviewRecentBeaches" : nationalPreviewStorageKey("praiasDePortugalRecentBeaches");
 const RECENT_BEACH_LIMIT = 6;
 
 
@@ -382,6 +382,15 @@ const translations = {
         weatherRefreshFailed: "Weather refresh failed; showing the last valid conditions when available.",
         marineLoading: "Loading sea conditions…",
         marineUnavailable: "Sea conditions unavailable",
+        marineUnverified: "Sea and tide coverage has not been verified",
+        marineOffshoreReference: "Offshore model forecast for the surrounding sea. Local bathing conditions and tides are unavailable here.",
+        marineOffshoreRetained: "Last available offshore model forecast for the surrounding sea. The latest refresh failed.",
+        marineModelGrid: "Model grid near",
+        chartOffshoreReference: "Offshore marine forecast",
+        offshoreSurfaceTemperature: "Modelled sea surface temperature",
+        offshoreWaveHeight: "Offshore wave height",
+        beachParent: "Whole beach",
+        beachSection: "Section",
         marineRetained: "Showing the last successful sea data",
         dashboardAir: "Air",
         dashboardSea: "Sea",
@@ -680,6 +689,12 @@ const translations = {
         selectBeach: "Select Beach",
         searchBeaches: "Search by beach name",
         browseForBeaches: "Browse for beaches",
+        beachCatalogueScope: "Browse area",
+        beachCatalogueAll: "All Portugal",
+        beachCatalogueMainlandCoastal: "Mainland coastal and estuaries",
+        beachCatalogueMainlandInland: "Mainland inland",
+        beachCatalogueAzores: "Azores",
+        beachCatalogueMadeira: "Madeira",
         recentBeaches: "Recent beaches",
         clearRecentBeaches: "Clear all",
         removeRecentBeach: "Remove from recent beaches",
@@ -836,6 +851,15 @@ const translations = {
         weatherRefreshFailed: "Falha na atualização; a mostrar as últimas condições válidas quando disponíveis.",
         marineLoading: "A carregar condições do mar…",
         marineUnavailable: "Condições do mar indisponíveis",
+        marineUnverified: "Cobertura de mar e marés por verificar",
+        marineOffshoreReference: "Previsão do modelo para o mar ao largo. As condições balneares locais e as marés não estão disponíveis aqui.",
+        marineOffshoreRetained: "Última previsão disponível para o mar ao largo. A atualização mais recente falhou.",
+        marineModelGrid: "Ponto da grelha do modelo perto de",
+        chartOffshoreReference: "Previsão marítima ao largo",
+        offshoreSurfaceTemperature: "Temperatura da superfície do mar prevista pelo modelo",
+        offshoreWaveHeight: "Altura das ondas ao largo",
+        beachParent: "Praia",
+        beachSection: "Setor",
         marineRetained: "A mostrar os últimos dados do mar disponíveis",
         dashboardAir: "Ar",
         dashboardSea: "Mar",
@@ -1137,6 +1161,12 @@ const translations = {
             "Selecionar praia",
         searchBeaches: "Pesquisar pelo nome da praia",
         browseForBeaches: "Explorar praias",
+        beachCatalogueScope: "Zona de pesquisa",
+        beachCatalogueAll: "Todo o Portugal",
+        beachCatalogueMainlandCoastal: "Continente litoral e estuários",
+        beachCatalogueMainlandInland: "Continente interior",
+        beachCatalogueAzores: "Açores",
+        beachCatalogueMadeira: "Madeira",
         recentBeaches: "Praias recentes",
         clearRecentBeaches: "Limpar tudo",
         removeRecentBeach: "Remover das praias recentes",
@@ -1339,6 +1369,7 @@ function applyLanguage() {
     });
 
     renderBeachAttributes(currentDashboardData?.beach);
+    renderBeachRelationships(currentDashboardData?.beach);
     renderBeachFilterSummary();
 
     //--------------------------------------------------
@@ -1428,7 +1459,7 @@ function applyTextSize() {
 function loadSettings() {
 
     const storedSettings =
-        localStorage.getItem(
+        readCatalogueStorage(
             SETTINGS_STORAGE_KEY
         );
 
@@ -1494,7 +1525,7 @@ function saveSettings() {
 function loadSelectedBeach() {
 
     const beachId =
-        localStorage.getItem(
+        readCatalogueStorage(
             BEACH_STORAGE_KEY
         );
 
@@ -1539,7 +1570,7 @@ function saveSelectedBeach(beachId) {
 function loadFavorites() {
 
     const storedFavorites =
-        localStorage.getItem(
+        readCatalogueStorage(
             FAVORITES_STORAGE_KEY
         );
 
@@ -1600,9 +1631,10 @@ function saveFavorites() {
 
 function loadRecentBeachIds() {
     try {
-        const stored = JSON.parse(localStorage.getItem(RECENT_BEACHES_STORAGE_KEY));
+        const stored = JSON.parse(readCatalogueStorage(RECENT_BEACHES_STORAGE_KEY));
         if (Array.isArray(stored)) {
-            return [...new Set(stored.filter(id => typeof id === "string" && findBeach(id)))]
+            const ids = useNationalCataloguePreview ? stored.map(id => legacyBeachIds.get(id) ?? id) : stored;
+            return [...new Set(ids.filter(id => typeof id === "string" && findBeach(id)))]
                 .slice(0, RECENT_BEACH_LIMIT);
         }
     } catch (error) {
@@ -1816,6 +1848,7 @@ function updateBeachSelectors(beachId) {
     const targetBeachId =
         String(beachId);
 
+    syncBeachCatalogueScope(targetBeachId);
 
     //--------------------------------------------------
     // Search all regions
@@ -2103,6 +2136,7 @@ async function restoreSavedBeach() {
             beachIdToRestore
         );
 
+    syncBeachCatalogueScope(savedBeachId);
 
     const regions =
         getRegions();
@@ -2547,6 +2581,7 @@ async function initializeApplication() {
     // Populate Beaches
     //--------------------------------------------------
 
+    initializeBeachCatalogueScope();
     populateRegions();
     initializeBeachSearch();
     initializeBeachProfiles(initializeBeachAttributeFilters());

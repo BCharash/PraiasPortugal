@@ -56,7 +56,7 @@ async function loadNearbyRouteBatch(origin, candidates, request) {
 }
 
 function findNearbyBeaches(routes, measure, limit) {
-    return routes.filter(route => route[measure] <= limit && matchesBeachAttributeFilters(route.beach))
+    return routes.filter(route => route[measure] <= limit && matchesBeachCatalogueScope(route.beach) && matchesBeachAttributeFilters(route.beach))
         .sort((first, second) => first[measure] - second[measure] ||
             first.beach.name.localeCompare(second.beach.name, "pt"));
 }
@@ -94,7 +94,7 @@ function renderNearbyResults() {
     else if (nearbyRouting && !nearbyRouting.stale) status = "nearbyRouting";
     else if (nearbyRoutes?.failed) status = "nearbyRoutingUnavailable";
     else if (nearbyRoutes?.routes) {
-        const eligible = nearbyRoutes.routes.filter(({beach}) => matchesBeachAttributeFilters(beach));
+        const eligible = nearbyRoutes.routes.filter(({beach}) => matchesBeachCatalogueScope(beach) && matchesBeachAttributeFilters(beach));
         if (eligible.length && eligible.every(route => route.time === undefined)) status = "nearbyNoRoutes";
         else if (!matches.length) status = "nearbyNoResults";
         else if (eligible.some(route => route.time === undefined)) status = "nearbySomeRoutesMissing";

@@ -4,9 +4,26 @@
 
 let areas = [];
 let beaches = [];
+let beachesById = new Map();
+let areasById = new Map();
 const useCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "preview";
+const useNationalCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "national";
 const legacyBeachIds = new Map();
+let beachCatalogueScope = "";
 
+function matchesBeachCatalogueScope(record) {
+    return !beachCatalogueScope || record.scope === beachCatalogueScope;
+}
+
+function nationalPreviewStorageKey(key) {
+    return useNationalCataloguePreview ? key.replace("praiasDePortugal", "praiasDePortugalNationalPreview") : key;
+}
+
+function readCatalogueStorage(key) {
+    const stored = localStorage.getItem(key);
+    if (stored !== null || !useNationalCataloguePreview) return stored;
+    return localStorage.getItem(key.replace("praiasDePortugalNationalPreview", "praiasDePortugal"));
+}
 
 //--------------------------------------------------
 // Data Initialization
@@ -14,6 +31,16 @@ const legacyBeachIds = new Map();
 
 async function initializeData() {
     if (document.documentElement.dataset.catalogue !== "legacy") {
+        if (useNationalCataloguePreview) {
+            const response = await fetch("data/v098/discovery.json");
+            if (!response.ok) throw new Error("Unable to load the v0.98 national catalogue preview.");
+            const catalogue = await response.json();
+            if (catalogue.schemaVersion !== 1 || catalogue.version !== "0.98") {
+                throw new Error("Unsupported national catalogue preview.");
+            }
+            installBeachCatalogue(catalogue);
+            return;
+        }
         await initializeMainlandCatalogue();
         return;
     }
@@ -35,6 +62,8 @@ async function initializeData() {
 
     beaches =
         await beachResponse.json();
+    areasById = new Map(areas.map(area => [area.id, area]));
+    beachesById = new Map(beaches.map(beach => [beach.id, beach]));
 
 }
 
@@ -57,29 +86,46 @@ async function initializeMainlandCatalogue() {
     const [attributes, visitorDetails, mappedFood, surfListings] = await Promise.all([
         attributesRequest, visitorDetailsRequest, mappedFoodRequest, surfListingsRequest
     ]);
+    installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFood, surfListings});
+}
+
+function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFood, surfListings} = {}) {
+    const aliases = new Map();
     const areaById = new Map(catalogue.areas.map(area => [area.areaId, {
         id: area.areaId,
         name: area.name,
         region: area.region,
         municipality: area.municipality,
         district: area.district,
+        territory: area.territory,
+        scope: area.scope,
         coastDirection: area.coastDirection,
         beaches: []
     }]));
-    const mainlandBeaches = catalogue.identities.map(beach => {
+    const catalogueBeaches = catalogue.identities.map(beach => {
         const area = areaById.get(beach.areaId);
         const point = beach.representativePoint;
         if (!area?.region || !Number.isFinite(point?.latitude) || !Number.isFinite(point?.longitude)) {
             throw new Error(`Invalid mainland beach catalogue record: ${beach.beachId}`);
         }
         area.beaches.push(beach.beachId);
-        if (beach.legacyId) legacyBeachIds.set(beach.legacyId, beach.beachId);
+        if (beach.legacyId) aliases.set(beach.legacyId, beach.beachId);
         return {
             id: beach.beachId,
             name: beach.preferredName,
             aliases: beach.aliases ?? [],
+            territory: beach.territory,
+            scope: beach.scope,
+            timeZone: beach.timeZone,
+            identityRole: beach.identityRole,
+            parentBeachId: beach.parentBeachId,
+            sectionBeachIds: beach.sectionBeachIds ?? [],
+            representativePoint: point,
+            waterEnvironment: beach.waterEnvironment,
+            bathingWaterCodes: beach.bathingWaterCodes ?? [],
+            resolvedAttributes: useNationalCataloguePreview ? beach.attributes : undefined,
             attributes: attributes?.byBeachId?.[beach.beachId],
-            attributeYear: attributes?.year,
+            attributeYear: beach.attributeYear ?? attributes?.year,
             visitorDetails: visitorDetails?.byBeachId?.[beach.beachId],
             mappedFoodListings: mappedFood?.byBeachId?.[beach.beachId],
             mappedSurfSchools: surfListings?.byBeachId?.[beach.beachId],
@@ -92,8 +138,12 @@ async function initializeMainlandCatalogue() {
             longitude: point.longitude
         };
     });
-    beaches = mainlandBeaches;
+    legacyBeachIds.clear();
+    for (const [slug, id] of aliases) legacyBeachIds.set(slug, id);
+    beaches = catalogueBeaches;
     areas = [...areaById.values()].filter(area => area.beaches.length);
+    areasById = new Map(areas.map(area => [area.id, area]));
+    beachesById = new Map(beaches.map(beach => [beach.id, beach]));
 }
 
 //--------------------------------------------------
@@ -101,20 +151,12 @@ async function initializeMainlandCatalogue() {
 //--------------------------------------------------
 
 function findBeach(id) {
-
-    return beaches.find(
-        beach => beach.id === id
-    );
-
+    return beachesById.get(id);
 }
 
 
 function findArea(id) {
-
-    return areas.find(
-        area => area.id === id
-    );
-
+    return areasById.get(id);
 }
 
 
@@ -130,8 +172,8 @@ function findArea(id) {
  */
 
 function getRegions() {
-    const northernmost = new Map(areas.map(area => [area.region, -Infinity]));
-    for (const {region, latitude} of beaches) {
+    const northernmost = new Map(areas.filter(matchesBeachCatalogueScope).map(area => [area.region, -Infinity]));
+    for (const {region, latitude} of beaches.filter(matchesBeachCatalogueScope)) {
         if (northernmost.has(region) && Number.isFinite(latitude)) {
             northernmost.set(region, Math.max(northernmost.get(region), latitude));
         }
@@ -154,7 +196,7 @@ function getRegions() {
  */
 
 function getAreas(region) {
-    return areas.filter(area => area.region === region)
+    return areas.filter(area => area.region === region && matchesBeachCatalogueScope(area))
         .map(area => ({area, firstBeach: getBeaches(area.id)[0]}))
         .sort((first, second) => compareCoast(first.firstBeach, second.firstBeach,
             first.area.coastDirection, second.area.coastDirection) ||

@@ -1,9 +1,9 @@
 const BEACH_PROFILES_STORAGE_KEY = useCataloguePreview
-    ? "praiasDePortugalCataloguePreviewBeachProfiles" : "praiasDePortugalBeachProfiles";
+    ? "praiasDePortugalCataloguePreviewBeachProfiles" : nationalPreviewStorageKey("praiasDePortugalBeachProfiles");
 
 function loadBeachProfiles() {
     try {
-        const stored = JSON.parse(localStorage.getItem(BEACH_PROFILES_STORAGE_KEY));
+        const stored = JSON.parse(readCatalogueStorage(BEACH_PROFILES_STORAGE_KEY));
         if (Array.isArray(stored)) {
             return stored.filter(profile => typeof profile?.name === "string" && profile.name.trim() &&
                 profile.filters && typeof profile.filters.modes === "object" && profile.filters.modes !== null)
