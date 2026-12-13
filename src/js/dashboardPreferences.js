@@ -87,7 +87,13 @@ function initializeEnvironmentCard(pane, title, readings, values) {
         row.classList.add("environment-card-reading");
         row.dataset.dashboardReading = field;
         if (!row.contains(value)) {
-            const label = dashboardLabel("span", field === "aqi" ? "aqiShortLabel" : key);
+            const cardLabel = {aqi: "aqiShortLabel", humidity: "humidityCardLabel"}[field] ?? key;
+            const label = dashboardLabel("span", cardLabel);
+            if (field === "humidity") {
+                row.dataset.i18nAria = key;
+                row.setAttribute("role", "group");
+                row.setAttribute("aria-label", translate(key));
+            }
             if (ENVIRONMENT_HIDDEN_LABELS.has(field))
                 label.classList.add("environment-card-label-hidden");
             row.append(label, value);

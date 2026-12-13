@@ -100,7 +100,7 @@ function renderNearbyResults() {
         else if (eligible.some(route => route.time === undefined)) status = "nearbySomeRoutesMissing";
     }
     setNearbyMessage("nearbyResultStatus", status);
-    const locale = document.documentElement.lang === "pt" ? "pt-PT" : "en-GB";
+    const locale = interfaceLocale(document.documentElement.lang);
     const distanceFormat = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
     results.hidden = !matches.length;
     results.replaceChildren(...matches.map(({beach, distance, time}) => {

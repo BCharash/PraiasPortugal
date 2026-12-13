@@ -131,7 +131,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
         const planets = previewPlanets?.[hour - 1];
         const date = new Date(clock.instantMs);
-        const locale = options.language === "pt" ? "pt-PT" : "en-GB";
+        const locale = interfaceLocale(options.language);
         const dateText = new Intl.DateTimeFormat(locale, {
             timeZone:"Europe/Lisbon", weekday:"short", day:"numeric", month:"short", year:"numeric"
         }).format(date);

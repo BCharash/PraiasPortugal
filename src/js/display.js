@@ -218,7 +218,7 @@ function renderBeachAttributes(beach) {
 
     let season = "";
     if (facts.season) {
-        const locale = document.documentElement.lang === "pt" ? "pt-PT" : "en-GB";
+        const locale = interfaceLocale(document.documentElement.lang);
         const format = new Intl.DateTimeFormat(locale, {month: "short", day: "numeric", timeZone: "UTC"});
         season = facts.season.map(date => format.format(new Date(date))).join(" – ");
         if (facts.sharedSeason) season += ` · ${translate("beachAttributeSharedWater")}`;

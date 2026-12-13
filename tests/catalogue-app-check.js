@@ -91,7 +91,7 @@ function makeApp(search, dataset = {}, unavailable = []) {
     context.startupBeachSelect.append({value: "last", textContent: "Last selected beach"});
     vm.runInContext([read("src/js/data.js"), storageKeys, storageFunctions, read("src/js/display.js"),
         read("src/js/browse.js"), read("src/js/beachFilters.js"), read("src/js/beachProfiles.js"),
-        read("src/js/beachMap.js"), read("src/js/nearby.js"),
+        read("src/js/beachMap.js"), read("src/js/interfaceTranslations.js"), read("src/js/nearby.js"),
         beachSelection, startupOptions].join("\n"), context);
     return {evaluate: expression => vm.runInContext(expression, context), stored, nodes, fetches};
 }

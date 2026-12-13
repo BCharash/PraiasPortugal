@@ -26,6 +26,10 @@ Dashboard keeps current conditions, warnings, Sky View, Air/Sea readings and for
 
 Settings controls language, units, text scale, startup, dashboard readings and Live Sky. Leaving Settings closes its open sections. The next visit starts with the sections collapsed and the saved choices applied. Sky conditions and status feedback remain available independently. [Architecture](architecture.md) · [Sky View controls](Praias_de_Portugal_Astronomical_Sky_View.md#settings) · [Weather status](weather-service-contract.md#display-and-verification)
 
+### Language
+
+The language selector starts with **Português** and **English**, followed by **Deutsch**, **Español**, **Français** and **Italiano**. Choose **Show more languages…** for **Nederlands** and **Polski**. **Show fewer languages…** collapses the list and keeps the selected language visible. Changing language updates the interface immediately and saves the choice on this device.
+
 ### Dashboard readings
 
 Open **Settings → Dashboard readings**, between **Units** and **Live Sky**. Each Air and Sea card has a **Primary reading** selector. Set each secondary reading to **Always visible**, **On expand**, or **Hidden**. **Reset to default** restores that card’s default choices. The **All** checkbox controls visibility for the whole group. Hiding every reading removes the card. Other dashboard groups use reading checkboxes.

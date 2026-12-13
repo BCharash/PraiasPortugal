@@ -1245,9 +1245,34 @@ function translate(key) {
         appState.settings.language;
 
     return translations[language]?.[key]
+        || interfaceTranslations[language]?.[key]
         || translations.en[key]
+        || interfaceTranslations.en[key]
         || key;
 
+}
+
+function initializeLanguageSelector() {
+    const options = [...languageSelect.options];
+    const toggleOption = document.createElement("option");
+    toggleOption.value = "toggle-languages";
+    let expanded = false;
+
+    function render() {
+        const selected = appState.settings.language;
+        const visible = options.filter(option =>
+            expanded || !option.hasAttribute("data-extra-language") || option.value === selected);
+        toggleOption.textContent = translate(expanded ? "showFewerLanguages" : "showMoreLanguages");
+        languageSelect.replaceChildren(...visible, toggleOption);
+        languageSelect.value = selected;
+    }
+
+    render();
+    languageSelect.addEventListener("change", () => {
+        if (languageSelect.value === toggleOption.value) expanded = !expanded;
+        else handleSettingsChange();
+        render();
+    });
 }
 
 
@@ -2649,10 +2674,7 @@ favoriteBeachSelect.addEventListener(
     );
 
 
-    languageSelect.addEventListener(
-        "change",
-        handleSettingsChange
-    );
+    initializeLanguageSelector();
 
 
     let textSizeFrame = 0;

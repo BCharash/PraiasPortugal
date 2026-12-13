@@ -888,15 +888,14 @@
 
                 <select id="languageSelect">
 
-                    <option value="en"
-                            data-i18n="english">
-                        English
-                    </option>
-
-                    <option value="pt"
-                            data-i18n="portuguese">
-                        Português
-                    </option>
+                    <option value="pt" lang="pt">Português</option>
+                    <option value="en" lang="en" selected>English</option>
+                    <option value="de" lang="de">Deutsch</option>
+                    <option value="es" lang="es">Español</option>
+                    <option value="fr" lang="fr">Français</option>
+                    <option value="it" lang="it">Italiano</option>
+                    <option value="nl" lang="nl" data-extra-language>Nederlands</option>
+                    <option value="pl" lang="pl" data-extra-language>Polski</option>
 
                 </select>
 
@@ -1056,15 +1055,15 @@
                 </select></div>
         </section>
         <section class="settings-section" aria-labelledby="sunPopoverSettingsHeading">
-            <h3 id="sunPopoverSettingsHeading">Sun popover</h3>
+            <h3 id="sunPopoverSettingsHeading" data-i18n="sunPopoverSettings">Sun popover</h3>
             <div id="sunPopoverReadings" class="celestial-popover-settings"></div>
         </section>
         <section class="settings-section" aria-labelledby="moonPopoverSettingsHeading">
-            <h3 id="moonPopoverSettingsHeading">Moon popover</h3>
+            <h3 id="moonPopoverSettingsHeading" data-i18n="moonPopoverSettings">Moon popover</h3>
             <div id="moonPopoverReadings" class="celestial-popover-settings"></div>
         </section>
         <section class="settings-section" aria-labelledby="planetPopoverSettingsHeading">
-            <h3 id="planetPopoverSettingsHeading">Planet tooltips</h3>
+            <h3 id="planetPopoverSettingsHeading" data-i18n="planetPopoverSettings">Planet tooltips</h3>
             <div id="planetPopoverReadings" class="celestial-popover-settings"></div>
         </section>
         <section class="settings-section" aria-labelledby="lightningSettingsHeading">
@@ -1247,7 +1246,8 @@
 
     <script src="src/js/skyBackground.js"></script>
     <script src="src/js/liveSky.js?v=2026-12-11.1"></script>
-    <script src="src/js/app.js?v=2026-12-11.2"></script>
+    <script src="src/js/interfaceTranslations.js"></script>
+    <script src="src/js/app.js?v=2026-12-13.1"></script>
 
 
 </body>
