@@ -6,6 +6,8 @@ Open `index.html` through Live Server from the repository root. Browse **Beaches
 
 The default mainland catalogue contains **173 beaches in 47 browse areas**. [Catalogue handoff](docs/Mainland_Catalogue_Expansion_and_Attributes.md#resume-here)
 
+To try the **963-identity national preview**, open the same root `index.html` through Live Server and append `?catalogue=national`, or use the hosted preview after its Pages deployment succeeds. In **Beaches**, choose **Browse area** to jump to mainland coastal and estuaries, mainland inland, Azores, or Madeira. [Hosted preview](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) · [Checkpoint and next steps](docs/Praias_v098_Implementation_Plan.md#resume-here)
+
 - [Documentation index](docs/README.md)
 - [Language, dashboard readings, and Settings](docs/application-navigation.md#dashboard-and-settings)
 - [Design journal](docs/design-journal.md#decision-index)

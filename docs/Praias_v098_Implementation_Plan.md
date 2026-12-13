@@ -1,6 +1,20 @@
 # Praias de Portugal v0.98 implementation plan
 
-Status: Breakpoint 3 approved and implemented in preview. Review of the preview and remaining device checks is pending. The production ZIP is the integration baseline. The [Codex handoff](Praias_Codex_Integration_v098.md) and its bundled contracts inform the decisions below.
+Status — Breakpoint 3 was independently reviewed and approved for continued development in national preview mode. The checkpoint is commit `1f62583` on `main`. The user reviewed it in VS Code Live Server. GitHub Pages deployment and physical iPhone Safari acceptance were still pending at the last update on 13 December 2026. The production ZIP remains the integration baseline. [Codex handoff](Praias_Codex_Integration_v098.md)
+
+## Resume here
+
+Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. The preview's **Browse area** selector is above Region, Area and Beach on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
+
+The next review covers five approved workstreams within preview.
+
+1. Add independent territory and physical water-environment selectors. Preserve the separate attribute-filter control, national direct search and saved selection paths.
+2. Complete resolved attribute filtering, annual bathing-water history, visitor listings and evidence presentation. Preserve confirmed, provisional and unknown states and the eleven expected section hydrology gaps.
+3. Implement section-aware physical beach counts while retaining each selectable parent and section UUID.
+4. Carry location-specific time zones through the environment and dashboard paths and verify IPMA warning-area assignments.
+5. Reconcile offshore eligibility using geographical evidence for additional open-ocean beaches, including undeveloped sites. Preserve useful coastal tidal functionality with explicit source and geographical scope.
+
+Automate browser coverage, storage migration, request isolation and performance checks wherever the environment supports them. Keep the existing finder and map interaction. Clustering or a finder redesign requires measured browser or device evidence of a need. At the next review, report completed work, regression results, remaining limitations and decisions requiring approval. The production default and unattended maintenance publication each require explicit approval.
 
 ## Baseline inspection
 
@@ -16,7 +30,7 @@ All 61 manifest-listed archive entries matched their declared size and SHA-256. 
 
 The archive defines five parents and twelve sections. Eleven new sections have provisional APA pins and resolved attributes, with consolidated hydrology missing for those same eleven UUIDs. Guincho Norte already exists. The 963 total describes selectable identities. Physical-place counts account for parent and section scope.
 
-The app loads one mainland catalogue through [data.js](../src/js/data.js). The loader omits relationship and time-zone fields. [beachFilters.js](../src/js/beachFilters.js) reads legacy attributes and visitor details. [display.js](../src/js/display.js) starts marine requests upon selection, the [environment clock](../src/js/environmentContext.js) uses Lisbon time, and [alerts.js](../src/js/alerts.js) maps Lisboa only.
+At the original inspection, [data.js](../src/js/data.js) loaded one mainland catalogue and omitted relationship and time-zone fields. [beachFilters.js](../src/js/beachFilters.js) read legacy attributes and visitor details, and [display.js](../src/js/display.js) started marine requests upon selection. The preview changes are recorded below. The shared [environment clock](../src/js/environmentContext.js) still uses Lisbon time, and [alerts.js](../src/js/alerts.js) maps Lisboa only.
 
 ## First steps and breakpoints after approval
 
@@ -109,11 +123,11 @@ Headless Edge failed at GPU startup in this workspace. The in-process GPU fallba
 3. Use a fresh browser profile with legacy slug and UUID fixtures. Open the national URL, select a beach outside the active area through search, favourites and recents, apply an existing named profile, and reload twice. Check saved startup and last selection, original saved lists and profile contents, recent ordering, and default-route settings. Inspect storage before and after the first write.
 4. Open an eligible coastal beach, then switch quickly to an inland site and an unverified section while the offshore request is loading. Confirm that weather still works, no inland marine request starts, and offshore values disappear immediately. Verify the offshore labels and chart on iPhone, including portrait layout and VoiceOver. Confirm the working preview paths with a live marine response.
 
-#### Decisions for the next review
+#### Approved decisions and next review
 
-- Confirm that sea-grid forecasts should load automatically for the 538 reference-eligible previews. Review station selection, local tide transfer and observation coverage separately once verified providers are available.
-- Review the iPhone run before accepting the All Portugal map behavior. If marker attachment or panning is visibly slower, compare viewport-based marker attachment against clustering before changing the finder.
-- Confirm the next delivery slice after accepting this preview. Dedicated territory and physical-environment controls, complete filter and evidence coverage, section-aware physical counts, and location clock and warning mapping are open. Default switching and live automated publication each require explicit approval.
+- Automatic sea-grid forecasts are approved for the 538 currently eligible sites. Use this set as a conservative starting point. For additional candidates, document geographical exposure, continuity to open water, the model cell and any sheltering or barrier. Keep uncertain cases under review and maintain the inland request guard. Formal bathing-water designation is optional evidence for offshore reference coverage.
+- Preserve useful coastal tidal functionality as a production acceptance criterion. Review three independently labelled products in preview: named reference-station information, offshore model sea level, and verified local tide predictions. Restore appropriate coastal information as its own product while local predictions are being qualified. Preserve provider, place and datum where available, and guard against showing any coastal value after a switch to an ineligible site.
+- Review the actual browser and iPhone results for the All Portugal map. Change the finder or introduce clustering only if measurements demonstrate a need. For a short device pass, compare cold and warm load, switch browse areas, pan and pinch the national map, reload saved selections, and switch from an eligible coastal beach to an inland beach while the dashboard is loading.
 
 ## Delivery phases
 
@@ -146,7 +160,7 @@ Show water quality by verified bathing-water code and year. Display each linked 
 
 ### 4. Hydrology, local time, and warnings
 
-Use the per-site capability gate introduced in preview to control dashboard requests, charts and cards. Weather and astronomy apply to every valid pin. Offshore conditions require verified coverage for that view. Local tides require verified tidal connectivity, provider or station, and datum. Local temperature requires a verified provider for the site or water body. Inland sites have no marine fallback. Unverified sections keep water capabilities unverified until documented local evidence supports them. Preserve verified existing coastal coverage through explicit assignments, and prevent stale readings from appearing after a site change.
+Use the per-site capability gate introduced in preview to control dashboard requests, charts and cards. Weather and astronomy apply to every valid pin. Extend offshore reference coverage only where geographical and provider evidence supports the model view. Keep reference-station information and offshore model sea level available where appropriate and clearly labelled. Local tides require verified tidal connectivity, provider or station, and datum. Local temperature requires a verified provider for the site or water body. Inland sites have no marine fallback. Unverified sections keep water capabilities unverified until documented evidence supports them. Preserve useful existing coastal information through explicit applicability rules, and prevent stale readings from appearing after a site change.
 
 Carry the selected site's time zone through forecast requests and rendering, astronomy, charts, and warnings. Extend IPMA mapping through verified warning-area assignments and show a coverage state for unmapped locations.
 
