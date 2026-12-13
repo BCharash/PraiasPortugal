@@ -747,15 +747,23 @@ function updateDashboardWeatherGauges(weather, clock) {
     updateUvGauge(weather, clock);
 }
 
+function updateDashboardConditionText(data, preview) {
+    const weather = data?.weather;
+    const freshness = data?.weatherStatus?.freshness;
+    const stale = freshness === "stale" ? ` · ${translate("weatherStale")}` : "";
+    let summary;
+    if (preview) summary = getTranslatedWeatherDescription(preview.weather?.weatherCode) + stale;
+    else if (weather) summary = formatConditions(weather) + stale;
+    else summary = translate(data?.weatherPending ? "weatherLoading" : freshness === "expired" ? "weatherExpired" : "weatherUnavailable");
+    const refreshMessage = data?.weatherStatus?.refreshStatus === "error" ? translate("weatherRefreshFailed") : "";
+    updateCurrentConditionsSummary(summary, preview ? null : weather?.forecastText, refreshMessage);
+}
+
 function updateConditions(data) {
     const weather = data.weather;
+    const preview = liveSkyController?.getPreview();
     window.testWeather = weather;
-    const freshness = data.weatherStatus?.freshness;
-    const summary = weather
-        ? `${formatConditions(weather)}${freshness === "stale" ? ` · ${translate("weatherStale")}` : ""}`
-        : translate(data.weatherPending ? "weatherLoading" : freshness === "expired" ? "weatherExpired" : "weatherUnavailable");
-    const refreshMessage = data.weatherStatus?.refreshStatus === "error" ? translate("weatherRefreshFailed") : "";
-    updateCurrentConditionsSummary(summary, weather?.forecastText, refreshMessage);
+    updateDashboardConditionText(data, preview);
     const coastal = weather ? getCurrentCoastalCondition(weather) || getCoastalFogRisk(weather) : null;
     coastalConditionElement.textContent = coastal?.label ?? "";
     coastalConditionElement.hidden = !coastal?.label || (weatherState.condition(weather?.weatherCode).icon === "fog" && coastal?.type === "fog");
@@ -765,7 +773,6 @@ function updateConditions(data) {
         ? "--" : visibility >= 1000 ? `${distance.format(visibility / 1000)} km` : `${distance.format(visibility)} m`;
     updateDashboardRainChance(weather);
 
-    const preview = liveSkyController?.getPreview();
     updateDashboardWeatherGauges(preview?.weather ?? weather, preview?.clock);
     renderConditionsCelestial(data);
 }

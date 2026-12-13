@@ -16,7 +16,7 @@ The scene represents weather for the selected beach and consumes the shared appl
 
 Composite clouds are the default, with Individual patches available for comparison. Animation defaults to on at speed 0.2 and respects reduced motion. The Opacity controls set separate scene, panel and forecast graph blending. Phone widths use cached moving image layers. Larger layouts use individual SVG patches. [Live Sky controller](../src/js/liveSky.js) · [Drawing implementation](../src/js/skyBackground.js)
 
-The time scrubber previews the sky up to 24 hours ahead. The temperature and UV gauges show the selected Lisbon civil hour’s forecast, with temperature limits and UV scale and peak from that date when available. Moving the slider back to **Now** restores current readings immediately. The preview also returns to live after 30 seconds of inactivity while the celestial popover is closed. Scrubbing uses the accepted forecast snapshot. [Weather display contract](weather-service-contract.md#display-and-verification)
+The time scrubber previews the sky up to 24 hours ahead. The conditions text and the temperature and UV gauges show the selected Lisbon civil hour’s forecast, with temperature limits and UV scale and peak from that date when available. Moving the slider back to **Now** restores current readings immediately. The preview also returns to live after 30 seconds of inactivity while the celestial popover is closed. Scrubbing uses the accepted forecast snapshot. [Weather display contract](weather-service-contract.md#display-and-verification)
 
 ### Projection and horizon
 

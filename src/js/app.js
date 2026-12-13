@@ -141,6 +141,7 @@ function applyLiveSkySettings() {
 function initializeLiveSky() {
     // Preview documents remove the main controller and supply their own adapter.
     if (typeof createLiveSkyController !== "function") return;
+    let wasPreviewing = false;
     liveSkyController=createLiveSkyController({
         subscribe:subscribeApplicationEnvironment,
         onState(state, inputs) {
@@ -149,6 +150,8 @@ function initializeLiveSky() {
             updateLiveSkyDetails(state, inputs);
             updateDashboardCloudSun(weather, preview?.clock);
             updateDashboardWeatherGauges(weather, preview?.clock);
+            if (preview || wasPreviewing) updateDashboardConditionText(currentDashboardData, preview);
+            wasPreviewing = Boolean(preview);
         },
         onScrub() {
             renderConditionsCelestial(currentDashboardData);
@@ -475,7 +478,7 @@ const translations = {
         airQualityRetainedAt: "Air quality check failed, showing data from",
         airQualityChecked: "Air quality checked at",
         rainChanceSixHours: "Rain next 6 h up to",
-        primarySwell: "Primary swell",
+        primarySwell: "Swell",
         windWaves: "Wind waves",
         chartRain: "Rain",
         chartRainChance: "Rain chance",
@@ -929,7 +932,7 @@ const translations = {
         airQualityRetainedAt: "Falha na consulta da qualidade do ar, a mostrar dados das",
         airQualityChecked: "Qualidade do ar consultada às",
         rainChanceSixHours: "Chuva nas próximas 6 h até",
-        primarySwell: "Ondulação principal",
+        primarySwell: "Ondulação",
         windWaves: "Ondas de vento",
         chartRain: "Chuva",
         chartRainChance: "Probabilidade de chuva",

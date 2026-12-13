@@ -72,7 +72,7 @@ surfLabel|Brandung|Oleaje|Vagues|Onde|Golven|Fale
 surfHeight|Wellenhöhe|Altura de las olas|Hauteur des vagues|Altezza delle onde|Golfhoogte|Wysokość fal
 surfPeriod|Wellenperiode|Período|Période|Periodo|Golfperiode|Okres fal
 swellLabel|Dünung|Mar de fondo|Houle|Onda lunga|Deining|Martwa fala
-primarySwell|Hauptdünung|Mar de fondo principal|Houle principale|Onda lunga principale|Hoofddeining|Główna martwa fala
+primarySwell|Dünung|Mar de fondo|Houle|Onda lunga|Deining|Martwa fala
 windWaves|Windwellen|Olas de viento|Vagues de vent|Onde di vento|Windgolven|Fale wiatrowe
 tideLabel|Gezeiten|Marea|Marée|Marea|Getij|Pływ
 tideHeightLabel|Tidenhöhe|Altura de la marea|Hauteur de marée|Altezza della marea|Getijhoogte|Wysokość pływu
