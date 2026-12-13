@@ -121,7 +121,7 @@ body[data-live-sky="enabled"] #dashboardPage .app-build .preview-sky-credits {
 }
 body[data-live-sky="enabled"] #dashboardPage :is(.forecast-chart-controls > label, .forecast-chart-range, .app-build),
 body[data-live-sky="enabled"] #dashboardPage .app-build :is(.preview-sky-credits, a) {
-    color: #fff;
+    color: var(--sky-label-ink, #fff);
 }
 body[data-live-sky="enabled"] #dashboardPage .app-build a {
     text-decoration: underline;

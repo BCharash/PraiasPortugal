@@ -1,5 +1,6 @@
 /* Main-app sky consumer. Weather requests and solar ticks remain app-owned. */
 const SKY_TILES = ".dashboard-data-card, #cloudSunCard";
+const SKY_SWITCHABLE_LABELS = ".forecast-chart-controls[data-position='bottom'] > label, .app-build";
 const SKY_HALO_TARGETS = [
     "#dashboardPage", "#dashboardStatus", "#alertsWidget", "#dashboardLightning",
     "#dashboardSkyControls", "#dashboardCurrentConditions", "#currentConditionsForecast",
@@ -47,12 +48,17 @@ function skyMinimumContrast(backgrounds, color) {
         (Math.max(ink[i], value) + .05) / (Math.min(ink[i], value) + .05))));
 }
 
-function skyHaloOpacity(stops, positions, tint, opacity) {
+function skyHaloAppearance(stops, positions, tint, opacity, canSwitchInk = false) {
     const backgrounds = positions.map(position => {
         const sky = sampleSkyGradient(stops, position);
         return skyLuminances(sky.map((channel, i) => channel * (1 - opacity) + tint[i] * opacity));
     });
-    return clampSkyChannel((5 - skyMinimumContrast(backgrounds, "#c4d5e9")) / 3.5) * .78;
+    if (canSwitchInk && skyMinimumContrast(backgrounds, "#ffffff") < 4.5) {
+        const navyContrast = skyMinimumContrast(backgrounds, "#071b33");
+        if (navyContrast >= 4.5)
+            return {darkInk: true, strength: .32 + .3 * clampSkyChannel((7 - navyContrast) / 2.5)};
+    }
+    return {darkInk: false, strength: clampSkyChannel((5 - skyMinimumContrast(backgrounds, "#c4d5e9")) / 3.5) * .78};
 }
 
 function skyForecastWeather(weather, clock) {
@@ -221,7 +227,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (first > last) return [];
             return [first, (first + last) / 2, last].map(y => clampSkyChannel((y - origin) / span));
         });
-        return positions.length ? skyHaloOpacity(stops, positions, tint, isSceneText ? (options.skySceneOpacity ?? 0) / 100 : opacity) : 0;
+        if (!positions.length) return {darkInk: false, strength: 0};
+        const surfaceOpacity = isSceneText ? (options.skySceneOpacity ?? 0) / 100 : opacity;
+        return skyHaloAppearance(stops, positions, tint, surfaceOpacity, target.matches(SKY_SWITCHABLE_LABELS));
     }
 
     function updateDashboardHalo() {
@@ -236,16 +244,20 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (bounds.height > horizon) scene = {top: bounds.top, height: bounds.height - horizon, fill: style.backgroundColor};
         }
         const measurements = haloTargets.map(target => [target, measureHalo(target, height, scene)]);
-        for (const [target, opacity] of measurements) {
-            if (opacity === null) continue;
-            const smallText = target.matches(".forecast-chart-controls > label, .forecast-chart-range, .app-build");
-            const core = Math.min(.98, opacity * (smallText ? 1.65 : 1));
-            const edge = opacity * (smallText ? 1.1 : .65);
-            const halo = opacity > .01
-                ? `0 0 1px rgb(7 27 51 / ${core.toFixed(2)}), 0 0 ${smallText ? 2 : 3}px rgb(7 27 51 / ${edge.toFixed(2)})`
+        for (const [target, appearance] of measurements) {
+            if (!appearance) continue;
+            const {darkInk, strength} = appearance;
+            const compact = target.matches(".forecast-chart-controls > label, .forecast-chart-range, .app-build");
+            const core = Math.min(.98, strength * (compact ? 1.65 : 1));
+            const edge = strength * (compact ? 1.1 : .65);
+            const haloColor = darkInk ? "255 255 255" : "7 27 51";
+            const halo = strength > .01
+                ? `0 0 1px rgb(${haloColor} / ${core.toFixed(2)}), 0 0 ${compact ? 2 : 3}px rgb(${haloColor} / ${edge.toFixed(2)})`
                 : "none";
             target.dataset.skyHalo = "";
             target.style.setProperty("--sky-dashboard-halo", halo);
+            if (darkInk) target.style.setProperty("--sky-label-ink", "#071b33");
+            else target.style.removeProperty("--sky-label-ink");
         }
     }
     function scheduleContrast() {
@@ -261,6 +273,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 for (const target of haloTargets) {
                     delete target.dataset.skyHalo;
                     target.style.removeProperty("--sky-dashboard-halo");
+                    target.style.removeProperty("--sky-label-ink");
                 }
             }
         }

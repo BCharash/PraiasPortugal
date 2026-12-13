@@ -377,12 +377,15 @@ def check_settings_refinements(client, wait_for):
     assert client.evaluate("""(() => {
         const sky=skyGradientStops('linear-gradient(180deg, #aab4bf 0%, #aab4bf 100%)');
         const tint=[27,39,71].map(channel=>channel/255);
-        const transparent=skyHaloOpacity(sky,[.25,.5],tint,0);
-        const translucent=skyHaloOpacity(sky,[.25,.5],tint,.5);
-        const opaque=skyHaloOpacity(sky,[.25,.5],tint,1);
+        const transparent=skyHaloAppearance(sky,[.25,.5],tint,0);
+        const translucent=skyHaloAppearance(sky,[.25,.5],tint,.5);
+        const opaque=skyHaloAppearance(sky,[.25,.5],tint,1);
         const dark=skyGradientStops('linear-gradient(180deg, #020617 0%, #020617 100%)');
-        return transparent>translucent && translucent>opaque && opaque===0 &&
-            skyHaloOpacity(dark,[.5],tint,0)===0;
+        const label=skyHaloAppearance(sky,[.5],tint,0,true);
+        const nightLabel=skyHaloAppearance(dark,[.5],tint,0,true);
+        return transparent.strength>translucent.strength && translucent.strength>opaque.strength &&
+            opaque.strength===0 && !transparent.darkInk && label.darkInk && label.strength>0 &&
+            !nightLabel.darkInk && nightLabel.strength===0;
     })()""")
     client.evaluate("skySpeedSlider.value='0.2';skySpeedSlider.dispatchEvent(new Event('input'));showDashboard();scrollTo(0,0)")
     print('PASS: Language first, compact sky toggles, no motion notice, speed 2 and shifted sky contrast')

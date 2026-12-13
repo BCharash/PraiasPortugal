@@ -16,7 +16,7 @@ The scene represents weather for the selected beach and consumes the shared appl
 
 Composite clouds are the default, with Individual patches available for comparison. Animation defaults to on at speed 0.2 and respects reduced motion. The Opacity controls set separate scene, panel and forecast graph blending. Phone widths use cached moving image layers. Larger layouts use individual SVG patches. [Live Sky controller](../src/js/liveSky.js) · [Drawing implementation](../src/js/skyBackground.js)
 
-Live Sky samples the sky behind dashboard text and accounts for the tint and opacity of any panel underneath it. Dashboard text keeps its light colours and uses a stronger centred halo where the resulting background is brighter. Forecast headings, date labels and footer attributions use the halo directly over the sky.
+Live Sky samples the sky behind dashboard text and accounts for the tint and opacity of any panel underneath it. Dashboard text generally uses light colours and a stronger centred halo where the resulting background is brighter. The lower **Days shown** label and footer attributions can switch to dark navy with a light halo when the sky behind them gives navy better contrast.
 
 The time scrubber previews the sky up to 24 hours ahead. The conditions text and the temperature and UV gauges show the selected Lisbon civil hour’s forecast, with temperature limits and UV scale and peak from that date when available. Moving the slider back to **Now** restores current readings immediately. The preview also returns to live after 30 seconds of inactivity while the celestial popover is closed. Scrubbing uses the accepted forecast snapshot. [Weather display contract](weather-service-contract.md#display-and-verification)
 
