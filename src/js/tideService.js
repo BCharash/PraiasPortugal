@@ -17,11 +17,13 @@ function getTideInformation(marine, now = Date.now()) {
     const before = nextIndex === -1 ? instants.length - 1 : nextIndex - 1;
     let currentHeight = null;
     let isRising = null;
+    let isSteady = false;
     if (valid(before) && valid(nextIndex) && instants[before] <= now) {
         const change = heights[nextIndex] - heights[before];
         const fraction = (now - instants[before]) / (instants[nextIndex] - instants[before]);
         currentHeight = heights[before] + change * fraction;
-        if (change !== 0) isRising = change > 0;
+        if (change === 0) isSteady = true;
+        else isRising = change > 0;
     } else if (valid(before) && instants[before] === now) {
         currentHeight = heights[before];
     }
@@ -54,7 +56,7 @@ function getTideInformation(marine, now = Date.now()) {
     }
 
     return currentHeight === null && !previous && !next ? null : {
-        currentHeight, isRising, previous, next, nextHigh, nextLow, heights, times,
+        currentHeight, isRising, isSteady, previous, next, nextHigh, nextLow, heights, times,
         timezone: marine.timezone ?? "Europe/Lisbon"
     };
 }

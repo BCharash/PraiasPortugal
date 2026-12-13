@@ -82,9 +82,11 @@ def check_dashboard(client, wait_for, origin, bootstrap):
                 image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True})
                 Path('/tmp/praias-overflow.png').write_bytes(base64.b64decode(image['data']))
             assert row['content']<=width,rows[-1]
-            pressure_header=client.evaluate("""(()=>{const summary=document.querySelector('#pressureCard > summary'), values=summary.querySelector('.pressure-summary-values'), gauge=summary.querySelector('svg'), line=parseFloat(getComputedStyle(summary).lineHeight);return {summary:summary.getBoundingClientRect().height,values:values.getBoundingClientRect().height,gauge:gauge.getBoundingClientRect().height,twoLines:2*line}})()""")
-            assert pressure_header['summary']<=pressure_header['twoLines']+1,(width,size,pressure_header)
-            assert pressure_header['gauge']<=pressure_header['twoLines']+1,(width,size,pressure_header)
+            assert client.evaluate("""(()=>{const summary=document.querySelector('#pressureCard > summary');
+                const bounds=summary.getBoundingClientRect();
+                return [...summary.querySelectorAll('.environment-card-value, svg')].every(node=>{
+                    const r=node.getBoundingClientRect();return r.width===0 || (r.right<=bounds.right+1 && r.bottom<=bounds.bottom+1);
+                });})()"""), ('Pressure summary fits',width,size)
             assert client.evaluate("(()=>{const a=getComputedStyle(document.getElementById('dashboardDaylight')),b=getComputedStyle(document.getElementById('dashboardVisibility'));return a.fontSize===b.fontSize && a.fontFamily===b.fontFamily && a.fontWeight===b.fontWeight && a.lineHeight===b.lineHeight})()"), ('Daylight/visibility typography',width,size)
             check_row_heights(client)
             check_refresh_layout(client)
@@ -104,7 +106,7 @@ def check_dashboard(client, wait_for, origin, bootstrap):
                 Path(f'/tmp/praias-panes-375-{size}.png').write_bytes(base64.b64decode(image['data']))
         if width==320:
             client.evaluate("textSizeSlider.value='16';textSizeSlider.dispatchEvent(new Event('input'))")
-            assert client.evaluate("(()=>{const e=document.querySelector('[data-dashboard-pane=airQuality] > summary');return Math.abs(e.children[0].getBoundingClientRect().bottom-e.children[1].getBoundingClientRect().bottom)<6})()"), 'AQI wraps on SE'
+            assert client.evaluate("(()=>{const e=document.querySelector('[data-dashboard-pane=airQuality] > summary');return document.getElementById('dashboardAqi').getBoundingClientRect().right<=e.getBoundingClientRect().right+1})()"), 'AQI fits on SE'
             image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True})
             Path('/tmp/praias-dashboard-320.png').write_bytes(base64.b64decode(image['data']))
     assert client.evaluate('previewErrors.length===0'),client.evaluate('previewErrors')
@@ -136,13 +138,13 @@ def check_disclosures(client):
         client.evaluate("testPane.querySelector(':scope > summary').click()")
         assert client.evaluate('!testPane.open'),name
         for field in fields:
-            client.evaluate(f"document.querySelector('input[data-reading={field}]').click()")
+            set_reading_visibility(client, field, False)
         assert client.evaluate("testPane.dataset.expandable==='false' && !testPane.open"),name
         assert client.evaluate("getComputedStyle(testPane.querySelector(':scope > summary'),'::after').content==='none'"),name
         client.evaluate("testPane.querySelector(':scope > summary').click()")
         assert client.evaluate('!testPane.open'),name
         for field in fields:
-            client.evaluate(f"document.querySelector('input[data-reading={field}]').click()")
+            set_reading_visibility(client, field, True)
         assert client.evaluate("testPane.dataset.expandable==='true'"),name
     assert client.evaluate("!document.querySelector('.air-quality-details')")
     assert client.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content==='black'")
@@ -152,20 +154,39 @@ def check_disclosures(client):
     client.evaluate("document.getElementById('cloudSunCard').open=false")
 
 
+def set_reading_visibility(client, field, visible):
+    placement = 'expanded' if visible else 'hidden'
+    client.evaluate(f"""(() => {{
+        const control = document.querySelector('[data-reading="{field}"]');
+        if (control.type === 'checkbox') control.click();
+        else {{
+            control.value = '{placement}';
+            control.dispatchEvent(new Event('change', {{bubbles:true}}));
+        }}
+    }})()""")
+
+
 def check_air_temperature_layout(client):
     client.evaluate("""window.airCard=document.querySelector('[data-dashboard-pane="airTemperature"]');
         dashboardAirReading.textContent='24.7°C';dashboardAirRange.textContent='19.1°C–26.3°C';
         dashboardFeelsLike.textContent='25.8°C';dashboardHumidity.textContent='86%';
         airCard.style.width='115px';""")
-    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
-    assert client.evaluate("!airCard.open")
-    client.evaluate("airCard.style.width='340px'")
-    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
-    assert client.evaluate("airCard.open")
-    client.evaluate("airCard.click();dashboardHumidity.textContent='85%'")
-    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
-    assert client.evaluate("!airCard.open")
-    client.evaluate("airCard.style.removeProperty('width');updateDashboard(cleanupFixture)")
+    client.evaluate("airCard.open=false;syncReadingDisclosures();window.regularAirFont=parseFloat(getComputedStyle(dashboardAirReading).fontSize)")
+    set_reading_visibility(client, 'airRange', True)
+    assert client.evaluate("!airCard.open && airCard.querySelector('.environment-card-secondary').hidden")
+    assert client.evaluate("parseFloat(getComputedStyle(dashboardAirReading).fontSize)>regularAirFont")
+    client.evaluate("airCard.querySelector('summary').click()")
+    assert client.evaluate("airCard.open && airCard.querySelector('.pane-details').contains(dashboardAirRange) && dashboardAirRange.getBoundingClientRect().height>0")
+    assert client.evaluate("parseFloat(getComputedStyle(dashboardAirReading).fontSize)>regularAirFont")
+    client.evaluate("""window.airSettings=document.getElementById('dashboard-reading-airTemperature').parentElement;
+        const primary=airSettings.querySelector('.environment-primary-select');
+        primary.value='feelsLike';primary.dispatchEvent(new Event('change',{bubbles:true}));""")
+    assert client.evaluate("airCard.querySelector('.environment-card-primary').contains(dashboardFeelsLike)")
+    assert client.evaluate("airCard.querySelector('.environment-card-secondary').contains(dashboardAirReading)")
+    assert client.evaluate("appState.settings.environmentCardReadings.airTemperature.primary==='feelsLike'")
+    client.evaluate("airSettings.querySelector('button').click();airCard.open=false;airCard.style.removeProperty('width');updateDashboard(cleanupFixture)")
+    assert client.evaluate("airCard.querySelector('.environment-card-primary').contains(dashboardAirReading)")
+    assert client.evaluate("airCard.querySelector('.environment-card-secondary').contains(dashboardAirRange)")
 
 
 def check_slider_drag(client):
@@ -202,7 +223,7 @@ def check_row_heights(client):
 
 
 def check_cloud_layout_and_controls(client):
-    assert client.evaluate("document.getElementById('tideHeading').getBoundingClientRect().height>0")
+    assert client.evaluate("document.querySelector('#tideCard .environment-card-primary').getBoundingClientRect().height>0")
     assert client.evaluate("document.getElementById('dashboardSunshineSummary').textContent==='8.2 h'")
     assert client.evaluate("document.getElementById('cloudSunCard').dataset.sunshineFits==='true'")
     assert client.evaluate("Math.abs(document.querySelector('.cloud-summary-primary').getBoundingClientRect().top-document.querySelector('.cloud-summary-sun').getBoundingClientRect().top)<1")
@@ -238,9 +259,9 @@ def check_surf_readings(client):
             assert client.evaluate(f"(()=>{{const r=document.getElementById('dashboard{name}Row');return !r.hidden && getComputedStyle(r).display!=='none' && r.getBoundingClientRect().height>0}})()"),('Selected component is not rendered',name,value)
             assert client.evaluate(f"document.getElementById('dashboard{name}Height').textContent==={json.dumps(expected)}")
         # Hide only the selected Settings field; the other component remains visible.
-        client.evaluate("document.querySelector('input[data-reading=primarySwell]').click()")
+        set_reading_visibility(client, 'primarySwell', False)
         assert client.evaluate("getComputedStyle(document.getElementById('dashboardSwellRow')).display==='none' && getComputedStyle(document.getElementById('dashboardWindWaveRow')).display!=='none'")
-        client.evaluate("document.querySelector('input[data-reading=primarySwell]').click()")
+        set_reading_visibility(client, 'primarySwell', True)
     client.evaluate("cleanupFixture.marine.swell=null;cleanupFixture.marine.windWaves=null;updateDashboard(cleanupFixture)")
     assert client.evaluate("document.getElementById('dashboardSwellHeight').textContent==='--' && document.getElementById('dashboardWindWaveHeight').textContent==='--'")
     assert client.evaluate("['Swell','WindWave'].every(n=>{const row=document.getElementById('dashboard'+n+'Row');const direction=document.getElementById('dashboard'+n+'Direction');return row.getBoundingClientRect().height>0 && !direction.hasAttribute('aria-label') && !direction.hasAttribute('title')})")

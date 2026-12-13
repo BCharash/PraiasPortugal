@@ -541,6 +541,7 @@ function updateCelestialGraphicOnly() {
         const tide = getTideInformation(currentDashboardData?.marine);
         if (currentDashboardData) currentDashboardData.tide = tide;
         updateDashboardTide(tide);
+        syncReadingDisclosures();
         updateDashboardChartClock();
     }
 

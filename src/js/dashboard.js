@@ -25,7 +25,6 @@ function initializeDashboard() {
     initializeReadingDisclosures();
     initializePressurePanel();
     initializeCloudSummaryLayout();
-    initializeAirTemperatureLayout();
     initializeLightning();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         void refreshLightning(true);
@@ -82,7 +81,7 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     put("dashboardDaylight", `${translate("daylightDuration")} ${minutes === null ? "--" : `${Math.floor(minutes/60)}h\u00a0${minutes%60}m`}`);
     put("dashboardWind", speed(weather?.windSpeed, 0));
     const gusts = formatWindGusts(weather);
-    put("dashboardWindGusts", gusts === "--" ? "" : `(${translate("windGustsLabel")} ${convertWindSpeed(weather.windGusts).toFixed(0)})`);
+    put("dashboardWindGusts", gusts);
     document.getElementById("dashboardWindGusts").title = gusts === "--" ? "" : `${translate("windGustsLabel")} ${gusts}`;
     updateDashboardDirection("dashboardWindDirection", weather?.windDirection);
     updateDashboardAirQuality(airQuality, airQualityPending, airQualityFailed);
@@ -210,7 +209,15 @@ function updateDashboardTide(tide) {
     const height = formatCurrentTideHeight(tide);
     const trend = formatTideTrend(tide);
     setText(document.getElementById("dashboardTide"), height);
-    setText(document.getElementById("dashboardTideTrend"), trend === "--" ? "" : trend);
+    const trendElement = document.getElementById("dashboardTideTrend");
+    setText(trendElement, trend?.symbol ?? "--");
+    if (trend) {
+        trendElement.setAttribute("role", "img");
+        trendElement.setAttribute("aria-label", trend.label);
+    } else {
+        trendElement.removeAttribute("role");
+        trendElement.removeAttribute("aria-label");
+    }
     const day = ms => new Intl.DateTimeFormat("en-CA", {timeZone:tide?.timezone, year:"numeric", month:"2-digit", day:"2-digit"}).format(ms);
     const showDate = !tide?.previous || !tide?.next || day(tide.previous.instantMs) !== day(tide.next.instantMs);
     setText(document.getElementById("dashboardPreviousTide"), formatTideEvent(tide?.previous, tide?.timezone, showDate));
@@ -290,43 +297,4 @@ function initializeCloudSummaryLayout() {
         });
     });
     [summary, cloud, sun].forEach(node => observer.observe(node));
-}
-
-function initializeAirTemperatureLayout() {
-    const pane = document.querySelector('[data-dashboard-pane="airTemperature"]');
-    const summary = pane?.querySelector(":scope > summary");
-    const details = pane?.querySelector(":scope > .pane-details");
-    if (!summary || !details) return;
-
-    let frame = 0;
-    let lastFit = null;
-    const schedule = () => {
-        if (frame) return;
-        frame = requestAnimationFrame(() => {
-            frame = 0;
-            if (pane.dataset.expandable !== "true") {
-                lastFit = null;
-                return;
-            }
-            const availableWidth = summary.getBoundingClientRect().width;
-            if (!availableWidth) return;
-
-            // Measure both complete lines before the browser paints. A closed
-            // disclosure needs to be opened briefly to measure its details.
-            const wasOpen = pane.open;
-            pane.open = true;
-            pane.classList.add("measure-air-temperature");
-            const fits = [summary, details].every(row => row.getBoundingClientRect().width <= availableWidth);
-            pane.classList.remove("measure-air-temperature");
-
-            // Respect a manual toggle while the readings still have the same fit.
-            pane.open = fits === lastFit ? wasOpen : fits;
-            lastFit = fits;
-        });
-    };
-    new ResizeObserver(schedule).observe(summary);
-    new MutationObserver(schedule).observe(pane, {
-        subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["data-expandable"]
-    });
-    schedule();
 }

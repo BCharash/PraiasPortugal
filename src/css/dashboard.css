@@ -238,10 +238,7 @@
 .environment-line > :empty { display: none; }
 .surf-component:not([hidden]) {
     color: #d7e6f4;
-    border-top: 1px solid rgba(169, 201, 232, .24);
-    padding-top: 4px;
 }
-.surf-component:not([hidden]) ~ .surf-component:not([hidden]) { margin-top: 5px; }
 .surf-component[hidden] { display: none; }
 
 .environment-metrics {
@@ -703,10 +700,106 @@
 .reading-disclosure > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 .reading-disclosure[data-expandable="false"] > summary { cursor: default; }
 .reading-disclosure > .pane-details { padding-top: 6px; }
-.measure-air-temperature > :is(summary, .pane-details) {
-    width: max-content;
-    flex-wrap: nowrap;
+.environment-reading-settings {
+    display: grid;
+    gap: .45rem;
+    margin-block-start: .55rem;
+}
+.environment-reading-settings label:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: .5rem;
+}
+.environment-reading-settings select { min-width: 0; width: 100%; }
+.environment-reading-settings button { justify-self: start; }
+
+.configurable-environment-card { container-type: inline-size; }
+.configurable-environment-card > summary {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 5.2rem;
+    padding-block: .35rem;
+}
+.environment-card-secondary:not([hidden]),
+.environment-card-detail-group:not([hidden]) {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .35rem .8rem;
+}
+.environment-card-detail-group:not(.environment-card-detail-group-primary) {
+    border-top: 1px solid #405470;
+    padding-block-start: .45rem;
+}
+.environment-card-detail-group:not([hidden]) ~ .environment-card-detail-group:not([hidden]) {
+    margin-block-start: .45rem;
+}
+.environment-card-detail-group > .pressure-details { flex-basis: 100%; min-width: 0; }
+.environment-card-reading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .2em .4em;
+    min-width: 0;
+    font-size: 1.075rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.environment-card-reading > :first-child { color: #c4d5e9; }
+.environment-card-value { font-weight: 700; }
+.environment-card-primary {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+.environment-card-primary > .metric-symbol {
+    font-size: clamp(1.25rem, 8cqi, 1.6rem);
+    align-items: center;
+    justify-content: center;
+    color: var(--reading-color, #f8fbff);
+}
+.environment-card-primary .environment-card-reading { font-size: .9em; }
+.environment-card-primary .environment-card-reading > :first-child { flex-basis: 100%; }
+.environment-card-label-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
+}
+.environment-card-primary [data-dashboard-reading="aqi"] { column-gap: .65rem; }
+.environment-card-primary [data-dashboard-reading="aqi"] > :first-child {
+    flex-basis: auto;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.environment-card-primary .environment-card-value {
+    font-size: clamp(1.4rem, 9.5cqi, 1.65rem);
+    line-height: 1.12;
+    color: var(--reading-color, #f8fbff);
+}
+.configurable-environment-card[data-has-secondary="false"] .environment-card-primary .environment-card-value {
+    font-size: clamp(1.8rem, 11cqi, 2rem);
+}
+.environment-card-inline-trend { flex: 0 0 auto; }
+.environment-card-inline-trend[hidden] { display: none; }
+.environment-card-inline-trend .environment-card-value,
+.environment-card-secondary :is(#dashboardPressureTrend, #dashboardTideTrend),
+.environment-card-details :is(#dashboardPressureTrend, #dashboardTideTrend) {
+    font-size: 1.25rem;
+}
+.environment-card-reading[data-dashboard-reading="pressure"] {
+    align-items: center;
+    column-gap: .65rem;
+}
+.environment-card-reading .pressure-gauge {
+    width: clamp(3rem, 23cqi, 3.9rem);
+    height: auto;
+    flex: 0 0 auto;
 }
 .reading-disclosure .pane-details .environment-metrics { border-top: 1px solid #405470; }
 #cloudSunCard { padding: 7px 9px; font-size: .85rem; }
@@ -715,7 +808,6 @@
 #cloudSunCard #liveSkyDetails dl { background: transparent; padding: 6px 0 0; border: 0; border-top: 1px solid #405470; display: grid; grid-template-columns: minmax(0, 1fr); }
 #cloudSunCard .environment-metrics > div { justify-content: flex-start; }
 #cloudSunCard .environment-metrics dd { margin-inline-start: .4em; }
-#tideCard > summary > .environment-line { display: inline-flex; margin-inline-start: .35em; }
 #mainNavigation #textSizeControl { flex: 0 0 190px; width: 190px; margin-inline-start: auto; }
 #textSizeValue { display: inline-block; min-width: 30px; }
 @media (max-width: 679px) {
@@ -770,13 +862,9 @@
 
 /* Pressure: a shared zero axis and fixed hPa scale, independent of display units. */
 #pressureCard { container-type: inline-size; }
-#pressureCard > .pressure-summary { display: flex; align-items: center; gap: .5rem; font-size: .9rem; line-height: 1.3; }
 .pressure-gauge { width: 3.9rem; height: 2.34rem; flex: 0 1 3.9rem; min-width: 1.75rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; }
 .pressure-gauge circle { fill: currentColor; }
 .pressure-gauge text { fill: currentColor; stroke: none; font-size: 22px; }
-.pressure-summary-values { display: flex; flex-direction: column; gap: 0; flex: 0 0 auto; }
-.pressure-summary-values strong { font-size: inherit; white-space: nowrap; }
-/* Two 1.3-line-height rows at .9rem; the gauge must not add a third row. */
 #dashboardPressureTrend { flex: 0 0 auto; }
 .pressure-details { margin-top: .6rem; }
 .pressure-chart-signs { display: flex; justify-content: space-between; margin-left: 3rem; margin-right: 3.5rem; }

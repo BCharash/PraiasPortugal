@@ -36,6 +36,199 @@ const DASHBOARD_READING_GROUPS = [
     ]}
 ];
 
+const ENVIRONMENT_CARD_VALUES = {
+    airTemperature: ["dashboardAirReading", "dashboardAirRange", "dashboardFeelsLike", "dashboardHumidity"],
+    wind: ["dashboardWind", "dashboardWindDirection", "dashboardWindGusts"],
+    airQuality: ["dashboardAqi", "dashboardPm25", "dashboardPm10", "dashboardDust"],
+    pressure: ["dashboardPressure", "dashboardPressureTrend"],
+    water: ["dashboardSeaTemp", "dashboardWaterCurrent", "dashboardCurrentDirection"],
+    surf: ["dashboardSurf", "dashboardSurfPeriod", "dashboardSurfDirection", "dashboardSwellHeight", "dashboardWindWaveHeight"],
+    tide: ["dashboardTide", "dashboardTideTrend", "dashboardPreviousTide", "dashboardNextTide"]
+};
+const ENVIRONMENT_EXPANDED_DEFAULTS = new Set([
+    "feelsLike", "humidity", "pm25", "pm10", "dust", "primarySwell", "windWaves", "previousTide", "nextTide"
+]);
+const ENVIRONMENT_HIDDEN_LABELS = new Set([
+    "airTemperature", "airRange", "waterTemperature", "windSpeed", "windDirection",
+    "currentSpeed", "currentDirection", "pressure", "pressureTrend", "surfHeight", "surfPeriod", "surfDirection",
+    "tideHeight", "tideTrend"
+]);
+const ENVIRONMENT_INLINE_TRENDS = {pressureTrend: "pressure", tideTrend: "tideHeight"};
+const ENVIRONMENT_DETAIL_GROUPS = {
+    surf: [["surfHeight", "surfPeriod", "surfDirection"], ["primarySwell"], ["windWaves"]],
+    tide: [["tideHeight", "tideTrend"], ["previousTide"], ["nextTide"]]
+};
+
+function dashboardLabel(tag, key) {
+    const label = document.createElement(tag);
+    label.dataset.i18n = key;
+    label.textContent = translate(key);
+    return label;
+}
+
+function initializeEnvironmentCard(pane, title, readings, values) {
+    const card = document.querySelector(`.environment-panels > [data-dashboard-pane="${pane}"]`);
+    if (!card || values.some(id => !card.querySelector(`#${id}`))) return null;
+
+    const status = card.querySelector("#dashboardAirQualityStatus");
+    const pressureChart = card.querySelector(".pressure-details");
+    const icon = card.querySelector(".metric-symbol");
+    const readingsByField = new Map(readings.map(([field, key], index) => {
+        let value = card.querySelector(`#${values[index]}`);
+        if (value.tagName === "DD") {
+            const span = document.createElement("span");
+            span.id = value.id;
+            span.textContent = value.textContent;
+            value = span;
+        }
+        delete value.dataset.dashboardReading;
+        value.classList.add("environment-card-value");
+        const row = value.closest(".surf-component") ?? document.createElement("div");
+        row.classList.add("environment-card-reading");
+        row.dataset.dashboardReading = field;
+        if (!row.contains(value)) {
+            const label = dashboardLabel("span", field === "aqi" ? "aqiShortLabel" : key);
+            if (ENVIRONMENT_HIDDEN_LABELS.has(field))
+                label.classList.add("environment-card-label-hidden");
+            row.append(label, value);
+        } else {
+            row.classList.remove("environment-line");
+            row.firstElementChild.dataset.i18n = key;
+        }
+        if (field === "pressure") row.insertBefore(card.querySelector("#pressureGauge"), value);
+        return [field, row];
+    }));
+
+    const summary = document.createElement("summary");
+    const primary = document.createElement("div");
+    const secondary = document.createElement("div");
+    const details = document.createElement("div");
+    primary.className = "environment-card-primary";
+    secondary.className = "environment-card-secondary";
+    details.className = "pane-details environment-card-details";
+    summary.append(primary, secondary);
+    const detailGroups = (ENVIRONMENT_DETAIL_GROUPS[pane] ?? [readings.map(([field]) => field)]).map(fields => {
+        const element = document.createElement("div");
+        element.className = "environment-card-detail-group";
+        return {fields, element};
+    });
+    const detailGroupByField = new Map(detailGroups.flatMap(({fields, element}) =>
+        fields.map(field => [field, element])));
+    const chartGroup = detailGroupByField.get("pressureTrend");
+    if (pressureChart) chartGroup.append(pressureChart);
+    card.removeAttribute("aria-labelledby");
+    card.dataset.i18nAria = title;
+    card.classList.add("configurable-environment-card");
+    card.replaceChildren(summary, details);
+    if (status) card.append(status);
+
+    return (selected, placement) => {
+        primary.replaceChildren(...(selected ? [readingsByField.get(selected)] : []));
+        if (selected && icon) primary.prepend(icon);
+        const primaryGroup = detailGroupByField.get(selected);
+        for (const {element} of detailGroups)
+            element.classList.toggle("environment-card-detail-group-primary", element === primaryGroup);
+        const otherGroups = detailGroups.map(({element}) => element).filter(element => element !== primaryGroup);
+        details.replaceChildren(...(primaryGroup ? [primaryGroup, ...otherGroups] : otherGroups));
+        for (const [field, row] of readingsByField) {
+            const trendPrimary = ENVIRONMENT_INLINE_TRENDS[field];
+            const inline = Boolean(trendPrimary && selected === trendPrimary && placement(field) === "summary");
+            if (trendPrimary) {
+                row.hidden = false;
+                row.classList.toggle("environment-card-inline-trend", inline);
+            }
+            if (field !== selected) {
+                let slot = secondary;
+                if (placement(field) === "expanded") slot = detailGroupByField.get(field);
+                else if (inline) slot = readingsByField.get(selected);
+                slot.insertBefore(row, slot === chartGroup ? pressureChart : null);
+            }
+        }
+    };
+}
+
+function createEnvironmentReadingSettings(group, hidden, persist, values) {
+    const {pane, title, readings} = group;
+    const renderCard = initializeEnvironmentCard(pane, title, readings, values);
+    if (!renderCard) return null;
+    const fields = document.createElement("div");
+    fields.className = "environment-reading-settings";
+    const primary = document.createElement("select");
+    const preferred = appState.settings.environmentCardReadings?.[pane];
+    const placements = new Map();
+    const controls = new Map();
+    const effectivePlacement = field => placements.get(field) ??
+        (ENVIRONMENT_EXPANDED_DEFAULTS.has(field) ? "expanded" : "summary");
+    const defaultPrimary = readings[0][0];
+    let preferredPrimary = readings.some(([field]) => field === preferred?.primary) ? preferred.primary : defaultPrimary;
+    function addOption(select, value, key) {
+        const option = dashboardLabel("option", key);
+        option.value = value;
+        select.append(option);
+    }
+
+    const primaryLabel = document.createElement("label");
+    primaryLabel.append(dashboardLabel("span", "dashboardPrimaryReading"), primary);
+    fields.append(primaryLabel);
+    for (const [field, key] of readings) {
+        addOption(primary, field, key);
+        const label = document.createElement("label");
+        const select = document.createElement("select");
+        select.dataset.reading = field;
+        for (const [value, optionKey] of [
+            ["summary", "dashboardReadingAlways"], ["expanded", "dashboardReadingExpanded"], ["hidden", "dashboardReadingHidden"]
+        ]) addOption(select, value, optionKey);
+        const saved = preferred?.placements?.[field];
+        if (saved === "summary" || saved === "expanded") placements.set(field, saved);
+        label.append(dashboardLabel("span", key), select);
+        fields.append(label);
+        controls.set(field, {label, select});
+        select.addEventListener("change", () => {
+            if (select.value === "hidden") hidden.add(field);
+            else {
+                hidden.delete(field);
+                placements.set(field, select.value);
+            }
+            save();
+        });
+    }
+    function save() {
+        appState.settings.environmentCardReadings = {
+            ...appState.settings.environmentCardReadings,
+            [pane]: {primary: preferredPrimary, placements: Object.fromEntries(placements)}
+        };
+        persist();
+    }
+    primary.addEventListener("change", () => {
+        preferredPrimary = primary.value;
+        hidden.delete(preferredPrimary);
+        save();
+    });
+    primary.className = "environment-primary-select";
+    const reset = dashboardLabel("button", "dashboardReadingReset");
+    reset.type = "button";
+    reset.addEventListener("click", () => {
+        preferredPrimary = defaultPrimary;
+        placements.clear();
+        for (const [field] of readings) hidden.delete(field);
+        save();
+    });
+    fields.append(reset);
+    return {
+        fields,
+        apply() {
+            const selected = !hidden.has(preferredPrimary) ? preferredPrimary :
+                readings.find(([field]) => !hidden.has(field))?.[0];
+            primary.value = selected ?? preferredPrimary;
+            for (const [field, {label, select}] of controls) {
+                label.hidden = field === selected;
+                select.value = hidden.has(field) ? "hidden" : effectivePlacement(field);
+            }
+            renderCard(selected, effectivePlacement);
+        }
+    };
+}
+
 function dashboardReadingSelectors(hiddenReadings) {
     const selectors = [];
     for (const {pane, readings} of DASHBOARD_READING_GROUPS) {
@@ -64,16 +257,14 @@ function initializeDashboardReadingSettings() {
         sheet.textContent = selectors.length ? `${selectors.join(",\n")} { display: none !important; }` : "";
         for (const card of cards)
             card.hidden = selectors.includes(`[data-dashboard-pane="${card.dataset.dashboardPane}"]`);
-        syncReadingDisclosures();
-        for (const {all, checkboxes} of groups) {
-            let selected = 0;
-            for (const [field, checkbox] of checkboxes) {
-                checkbox.checked = !hidden.has(field);
-                if (checkbox.checked) selected++;
-            }
-            all.checked = selected === checkboxes.size;
+        for (const {all, readings, checkboxes, environment} of groups) {
+            environment?.apply();
+            const selected = readings.filter(([field]) => !hidden.has(field)).length;
+            for (const [field, checkbox] of checkboxes) checkbox.checked = !hidden.has(field);
+            all.checked = selected === readings.length;
             all.indeterminate = selected > 0 && !all.checked;
         }
+        syncReadingDisclosures();
     };
     const persist = () => {
         appState.settings.hiddenDashboardReadings = [...hidden];
@@ -81,7 +272,8 @@ function initializeDashboardReadingSettings() {
         saveSettings();
     };
 
-    for (const {pane, title, readings} of DASHBOARD_READING_GROUPS) {
+    for (const readingGroup of DASHBOARD_READING_GROUPS) {
+        const {pane, title, readings} = readingGroup;
         const row = document.createElement("div");
         row.className = "dashboard-reading-group";
         const group = document.createElement("details");
@@ -101,7 +293,9 @@ function initializeDashboardReadingSettings() {
         const fields = document.createElement("div");
         fields.className = "dashboard-reading-options";
         const checkboxes = new Map();
-        for (const [field, title] of readings) {
+        const values = ENVIRONMENT_CARD_VALUES[pane];
+        const environment = values && createEnvironmentReadingSettings(readingGroup, hidden, persist, values);
+        for (const [field, title] of environment ? [] : readings) {
             const label = document.createElement("label");
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
@@ -113,18 +307,19 @@ function initializeDashboardReadingSettings() {
             fields.append(label);
         }
         all.addEventListener("change", () => {
-            for (const field of checkboxes.keys()) {
+            for (const [field] of readings) {
                 if (all.checked) hidden.delete(field);
                 else hidden.add(field);
             }
             persist();
         });
-        groups.push({all, checkboxes});
-        group.append(heading, fields);
+        groups.push({all, readings, checkboxes, environment});
+        group.append(heading, environment?.fields ?? fields);
         row.append(group, allLabel);
         (pane === "celestial" ? document.getElementById("celestialReadingSettings") : container).append(row);
     }
     const changeReading = event => {
+        if (event.target.type !== "checkbox") return;
         const field = event.target.dataset.reading;
         if (!knownReadings.has(field)) return;
         if (event.target.checked) hidden.delete(field);
@@ -160,7 +355,21 @@ function syncReadingDisclosures() {
             column.hidden = ![...column.querySelectorAll("[data-dashboard-reading]")]
                 .some(available);
         });
-        const enabled = pane.id === "pressureCard" ? !hidden.has("pressureTrend") : extras.some(available);
+        pane.querySelectorAll(".environment-card-detail-group").forEach(group => {
+            group.hidden = ![...group.children].some(available);
+        });
+        const secondary = pane.querySelector(".environment-card-secondary");
+        if (secondary) {
+            const hasValue = row => [...row.querySelectorAll(".environment-card-value, .wave-secondary > span")].some(node => {
+                const value = node.textContent.trim();
+                return value !== "" && value !== "--";
+            });
+            const inlineTrend = pane.querySelector(".environment-card-inline-trend");
+            secondary.hidden = ![...secondary.children].some(row => available(row) && hasValue(row));
+            if (inlineTrend) inlineTrend.hidden = hidden.has(inlineTrend.dataset.dashboardReading) || !hasValue(inlineTrend);
+            pane.dataset.hasSecondary = String(!secondary.hidden || Boolean(inlineTrend && !inlineTrend.hidden));
+        }
+        const enabled = extras.some(available);
         pane.dataset.expandable = String(enabled);
         summary.setAttribute("aria-disabled", String(!enabled));
         summary.tabIndex = enabled ? 0 : -1;

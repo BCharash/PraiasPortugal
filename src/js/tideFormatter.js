@@ -41,14 +41,11 @@ function formatCurrentTideHeight(tide) {
  * Format the tide trend.
  */
 function formatTideTrend(tide) {
-
-    if (tide?.isRising == null)
-        return "--";
-
+    if (tide?.isSteady) return {symbol: "→", label: translate("tideSteady")};
+    if (tide?.isRising == null) return null;
     return tide.isRising
-        ? translate("tideRising")
-        : translate("tideFalling");
-
+        ? {symbol: "↑", label: translate("tideRising")}
+        : {symbol: "↓", label: translate("tideFalling")};
 }
 
 function formatTideEvent(event, timezone, showDate = true) {
