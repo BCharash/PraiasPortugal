@@ -158,9 +158,11 @@
 
 
 #dashboardDataCards {
+    --dashboard-panel-gap: 8px;
+    --dashboard-panel-padding: .45rem .55rem;
     display: grid;
-    gap: 8px;
-    margin-top: 8px;
+    gap: var(--dashboard-panel-gap);
+    margin-top: var(--dashboard-panel-gap);
 }
 
 .environment-section {
@@ -179,19 +181,13 @@
 .environment-panels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-}
-
-@media (min-width: 680px) {
-    #dashboardSeaHeading ~ .environment-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    align-items: stretch;
+    gap: var(--dashboard-panel-gap);
 }
 
 .dashboard-data-card {
-    display: grid;
-    align-content: start;
-    gap: 4px;
     min-width: 0;
-    padding: 6px 8px;
+    padding: var(--dashboard-panel-padding);
     border: 1px solid #405470;
     border-radius: 10px;
     background: #182942;
@@ -645,29 +641,15 @@
 
 /* Each section measures its own width; rem thresholds also respond to the text slider. */
 .environment-section { container-type: inline-size; }
-.environment-panels { align-items: stretch; }
 
 .environment-panels > :nth-child(odd of .dashboard-data-card:not([hidden])):nth-last-child(1 of .dashboard-data-card:not([hidden])) {
     grid-column: 1 / -1;
 }
 
-@media (min-width: 680px) {
-    @container (width >= 29rem) {
-        #dashboardSeaHeading ~ .environment-panels > :nth-last-child(1 of .dashboard-data-card:not([hidden])) {
-            grid-column: auto;
-        }
+#tideCard { grid-column: 1 / -1; }
 
-        #dashboardSeaHeading ~ .environment-panels > :nth-child(3n + 1 of .dashboard-data-card:not([hidden])):nth-last-child(1 of .dashboard-data-card:not([hidden])) {
-            grid-column: 1 / -1;
-        }
-    }
-}
-@container (width < 29rem) {
-    .environment-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #dashboardSeaHeading ~ .environment-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @container (width < 19rem) {
-    .environment-panels, #dashboardSeaHeading ~ .environment-panels { grid-template-columns: minmax(0, 1fr); }
+    .environment-panels { grid-template-columns: minmax(0, 1fr); }
 }
 .dashboard-data-card { font-size: .8rem; line-height: 1.3; }
 .dashboard-data-card :is(.environment-line, .environment-metrics) { font-size: inherit; }
@@ -715,6 +697,7 @@
 .environment-reading-settings button { justify-self: start; }
 
 .configurable-environment-card { container-type: inline-size; }
+.configurable-environment-card:not([hidden], [open]) { display: grid; }
 .configurable-environment-card > summary {
     display: flex;
     flex-direction: column;

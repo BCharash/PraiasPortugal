@@ -109,8 +109,6 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
         tideHeading.setAttribute("aria-label", translate(label));
     }
 
-    const reference = document.getElementById("dashboardMarineReference");
-    reference.hidden = marineScope !== "offshore-reference";
     const status = document.getElementById("dashboardMarineStatus");
     if (marineScope === "unverified") {
         status.hidden = true;
