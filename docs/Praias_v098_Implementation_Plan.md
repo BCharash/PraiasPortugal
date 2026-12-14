@@ -318,6 +318,10 @@ node ./tests/catalogue-cutover-browser.cjs $candidate $edgeExecutable
 3. If startup, asset integrity, saved state or marine applicability fails, publish the tested candidate `rollback.html` as root `index.html`. Keep the compatible application scripts, data releases and browser storage intact. Verify the bare URL serves 173 identities and that a mainland selection works. Once cleared for restoration, republish the same tested national-default shell or a newly rehearsed one. National-only UUIDs resolve again without a storage reset.
 4. Keep automated maintenance publication disabled under its separate approval gate.
 
+#### Production default switch — 14 December 2026
+
+The user approved the switch. The additive release commit `e1ec75e` left the mainland default in place. GitHub Pages served the expected manifest and all 14 payload hashes before the national-default shell was committed. The release files are preserved byte for byte in Git. For rollback, the tested shell is identical to the national shell with `data-catalogue-default="mainland"` in place of `data-catalogue-default="national"`. Keep `data-catalogue-release` and the matching assets in place. The automatic maintenance publication gate remains separate.
+
 ### 6. Periodic maintenance
 
 Implement two independent controls per source. Scheduled acquisition, validation and dry-run reporting start disabled and can be enabled first for qualified adapters with read-only acquisition permissions. Run discovery, acquisition, fingerprinting, parsing, reconciliation, validation and staging on the registry cadence. Check complete ArcGIS pagination and PDF year and code coverage. Archive raw evidence by hash outside the public payload, preserve annual histories, and reapply the UUID, alias and protected-coordinate ledger on every rebuild. Keep live advisories on a separate refresh path.
