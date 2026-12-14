@@ -686,18 +686,7 @@ const translations = {
         selectBeach: "Select Beach",
         searchBeaches: "Search by beach name",
         browseForBeaches: "Browse for beaches",
-        beachTerritoryMainland: "Mainland Portugal",
-        beachTerritory: "Territory",
-        beachWaterEnvironment: "Water environment",
-        beachEnvironmentAll: "All",
-        beachEnvironmentCoastal: "Ocean / Coastal",
-        beachEnvironmentTransitional: "Estuary / Transitional",
-        beachEnvironmentRiver: "River / Stream",
-        beachEnvironmentLake: "Lake / Lagoon",
-        beachEnvironmentReservoir: "Reservoir",
-        beachEnvironmentUnclassified: "Unclassified",
-        beachEnvironmentProvisional: "Provisional",
-        beachEnvironmentUnknownIncluded: "Includes sites with unknown water environment",
+        beachCatalogueScope: "Browse area",
         beachCatalogueAll: "All Portugal",
         beachCatalogueMainlandCoastal: "Mainland coastal and estuaries",
         beachCatalogueMainlandInland: "Mainland inland",
@@ -1166,18 +1155,7 @@ const translations = {
             "Selecionar praia",
         searchBeaches: "Pesquisar pelo nome da praia",
         browseForBeaches: "Explorar praias",
-        beachTerritoryMainland: "Portugal continental",
-        beachTerritory: "Território",
-        beachWaterEnvironment: "Ambiente aquático",
-        beachEnvironmentAll: "Todos",
-        beachEnvironmentCoastal: "Oceano / Litoral",
-        beachEnvironmentTransitional: "Estuário / Transição",
-        beachEnvironmentRiver: "Rio / Ribeira",
-        beachEnvironmentLake: "Lago / Lagoa",
-        beachEnvironmentReservoir: "Albufeira",
-        beachEnvironmentUnclassified: "Sem classificação",
-        beachEnvironmentProvisional: "Provisório",
-        beachEnvironmentUnknownIncluded: "Inclui locais com ambiente aquático desconhecido",
+        beachCatalogueScope: "Zona de pesquisa",
         beachCatalogueAll: "Todo o Portugal",
         beachCatalogueMainlandCoastal: "Continente litoral e estuários",
         beachCatalogueMainlandInland: "Continente interior",
@@ -1389,7 +1367,6 @@ function applyLanguage() {
 
     renderBeachAttributes(currentDashboardData?.beach);
     renderBeachRelationships(currentDashboardData?.beach);
-    renderSelectedBeachWaterEnvironment(currentDashboardData?.beach);
     renderBeachFilterSummary();
 
     //--------------------------------------------------
@@ -1829,13 +1806,7 @@ function updateBeachSelectors(beachId) {
     const targetBeachId =
         String(beachId);
 
-    if (useNationalCataloguePreview) {
-        const beach = findBeach(targetBeachId);
-        if (!beach) return;
-        syncBeachCatalogueScope(beach);
-        showBeachInNationalBrowse(beach);
-        return;
-    }
+    syncBeachCatalogueScope(targetBeachId);
 
     //--------------------------------------------------
     // Search all regions
@@ -2123,15 +2094,7 @@ async function restoreSavedBeach() {
             beachIdToRestore
         );
 
-    if (useNationalCataloguePreview) {
-        const beach = findBeach(savedBeachId);
-        if (!beach) return false;
-        showBeachInNationalBrowse(beach);
-        saveSelectedBeach(beach.id);
-        await displayBeach(beach.id);
-        updateFavoriteButton();
-        return true;
-    }
+    syncBeachCatalogueScope(savedBeachId);
 
     const regions =
         getRegions();
@@ -2577,7 +2540,7 @@ async function initializeApplication() {
     //--------------------------------------------------
 
     initializeBeachCatalogueScope();
-    if (!useNationalCataloguePreview) populateRegions();
+    populateRegions();
     initializeBeachSearch();
     initializeBeachProfiles(initializeBeachAttributeFilters());
     initializeRecentBeaches();

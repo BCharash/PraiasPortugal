@@ -34,7 +34,6 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
             else this.appendChild(child);
         },
         replaceChildren(...children) { this.children = children; },
-        before(...siblings) { this.preceding = siblings; },
         value: "",
         get options() { return this.children; },
         remove(index) { this.children.splice(index, 1); },
@@ -886,15 +885,15 @@ async function checkCatalogue() {
     assert.equal(national.evaluate("currentDashboardData.marine.sea.temperature"), 20);
     assert.equal(national.evaluate("currentDashboardData.marine.waves.height"), 0.8);
     assert.equal(national.evaluate("currentDashboardData.tide.heights[0]"), 0.1);
-    for (const [scope, count] of Object.entries({mainland: 815, azores: 88, madeira: 60})) {
+    for (const [scope, count] of Object.entries({mainland: 649, "mainland-inland": 166, azores: 88, madeira: 60})) {
         national.evaluate(`setBeachCatalogueScope(${JSON.stringify(scope)})`);
         assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), count);
         assert.ok(national.evaluate("getRegions().length"));
-        assert.equal(national.evaluate("getRegions().flatMap(getAreas).flatMap(area => getBrowseBeaches(area.id)).every(matchesBeachCatalogueScope)"), true);
+        assert.equal(national.evaluate("getRegions().flatMap(getAreas).every(matchesBeachCatalogueScope)"), true);
         assert.match(national.nodes.get("beachFilterCount").textContent, new RegExp(`\\(${count}/${count}\\)`));
     }
     await national.evaluate(`selectBeach(${JSON.stringify(previewIds[2])})`);
-    assert.equal(national.nodes.get("beachTerritory").value, "azores");
+    assert.equal(national.nodes.get("beachCatalogueScope").value, "azores");
     assert.equal(national.evaluate("beachSelect.value"), previewIds[2]);
     national.evaluate('setBeachCatalogueScope("")');
     assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), 963);
@@ -913,7 +912,7 @@ async function checkCatalogue() {
     assert.match(national.evaluate("regionSelect.value"), /^mainland::/);
     assert.equal(national.nodes.get("dashboardSeaSection").hidden, false);
     national.evaluate(`
-        setBeachCatalogueScope("mainland", "river");
+        setBeachCatalogueScope("mainland-inland");
         const nationalFilters = initializeBeachAttributeFilters();
         nationalFilters.applyProfile(loadBeachProfiles()[0].filters);
     `);
@@ -934,8 +933,7 @@ async function checkCatalogue() {
     assert.equal(uuidPreview.evaluate("JSON.stringify(appState.favorites)"), JSON.stringify([previewIds[3], expected.get(saved)]));
     assert.equal(uuidPreview.evaluate("loadBeachProfiles()[0].name"), "Saved profile");
     assert.equal([...uuidPreview.stored.keys()].some(key => key.includes("NationalPreview")), false);
-    assert.equal(national.evaluate("beachTerritory"), "mainland");
-    assert.equal(national.evaluate("beachWaterEnvironment"), "river");
+    assert.equal(national.evaluate("beachCatalogueScope"), "mainland-inland");
     assert.equal(national.evaluate(`findBeachesByName(previewSites[2].name).some(beach => beach.id === previewSites[2].id)`), true);
     assert.equal(national.evaluate(`appState.favorites.every(id => findBeach(id) && !matchesBeachCatalogueScope(findBeach(id))) &&
         loadRecentBeachIds().some(id => !matchesBeachCatalogueScope(findBeach(id)))`), true);
@@ -947,60 +945,9 @@ async function checkCatalogue() {
     `);
     national.nodes.get("beachSearchResults").children[0].children[0].click();
     assert.equal(national.evaluate("appState.selectedBeachId"), previewIds[2]);
-    assert.equal(national.evaluate("beachTerritory"), "azores");
-    assert.equal(national.evaluate("beachWaterEnvironment"), "");
+    assert.equal(national.evaluate("beachCatalogueScope"), "azores");
     assert.equal(national.nodes.get("beachSearchInput").value, "");
     assert.equal(national.evaluate('beachFilterModes.get("beachFilterToilets")'), "include");
-
-    const classificationCounts = national.evaluate("JSON.stringify(Object.fromEntries(Object.keys(WATER_ENVIRONMENT_LABELS).map(category => [category, beaches.filter(beach => beach.physicalWaterEnvironment.category === category).length])))");
-    assert.deepEqual(JSON.parse(classificationCounts),
-        {coastal: 563, transitional: 31, river: 122, lake: 1, reservoir: 42, unclassified: 204});
-    assert.equal(national.evaluate('beaches.filter(beach => beach.physicalWaterEnvironment.confidence === "provisional").length'), 759);
-    assert.equal(national.evaluate('classifyBeachWaterEnvironment({candidate: "coastal", evidenceState: "confirmed"}).confidence'), "confirmed");
-    assert.equal(national.evaluate('classifyBeachWaterEnvironment({officialCategory: "coastal", tidalInfluence: "yes"}).confidence'), "unknown");
-
-    national.evaluate(`
-        initializeBeachCatalogueScope();
-        const territoryControl = document.getElementById("beachTerritory");
-        const environmentControl = document.getElementById("beachWaterEnvironment");
-        territoryControl.value = "mainland";
-        environmentControl.value = "river";
-        environmentControl.change();
-        const unknownMatch = beaches.find(beach => beach.territory === "mainland" &&
-            beach.physicalWaterEnvironment.confidence === "unknown" && matchesBeachAttributeFilters(beach));
-        const riverMatch = beaches.find(beach => beach.territory === "mainland" &&
-            beach.physicalWaterEnvironment.category === "river" && matchesBeachAttributeFilters(beach));
-        const excludedAttribute = {...riverMatch, resolvedAttributes: {toilets: {state: "absent"}}};
-        const wrongTerritory = {...riverMatch, territory: "azores"};
-        const candidates = [unknownMatch, riverMatch, excludedAttribute, wrongTerritory, previewSites[0]];
-    `);
-    assert.equal(national.evaluate('beachFilterModes.get("beachFilterToilets")'), "include");
-    assert.equal(national.evaluate("beachTerritory"), "mainland");
-    assert.equal(national.evaluate("beachWaterEnvironment"), "river");
-    assert.equal(national.evaluate("getRegions().flatMap(getAreas).flatMap(area => getBrowseBeaches(area.id)).length === beaches.filter(matchesBeachDiscovery).length"), true);
-    assert.equal(national.evaluate("createBeachMapGroupPopup(candidates).children.length"), 2);
-    assert.equal(national.evaluate('findNearbyBeaches(candidates.map(beach => ({beach, distance: 1})), "distance", 10).length'), 2);
-    assert.equal(national.evaluate("beachWaterEnvironmentText(unknownMatch)"), "beachEnvironmentUnclassified");
-    assert.match(national.evaluate("beachWaterEnvironmentText(riverMatch)"), /beachEnvironmentProvisional/);
-    assert.equal(national.nodes.get("beachWaterEnvironmentStatus").textContent, "beachEnvironmentUnknownIncluded");
-    national.evaluate('environmentControl.value = "unclassified"; environmentControl.change()');
-    assert.equal(national.evaluate("matchesBeachDiscovery(unknownMatch) && !matchesBeachDiscovery(riverMatch)"), true);
-    national.evaluate('territoryControl.value = "madeira"; territoryControl.change()');
-    assert.equal(national.evaluate("beachWaterEnvironment"), "unclassified");
-    assert.equal(national.evaluate('beachFilterModes.get("beachFilterToilets")'), "include");
-
-    const browseKey = "praiasDePortugalNationalPreviewBeachBrowse";
-    uuidPreview.stored.set(browseKey, national.stored.get(browseKey));
-    uuidPreview.evaluate("initializeBeachCatalogueScope()");
-    assert.equal(uuidPreview.evaluate("beachTerritory"), "madeira");
-    assert.equal(uuidPreview.evaluate("beachWaterEnvironment"), "unclassified");
-    assert.equal(await uuidPreview.evaluate("restoreSavedBeach()"), true);
-    assert.equal(uuidPreview.evaluate("currentDashboardData.beach.id"), previewIds[2]);
-    assert.equal(uuidPreview.evaluate("beachTerritory"), "madeira");
-    assert.equal(uuidPreview.evaluate("beachWaterEnvironment"), "unclassified");
-    assert.equal(uuidPreview.nodes.get("dashboardSeaSection").hidden, false);
-    assert.equal(uuidPreview.stored.get(browseKey), national.stored.get(browseKey));
-    assert.equal(uuidPreview.stored.has("praiasDePortugalBeachBrowse"), false);
 
     const lab = makeApp("", {catalogue: "legacy"});
     await lab.evaluate("initializeData()");

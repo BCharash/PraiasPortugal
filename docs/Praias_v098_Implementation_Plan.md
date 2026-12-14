@@ -4,11 +4,11 @@ Status — Breakpoint 3 was independently reviewed and approved for continued de
 
 ## Resume here
 
-Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. The preview's **Territory** and **Water environment** selectors are above Region, Area and Beach on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
+Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. Use **Browse area** above Region, Area and Beach on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
 
 The next review covers five approved workstreams within preview.
 
-1. Independent territory and physical water-environment selectors are implemented in preview. The [regression results](#independent-territory-and-water-environment) are below.
+1. Keep the single [Browse area selector](#browse-area-and-water-environment-evidence). Consider physical water environment later as an attribute filter.
 2. Complete resolved attribute filtering, annual bathing-water history, visitor listings and evidence presentation. Preserve confirmed, provisional and unknown states and the eleven expected section hydrology gaps.
 3. Implement section-aware physical beach counts while retaining each selectable parent and section UUID.
 4. Carry location-specific time zones through the environment and dashboard paths and verify IPMA warning-area assignments.
@@ -131,9 +131,9 @@ Headless Edge failed at GPU startup in this workspace. The in-process GPU fallba
 - Preserve useful coastal tidal functionality as a production acceptance criterion. Review three independently labelled products in preview: named reference-station information, offshore model sea level, and verified local tide predictions. Restore appropriate coastal information as its own product while local predictions are being qualified. Preserve provider, place and datum where available, and guard against showing any coastal value after a switch to an ineligible site.
 - Review the actual browser and iPhone results for the All Portugal map. Change the finder or introduce clustering only if measurements demonstrate a need. For a short device pass, compare cold and warm load, switch browse areas, pan and pinch the national map, reload saved selections, and switch from an eligible coastal beach to an inland beach while the dashboard is loading.
 
-## Independent territory and water environment
+## Browse area and water-environment evidence
 
-Implemented in national preview on 14 December 2026. **Territory** offers All Portugal, Mainland Portugal, Azores and Madeira. All Portugal keeps the four labelled Region groups in order. **Water environment** offers the categories below. Counts describe the 963 selectable identities before filters or section-aware counting.
+The single **Browse area** selector was restored after the independent selectors added complexity in preview. It offers All Portugal, Mainland coastal and estuaries, Mainland inland, Azores and Madeira. All Portugal keeps the four labelled Region groups in that order. The water-environment evidence stays in the catalogue for later attribute filtering. The earlier assessment below groups the 963 selectable identities before filters or section-aware counting.
 
 | Water environment | v0.98 identities | Evidence handling |
 |---|---:|---|
@@ -144,12 +144,9 @@ Implemented in national preview on 14 December 2026. **Territory** offers All Po
 | Reservoir | 42 | Provisional reservoir candidates. |
 | Unclassified | 204 | Unknown or missing physical environment, including eleven expected section hydrology gaps. |
 
-The shipped candidates comprise 759 provisional classifications and 204 unknowns. No shipped physical environment is promoted to confirmed. The model preserves the underlying evidence and can represent explicit confirmation separately. A specific environment includes its classified candidates and all unclassified identities in the selected territory. **Unclassified** selects only unknowns. The picker, selected-beach summary and relevant discovery results disclose provisional or unclassified evidence.
+The audit found 759 provisional classifications and 204 unknowns. A future attribute filter should disclose provisional evidence and retain unknowns when appropriate. Keep physical environment, regulatory category, tidal influence, salinity and offshore eligibility separate. The original source candidate and evidence state remain in each available hydrology record.
 
-Territory, environment and active attributes combine with AND in geographic browsing, finder pins, Nearby and result counts. Name search, favourites and recents remain national. Direct selection can temporarily synchronize browse scope to show the beach without writing over explicitly saved browse preferences. On reload, saved territory and environment are restored independently of the startup beach. Filter choices stay active when either selector changes. The physical classification projection leaves regulatory category, tidal influence, salinity and offshore eligibility unchanged. Sea panel visibility follows the existing per-beach marine capability.
-
-The catalogue regression passed, including all category totals, unknown and provisional handling, combined filters in the picker/map/Nearby, active profile continuity, saved browse controls, legacy and UUID migration, and offshore capability after restoring a beach outside the saved scope. A local HTTP check returned both controls. In the 20-sample Node harness, national median catalogue startup was 11.21 ms, filter update with the picker and map refreshed was 4.61 ms, and map setup was 1.82 ms. These timings omit browser paint and tile loading. This change adds no catalogue payload or requests. The two browse choices use one isolated preview storage key. An iPhone check of the new controls is outstanding. Switch both selectors with an attribute filter active, reload once, and confirm the saved beach still opens.
-
+The catalogue regression covers all four browse groups, same-named regions in distinct groups, active attribute profile continuity, and national name search and saved choices. The preview-only offshore forecast and sea-level changes retain their own tests. The restored selector still awaits a device check.
 ## Marine recovery after switching from inland to coast
 
 The v0.98 preview currently permits offshore requests for 538 eligible identities. Named sections such as Carcavelos Nascente and Carcavelos Poente have no consolidated hydrology coverage, so they remain ineligible. The whole-beach **Praia de Carcavelos** is eligible. The physical water-environment selector has no role in this provider decision.
@@ -164,9 +161,9 @@ The catalogue regression passed, including a late coastal response arriving afte
 
 Treat v0.98 as an immutable release. Join the four catalogues and sidecars by UUID, using the record indexes to distinguish expected sparse records from missing files. Keep verified beach codes, monitored-water codes, and representative points in their separate roles. Validate unique UUIDs, area references, coordinates, legacy aliases, parent–section reciprocity and cycles, attribute enums, and water-code references. Ship a compact discovery payload and load detailed evidence, history, and listings on demand. Preserve the existing legacy-slug migration, retain unresolved saved IDs through load failures, and verify repeated upgrades.
 
-### 2. Territory, water environment, and section navigation
+### 2. Geographic browsing and section navigation
 
-Add separate territory and water environment selectors. Territory supports All, Mainland, Azores and Madeira. Use mainland regions or island groups at the next level. Water environment supports All, classified physical environments and an unclassified state. Keep regulatory category, physical environment, tidal influence and salinity independent. Show provisional evidence as provisional. Use stable IDs and translated labels, preserve coastal ordering where applicable, and use consistent local ordering elsewhere.
+Keep the grouped Browse area selector. Use mainland regions or island groups at the next level. Carry water-environment evidence forward for later attribute filtering and disclose provisional evidence when surfaced. Keep regulatory category, physical environment, tidal influence and salinity independent. Preserve coastal ordering where applicable and use consistent local ordering elsewhere.
 
 Apply browse scope consistently to the geographic picker, Nearby, the finder map and their counts. Keep name search, favourites and recents national, and synchronize browse selectors when opening a result through those paths. Keep parents and sections searchable and independently selectable, link them in both directions, and count matching sections as physical places. Show parent-only matches separately when scope is unresolved. Expand co-located marker groups to offer each UUID.
 

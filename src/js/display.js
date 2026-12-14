@@ -357,7 +357,6 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     if (seaSection) seaSection.hidden = marineScope === "unverified";
     setText(document.getElementById("selectedBeachName"), beach.name);
     renderBeachRelationships(beach);
-    renderSelectedBeachWaterEnvironment(beach);
     renderBeachAttributes(beach);
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);

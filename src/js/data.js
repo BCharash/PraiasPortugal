@@ -9,44 +9,12 @@ let areasById = new Map();
 const useCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "preview";
 const useNationalCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "national";
 const legacyBeachIds = new Map();
-const BEACH_TERRITORIES = new Set(["mainland", "azores", "madeira"]);
-const WATER_ENVIRONMENT_LABELS = {
-    coastal: "beachEnvironmentCoastal", transitional: "beachEnvironmentTransitional",
-    river: "beachEnvironmentRiver", lake: "beachEnvironmentLake",
-    reservoir: "beachEnvironmentReservoir", unclassified: "beachEnvironmentUnclassified"
-};
-const WATER_ENVIRONMENT_CATEGORIES = {
-    coastal: "coastal", transitional: "transitional",
-    river: "river", stream: "river", "river-channel": "river", "impounded-river": "river",
-    "impounded-stream": "river", "impounded-stream-pools": "river", "stream-and-rock-pools": "river",
-    "stream-pool": "river", "constructed-river-pool": "river",
-    lake: "lake", lagoon: "lake", "freshwater-lagoon": "lake", reservoir: "reservoir"
-};
-let beachTerritory = "";
-let beachWaterEnvironment = "";
+let beachCatalogueScope = "";
 
-function classifyBeachWaterEnvironment(environment) {
-    const category = Object.hasOwn(WATER_ENVIRONMENT_CATEGORIES, environment?.candidate)
-        ? WATER_ENVIRONMENT_CATEGORIES[environment.candidate] : "unclassified";
-    const confidence = category === "unclassified" ? "unknown"
-        : environment.evidenceState === "confirmed" ? "confirmed" : "provisional";
-    return {category, confidence};
+function matchesBeachCatalogueScope(record) {
+    return !beachCatalogueScope || record.scope === beachCatalogueScope;
 }
 
-function matchesBeachWaterEnvironment(beach) {
-    const {category} = beach.physicalWaterEnvironment;
-    return !beachWaterEnvironment || category === beachWaterEnvironment ||
-        (category === "unclassified" && beachWaterEnvironment !== "unclassified");
-}
-
-function matchesBeachCatalogueScope(beach) {
-    if (!useNationalCataloguePreview) return true;
-    return (!beachTerritory || beach.territory === beachTerritory) && matchesBeachWaterEnvironment(beach);
-}
-
-function matchesBeachDiscovery(beach) {
-    return matchesBeachCatalogueScope(beach) && matchesBeachAttributeFilters(beach);
-}
 function nationalPreviewStorageKey(key) {
     return useNationalCataloguePreview ? key.replace("praiasDePortugal", "praiasDePortugalNationalPreview") : key;
 }
@@ -146,7 +114,6 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
             id: beach.beachId,
             name: beach.preferredName,
             aliases: beach.aliases ?? [],
-            areaId: beach.areaId,
             territory: beach.territory,
             scope: beach.scope,
             timeZone: beach.timeZone,
@@ -155,7 +122,6 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
             sectionBeachIds: beach.sectionBeachIds ?? [],
             representativePoint: point,
             waterEnvironment: beach.waterEnvironment,
-            physicalWaterEnvironment: useNationalCataloguePreview ? classifyBeachWaterEnvironment(beach.waterEnvironment) : undefined,
             bathingWaterCodes: beach.bathingWaterCodes ?? [],
             resolvedAttributes: useNationalCataloguePreview ? beach.attributes : undefined,
             attributes: attributes?.byBeachId?.[beach.beachId],
@@ -205,13 +171,12 @@ function findArea(id) {
  *     An array containing the unique region names.
  */
 
-function getRegionNames(scope, candidates = beaches) {
-    const northernmost = new Map(useNationalCataloguePreview ? [] : areas.map(area => [area.region, -Infinity]));
+function getRegionNames(scope) {
+    const northernmost = new Map(areas.filter(area => !scope || area.scope === scope).map(area => [area.region, -Infinity]));
     for (const {region, latitude, scope: beachScope} of beaches) {
         if (scope && beachScope !== scope) continue;
-        if (!useNationalCataloguePreview && !northernmost.has(region)) continue;
-        if (region && Number.isFinite(latitude)) {
-            northernmost.set(region, Math.max(northernmost.get(region) ?? -Infinity, latitude));
+        if (northernmost.has(region) && Number.isFinite(latitude)) {
+            northernmost.set(region, Math.max(northernmost.get(region), latitude));
         }
     }
 
@@ -221,22 +186,20 @@ function getRegionNames(scope, candidates = beaches) {
 }
 
 function getRegionGroups() {
-    if (!useNationalCataloguePreview) {
-        return [{regions: getRegionNames().map(name => ({name, value: name}))}];
+    if (!useNationalCataloguePreview || beachCatalogueScope) {
+        return [{regions: getRegionNames(beachCatalogueScope).map(name => ({name, value: name}))}];
     }
-    const candidates = beaches.filter(matchesBeachDiscovery);
-    const groups = [
-        ["mainland", "mainland", "beachCatalogueMainlandCoastal"],
-        ["mainland-inland", "mainland", "beachCatalogueMainlandInland"],
-        ["azores", "azores", "beachCatalogueAzores"],
-        ["madeira", "madeira", "beachCatalogueMadeira"]
-    ];
-    return groups.filter(([, territory]) => !beachTerritory || territory === beachTerritory)
-        .map(([scope, , label]) => ({
-            label: !beachTerritory || beachTerritory === "mainland" ? label : null,
-            regions: getRegionNames(scope, candidates).map(name => ({name, value: scope + "::" + name}))
-        }));
+    return [
+        ["mainland", "beachCatalogueMainlandCoastal"],
+        ["mainland-inland", "beachCatalogueMainlandInland"],
+        ["azores", "beachCatalogueAzores"],
+        ["madeira", "beachCatalogueMadeira"]
+    ].map(([scope, label]) => ({
+        label,
+        regions: getRegionNames(scope).map(name => ({name, value: `${scope}::${name}`}))
+    }));
 }
+
 function getRegions() {
     return getRegionGroups().flatMap(group => group.regions.map(region => region.value));
 }
@@ -251,10 +214,9 @@ function getRegions() {
  */
 
 function getAreas(region) {
-    const [scope, name] = region.includes("::") ? region.split("::") : ["", region];
+    const [scope, name] = region.includes("::") ? region.split("::") : [beachCatalogueScope, region];
     return areas.filter(area => area.region === name && (!scope || area.scope === scope))
-        .map(area => ({area, firstBeach: getBrowseBeaches(area.id)[0]}))
-        .filter(group => !useNationalCataloguePreview || group.firstBeach)
+        .map(area => ({area, firstBeach: getBeaches(area.id)[0]}))
         .sort((first, second) => compareCoast(first.firstBeach, second.firstBeach,
             first.area.coastDirection, second.area.coastDirection) ||
             first.area.name.localeCompare(second.area.name, "pt"))
@@ -302,9 +264,4 @@ function getBeaches(areaId) {
             first.name.localeCompare(second.name, "pt")
         );
 
-}
-
-function getBrowseBeaches(areaId) {
-    const candidates = getBeaches(areaId);
-    return useNationalCataloguePreview ? candidates.filter(matchesBeachDiscovery) : candidates;
 }

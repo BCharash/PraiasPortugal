@@ -22,7 +22,7 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 
 ## National catalogue preview
 
-Open the root `index.html` through Live Server and append `?catalogue=national`. Choose **Territory** and **Water environment** independently. They combine with active attribute filters in geographic browsing, finder pins, Nearby results and attribute-match counts. Specific water environments include unclassified sites with disclosure. Choose **Unclassified** to see only those sites. Name search, favourites and recents cover all preview identities. The preview remembers your chosen browse controls independently of the saved startup beach.
+Open the root `index.html` through Live Server and append `?catalogue=national`. Use **Browse area** to choose All Portugal, Mainland coastal and estuaries, Mainland inland, Azores, or Madeira. It scopes geographic browsing, finder pins, Nearby results and attribute-match counts. Attribute filters stay separate. Name search, favourites and recents cover all preview identities. Water-environment evidence stays in the catalogue for later attribute filtering.
 
 In **All Portugal**, the Region picker shows four labelled groups in order: mainland coastal and estuaries, mainland inland, Azores, and Madeira. A region name shared by the two mainland groups opens the areas for the chosen group.
 

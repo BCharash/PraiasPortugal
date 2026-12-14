@@ -676,26 +676,14 @@
 
             <div id="beachGeographicBrowse" class="beach-selection-method">
                 <div id="beachCatalogueScopeControl" hidden>
-                    <label for="beachTerritory" data-i18n="beachTerritory">Territory</label>
+                    <label for="beachCatalogueScope" data-i18n="beachCatalogueScope">Browse area</label>
                     <br>
-                    <select id="beachTerritory">
+                    <select id="beachCatalogueScope">
                         <option value="" data-i18n="beachCatalogueAll">All Portugal</option>
-                        <option value="mainland" data-i18n="beachTerritoryMainland">Mainland Portugal</option>
+                        <option value="mainland" data-i18n="beachCatalogueMainlandCoastal">Mainland coastal and estuaries</option>
+                        <option value="mainland-inland" data-i18n="beachCatalogueMainlandInland">Mainland inland</option>
                         <option value="azores" data-i18n="beachCatalogueAzores">Azores</option>
                         <option value="madeira" data-i18n="beachCatalogueMadeira">Madeira</option>
-                    </select>
-                </div>
-                <div id="beachWaterEnvironmentControl" hidden>
-                    <label for="beachWaterEnvironment" data-i18n="beachWaterEnvironment">Water environment</label>
-                    <br>
-                    <select id="beachWaterEnvironment" aria-describedby="beachWaterEnvironmentStatus">
-                        <option value="" data-i18n="beachEnvironmentAll">All</option>
-                        <option value="coastal" data-i18n="beachEnvironmentCoastal">Ocean / Coastal</option>
-                        <option value="transitional" data-i18n="beachEnvironmentTransitional">Estuary / Transitional</option>
-                        <option value="river" data-i18n="beachEnvironmentRiver">River / Stream</option>
-                        <option value="lake" data-i18n="beachEnvironmentLake">Lake / Lagoon</option>
-                        <option value="reservoir" data-i18n="beachEnvironmentReservoir">Reservoir</option>
-                        <option value="unclassified" data-i18n="beachEnvironmentUnclassified">Unclassified</option>
                     </select>
                 </div>
                 <div>
@@ -714,8 +702,6 @@
                     <select id="beachSelect"></select>
                 </div>
             </div>
-
-            <p id="beachWaterEnvironmentStatus" role="status" hidden></p>
 
             <details id="nearbyFinder" class="beach-selection-method">
                 <summary data-i18n="nearbyBeaches">Nearby</summary>
@@ -785,11 +771,6 @@
 
             </div>
 
-
-            <p id="selectedBeachWaterEnvironment" hidden>
-                <strong data-i18n="beachWaterEnvironment">Water environment</strong>
-                <span id="selectedBeachWaterEnvironmentValue"></span>
-            </p>
 
             <p>
 
