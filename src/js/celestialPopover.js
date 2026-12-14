@@ -107,7 +107,7 @@ function renderCelestialPopoverReadings(content, details, fields, portuguese, bo
     const eventDate = time => {
         const year = environmentContext.clock(time).civilTime.slice(0, 4);
         const sameYear = year === environmentContext.clock(details.instantMs).civilTime.slice(0, 4);
-        return new Intl.DateTimeFormat(locale, {timeZone:"Europe/Lisbon", day:"numeric", month:"short",
+        return new Intl.DateTimeFormat(locale, {timeZone:environmentContext.timeZone(), day:"numeric", month:"short",
             ...(sameYear ? {} : {year:"numeric"}), hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).format(time);
     };
     const phaseName = phase => {

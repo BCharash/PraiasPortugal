@@ -6,9 +6,9 @@ Status — Breakpoint 3 was independently reviewed and approved for continued de
 
 Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. Use **Browse area** above Region, Area and Beach on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
 
-The next review covers five approved workstreams within preview.
+The approved preview workstreams and their current results are recorded in [National preview evidence and environmental coverage](#national-preview-evidence-and-environmental-coverage).
 
-1. Keep the single [Browse area selector](#browse-area-and-water-environment-evidence). Consider physical water environment later as an attribute filter.
+1. Keep the single [Browse area selector](#browse-area-and-water-environment-evidence). Use physical water environment as descriptive and hydrological evidence.
 2. Complete resolved attribute filtering, annual bathing-water history, visitor listings and evidence presentation. Preserve confirmed, provisional and unknown states and the eleven expected section hydrology gaps.
 3. Implement section-aware physical beach counts while retaining each selectable parent and section UUID.
 4. Carry location-specific time zones through the environment and dashboard paths and verify IPMA warning-area assignments.
@@ -121,7 +121,7 @@ The earlier iPhone pass report was withdrawn. The previous preview showed no sea
 Headless Edge failed at GPU startup in this workspace. The in-process GPU fallback timed out on a minimal page. Local HTTP and Node tests completed. Use the following interactive checks for detailed measurements and release acceptance.
 
 1. In desktop Edge or Chrome and on the oldest supported iPhone in Safari, use a test origin reachable from the device. Open the default and national routes in fresh tabs with the same startup preference. Measure five cold and five warm loads from navigation to usable Beach controls, and record the median and slowest run plus actual transferred catalogue bytes from the network inspector. Repeat on the phone's normal connection or a representative slower link.
-2. On iPhone, type a broad query and a full beach name, apply Include and Exclude filters with Nearby and the map open, and switch between all four areas. Record delayed input, scrolling stalls and any long frame around the update. Compare first map paint and pan or pinch responsiveness in All Portugal and a single area. Record device model, iOS version, network, OS memory reloads and visible marker count where possible.
+2. On iPhone, type a broad query and a full beach name, apply Include and Exclude filters with Nearby and the map open, and switch between all four browse areas. Record delayed input, scrolling stalls and any long frame around the update. Compare first map paint and pan or pinch responsiveness in All Portugal and a single area. Record device model, iOS version, network, OS memory reloads and visible marker count where possible.
 3. Use a fresh browser profile with legacy slug and UUID fixtures. Open the national URL, select a beach outside the active area through search, favourites and recents, apply an existing named profile, and reload twice. Check saved startup and last selection, original saved lists and profile contents, recent ordering, and default-route settings. Inspect storage before and after the first write.
 4. Open an eligible coastal beach, then switch quickly to an inland site and an unverified section while the offshore request is loading. Confirm that weather still works, no inland marine request starts, and offshore values disappear immediately. Verify the offshore labels and chart on iPhone, including portrait layout and VoiceOver. Confirm the working preview paths with a live marine response.
 
@@ -133,7 +133,7 @@ Headless Edge failed at GPU startup in this workspace. The in-process GPU fallba
 
 ## Browse area and water-environment evidence
 
-The single **Browse area** selector was restored after the independent selectors added complexity in preview. It offers All Portugal, Mainland coastal and estuaries, Mainland inland, Azores and Madeira. All Portugal keeps the four labelled Region groups in that order. The water-environment evidence stays in the catalogue for later attribute filtering. The earlier assessment below groups the 963 selectable identities before filters or section-aware counting.
+The single **Browse area** selector was restored after the independent selectors added complexity in preview. It offers All Portugal, Mainland coastal and estuaries, Mainland inland, Azores and Madeira. All Portugal keeps the four labelled Region groups in that order. The water-environment evidence stays in the catalogue for descriptive and hydrological use. The earlier assessment below groups the 963 selectable identities before filters or section-aware counting.
 
 | Water environment | v0.98 identities | Evidence handling |
 |---|---:|---|
@@ -144,16 +144,35 @@ The single **Browse area** selector was restored after the independent selectors
 | Reservoir | 42 | Provisional reservoir candidates. |
 | Unclassified | 204 | Unknown or missing physical environment, including eleven expected section hydrology gaps. |
 
-The audit found 759 provisional classifications and 204 unknowns. A future attribute filter should disclose provisional evidence and retain unknowns when appropriate. Keep physical environment, regulatory category, tidal influence, salinity and offshore eligibility separate. The original source candidate and evidence state remain in each available hydrology record.
+The audit found 759 provisional classifications and 204 unknowns. Any future search or filter using this evidence requires a specific user request. Keep physical environment, regulatory category, tidal influence, salinity and offshore eligibility separate. The original source candidate and evidence state remain in each available hydrology record.
 
 The catalogue regression covers all four browse groups, same-named regions in distinct groups, active attribute profile continuity, and national name search and saved choices. The preview-only offshore forecast and sea-level changes retain their own tests. The restored selector still awaits a device check.
 ## Marine recovery after switching from inland to coast
 
-The v0.98 preview currently permits offshore requests for 538 eligible identities. Named sections such as Carcavelos Nascente and Carcavelos Poente have no consolidated hydrology coverage, so they remain ineligible. The whole-beach **Praia de Carcavelos** is eligible. The physical water-environment selector has no role in this provider decision.
+Before section reconciliation, the preview permitted offshore requests for 538 eligible identities. Whole-beach **Praia de Carcavelos** already qualified, while Nascente and Poente lacked individual hydrology records. The separate offshore assignments for those sections are described below.
 
 The preview again requests offshore sea level for eligible sites and labels it **Offshore model sea level**. A successful response leaves the Sea heading clear of model explanation and grid coordinates. Loading, failed and retained-data states remain available when relevant. The trend and turning points come from the offshore model series, with heights relative to global mean sea level. The preview applies no approximate Hydrographic Zero offset to that product. Site-specific tides and named reference-station data remain separate work. Inland and unverified sites still issue zero marine requests. [Open-Meteo Marine API datum](https://open-meteo.com/en/docs/marine-weather-api)
 
 The catalogue regression passed, including a late coastal response arriving after a switch inland, then a fresh successful switch back to the coast. The opt-in live check `node tests/catalogue-app-check.js --live-marine` used the real provider and passed for **Aldeia do Mato → Praia de Carcavelos**. It verified zero marine requests inland and finite sea temperature, wave height and offshore model sea level after returning to the coast. This is a Node harness result. Safari verification is open, including the original site pair if identified.
+
+## National preview evidence and environmental coverage
+
+The single **Browse area** selector remains the geographic control. Detailed water-environment classifications are descriptive and hydrological evidence. Search and attribute filters for physical water environment require a specific future request. The default catalogue and unattended publication retain their separate approval gates.
+
+- The preview exposes all 28 contracted resolved fields through Include, Indifferent and Exclude. Unknown values remain inclusive and are disclosed. Verified visitor listings support the existing visitor criteria. Official designation and documented customary naturism have separate criteria and retain the existing combined profile key. Regulatory bathing-water categories remain the existing filters. Mapped-only surface observations are shown as provisional evidence. The archive has no confirmed surface values in the categorical sidecars.
+- The latest archive water-quality year is 2025. The annual filters use verified linked water codes for that year, with OR across selected grades. Missing or ungraded results stay unknown. The evidence disclosure shows the annual records for each linked code from 2011 through 2025 with the original Portuguese statuses and report provenance. Verified visitor listings are in the beach summary. Mapped food and surf observations appear separately with distance and attribution. Sparse records on new sections remain sparse.
+- The national finder counts **958 physical places** across **963 selectable identities**. Its five parents stay selectable and any parent-only matches are reported separately from the physical counts. Sections keep their own resolved and visitor evidence.
+- Weather requests and dashboard, astronomy and warning formatting use the selected location time zone. The Azores repeated hour is covered by a regression. The provider returns a fixed offset for its civil forecast range. Forecast series that cross a daylight-saving boundary still need end-to-end testing against provider timestamps. [Open-Meteo weather API](https://open-meteo.com/en/docs)
+- IPMA routing covers mainland districts, the three Azores groups, Porto Santo, and reviewed north and south Madeira coast assignments. Five remaining Machico catalogue locations have ambiguous assignments and show the unmapped status. [IPMA district and island registry](https://api.ipma.pt/open-data/distrits-islands.json) · [IPMA Madeira north coast](https://www.ipma.pt/pt/otempo/prev-sam/timeline.jsp?p=MCN&print=true) · [IPMA Madeira south coast](https://www.ipma.pt/pt/otempo/prev-sam/?p=MCS&print=true) · [Porto da Cruz location evidence](https://visitmadeira.com/en/where-to-go/madeira/east-coast/machico/alagoa-beach/)
+- The two Carcavelos sections bring offshore eligibility to **540** identities. Municipal and APA sources identify Nascente and Poente as sections of one beach. A 14 December provider check returned the whole-beach grid for Nascente and a neighboring marine grid for Poente. Nascente shares the reviewed whole-beach request point. Poente requests at its own coordinates. These are explicit offshore-only assignments and the two underlying hydrology gaps remain. Unreviewed sections and inland sites retain the marine guard. [Municipal beach profile](https://ambiente.cascais.pt/pt/espacos/praias/praia-carcavelos) · [APA Poente record](https://infoagua.apambiente.pt/pt/praias/praia-detalhe/9636731676) · [Open-Meteo Marine API](https://open-meteo.com/en/docs/marine-weather-api)
+
+### Verification and limitations
+
+The catalogue regression, 12 single and 144 paired archive filter vectors, the weather service contract (10), weather request contract (11), and environment contract (6) passed in the JavaScript harness. The formatter test now expects the shipped space before the temperature unit. The live marine check selected Aldeia do Mato, Praia de Carcavelos, Nascente and Poente. It confirmed zero inland offshore requests and finite sea temperature, wave height and offshore model sea level at eligible sites as asserted in the check. Two staged import manifests matched. The default-route regressions passed.
+
+The preview fetches one discovery payload of 1,049,590 bytes uncompressed, about 96 kB gzip in the benchmark. The four detail packs are requested only when the evidence disclosure opens, and cached for the session by catalogue scope. They range from 207 kB to 1.76 MB uncompressed. The Windows Node benchmark was about 10.8 ms median catalogue startup, 2.9 ms to apply filters with a mock map open and 1.7 ms to create markers. Browser rendering, tiles and iPhone memory use are outside those timings.
+
+For the next device check, open the evidence disclosure at a site with history, apply a filter whose unknowns are included, and switch Aldeia do Mato → Praia de Carcavelos → either section. Check that the Sea panel reappears for covered sites, that the selected site and readings agree, and that evidence for the previous beach never appears under the current selection. Check one Azores dashboard for local time. Browser and physical-device acceptance remain open. Other coastal and undeveloped-site assignments, named reference-station data, verified local tide predictions and the remaining Madeira warning boundaries still need evidence review.
 
 ## Delivery phases
 
@@ -163,7 +182,7 @@ Treat v0.98 as an immutable release. Join the four catalogues and sidecars by UU
 
 ### 2. Geographic browsing and section navigation
 
-Keep the grouped Browse area selector. Use mainland regions or island groups at the next level. Carry water-environment evidence forward for later attribute filtering and disclose provisional evidence when surfaced. Keep regulatory category, physical environment, tidal influence and salinity independent. Preserve coastal ordering where applicable and use consistent local ordering elsewhere.
+Keep the grouped Browse area selector. Use mainland regions or island groups at the next level. Carry descriptive water-environment evidence forward and disclose provisional status when surfaced. Keep regulatory category, physical environment, tidal influence and salinity independent. Preserve coastal ordering where applicable and use consistent local ordering elsewhere.
 
 Apply browse scope consistently to the geographic picker, Nearby, the finder map and their counts. Keep name search, favourites and recents national, and synchronize browse selectors when opening a result through those paths. Keep parents and sections searchable and independently selectable, link them in both directions, and count matching sections as physical places. Show parent-only matches separately when scope is unresolved. Expand co-located marker groups to offer each UUID.
 

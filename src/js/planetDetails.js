@@ -50,7 +50,7 @@ function formatPlanetEventTime(eventMs, instantMs, portuguese) {
     const time = event.slice(11, 16);
     if (event.startsWith(selectedDay)) return time;
     const formatter = new Intl.DateTimeFormat(portuguese ? "pt-PT" : "en-GB", {
-        timeZone:"Europe/Lisbon", day:"numeric", month:"short",
+        timeZone:environmentContext.timeZone(), day:"numeric", month:"short",
         ...(event.slice(0, 4) === selectedDay.slice(0, 4) ? {} : {year:"2-digit"})
     });
     return `${time} ${formatter.format(eventMs)}`;
@@ -196,7 +196,7 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
         line(`${text("Apparent motion", "Movimento aparente")}: `).append(status);
         const nextStart = nextMercuryRetrogradeStart(instantMs);
         const nextDate = Number.isFinite(nextStart) ? new Intl.DateTimeFormat(locale, {
-            timeZone:"Europe/Lisbon", day:"numeric", month:"short", year:"numeric"
+            timeZone:environmentContext.timeZone(), day:"numeric", month:"short", year:"numeric"
         }).format(nextStart) : "—";
         const nextRetrograde = document.createElement("span");
         nextRetrograde.textContent = text("retrograde", "retrógrado");
@@ -211,7 +211,7 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
         const event = nextPlanetTooltipEvent(body, type, instantMs);
         if (!event) { row(label, "—"); return; }
         const time = (type === "transit" ? event.peak : event.time).date.getTime();
-        const formatted = new Intl.DateTimeFormat(locale, {timeZone:"Europe/Lisbon", day:"numeric", month:"short", year:"numeric"}).format(time);
+        const formatted = new Intl.DateTimeFormat(locale, {timeZone:environmentContext.timeZone(), day:"numeric", month:"short", year:"numeric"}).format(time);
         let details = `${formatted} · ${Math.ceil((time - instantMs) / 86400000)}d`;
         if (type === "elongation") {
             label += ` — ${apparition(event.visibility)}`;

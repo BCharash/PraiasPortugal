@@ -1,7 +1,30 @@
-/* IPMA publishes one feed for every warning area. All catalogued beaches
- * currently belong to Lisboa (LSB). Unmapped districts stay unverified. */
+/* IPMA area IDs follow its official districts and islands registry. */
 const IPMA_WARNING_FEED = "https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json";
-const IPMA_WARNING_AREAS = new Map([["Lisboa", "LSB"]]);
+const IPMA_DISTRICTS = {"Aveiro":"AVR","Beja":"BJA","Braga":"BRG","Bragança":"BGC","Castelo Branco":"CBO",
+    "Coimbra":"CBR","Évora":"EVR","Faro":"FAR","Guarda":"GDA","Leiria":"LRA","Lisboa":"LSB","Portalegre":"PTG",
+    "Porto":"PTO","Santarém":"STM","Setúbal":"STB","Viana do Castelo":"VCT","Vila Real":"VRL","Viseu":"VIS"};
+const IPMA_ISLANDS = {"Porto Santo":["MPS","Porto Santo"],
+    "São Miguel":["AOR","Açores · Grupo Oriental"],"Santa Maria":["AOR","Açores · Grupo Oriental"],
+    "Terceira":["ACE","Açores · Grupo Central"],"Graciosa":["ACE","Açores · Grupo Central"],
+    "São Jorge":["ACE","Açores · Grupo Central"],"Pico":["ACE","Açores · Grupo Central"],"Faial":["ACE","Açores · Grupo Central"],
+    "Flores":["AOC","Açores · Grupo Ocidental"],"Corvo":["AOC","Açores · Grupo Ocidental"]};
+
+const MADEIRA_NORTH_MUNICIPALITIES = new Set(["Porto Moniz", "São Vicente", "Santana"]);
+const MADEIRA_SOUTH_MUNICIPALITIES = new Set(["Calheta", "Ponta do Sol", "Ribeira Brava", "Câmara de Lobos", "Funchal", "Santa Cruz"]);
+
+function ipmaWarningArea(beach) {
+    if (beach?.territory === "madeira" && beach.region === "Madeira") {
+        const north = MADEIRA_NORTH_MUNICIPALITIES.has(beach.municipality) ||
+            (beach.municipality === "Machico" && ["Maiata", "Alagoa"].includes(beach.name));
+        if (north) return ["MCN", "Madeira · Costa Norte"];
+        if (MADEIRA_SOUTH_MUNICIPALITIES.has(beach.municipality)) return ["MCS", "Madeira · Costa Sul"];
+        return [];
+    }
+    if (beach?.territory === "azores" || beach?.territory === "madeira") return IPMA_ISLANDS[beach.region] ?? [];
+    const district = beach?.district;
+    if (!beach?.territory && district !== "Lisboa") return [];
+    return Object.hasOwn(IPMA_DISTRICTS, district) ? [IPMA_DISTRICTS[district], district] : [];
+}
 const IPMA_WARNING_LEVELS = new Map([["yellow", 1], ["orange", 2], ["red", 3]]);
 const ipmaWarningsState = {warnings:null, pending:false, failed:false, nextCheck:0, renderKey:""};
 
@@ -43,7 +66,7 @@ async function refreshIpmaWarnings() {
 
 function updateAlerts(beach) {
     const state = ipmaWarningsState;
-    if (IPMA_WARNING_AREAS.has(beach?.district) && !document.hidden &&
+    if (ipmaWarningArea(beach)[0] && !document.hidden &&
         !state.pending && Date.now() >= state.nextCheck) void refreshIpmaWarnings();
     renderIpmaWarnings(beach);
 }
@@ -56,14 +79,14 @@ function activeIpmaWarnings(warnings, area, now) {
 
 function renderIpmaWarnings(beach) {
     const state = ipmaWarningsState;
-    const area = IPMA_WARNING_AREAS.get(beach?.district);
+    const [area, areaName] = ipmaWarningArea(beach);
     const now = Date.now();
     const warnings = activeIpmaWarnings(state.warnings, area, now);
     const status = !beach ? "" : !area ? translate("ipmaWarningsUnmapped")
         : state.failed ? translate(warnings.length ? "ipmaWarningsRetained" : "ipmaWarningsUnavailable")
         : !state.warnings ? translate("ipmaWarningsLoading")
         : warnings.length ? translate("ipmaWarningsIssued") : "";
-    const key = JSON.stringify([beach?.district, status, appState.settings.language,
+    const key = JSON.stringify([area, areaName, beach?.timeZone, status, appState.settings.language,
         warnings.map(warning => [warning, warning.start <= now])]);
     if (key === state.renderKey) return;
     state.renderKey = key;
@@ -77,9 +100,9 @@ function renderIpmaWarnings(beach) {
     banner.textContent = warnings.map(warning => `⚠ ${translate("ipmaWarnings")} · ${warning.hazard} (${translate({yellow:"ipmaYellow", orange:"ipmaOrange", red:"ipmaRed"}[warning.level])})`).join(" · ");
     const widget = document.getElementById("alertsWidget");
     widget.hidden = warnings.length === 0;
-    document.getElementById("ipmaWarningArea").textContent = beach?.district ?? "";
+    document.getElementById("ipmaWarningArea").textContent = areaName ?? "";
     const format = new Intl.DateTimeFormat(appState.settings.language, {
-        timeZone:"Europe/Lisbon", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+        timeZone: beach?.timeZone || "Europe/Lisbon", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
     });
     const list = document.getElementById("ipmaWarningList");
     list.replaceChildren(...warnings.map(warning => {

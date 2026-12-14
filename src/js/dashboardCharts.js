@@ -14,7 +14,8 @@ function forecastCivilDay(instant) {
 function forecastDayInstant(day, hour = 0) {
     const civilTime = day * FORECAST_DAY_MS + hour * 3600000;
     const offset = environmentContext.clock(civilTime).utcOffsetSeconds;
-    return civilTime - offset * 1000;
+    const approximate = civilTime - offset * 1000;
+    return civilTime - environmentContext.clock(approximate).utcOffsetSeconds * 1000;
 }
 
 function forecastSampleTime(value, offset) {
@@ -258,9 +259,9 @@ function renderDashboardCharts() {
     const groups = buildForecastChartSeries(dashboardChartData);
     const range = forecastChartWindow(groups, days, dashboardChartStart, now);
     const start = forecastDayInstant(range.start), end = forecastDayInstant(range.end);
-    const dateFormat = new Intl.DateTimeFormat(appState.settings.language, {timeZone:"Europe/Lisbon", day:"numeric", month:"short"});
+    const dateFormat = new Intl.DateTimeFormat(appState.settings.language, {timeZone:environmentContext.timeZone(), day:"numeric", month:"short"});
     const nowFormat = new Intl.DateTimeFormat(appState.settings.language, {
-        timeZone:"Europe/Lisbon", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+        timeZone:environmentContext.timeZone(), day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
     });
     const showSingleDate = days === 1 && range.start !== forecastCivilDay(now);
     controls.now.textContent = showSingleDate

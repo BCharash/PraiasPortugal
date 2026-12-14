@@ -33,12 +33,13 @@ async function getCurrentWeather(beach, {signal} = {}) {
     }
     // Capture identity before awaiting: callers cannot retarget an in-flight response.
     const requested = {id: beach.id, latitude: beach.latitude, longitude: beach.longitude};
+    const timeZone = beach.timeZone || "Europe/Lisbon";
     const url = new URL("https://api.open-meteo.com/v1/forecast");
     url.search = new URLSearchParams({
         latitude: requested.latitude, longitude: requested.longitude,
         current: WEATHER_CURRENT_FIELDS.join(","), hourly: [...WEATHER_HOURLY_FIELDS, ...WEATHER_OPTIONAL_HOURLY_FIELDS].join(","),
         past_days: 5,
-        daily: WEATHER_DAILY_FIELDS.join(","), timezone: "Europe/Lisbon"
+        daily: WEATHER_DAILY_FIELDS.join(","), timezone: timeZone
     });
     const checkAbort = () => {
         if (signal?.aborted) throw signal.reason || new DOMException("Weather request aborted", "AbortError");
@@ -48,7 +49,7 @@ async function getCurrentWeather(beach, {signal} = {}) {
     cloudUrl.search = new URLSearchParams({
         latitude:requested.latitude, longitude:requested.longitude, models:"ecmwf_ifs",
         current:WEATHER_CLOUD_FIELDS.join(","), hourly:WEATHER_CLOUD_FIELDS.join(","),
-        past_days:5, timezone:"Europe/Lisbon"
+        past_days:5, timezone:timeZone
     });
     // The optional source cannot hold up otherwise usable weather for more than 3 s.
     const cloudController = new AbortController();

@@ -10,6 +10,7 @@ const scopes = {
     azores: "azores",
     madeira: "madeira"
 };
+const WATER_QUALITY = new Map([["Excelente", "excellent"], ["Boa", "good"], ["Aceitável", "sufficient"], ["Má", "poor"]]);
 const roles = new Set(["independent", "parent", "section"]);
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const root = path.resolve(__dirname, "../..");
@@ -42,6 +43,8 @@ function build(input, output) {
     const aliases = new Map();
     const protectedPoints = {};
     const coverage = {};
+    const detailAssets = new Map();
+    const qualityYear = Math.max(...history.years);
 
     for (const [scope, territory] of Object.entries(scopes)) {
         const catalogue = source(`${scope}-catalogue.json`);
@@ -64,6 +67,8 @@ function build(input, output) {
             areas.set(area.areaId, {...area, territory, scope});
         }
         const states = {};
+        const details = {};
+        const waterHistory = {};
         let hydrologyCount = 0;
         for (const beach of catalogue.identities) {
             const {beachId: id, areaId, legacyId, representativePoint: incomingPoint, identityRole = "independent"} = beach;
@@ -100,7 +105,39 @@ function build(input, output) {
                     attributes[field] = {state: value.state, ...(value.awardYears?.length ? {awardYears: value.awardYears} : {})};
                 }
             }
+            const from = file => records.get(file)?.[id];
             const water = hydrology[id];
+            const recordedVisitor = from("beach-visitor-details.json");
+            const facts = from("beach-attributes.json");
+            const categorical = from("categorical-attribute-evidence.json");
+            const normalized = from("normalized-attribute-evidence.json");
+            const designation = categorical?.naturism?.designationEvidence?.some(item =>
+                item.value === "official" && item.scope === "designated-location");
+            const visitor = designation && !recordedVisitor?.naturism
+                ? {...recordedVisitor, naturism: {status: "official"}} : recordedVisitor;
+            const codes = history.byBeachId[id] ?? [];
+            const grades = [];
+            for (const code of codes) {
+                const record = history.byBathingWaterCode[code];
+                assert(record, "Unknown water-history code for " + id + ": " + code);
+                waterHistory[code] = record;
+                const status = record.history[qualityYear]?.split(" (")[0];
+                grades.push(WATER_QUALITY.get(status) ?? null);
+            }
+            const season = resolved[id].season ?? categorical?.season;
+            const explicitSources = Object.fromEntries(Object.entries(resolved[id].attributes)
+                .filter(([, value]) => value.source).map(([field, value]) => [field, value.source]));
+            details[id] = {
+                sources: facts?.sources,
+                resolvedSources: explicitSources,
+                attributes: normalized,
+                surface: resolved[id].surfaceEvidence ?? categorical?.surface,
+                naturism: resolved[id].naturismEvidence ?? categorical?.naturism,
+                seasonSources: season?.sources,
+                food: from("mapped-food-listings.json"),
+                surf: from("surf-school-listings.json"),
+                hydrologyReferences: water?.evidenceRefs
+            };
             if (water) hydrologyCount++;
             beaches.set(id, {
                 ...beach, identityRole, territory, scope,
@@ -115,11 +152,15 @@ function build(input, output) {
                     salinity: records.get("beach-hydrology.json")?.[id]?.salinityType ?? null,
                     offshoreForecast: water.forecastPolicy?.offshoreMarineData ?? null
                 } : null,
-                bathingWaterCodes: history.byBeachId[id] ?? []
+                bathingWaterCodes: codes,
+                ...(grades.length ? {waterQuality: {year: qualityYear, grades}} : {}),
+                ...(season?.dates?.length ? {season: season.dates} : {}),
+                ...(visitor ? {visitorDetails: visitor} : {})
             });
         }
         assert.deepEqual(states, validation.counts[scope].states, `Attribute totals: ${scope}`);
         coverage[scope] = {identities: ids.size, hydrology: hydrologyCount, states};
+        detailAssets.set("details/" + scope + ".json", json({version: validation.version, scope, byBeachId: details, waterHistory}));
     }
 
     for (const beach of beaches.values()) {
@@ -167,6 +208,7 @@ function build(input, output) {
         ["shipped-representative-points.json", json(protectedPoints)],
         ["source/manifest.json", sourceManifest]
     ]);
+    for (const [file, bytes] of detailAssets) staged.set(file, bytes);
     for (const [file, bytes] of assets) staged.set(`source/${file}`, bytes);
     const manifest = Object.fromEntries([...staged].map(([file, bytes]) =>
         [file, {bytes: bytes.length, sha256: digest(bytes)}]));

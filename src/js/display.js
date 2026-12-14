@@ -204,6 +204,7 @@ function renderSelectedBeachSources(beach) {
 }
 
 function renderBeachAttributes(beach) {
+    if (typeof renderNationalBeachEvidence === "function") renderNationalBeachEvidence(beach);
     const panel = document.getElementById("beachAttributes");
     panel.hidden = !beach;
     if (!beach) {
@@ -256,6 +257,11 @@ function renderBeachAttributes(beach) {
     const quality = BEACH_WATER_QUALITY_LABELS[facts.annualWaterQuality];
     rows.beachAttributeAnnualWaterQuality = quality
         ? [translate(quality), beach.attributeYear].filter(Boolean).join(" · ") : "";
+    if (beach.waterQuality) {
+        const {year: classificationYear, grades} = beach.waterQuality;
+        const labels = [...new Set(grades.map(grade => translate(BEACH_WATER_QUALITY_LABELS[grade] ?? "beachAttributeUnknown")))];
+        rows.beachAttributeAnnualWaterQuality = [classificationYear, labels.join(" / ")].join(" · ");
+    }
     const year = document.getElementById("beachAttributesYear");
     year.hidden = !beach.attributeYear || !Object.values(rows).some(Boolean);
     year.textContent = year.hidden ? "" : `${translate("beachAttributesPublished")} · ${beach.attributeYear}`;
@@ -339,9 +345,9 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         currentDashboardData.beach.latitude === beach.latitude && currentDashboardData.beach.longitude === beach.longitude
         ? currentDashboardData : null;
     const beforeWeather = getDataStatus("weather",beach);
-    const offshoreReference = useNationalCataloguePreview && beach.scope !== "mainland-inland" &&
-        beach.waterEnvironment?.officialCategory === "coastal" &&
-        beach.waterEnvironment.offshoreForecast === "reference-only";
+    if (typeof environmentContext !== "undefined") environmentContext.setTimeZone(beach.timeZone);
+    const offshoreLocation = useNationalCataloguePreview ? offshoreForecastLocation(beach) : null;
+    const offshoreReference = Boolean(offshoreLocation);
     const marineEligible = !useNationalCataloguePreview || offshoreReference;
     const marineScope = useNationalCataloguePreview ? offshoreReference ? "offshore-reference" : "unverified" : null;
     const data = {beach, weather:getDatasetData("weather",beach),
@@ -389,7 +395,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         const timer = request ? setTimeout(() => request.abort(), 10000) : null;
         const signal = request?.signal ?? (manualRefresh ? AbortSignal.timeout(10000) : undefined);
         try {
-            const marine = await getCurrentMarineConditions(beach, {signal, offshoreReference});
+            const marine = await getCurrentMarineConditions(offshoreLocation ?? beach, {signal, offshoreReference});
             if (!current()) return;
             if (marine) {
                 data.tide = offshoreReference ? getTideInformation(marine, Date.now(), 0) : getTideInformation(marine);

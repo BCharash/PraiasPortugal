@@ -385,7 +385,7 @@ function getCelestialSimulationTime(defaultTime, sunriseTime) {
 //--------------------------------------------------
 
 // Open-Meteo supplies local civil times because the
-// forecast request specifies Europe/Lisbon. The value
+// forecast request specifies the selected location time zone. The value
 // is therefore deliberately parsed as a wall-clock time
 // rather than allowing the browser's timezone to alter it.
 function parseCelestialTime(value) {

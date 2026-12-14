@@ -133,7 +133,7 @@
 
         window.appState = {settings:{temperatureUnit:"celsius",windSpeedUnit:"kmh"}};
         window.translate = key=>key;
-        assert(formatAirTemperature(full)==='18°C' && formatHumidity(full).includes('70%') && formatWind(full).includes('15 km/h'),"Formatter compatibility");
+        assert(formatAirTemperature(full)==='18 °C' && formatHumidity(full).includes('70%') && formatWind(full).includes('15 km/h'),"Formatter compatibility");
         const celestial = getCelestialState(full);
         assert(celestial?.sun.position && Number.isFinite(celestial.sun.position.altitude),"Celestial input compatibility");
         results.consumers = true;

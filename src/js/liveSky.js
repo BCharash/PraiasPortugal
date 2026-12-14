@@ -152,10 +152,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         const date = new Date(clock.instantMs);
         const locale = interfaceLocale(options.language);
         const dateText = new Intl.DateTimeFormat(locale, {
-            timeZone:"Europe/Lisbon", weekday:"short", day:"numeric", month:"short", year:"numeric"
+            timeZone:environmentContext.timeZone(), weekday:"short", day:"numeric", month:"short", year:"numeric"
         }).format(date);
         const timeText = new Intl.DateTimeFormat(locale, {
-            timeZone:"Europe/Lisbon", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+            timeZone:environmentContext.timeZone(), hour:"2-digit", minute:"2-digit", hourCycle:"h23"
         }).format(date);
         previewTime.dateTime = date.toISOString();
         previewTime.textContent = `${translate("skyPreviewForecast")} · ${dateText} · ${timeText}`;

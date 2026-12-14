@@ -156,7 +156,7 @@ function updateDashboardLightning(beach) {
     if (lightningLocalEnabled && !snapshot) status = translate("lightningLocalWaiting");
     if (snapshot?.events) {
         const time = new Intl.DateTimeFormat(language, {
-            timeZone:"Europe/Lisbon", hour:"2-digit", minute:"2-digit", second:"2-digit"
+            timeZone:environmentContext.timeZone(), hour:"2-digit", minute:"2-digit", second:"2-digit"
         }).format(snapshot.updated);
         status = translate(liveEvents ? "lightningLocalUpdated" : "lightningLocalStale").replace("{time}", time);
     }

@@ -97,6 +97,8 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
         read("src/js/browse.js"), read("src/js/beachFilters.js"), read("src/js/beachProfiles.js"),
         read("src/js/beachMap.js"), read("src/js/interfaceTranslations.js"), read("src/js/nearby.js"),
         read("src/js/weatherTime.js"), "const weatherTime = window.weatherTime;", read("src/js/tideService.js"),
+        read("src/js/environmentContext.js"), "const environmentContext = window.environmentContext;",
+        read("src/js/beachEvidence.js"), read("src/js/alerts.js"),
         beachSelection, startupOptions, restoreSelection].join("\n"), context);
     return {evaluate: expression => vm.runInContext(expression, context), stored, nodes, fetches};
 }
@@ -828,7 +830,7 @@ async function checkCatalogue() {
                     tide: {seaLevel: [0.1, 0.2, 0.1]}}};
             return deferMarine ? new Promise(resolve => { finishMarine = () => resolve(result); }) : result;
         };
-        const canShowOffshore = beach => beach.waterEnvironment?.offshoreForecast === "reference-only";
+        const canShowOffshore = beach => Boolean(offshoreForecastLocation(beach));
         const previewSites = ["mainland", "mainland-inland", "azores", "madeira"]
             .map(scope => beaches.find(beach => beach.scope === scope && (scope === "mainland-inland" || canShowOffshore(beach))));
         const sheltered = beaches.find(beach => beach.waterEnvironment?.officialCategory === "transitional");
@@ -855,7 +857,7 @@ async function checkCatalogue() {
     assert.equal(national.evaluate("appState.selectedBeachId"), previewIds.at(-2));
     await national.evaluate("displayBeach(appState.selectedBeachId, {manualRefresh: true})");
     assert.equal(national.evaluate("previewMarineRequests.every(request => request.offshoreReference && canShowOffshore(findBeach(request.id)))"), true);
-    assert.equal(national.evaluate("beaches.filter(canShowOffshore).length"), 538);
+    assert.equal(national.evaluate("beaches.filter(canShowOffshore).length"), 540);
     assert.equal(national.stored.get(recentKey), JSON.stringify(recent));
     assert.equal(national.evaluate("JSON.stringify([...beachMapGroups()].flat().map(beach => beach.id).sort())"),
         national.evaluate("JSON.stringify(beaches.map(beach => beach.id).sort())"));
@@ -890,7 +892,8 @@ async function checkCatalogue() {
         assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), count);
         assert.ok(national.evaluate("getRegions().length"));
         assert.equal(national.evaluate("getRegions().flatMap(getAreas).every(matchesBeachCatalogueScope)"), true);
-        assert.match(national.nodes.get("beachFilterCount").textContent, new RegExp(`\\(${count}/${count}\\)`));
+        const physicalCount = scope === "mainland" ? count - 5 : count;
+        assert.match(national.nodes.get("beachFilterCount").textContent, new RegExp(`\\(${physicalCount}/${physicalCount}\\)`));
     }
     await national.evaluate(`selectBeach(${JSON.stringify(previewIds[2])})`);
     assert.equal(national.nodes.get("beachCatalogueScope").value, "azores");
@@ -948,6 +951,40 @@ async function checkCatalogue() {
     assert.equal(national.evaluate("beachCatalogueScope"), "azores");
     assert.equal(national.nodes.get("beachSearchInput").value, "");
     assert.equal(national.evaluate('beachFilterModes.get("beachFilterToilets")'), "include");
+
+    national.evaluate("        setBeachCatalogueScope(\"\");\n        const carcavelos = beaches.find(beach => beach.name === \"Praia de Carcavelos\");\n        const east = beaches.find(beach => beach.name === \"Praia Carcavelos Nascente\");\n        const west = beaches.find(beach => beach.name === \"Praia Carcavelos Poente\");\n        const island = beaches.find(beach => beach.region === \"São Miguel\");\n        const validatedRelations = offshoreForecastLocation(east) === carcavelos && offshoreForecastLocation(west) === west;\n        const childrenKeepEvidence = [east, west].every(section => section.waterEnvironment === null &&\n            section.resolvedAttributes.blueFlag === undefined);");
+    assert.equal(national.evaluate("validatedRelations && childrenKeepEvidence"), true);
+    assert.equal(national.evaluate("new Set([...Object.values(RESOLVED_FILTER_FIELDS), ...NATIONAL_EXTRA_CONDITIONS.map(condition => condition.field)]).size"), 28);
+    assert.equal(national.evaluate('JSON.stringify(ipmaWarningArea(island))'), JSON.stringify(["AOR", "Açores · Grupo Oriental"]));
+    assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.region === "Porto Santo"))[0]'), "MPS");
+    assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.name === "Maiata"))[0]'), "MCN");
+    assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.name === "Formosa" && beach.territory === "madeira"))[0]'), "MCS");
+    assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.name === "Ribeira do Natal"))[0]'), undefined);
+    assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.district === "Faro"))[0]'), "FAR");
+    assert.equal(national.evaluate('JSON.stringify(ipmaWarningArea({district: "Faro"}))'), "[]");
+    await national.evaluate("selectBeach(island.id)");
+    assert.equal(national.evaluate("environmentContext.timeZone()"), "Atlantic/Azores");
+    assert.equal(national.evaluate('environmentContext.clock(Date.parse("2026-10-25T00:30:00Z")).utcOffsetSeconds'), 0);
+    assert.equal(national.evaluate('environmentContext.clock(Date.parse("2026-10-25T01:30:00Z")).utcOffsetSeconds'), -3600);
+    await national.evaluate("selectBeach(carcavelos.id)");
+    assert.equal(national.evaluate("environmentContext.timeZone()"), "Europe/Lisbon");
+    await national.evaluate('loadNationalEvidence("mainland")');
+    assert.ok(national.fetches.includes("data/v098/details/mainland.json"));
+    const firstDetailFetch = national.fetches.length;
+    await national.evaluate('loadNationalEvidence("mainland")');
+    assert.equal(national.fetches.length, firstDetailFetch);
+    assert.equal(await national.evaluate('loadNationalEvidence("mainland").then(pack => carcavelos.bathingWaterCodes.every(code => Object.hasOwn(pack.waterHistory[code].history, 2025)))'), true);
+    assert.equal(await national.evaluate('loadNationalEvidence("mainland").then(pack => { const output = document.createElement("div"); renderNationalEvidenceContent(output, carcavelos, pack); return output.children[0].textContent; })'), "beachAnnualHistory");
+    assert.equal(national.evaluate("matchesNationalWaterQuality([null], 'excellent', QUALITY_FILTER_IDS.excellent)"), undefined);
+    assert.equal(national.evaluate("matchesNationalWaterQuality(['excellent', null], 'excellent', QUALITY_FILTER_IDS.excellent)"), true);
+    national.evaluate('nationalFilters.applyProfile({}); renderBeachFilterSummary();');
+    assert.match(national.nodes.get("beachFilterCount").textContent, /\(958\/958\)/);
+    national.evaluate('{ const group = [carcavelos, east, west]; const attributes = group.map(beach => beach.resolvedAttributes); ' +
+        'group.forEach((beach, i) => { beach.resolvedAttributes = {toilets: {state: i === 0 ? "present" : "absent"}}; }); ' +
+        'beachFilterModes.set("beachFilterToilets", "include"); renderBeachFilterSummary(); ' +
+        'group.forEach((beach, i) => { beach.resolvedAttributes = attributes[i]; }); beachFilterModes.clear(); }');
+    assert.match(national.nodes.get("beachFilterCount").textContent, /beachFilterParentOnly/);
+    assert.equal(national.evaluate('beaches.filter(beach => beach.scope === "mainland" && beach.identityRole !== "parent").length'), 644);
 
     const lab = makeApp("", {catalogue: "legacy"});
     await lab.evaluate("initializeData()");
@@ -1102,6 +1139,16 @@ async function checkOffshoreModel() {
     assert.equal(request.searchParams.get("hourly").includes("sea_level_height_msl"), true);
 }
 
+async function checkAzoresWeatherRequests() {
+    const requests = [];
+    const context = vm.createContext({URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
+        fetch: async url => { requests.push(new URL(url)); return {ok:false, status:503}; }});
+    vm.runInContext(read("src/js/weatherService.js"), context);
+    await assert.rejects(vm.runInContext('getCurrentWeather({id:"azores", latitude:37.7, longitude:-25.6, timeZone:"Atlantic/Azores"})', context));
+    assert.equal(requests.length, 2);
+    assert.ok(requests.every(url => url.searchParams.get("timezone") === "Atlantic/Azores"));
+}
+
 async function checkLiveMarineReturn() {
     const preview = makeApp("?catalogue=national", {}, [], fetch);
     await preview.evaluate("initializeData()");
@@ -1117,9 +1164,38 @@ async function checkLiveMarineReturn() {
     assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.marine.sea.temperature)"), true);
     assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.marine.waves.height)"), true);
     assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.tide.currentHeight)"), true);
-    console.log("Live inland-to-Carcavelos marine forecast and offshore sea level passed.");
+    for (const [name, longitude] of [["Praia Carcavelos Nascente", -9.335344], ["Praia Carcavelos Poente", null]]) {
+        await preview.evaluate("selectBeach(beaches.find(beach => beach.name === " + JSON.stringify(name) + ").id)");
+        assert.equal(preview.evaluate("currentDashboardData.marineStatus"), "ready");
+        const request = new URL(preview.fetches.at(-1));
+        assert.equal(Number(request.searchParams.get("longitude")), longitude ?? preview.evaluate("currentDashboardData.beach.longitude"));
+        assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.tide.currentHeight)"), true);
+    }
+    console.log("Live inland-to-Carcavelos and both sections passed for offshore forecasts and sea level.");
 }
 
-(process.argv.includes("--benchmark") ? benchmarkCatalogue() : process.argv.includes("--live-marine") ? checkLiveMarineReturn() : checkCatalogue().then(checkOffshoreModel).then(() =>
+async function checkPackagedFilterVectors(pathToVectors) {
+    const {single, pairs} = JSON.parse(fs.readFileSync(pathToVectors, "utf8"));
+    const app = makeApp("?catalogue=national");
+    const check = ({state, mode, pass, discloseUnknown}) => {
+        const value = JSON.stringify({resolvedAttributes: {toilets: {state}}});
+        const actual = app.evaluate("(() => { beachFilterModes.clear(); beachFilterModes.set('beachFilterToilets', " +
+            JSON.stringify(mode) + "); return [matchesBeachAttributeFilters(" + value + "), " +
+            "unknownBeachFilterConditions(" + value + ").length > 0]; })()");
+        assert.equal(actual[0], pass);
+        assert.equal(actual[1], discloseUnknown);
+    };
+    single.forEach(check);
+    for (const {first, second, pass} of pairs) {
+        const value = JSON.stringify({resolvedAttributes: {toilets: {state:first.state}, showers: {state:second.state}}});
+        const modes = JSON.stringify([["beachFilterToilets", first.mode], ["beachFilterShowers", second.mode]]);
+        assert.equal(app.evaluate("(() => { beachFilterModes.clear(); for (const [key, mode] of " + modes +
+            ") beachFilterModes.set(key, mode); return matchesBeachAttributeFilters(" + value + "); })()"), pass);
+    }
+    console.log("Passed " + single.length + " single and " + pairs.length + " paired packaged filter vectors.");
+}
+
+const vectorArgument = process.argv.indexOf("--filter-vectors");
+(vectorArgument >= 0 ? checkPackagedFilterVectors(process.argv[vectorArgument + 1]) : process.argv.includes("--benchmark") ? benchmarkCatalogue() : process.argv.includes("--live-marine") ? checkLiveMarineReturn() : checkCatalogue().then(checkOffshoreModel).then(checkAzoresWeatherRequests).then(() =>
     console.log("Catalogue migration, browsing, favourites, Dashboard display, and preview compatibility passed."))).catch(
     error => { console.error(error); process.exitCode = 1; });

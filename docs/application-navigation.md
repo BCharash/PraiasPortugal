@@ -22,11 +22,11 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 
 ## National catalogue preview
 
-Open the root `index.html` through Live Server and append `?catalogue=national`. Use **Browse area** to choose All Portugal, Mainland coastal and estuaries, Mainland inland, Azores, or Madeira. It scopes geographic browsing, finder pins, Nearby results and attribute-match counts. Attribute filters stay separate. Name search, favourites and recents cover all preview identities. Water-environment evidence stays in the catalogue for later attribute filtering.
+Open the root `index.html` through Live Server and append `?catalogue=national`. Use **Browse area** to choose All Portugal, Mainland coastal and estuaries, Mainland inland, Azores, or Madeira. It scopes geographic browsing, finder pins, Nearby results and attribute-match counts. Attribute filters stay separate. Name search, favourites and recents cover all preview identities. Water-environment evidence is descriptive and available under beach details.
 
 In **All Portugal**, the Region picker shows four labelled groups in order: mainland coastal and estuaries, mainland inland, Azores, and Madeira. A region name shared by the two mainland groups opens the areas for the chosen group.
 
-Parent and section links appear in the selected beach summary. Preview storage uses existing production saved values as a fallback and saves subsequent changes to separate preview keys. Supported filters read v0.98 resolved evidence. The preview hides the Sea panel and marine refresh message where marine coverage is unavailable. Offshore forecasts remain visible at eligible sites. Full historical quality, visitor listings and detailed evidence are in the next delivery slice. [Preview checkpoint and device checklist](Praias_v098_Implementation_Plan.md#breakpoint-3-results)
+Parent and section links appear in the selected beach summary. Preview storage uses existing production saved values as a fallback and saves subsequent changes to separate preview keys. Supported filters read v0.98 resolved evidence. The preview hides the Sea panel and marine refresh message where marine coverage is unavailable. Offshore forecasts remain visible at eligible sites. Open **Bathing-water history, nearby listings and evidence** for annual classifications by monitored water, provisional mapped listings and the sources behind the beach record. The national count shows physical places and reports parent-only matches separately. [Preview checkpoint and device checklist](Praias_v098_Implementation_Plan.md#breakpoint-3-results)
 
 ## Dashboard and Settings
 

@@ -89,6 +89,15 @@ async function initializeMainlandCatalogue() {
     installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFood, surfListings});
 }
 
+function catalogueAttributeSummary(beach) {
+    const fields = beach.attributes ?? {};
+    const fact = key => fields[key]?.state === "present" ? true : fields[key]?.state === "absent" ? false : undefined;
+    const facilityKeys = ["toilets", "showers", "parking", "firstAid", "beachSupport", "bathingSupport", "beachAccessibility", "amphibiousChair"];
+    return {season: beach.season, seasonalSupervision: fact("seasonalSupervision"), accessibleParking: fact("accessibleParking"),
+        blueFlag: fields.blueFlag?.awardYears?.includes(beach.attributeYear) ? fact("blueFlag") : undefined,
+        apaFacilities: Object.fromEntries(facilityKeys.map(key => [key, fact(key)]))};
+}
+
 function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFood, surfListings} = {}) {
     const aliases = new Map();
     const areaById = new Map(catalogue.areas.map(area => [area.areaId, {
@@ -124,9 +133,10 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
             waterEnvironment: beach.waterEnvironment,
             bathingWaterCodes: beach.bathingWaterCodes ?? [],
             resolvedAttributes: useNationalCataloguePreview ? beach.attributes : undefined,
-            attributes: attributes?.byBeachId?.[beach.beachId],
+            attributes: useNationalCataloguePreview ? catalogueAttributeSummary(beach) : attributes?.byBeachId?.[beach.beachId],
+            waterQuality: beach.waterQuality,
             attributeYear: beach.attributeYear ?? attributes?.year,
-            visitorDetails: visitorDetails?.byBeachId?.[beach.beachId],
+            visitorDetails: beach.visitorDetails ?? visitorDetails?.byBeachId?.[beach.beachId],
             mappedFoodListings: mappedFood?.byBeachId?.[beach.beachId],
             mappedSurfSchools: surfListings?.byBeachId?.[beach.beachId],
             areaName: area.name,
@@ -154,6 +164,25 @@ function findBeach(id) {
     return beachesById.get(id);
 }
 
+
+// Reviewed offshore coverage only. Facility, award and visitor evidence remains section-specific.
+const REVIEWED_OFFSHORE_SECTIONS = new Map([
+    ["5490dad6-20e3-5811-afe7-4d10fa1ea0ad", {parentId: "1258e47a-f334-4599-970e-a13a88a6e5a3", useParentPoint: true}],
+    ["c4efd814-9b0a-5a0f-b6f1-139846dab91d", {parentId: "1258e47a-f334-4599-970e-a13a88a6e5a3", useParentPoint: false}]
+]);
+
+function offshoreForecastLocation(beach) {
+    if (beach.scope === "mainland-inland") return null;
+    const eligible = site => site?.waterEnvironment?.officialCategory === "coastal" &&
+        site.waterEnvironment.offshoreForecast === "reference-only";
+    if (eligible(beach)) return beach;
+    if (beach.waterEnvironment && !["unknown", null].includes(beach.waterEnvironment.officialCategory)) return null;
+    const assignment = REVIEWED_OFFSHORE_SECTIONS.get(beach.id);
+    if (!assignment || beach.identityRole !== "section" || beach.parentBeachId !== assignment.parentId) return null;
+    const parent = findBeach(assignment.parentId);
+    if (!eligible(parent) || !parent.sectionBeachIds.includes(beach.id)) return null;
+    return assignment.useParentPoint ? parent : beach;
+}
 
 function findArea(id) {
     return areasById.get(id);

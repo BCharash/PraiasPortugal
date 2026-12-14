@@ -1,16 +1,32 @@
-/* Shared selected-location/Lisbon-clock boundary. No requests, timers or storage. */
+/* Shared selected-location civil-clock boundary. No requests, timers or storage. */
 (() => {
     "use strict";
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone:"Europe/Lisbon", year:"numeric", month:"2-digit", day:"2-digit",
-        hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
-    });
-    function clock(instantMs = Date.now()) {
+    const DEFAULT_ZONE = "Europe/Lisbon";
+    const formatters = new Map();
+    let selectedZone = DEFAULT_ZONE;
+    function formatterFor(zone) {
+        if (!formatters.has(zone)) {
+            formatters.set(zone, new Intl.DateTimeFormat("en-GB", {
+                timeZone:zone, year:"numeric", month:"2-digit", day:"2-digit",
+                hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+            }));
+        }
+        return formatters.get(zone);
+    }
+    function setTimeZone(zone) {
+        try {
+            formatterFor(zone || DEFAULT_ZONE);
+            selectedZone = zone || DEFAULT_ZONE;
+        } catch {
+            selectedZone = DEFAULT_ZONE;
+        }
+    }
+    function clock(instantMs = Date.now(), timeZone = selectedZone) {
         if (!Number.isFinite(instantMs)) return null;
         const instant = new Date(instantMs);
         if (Number.isNaN(instant.getTime())) return null;
         const parts = {};
-        for (const part of formatter.formatToParts(instant)) parts[part.type] = part.value;
+        for (const part of formatterFor(timeZone).formatToParts(instant)) parts[part.type] = part.value;
         const civilTime = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;
         return Object.freeze({instantMs, civilTime,
             utcOffsetSeconds:(weatherTime.parseConditionTime(civilTime,0)-Math.floor(instantMs/1000)*1000)/1000});
@@ -43,7 +59,7 @@
         return pseudoMs === null ? null : civilDate(pseudoMs);
     }
     function create(beach, weather, instantMs = Date.now()) {
-        const currentClock = clock(instantMs);
+        const currentClock = clock(instantMs, beach?.timeZone || DEFAULT_ZONE);
         if (!currentClock || !beach || !Number.isFinite(beach.latitude) || Math.abs(beach.latitude)>90 ||
             !Number.isFinite(beach.longitude) || Math.abs(beach.longitude)>180 || beach.id == null) return null;
         const matching = weather && weather.requestedBeachId === beach.id &&
@@ -54,5 +70,5 @@
                 latitude:beach.latitude,longitude:beach.longitude,
                 currentTime:matching ? weather.currentTime : currentClock.civilTime}});
     }
-    window.environmentContext = {clock,create,civilDate,parseCivil};
+    window.environmentContext = {clock,create,civilDate,parseCivil,setTimeZone,timeZone: () => selectedZone};
 })();

@@ -648,6 +648,10 @@
                     <fieldset id="beachFilterSurfSchool"><legend data-i18n="beachAttributeSurfSchools">Surf schools</legend></fieldset>
                     <fieldset id="beachFilterNaturism"><legend data-i18n="beachFilterNaturism">Naturism at or near the beach</legend></fieldset>
                 </div>
+                <details id="beachExtraResolvedFilters" hidden>
+                    <summary data-i18n="beachEvidenceAttributes">More beach attributes</summary>
+                    <div id="beachExtraResolvedFields" class="beach-filter-controls"></div>
+                </details>
                 <p data-i18n="beachFilterHelp">Beaches with unknown values are included.</p>
                 <div class="beach-filter-footer">
                     <p id="beachFilterCount" role="status"></p>
@@ -835,6 +839,11 @@
                 rel="noopener">
             📍 View on map
         </a>
+
+            <details id="nationalBeachEvidence" hidden>
+                <summary data-i18n="beachNationalEvidence">Bathing-water history, nearby listings and evidence</summary>
+                <div id="nationalBeachEvidenceContent"></div>
+            </details>
 
             <section id="beachAttributes" aria-labelledby="beachAttributesHeading" hidden>
                 <h4 id="beachAttributesHeading" data-i18n="beachAttributes">Attributes</h4>
@@ -1233,6 +1242,7 @@
 
 
 
+    <script src="src/js/beachEvidence.js"></script>
     <script src="src/js/display.js"></script>
 
 
