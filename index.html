@@ -436,7 +436,7 @@
                             </div>
                         </details>
                         <details id="tideCard" class="dashboard-data-card reading-disclosure" aria-labelledby="tideHeading" data-dashboard-pane="tide">
-                            <summary><span id="tideHeading" class="metric-symbol" role="img" data-i18n-aria="tideLabel" aria-label="Tide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11a6 6 0 0 1-7-8 6 6 0 1 0 7 8ZM2 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 21c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg></span>
+                            <summary><span id="dashboardOffshoreSeaLevelLabel" data-i18n="offshoreModelSeaLevel" hidden>Offshore model sea level</span><span id="tideHeading" class="metric-symbol" role="img" data-i18n-aria="tideLabel" aria-label="Tide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11a6 6 0 0 1-7-8 6 6 0 1 0 7 8ZM2 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 21c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg></span>
                             <div class="environment-line">
                                 <strong id="dashboardTide" data-dashboard-reading="tideHeight">--</strong>
                                 <span id="dashboardTideTrend" data-dashboard-reading="tideTrend"><span id="dashboardTideTrendUnavailable">--</span><svg id="dashboardTideTrendCurve" class="tide-trend-curve" viewBox="0 0 42 24" aria-hidden="true" hidden><path/><circle r="2.8" hidden/></svg></span>
@@ -676,14 +676,26 @@
 
             <div id="beachGeographicBrowse" class="beach-selection-method">
                 <div id="beachCatalogueScopeControl" hidden>
-                    <label for="beachCatalogueScope" data-i18n="beachCatalogueScope">Browse area</label>
+                    <label for="beachTerritory" data-i18n="beachTerritory">Territory</label>
                     <br>
-                    <select id="beachCatalogueScope">
+                    <select id="beachTerritory">
                         <option value="" data-i18n="beachCatalogueAll">All Portugal</option>
-                        <option value="mainland" data-i18n="beachCatalogueMainlandCoastal">Mainland coastal and estuaries</option>
-                        <option value="mainland-inland" data-i18n="beachCatalogueMainlandInland">Mainland inland</option>
+                        <option value="mainland" data-i18n="beachTerritoryMainland">Mainland Portugal</option>
                         <option value="azores" data-i18n="beachCatalogueAzores">Azores</option>
                         <option value="madeira" data-i18n="beachCatalogueMadeira">Madeira</option>
+                    </select>
+                </div>
+                <div id="beachWaterEnvironmentControl" hidden>
+                    <label for="beachWaterEnvironment" data-i18n="beachWaterEnvironment">Water environment</label>
+                    <br>
+                    <select id="beachWaterEnvironment" aria-describedby="beachWaterEnvironmentStatus">
+                        <option value="" data-i18n="beachEnvironmentAll">All</option>
+                        <option value="coastal" data-i18n="beachEnvironmentCoastal">Ocean / Coastal</option>
+                        <option value="transitional" data-i18n="beachEnvironmentTransitional">Estuary / Transitional</option>
+                        <option value="river" data-i18n="beachEnvironmentRiver">River / Stream</option>
+                        <option value="lake" data-i18n="beachEnvironmentLake">Lake / Lagoon</option>
+                        <option value="reservoir" data-i18n="beachEnvironmentReservoir">Reservoir</option>
+                        <option value="unclassified" data-i18n="beachEnvironmentUnclassified">Unclassified</option>
                     </select>
                 </div>
                 <div>
@@ -702,6 +714,8 @@
                     <select id="beachSelect"></select>
                 </div>
             </div>
+
+            <p id="beachWaterEnvironmentStatus" role="status" hidden></p>
 
             <details id="nearbyFinder" class="beach-selection-method">
                 <summary data-i18n="nearbyBeaches">Nearby</summary>
@@ -771,6 +785,11 @@
 
             </div>
 
+
+            <p id="selectedBeachWaterEnvironment" hidden>
+                <strong data-i18n="beachWaterEnvironment">Water environment</strong>
+                <span id="selectedBeachWaterEnvironmentValue"></span>
+            </p>
 
             <p>
 

@@ -142,7 +142,20 @@ function beachFilterUnknownText(beach) {
     return labels.length ? `${translate("beachAttributeUnknown")} · ${labels.join(", ")}` : "";
 }
 
+function beachDiscoveryEvidenceText(beach) {
+    const environment = beachWaterEnvironment ? beachWaterEnvironmentText(beach) : "";
+    return [environment, beachFilterUnknownText(beach)].filter(Boolean).join(" · ");
+}
+
 function renderBeachFilterSummary() {
+    const coverage = document.getElementById("beachWaterEnvironmentStatus");
+    if (coverage) {
+        const specificEnvironment = beachWaterEnvironment && beachWaterEnvironment !== "unclassified";
+        const noMatches = useNationalCataloguePreview && !beaches.some(matchesBeachDiscovery);
+        coverage.hidden = !specificEnvironment && !noMatches;
+        coverage.textContent = noMatches ? translate("noBeachMatches")
+            : specificEnvironment ? translate("beachEnvironmentUnknownIncluded") : "";
+    }
     const scopedBeaches = beaches.filter(matchesBeachCatalogueScope);
     const active = beachFilterModes.size > 0;
     let confirmed = 0;
@@ -170,6 +183,7 @@ function initializeBeachAttributeFilters() {
     const changeListeners = new Set();
 
     function applyFilters() {
+        if (useNationalCataloguePreview) refreshBeachBrowse();
         renderBeachFilterSummary();
         renderNearbyResults();
         renderBeachMapMarkers();

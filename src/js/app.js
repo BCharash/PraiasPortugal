@@ -382,12 +382,10 @@ const translations = {
         weatherRefreshFailed: "Weather refresh failed; showing the last valid conditions when available.",
         marineLoading: "Loading sea conditions…",
         marineUnavailable: "Sea conditions unavailable",
-        marineOffshoreReference: "Offshore model forecast for the surrounding sea. Local bathing conditions and tides are unavailable here.",
-        marineOffshoreRetained: "Last available offshore model forecast for the surrounding sea. The latest refresh failed.",
-        marineModelGrid: "Model grid near",
         chartOffshoreReference: "Offshore marine forecast",
         offshoreSurfaceTemperature: "Modelled sea surface temperature",
         offshoreWaveHeight: "Offshore wave height",
+        offshoreModelSeaLevel: "Offshore model sea level",
         beachParent: "Whole beach",
         beachSection: "Section",
         marineRetained: "Showing the last successful sea data",
@@ -688,7 +686,18 @@ const translations = {
         selectBeach: "Select Beach",
         searchBeaches: "Search by beach name",
         browseForBeaches: "Browse for beaches",
-        beachCatalogueScope: "Browse area",
+        beachTerritoryMainland: "Mainland Portugal",
+        beachTerritory: "Territory",
+        beachWaterEnvironment: "Water environment",
+        beachEnvironmentAll: "All",
+        beachEnvironmentCoastal: "Ocean / Coastal",
+        beachEnvironmentTransitional: "Estuary / Transitional",
+        beachEnvironmentRiver: "River / Stream",
+        beachEnvironmentLake: "Lake / Lagoon",
+        beachEnvironmentReservoir: "Reservoir",
+        beachEnvironmentUnclassified: "Unclassified",
+        beachEnvironmentProvisional: "Provisional",
+        beachEnvironmentUnknownIncluded: "Includes sites with unknown water environment",
         beachCatalogueAll: "All Portugal",
         beachCatalogueMainlandCoastal: "Mainland coastal and estuaries",
         beachCatalogueMainlandInland: "Mainland inland",
@@ -850,12 +859,10 @@ const translations = {
         weatherRefreshFailed: "Falha na atualização; a mostrar as últimas condições válidas quando disponíveis.",
         marineLoading: "A carregar condições do mar…",
         marineUnavailable: "Condições do mar indisponíveis",
-        marineOffshoreReference: "Previsão do modelo para o mar ao largo. As condições balneares locais e as marés não estão disponíveis aqui.",
-        marineOffshoreRetained: "Última previsão disponível para o mar ao largo. A atualização mais recente falhou.",
-        marineModelGrid: "Ponto da grelha do modelo perto de",
         chartOffshoreReference: "Previsão marítima ao largo",
         offshoreSurfaceTemperature: "Temperatura da superfície do mar prevista pelo modelo",
         offshoreWaveHeight: "Altura das ondas ao largo",
+        offshoreModelSeaLevel: "Nível do mar ao largo (modelo)",
         beachParent: "Praia",
         beachSection: "Setor",
         marineRetained: "A mostrar os últimos dados do mar disponíveis",
@@ -1159,7 +1166,18 @@ const translations = {
             "Selecionar praia",
         searchBeaches: "Pesquisar pelo nome da praia",
         browseForBeaches: "Explorar praias",
-        beachCatalogueScope: "Zona de pesquisa",
+        beachTerritoryMainland: "Portugal continental",
+        beachTerritory: "Território",
+        beachWaterEnvironment: "Ambiente aquático",
+        beachEnvironmentAll: "Todos",
+        beachEnvironmentCoastal: "Oceano / Litoral",
+        beachEnvironmentTransitional: "Estuário / Transição",
+        beachEnvironmentRiver: "Rio / Ribeira",
+        beachEnvironmentLake: "Lago / Lagoa",
+        beachEnvironmentReservoir: "Albufeira",
+        beachEnvironmentUnclassified: "Sem classificação",
+        beachEnvironmentProvisional: "Provisório",
+        beachEnvironmentUnknownIncluded: "Inclui locais com ambiente aquático desconhecido",
         beachCatalogueAll: "Todo o Portugal",
         beachCatalogueMainlandCoastal: "Continente litoral e estuários",
         beachCatalogueMainlandInland: "Continente interior",
@@ -1371,6 +1389,7 @@ function applyLanguage() {
 
     renderBeachAttributes(currentDashboardData?.beach);
     renderBeachRelationships(currentDashboardData?.beach);
+    renderSelectedBeachWaterEnvironment(currentDashboardData?.beach);
     renderBeachFilterSummary();
 
     //--------------------------------------------------
@@ -1810,7 +1829,13 @@ function updateBeachSelectors(beachId) {
     const targetBeachId =
         String(beachId);
 
-    syncBeachCatalogueScope(targetBeachId);
+    if (useNationalCataloguePreview) {
+        const beach = findBeach(targetBeachId);
+        if (!beach) return;
+        syncBeachCatalogueScope(beach);
+        showBeachInNationalBrowse(beach);
+        return;
+    }
 
     //--------------------------------------------------
     // Search all regions
@@ -2098,7 +2123,15 @@ async function restoreSavedBeach() {
             beachIdToRestore
         );
 
-    syncBeachCatalogueScope(savedBeachId);
+    if (useNationalCataloguePreview) {
+        const beach = findBeach(savedBeachId);
+        if (!beach) return false;
+        showBeachInNationalBrowse(beach);
+        saveSelectedBeach(beach.id);
+        await displayBeach(beach.id);
+        updateFavoriteButton();
+        return true;
+    }
 
     const regions =
         getRegions();
@@ -2544,7 +2577,7 @@ async function initializeApplication() {
     //--------------------------------------------------
 
     initializeBeachCatalogueScope();
-    populateRegions();
+    if (!useNationalCataloguePreview) populateRegions();
     initializeBeachSearch();
     initializeBeachProfiles(initializeBeachAttributeFilters());
     initializeRecentBeaches();

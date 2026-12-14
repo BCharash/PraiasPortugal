@@ -100,20 +100,19 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     updateDashboardWaveComponent("Swell", marine?.swell);
     updateDashboardWaveComponent("WindWave", marine?.windWaves, 1);
     updateDashboardTide(tide);
+    const seaLevelLabel = document.getElementById("dashboardOffshoreSeaLevelLabel");
+    if (seaLevelLabel) seaLevelLabel.hidden = marineScope !== "offshore-reference" || !tide;
+    const tideHeading = document.getElementById("tideHeading");
+    if (tideHeading) {
+        const label = marineScope === "offshore-reference" ? "offshoreModelSeaLevel" : "tideLabel";
+        tideHeading.dataset.i18nAria = label;
+        tideHeading.setAttribute("aria-label", translate(label));
+    }
 
     const status = document.getElementById("dashboardMarineStatus");
     if (marineScope === "unverified") {
         status.hidden = true;
         status.textContent = "";
-        return;
-    }
-    const offshore = marineScope === "offshore-reference";
-    if (offshore && marine) {
-        status.hidden = false;
-        const coverage = translate(marineStatus === "error" ? "marineOffshoreRetained" : "marineOffshoreReference");
-        const grid = Number.isFinite(marine.modelLatitude) && Number.isFinite(marine.modelLongitude)
-            ? ` ${translate("marineModelGrid")} ${marine.modelLatitude.toFixed(2)}, ${marine.modelLongitude.toFixed(2)}.` : "";
-        status.textContent = coverage + grid;
         return;
     }
     status.hidden = Boolean(marine && marineStatus === "ready");
@@ -315,7 +314,7 @@ function updateDashboardRefresh(data) {
             : translate("refreshMarineFailed");
     } else if (data.marine) {
         marine = withTime("refreshMarineUpdated", Date.parse(data.marine.fetchedAt));
-        if (data.tide) marine += ` (${translate("refreshTideRecalculated")})`;
+        if (data.tide && data.marineScope !== "offshore-reference") marine += ` (${translate("refreshTideRecalculated")})`;
     }
     const airQuality = data.airQualityPending ? translate("airQualityLoading")
         : data.airQualityFailed && data.airQuality ? withTime("airQualityRetainedAt", data.airQuality.fetchedAtMs)

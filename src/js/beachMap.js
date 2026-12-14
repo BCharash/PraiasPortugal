@@ -67,7 +67,7 @@ function createBeachMapPopup(beach) {
     const area = document.createElement("span");
     area.textContent = beach.areaName;
     popup.append(name, area);
-    const uncertainty = beachFilterUnknownText(beach);
+    const uncertainty = beachDiscoveryEvidenceText(beach);
     if (uncertainty) {
         const note = document.createElement("span");
         note.textContent = uncertainty;
@@ -89,7 +89,7 @@ function renderBeachMapMarkers() {
     if (!beachMap) return;
     beachMap.closePopup();
     for (const [group, marker] of beachMapMarkers) {
-        const visible = group.some(beach => matchesBeachCatalogueScope(beach) && matchesBeachAttributeFilters(beach));
+        const visible = group.some(matchesBeachDiscovery);
         const attached = beachMap.hasLayer(marker);
         if (visible && !attached) marker.addTo(beachMap);
         else if (!visible && attached) beachMap.removeLayer(marker);
@@ -107,7 +107,7 @@ function beachMapGroups() {
 }
 
 function createBeachMapGroupPopup(group) {
-    const visible = group.filter(beach => matchesBeachCatalogueScope(beach) && matchesBeachAttributeFilters(beach));
+    const visible = group.filter(matchesBeachDiscovery);
     if (visible.length === 1) return createBeachMapPopup(visible[0]);
     const popup = document.createElement("div");
     popup.append(...visible.map(createBeachMapPopup));

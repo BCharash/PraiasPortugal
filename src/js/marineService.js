@@ -72,8 +72,8 @@ async function getCurrentMarineConditions(beach, {signal, offshoreReference = fa
         `tertiary_swell_wave_direction,` +
         `tertiary_swell_wave_period,` +
         `ocean_current_velocity,` +
-        `ocean_current_direction` +
-        (offshoreReference ? "" : ",sea_level_height_msl") +
+        `ocean_current_direction,` +
+        `sea_level_height_msl` +
         `&hourly=` +
         `sea_surface_temperature,` +
         `wave_height,` +
@@ -95,8 +95,8 @@ async function getCurrentMarineConditions(beach, {signal, offshoreReference = fa
         `tertiary_swell_wave_direction,` +
         `tertiary_swell_wave_period,` +
         `ocean_current_velocity,` +
-        `ocean_current_direction` +
-        (offshoreReference ? "" : ",sea_level_height_msl") +
+        `ocean_current_direction,` +
+        `sea_level_height_msl` +
         `&daily=` +
         `wave_height_max,` +
         `wave_direction_dominant,` +

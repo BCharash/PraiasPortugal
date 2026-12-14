@@ -357,6 +357,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     if (seaSection) seaSection.hidden = marineScope === "unverified";
     setText(document.getElementById("selectedBeachName"), beach.name);
     renderBeachRelationships(beach);
+    renderSelectedBeachWaterEnvironment(beach);
     renderBeachAttributes(beach);
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);
@@ -392,7 +393,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
             const marine = await getCurrentMarineConditions(beach, {signal, offshoreReference});
             if (!current()) return;
             if (marine) {
-                data.tide = offshoreReference ? null : getTideInformation(marine);
+                data.tide = offshoreReference ? getTideInformation(marine, Date.now(), 0) : getTideInformation(marine);
                 data.marine = marine;
                 data.marineStatus = "ready";
             } else data.marineStatus = data.marine ? "error" : "unavailable";

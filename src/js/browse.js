@@ -139,30 +139,95 @@ function createBeachResult(beach, onOpen, detail = beach.areaName) {
  * Populate the Region drop-down list.
  */
 
-function setBeachCatalogueScope(scope) {
-    beachCatalogueScope = scope;
-    document.getElementById("beachCatalogueScope").value = scope;
-    populateRegions();
+const BEACH_BROWSE_STORAGE_KEY = nationalPreviewStorageKey("praiasDePortugalBeachBrowse");
+
+function setBeachCatalogueScope(territory, waterEnvironment, {persist = true} = {}) {
+    beachTerritory = BEACH_TERRITORIES.has(territory) ? territory : "";
+    beachWaterEnvironment = Object.hasOwn(WATER_ENVIRONMENT_LABELS, waterEnvironment) ? waterEnvironment : "";
+    document.getElementById("beachTerritory").value = beachTerritory;
+    document.getElementById("beachWaterEnvironment").value = beachWaterEnvironment;
+    if (persist) {
+        try {
+            localStorage.setItem(BEACH_BROWSE_STORAGE_KEY, JSON.stringify({territory: beachTerritory, waterEnvironment: beachWaterEnvironment}));
+        } catch {
+            // Browsing still works with session state when storage is unavailable.
+        }
+    }
+    refreshBeachBrowse();
     renderBeachFilterSummary();
     renderNearbyResults();
     renderBeachMapMarkers();
     fitBeachMapToCatalogueScope();
 }
 
-function syncBeachCatalogueScope(beachId) {
-    const beach = findBeach(beachId);
-    if (beach && !matchesBeachCatalogueScope(beach)) setBeachCatalogueScope(beach.scope);
+function loadBeachCatalogueScope() {
+    let saved;
+    try {
+        saved = JSON.parse(localStorage.getItem(BEACH_BROWSE_STORAGE_KEY));
+    } catch {
+        // Invalid preferences use the default scope.
+    }
+    setBeachCatalogueScope(saved?.territory, saved?.waterEnvironment, {persist: false});
+}
+
+function syncBeachCatalogueScope(beach) {
+    if (matchesBeachCatalogueScope(beach)) return;
+    const territory = beachTerritory && beachTerritory !== beach.territory ? beach.territory : beachTerritory;
+    const environment = matchesBeachWaterEnvironment(beach) ? beachWaterEnvironment : "";
+    setBeachCatalogueScope(territory, environment, {persist: false});
 }
 
 function initializeBeachCatalogueScope() {
     if (!useNationalCataloguePreview) return;
-    const control = document.getElementById("beachCatalogueScope");
+    const territory = document.getElementById("beachTerritory");
+    const environment = document.getElementById("beachWaterEnvironment");
     const lookup = document.getElementById("beachLookup");
-    lookup.before(document.getElementById("beachGeographicBrowseHeading"), document.getElementById("beachGeographicBrowse"));
+    lookup.before(
+        document.getElementById("beachGeographicBrowseHeading"),
+        document.getElementById("beachGeographicBrowse"),
+        document.getElementById("beachWaterEnvironmentStatus")
+    );
     document.getElementById("beachCatalogueScopeControl").hidden = false;
-    control.addEventListener("change", () => setBeachCatalogueScope(control.value));
+    document.getElementById("beachWaterEnvironmentControl").hidden = false;
+    const changeScope = () => setBeachCatalogueScope(territory.value, environment.value);
+    territory.addEventListener("change", changeScope);
+    environment.addEventListener("change", changeScope);
+    loadBeachCatalogueScope();
 }
 
+function showBeachInNationalBrowse(beach) {
+    if (!matchesBeachDiscovery(beach)) {
+        beachSelect.value = "";
+        return;
+    }
+    const region = beach.scope + "::" + beach.region;
+    regionSelect.value = region;
+    populateAreas(region);
+    areaSelect.value = beach.areaId;
+    populateBeaches(beach.areaId);
+    beachSelect.value = beach.id;
+}
+
+function refreshBeachBrowse() {
+    populateRegions();
+    const beach = findBeach(appState.selectedBeachId);
+    if (beach) showBeachInNationalBrowse(beach);
+}
+
+function beachWaterEnvironmentText(beach) {
+    const environment = beach?.physicalWaterEnvironment;
+    if (!environment) return "";
+    const name = translate(WATER_ENVIRONMENT_LABELS[environment.category]);
+    return environment.confidence === "provisional" ? name + " · " + translate("beachEnvironmentProvisional") : name;
+}
+
+function renderSelectedBeachWaterEnvironment(beach) {
+    const row = document.getElementById("selectedBeachWaterEnvironment");
+    if (!row) return;
+    const value = beachWaterEnvironmentText(beach);
+    row.hidden = !value;
+    document.getElementById("selectedBeachWaterEnvironmentValue").textContent = value;
+}
 function populateRegions() {
     const groups = getRegionGroups();
     regionSelect.replaceChildren();
@@ -180,6 +245,9 @@ function populateRegions() {
     if (first) {
         regionSelect.value = first.value;
         populateAreas(first.value);
+    } else {
+        areaSelect.replaceChildren();
+        beachSelect.replaceChildren();
     }
 }
 
@@ -252,7 +320,7 @@ function populateBeaches(areaId) {
 
 
     const beaches =
-        getBeaches(areaId);
+        getBrowseBeaches(areaId);
 
 
     //--------------------------------------------------
@@ -288,7 +356,8 @@ function populateBeaches(areaId) {
         addOption(
             beachSelect,
             beach.id,
-            beach.name
+            beachWaterEnvironment && beach.physicalWaterEnvironment?.confidence !== "confirmed"
+                ? beach.name + " · " + beachWaterEnvironmentText(beach) : beach.name
         );
 
     });

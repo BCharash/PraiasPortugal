@@ -56,8 +56,9 @@ function buildForecastChartSeries(data) {
                 temperature, 0, "#ffda83", "", marine, marine?.hourly?.seaTemperature, convertTemperature),
             series(offshore ? "offshoreWaveHeight" : "surfHeight",
                 height, 1, "#82ddf4", "", marine, marine?.hourly?.waves?.height, convertWaveHeight),
-            ...(!offshore ? [series("tideLabel", height, 1, "#d5b9ff", "5 4", marine, marine?.hourly?.tide?.seaLevel,
-                value => convertTideHeight(value + HYDROGRAPHIC_ZERO_OFFSET))] : [])
+            series(offshore ? "offshoreModelSeaLevel" : "tideLabel",
+                height, 1, "#d5b9ff", "5 4", marine, marine?.hourly?.tide?.seaLevel,
+                value => offshore ? convertWaveHeight(value) : convertTideHeight(value + HYDROGRAPHIC_ZERO_OFFSET))
         ]
     ];
 }

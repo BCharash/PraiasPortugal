@@ -2,13 +2,13 @@
 // Portuguese Hydrographic Zero.
 const HYDROGRAPHIC_ZERO_OFFSET = 2.08;
 
-function getTideInformation(marine, now = Date.now()) {
+function getTideInformation(marine, now = Date.now(), heightOffset = HYDROGRAPHIC_ZERO_OFFSET) {
     const times = marine?.hourly?.time;
     const seaLevels = marine?.hourly?.tide?.seaLevel;
     if (!Array.isArray(times) || !Array.isArray(seaLevels) || !Number.isFinite(now)) return null;
 
     const heights = times.map((_, i) => Number.isFinite(seaLevels[i])
-        ? seaLevels[i] + HYDROGRAPHIC_ZERO_OFFSET : null);
+        ? seaLevels[i] + heightOffset : null);
     const offsetSeconds = Number.isInteger(marine.utcOffsetSeconds) ? marine.utcOffsetSeconds : 0;
     const instants = times.map(time => weatherTime.parseConditionTime(time, offsetSeconds) ??
         (typeof time === "string" && /(?:Z|[+-]\d\d:\d\d)$/.test(time) ? Date.parse(time) : NaN));
