@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-catalogue-default="national" data-catalogue-release="027a6eacbe1a8f6ce62c7cade7d0baaa0a355b2158a629f717da9a8dc70e1b0f">
+<html lang="en" data-catalogue-default="national" data-catalogue-release="c1f6fe6427210d43b43734311794a2f7b95ba5a66d9557e6aa3a369105153fbc">
 
 <head>
 
@@ -48,7 +48,7 @@
       href="src/css/conditions.css?release=525648d33496bfd74aa9c5df00e8313d91afc099ae705d639f4a296ef99b49a4">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=b440ce1fc6ad999eb235ddfe6721323739c497c1ceb44675f170fa6b92b1090d">
+      href="src/css/dashboard.css?release=fd8b390588ae50db099964a44435903f1e08c3dece7fb6f9b51189b1771f27f0">
 
 
     <link rel="stylesheet"
@@ -865,10 +865,12 @@
                 <h4 id="beachAttributesHeading" data-i18n="beachAttributes">Attributes</h4>
                 <p id="beachAttributesYear" hidden></p>
                 <dl>
+                    <div id="beachAttributeSurfaceRow" hidden><dt data-i18n="beachAttributeSurface">Beach surface</dt><dd id="beachAttributeSurface"></dd></div>
                     <div id="beachAttributeWaterRow" hidden><dt data-i18n="beachAttributeWater">Water type</dt><dd id="beachAttributeWater"></dd></div>
                     <div id="beachAttributeSeasonRow" hidden><dt data-i18n="beachAttributeSeason">Bathing season</dt><dd id="beachAttributeSeason"></dd></div>
                     <div id="beachAttributeSupervisionRow" hidden><dt data-i18n="beachAttributeSupervision">Supervision</dt><dd id="beachAttributeSupervision"></dd></div>
                     <div id="beachAttributeBlueFlagRow" hidden><dt data-i18n="beachAttributeBlueFlag">Blue Flag</dt><dd id="beachAttributeBlueFlag"></dd></div>
+                    <div id="beachAttributeOtherAwardsRow" hidden><dt data-i18n="beachAttributeOtherAwards">Other awards</dt><dd id="beachAttributeOtherAwards"></dd></div>
                     <div id="beachAttributeParkingRow" hidden><dt data-i18n="beachAttributeParking">Parking</dt><dd id="beachAttributeParking"></dd></div>
                     <div id="beachAttributeToiletsRow" hidden><dt data-i18n="beachAttributeToilets">Toilets</dt><dd id="beachAttributeToilets"></dd></div>
                     <div id="beachAttributeShowersRow" hidden><dt data-i18n="beachAttributeShowers">Showers</dt><dd id="beachAttributeShowers"></dd></div>
@@ -878,6 +880,8 @@
                     <div id="beachAttributeBathingSupportRow" hidden><dt data-i18n="beachAttributeBathingSupport">Bathing support facilities</dt><dd id="beachAttributeBathingSupport"></dd></div>
                     <div id="beachAttributeBeachAccessibilityRow" hidden><dt data-i18n="beachAttributeBeachAccessibility">Accessible beach</dt><dd id="beachAttributeBeachAccessibility"></dd></div>
                     <div id="beachAttributeAmphibiousChairRow" hidden><dt data-i18n="beachAttributeAmphibiousChair">Amphibious chair</dt><dd id="beachAttributeAmphibiousChair"></dd></div>
+                    <div id="beachAttributeAccessDetailsRow" hidden><dt data-i18n="beachAttributeAccessDetails">Accessibility features</dt><dd id="beachAttributeAccessDetails"></dd></div>
+                    <div id="beachAttributeAmenitiesRow" hidden><dt data-i18n="beachAttributeAmenities">Amenities and features</dt><dd id="beachAttributeAmenities"></dd></div>
                     <div id="beachAttributeAnnualWaterQualityRow" hidden><dt data-i18n="beachAttributeAnnualWaterQuality">Annual water quality</dt><dd id="beachAttributeAnnualWaterQuality"></dd></div>
                     <div id="beachAttributeFoodRow" hidden><dt data-i18n="beachAttributeFood">Food and drink</dt><dd id="beachAttributeFood"></dd></div>
                     <div id="beachAttributeSurfSchoolsRow" hidden><dt data-i18n="beachAttributeSurfSchools">Surf schools</dt><dd id="beachAttributeSurfSchools"></dd></div>
@@ -1227,7 +1231,7 @@
 
     <!-- Data -->
 
-    <script src="src/js/data.js?release=7cb64c9f83ee12b23ffe657cdbb4e5997a38d9220359cf9a70bc73a531cc0ff6"></script>
+    <script src="src/js/data.js?release=98f8f2fb1caa5fcc814f838411d4642d4b866582280d4ba8305b805df80b8268"></script>
 
 
     <!-- Services -->
@@ -1287,7 +1291,7 @@
     <script src="src/js/beachEvidence.js?release=b55aee59bc15b79b28390e7181336d0eb4e1ef5d461e246efd3b3fa8165f4e1f"></script>
     <script src="src/js/beachWaterQuality.js?release=40b1295b6c97c79c9bcebfc41e98fe11398c565707758618737f77e2224d28e9"></script>
     <script src="src/js/beachVisitorListings.js?release=93ffd76fa6c52f2f7872d32ea851d5e4a63150642d24ea71c9403400c653aa7d"></script>
-    <script src="src/js/display.js?release=5bc4f8414cc2becbf65ff299b5bb570f56baa8c27045e2995e9c86e904f00e86"></script>
+    <script src="src/js/display.js?release=ed37e1bb284230fa0d9f2db30e47045d84b2e51783d2784ce8be210411b5749d"></script>
 
 
     <!-- Dashboard -->
@@ -1312,7 +1316,7 @@
     <script src="src/js/skyBackground.js?release=eebbc4def5172998daff19021b33f7de2bcf53b83b76fd7b8c1735221b7388bf"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=f30f2492379e3fcabf4e3aa13f6cb6a7743477a9eb61cc11e73792bb179594cd"></script>
     <script src="src/js/interfaceTranslations.js?release=baced5d2a953daf8ae8de12579cd2645204aa7524bb73f21e2929ab103e1e362"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=93d05d3bcb989258f17cfcbeb7e46ce873f812a806d5e3bc4722e7efff71eed3"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=796374d826aa512b0ec11a25fa6d011b0fd1ebceed107c8b47379f27382e26af"></script>
 
 
 </body>

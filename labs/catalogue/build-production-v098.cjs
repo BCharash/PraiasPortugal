@@ -213,11 +213,18 @@ function build(input, output, foodSnapshot) {
             const season = resolved[id].season ?? categorical?.season;
             const explicitSources = Object.fromEntries(Object.entries(resolved[id].attributes)
                 .filter(([, value]) => value.source).map(([field, value]) => [field, value.source]));
+            const surface = resolved[id].surfaceEvidence ?? categorical?.surface;
+            const surfaceEntries = new Map();
+            for (const {value, status} of surface?.evidence ?? []) {
+                if (typeof value !== "string" || !value || value === "unknown") continue;
+                const current = surfaceEntries.get(value);
+                if (!current || status === "confirmed") surfaceEntries.set(value, {value, status});
+            }
             details[id] = {
                 sources: facts?.sources,
                 resolvedSources: explicitSources,
                 attributes: normalized,
-                surface: resolved[id].surfaceEvidence ?? categorical?.surface,
+                surface,
                 naturism: resolved[id].naturismEvidence ?? categorical?.naturism,
                 seasonSources: season?.sources,
                 hydrologyReferences: water?.evidenceRefs
@@ -227,6 +234,7 @@ function build(input, output, foodSnapshot) {
                 ...beach, identityRole, territory, scope,
                 aliases: [...new Set([...(beach.aliases ?? []), ...(existing?.aliases ?? [])])],
                 representativePoint: point,
+                ...(surfaceEntries.size ? {surface: [...surfaceEntries.values()]} : {}),
                 attributes, attributeYear: asOfYear,
                 waterEnvironment: water ? {
                     officialCategory: water.officialCategory ?? null,

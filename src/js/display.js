@@ -207,6 +207,11 @@ function renderSelectedBeachSources(beach) {
     renderBeachAttributeSources({...beach?.attributes?.sources, ...beach?.visitorDetails?.sources}, listingSources);
 }
 
+const BEACH_SURFACE_LABELS = {
+    sand: "beachSurfaceSand", pebblestone: "beachSurfacePebbles", rocky: "beachSurfaceRock",
+    gravel: "beachSurfaceGravel", shingle: "beachSurfaceShingle", grass: "beachSurfaceGrass"
+};
+
 function renderBeachAttributes(beach) {
     if (typeof renderNationalBeachEvidence === "function") renderNationalBeachEvidence(beach);
     if (typeof renderBeachWaterQuality === "function") renderBeachWaterQuality(beach);
@@ -252,6 +257,23 @@ function renderBeachAttributes(beach) {
         beachAttributeShowers: yesNo(facts.apaFacilities?.showers),
         beachAttributeAccessibleParking: yesNo(facts.accessibleParking)
     };
+    const resolved = beach.resolvedAttributes ?? {};
+    const presentLabels = fields => fields.filter(field => resolved[field]?.state === "present")
+        .map(field => translate("beachResolved-" + field));
+    rows.beachAttributeSurface = (beach.surface ?? []).map(({value, status}) => {
+        const label = Object.hasOwn(BEACH_SURFACE_LABELS, value) ? translate(BEACH_SURFACE_LABELS[value]) : value;
+        return status === "confirmed" ? label : label + " (" + translate("beachProvisionalEvidence") + ")";
+    }).join(", ");
+    rows.beachAttributeOtherAwards = ["goldQuality", "zeroPollution", "accessibleBeachAward"]
+        .filter(field => resolved[field]?.state === "present")
+        .map(field => [translate("beachResolved-" + field), resolved[field].awardYears?.join(", ")]
+            .filter(Boolean).join(" · ")).join(" / ");
+    rows.beachAttributeAccessDetails = presentLabels(["accessibleAccess", "accessibleRamp", "accessibleToilets"]).join(", ");
+    rows.beachAttributeAmenities = presentLabels([
+        "picnicArea", "playground", "changingRooms", "barbecue", "tables", "grassArea",
+        "waterSports", "outdoorSportsArea", "localWeir",
+        ...["bar", "restaurant"].filter(type => !visitorDetails.food?.some(venue => venue.type === type))
+    ]).join(", ");
     const accessibility = visitorDetails.accessibility;
     const accessSection = BEACH_SECTION_LABELS[accessibility?.section];
     for (const [field, id] of Object.entries(OPTIONAL_BEACH_FACILITIES)) {

@@ -32,7 +32,9 @@ const manifest = JSON.stringify({schemaVersion: 1, assets: Object.fromEntries(
 )}) + "\n";
 const release = digest(manifest);
 
-const template = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const template = fs.readFileSync(path.join(root, "index.html"), "utf8")
+    .replace(/ data-catalogue-(?:default|release)="[^"]*"/g, "")
+    .replace(/(?:\?|&amp;)release=[a-f0-9]{64}(?=")/g, "");
 assert.match(template, /<html lang="en">/);
 const shell = template.replace(/\b(src|href)="([^":?#]+)([^" ]*)"/g, (original, attribute, file, suffix) => {
     if (!/\.(css|js)$/.test(file)) return original;

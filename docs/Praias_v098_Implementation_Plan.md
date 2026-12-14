@@ -322,6 +322,10 @@ node ./tests/catalogue-cutover-browser.cjs $candidate $edgeExecutable
 
 The user approved the switch. The additive release commit `e1ec75e` left the mainland default in place. GitHub Pages served the expected manifest and all 14 payload hashes before the national-default shell was committed. The release files are preserved byte for byte in Git. For rollback, the tested shell is identical to the national shell with `data-catalogue-default="mainland"` in place of `data-catalogue-default="national"`. Keep `data-catalogue-release` and the matching assets in place. The automatic maintenance publication gate remains separate.
 
+#### Beach Attributes display expansion
+
+The dashboard displays existing catalogue evidence for surface, other awards, specific accessibility features, and amenities. It shows a row only when it has a value. Surface wording follows the recorded categories and marks mapped observations provisional. The discovery importer includes compact surface summaries for 210 identities. Full evidence and source links remain in the disclosure. Gold Quality, Zero Pollution and Accessible Beach awards display recorded years. The new rows use the existing evidence and do not change discovery filter behavior. The updated catalogue is packaged as a separate hash-pinned release for local review.
+
 ### 6. Periodic maintenance
 
 Implement two independent controls per source. Scheduled acquisition, validation and dry-run reporting start disabled and can be enabled first for qualified adapters with read-only acquisition permissions. Run discovery, acquisition, fingerprinting, parsing, reconciliation, validation and staging on the registry cadence. Check complete ArcGIS pagination and PDF year and code coverage. Archive raw evidence by hash outside the public payload, preserve annual histories, and reapply the UUID, alias and protected-coordinate ledger on every rebuild. Keep live advisories on a separate refresh path.

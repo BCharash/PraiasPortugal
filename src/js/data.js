@@ -184,6 +184,7 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
             sectionBeachIds: beach.sectionBeachIds ?? [],
             representativePoint: point,
             waterEnvironment: beach.waterEnvironment,
+            surface: beach.surface,
             bathingWaterCodes: beach.bathingWaterCodes ?? [],
             resolvedAttributes: useNationalCataloguePreview ? beach.attributes : undefined,
             attributes: useNationalCataloguePreview ? catalogueAttributeSummary(beach) : attributes?.byBeachId?.[beach.beachId],

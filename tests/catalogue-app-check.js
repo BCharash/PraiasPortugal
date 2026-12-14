@@ -810,6 +810,21 @@ async function checkCatalogue() {
     national.evaluate("loadSettings(); loadSelectedBeach(); loadFavorites(); migrateSavedBeachIds(); migrateSavedBeachIds();");
     assert.deepEqual(national.fetches, ["data/v098/discovery.json"]);
     assert.equal(national.evaluate("beaches.length"), 963);
+    assert.equal(national.evaluate("beaches.filter(beach => beach.surface?.length).length"), 210);
+    national.evaluate(`
+        const featureBeach = {...beaches[0], surface: [{value: "sand", status: "mapped-provisional"}, {value: "gravel", status: "confirmed"}],
+            resolvedAttributes: {goldQuality: {state: "present", awardYears: [2026]}, accessibleRamp: {state: "present"},
+                playground: {state: "present"}, picnicArea: {state: "unknown"}}};
+        renderBeachAttributes(featureBeach);
+    `);
+    assert.equal(national.nodes.get("beachAttributeSurface").textContent, "beachSurfaceSand (beachProvisionalEvidence), beachSurfaceGravel");
+    assert.equal(national.nodes.get("beachAttributeOtherAwards").textContent, "beachResolved-goldQuality · 2026");
+    assert.equal(national.nodes.get("beachAttributeAccessDetails").textContent, "beachResolved-accessibleRamp");
+    assert.equal(national.nodes.get("beachAttributeAmenities").textContent, "beachResolved-playground");
+    national.evaluate("renderBeachAttributes({...featureBeach, surface: undefined, resolvedAttributes: {}})");
+    for (const field of ["Surface", "OtherAwards", "AccessDetails", "Amenities"]) {
+        assert.equal(national.nodes.get("beachAttribute" + field + "Row").hidden, true);
+    }
     const cascaisOrder = JSON.parse(national.evaluate('JSON.stringify(getBeaches("cascais").map(beach => beach.name))'));
     assert.deepEqual(cascaisOrder.slice(-4), [
         "Praia da Parede", "Praia Carcavelos Poente", "Praia de Carcavelos", "Praia Carcavelos Nascente"
