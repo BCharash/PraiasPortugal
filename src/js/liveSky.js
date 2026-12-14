@@ -7,7 +7,8 @@ const SKY_FOREGROUND_TARGETS = [
     ".dashboard-data-card .environment-card-reading > span[data-i18n]:not(.environment-card-label-hidden)",
     ".dashboard-data-card .metric-symbol > svg",
     ".dashboard-data-card[data-expandable='true'] > summary",
-    "#cloudSunCard :is(.cloud-summary-primary, .cloud-summary-sun, dt, dd)"
+    "#cloudSunCard :is(.cloud-summary-primary, .cloud-summary-sun, dt, dd)",
+    "#cloudSunCard[data-expandable='true'] > summary"
 ].join(", ");
 const SKY_FOREGROUND_SURFACES = "#dashboardDataCards, #cloudSunCard, #dashboardBeachName, #celestialSky";
 const SKY_SEMANTIC_INKS = {
@@ -17,6 +18,10 @@ const SKY_SEMANTIC_INKS = {
     secondary: ["#edf3fc"]
 };
 const SKY_NEUTRAL_INKS = ["#071b33", "#020c1d", "#ffffff", "#000000"];
+// Temporary visual trial. Keep the selected ink in contrast calculations and history.
+function skyTrialInk(ink) {
+    return ink === "#071b33" || ink === "#020c1d" ? "#204a78" : ink;
+}
 const SKY_ADAPTIVE_TEXT = "[data-sky-adaptive-text]";
 const SKY_HALO_TARGETS = [
     "#dashboardPage", "#dashboardStatus", "#alertsWidget", "#dashboardLightning",
@@ -205,6 +210,19 @@ function selectSkyForeground(group, previous) {
     return score(best) > -Infinity && score(best) >= score(retained) + margin ? candidates[best] : candidates[retained];
 }
 
+// A visual response to a contrast deficit. The blur receives no contrast credit.
+function skyHaloPaint({dashboardHaloRadius:radius, dashboardHaloIntensity:intensity, dashboardHaloLayers:layers}, need) {
+    if (need <= 0 || !intensity) return {text:"none", svg:"none"};
+    const fixed = need === 1;
+    const snappedRadius = fixed ? radius : Math.round(radius * Math.sqrt(need) * 4) / 4;
+    const opacity = fixed ? intensity / 100 : Math.round(intensity * need / 2.5) / 40;
+    const count = fixed ? layers : Math.min(layers, need < .45 ? 1 : need < .8 ? 2 : 3);
+    const color = `rgba(5, 20, 45, ${opacity})`;
+    const layersOf = (shadow, delimiter) => Array(count).fill(shadow).join(delimiter);
+    return {text:layersOf(`0 0 ${snappedRadius}px ${color}`, ", "),
+        svg:layersOf(`drop-shadow(0 0 ${snappedRadius / 2}px ${color})`, " ")};
+}
+
 function skyForecastWeather(weather, clock) {
     const hourly = weather?.hourly;
     const civilHour = clock.civilTime.slice(0, 13) + ":00";
@@ -360,7 +378,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     const celestialSky = document.getElementById("celestialSky");
     const textRange = document.createRange();
-    let foregroundTargets = new Set(), foregroundDirty = true, foregroundChoices = new WeakMap();
+    let foregroundTargets = new Set(), foregroundDirty = true, foregroundChoices = new WeakMap(), haloNeeds = new WeakMap();
     let gradient = "", stops = [], contrastFrame = 0;
     const textObserver = new MutationObserver(records => {
         if (records.some(record => record.target.closest?.(SKY_FOREGROUND_SURFACES))) {
@@ -375,6 +393,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     function clearForeground(target) {
         target.removeAttribute("data-sky-foreground");
         target.style.removeProperty("--sky-foreground-ink");
+        target.style.removeProperty("--sky-reading-halo");
+        target.style.removeProperty("--sky-symbol-halo");
     }
 
     function foregroundBounds(target, kind, pseudo) {
@@ -419,7 +439,11 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         const span = pane?.height ?? height;
         const first = contrastMath.clampUnit((bounds.top - origin) / span);
         const last = contrastMath.clampUnit((bounds.bottom - origin) / span);
-        const layers = pane ? [] : skyTextLayers(target, {includeTarget:true, styleFor});
+        // The SVG filter paints the symbol only. Measure its parent surface so
+        // the selected halo cannot invalidate the next background measurement.
+        const layerTarget = kind === "svg" ? target.parentElement : target;
+        const needsModel = gaugeValue || !["fixed-halo", "original"].includes(options.dashboardTextMode);
+        const layers = pane ? [] : needsModel ? skyTextLayers(layerTarget, {includeTarget:true, styleFor}) : null;
         const rgbHex = "#" + original.map(channel => Math.round(channel * 255).toString(16).padStart(2, "0")).join("");
         const family = foregroundRole(target, kind);
         const primary = target.closest(".environment-card-primary");
@@ -451,9 +475,33 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             groups.get(item.key).push(item);
         }
         for (const [key, items] of groups) {
-            const ink = selectSkyForeground(items, foregroundChoices.get(key));
-            foregroundChoices.set(key, ink);
-            for (const {target, kind} of items) measurements.push({target, kind, ink});
+            const mode = items[0].gaugeValue ? "foreground" : options.dashboardTextMode || "foreground";
+            if (mode === "foreground") {
+                if (items[0].target.matches("#cloudSunCard > summary")) {
+                    measurements.push({target:items[0].target});
+                    continue;
+                }
+                const ink = selectSkyForeground(items, foregroundChoices.get(key));
+                foregroundChoices.set(key, ink);
+                for (const {target, kind} of items) measurements.push({target, kind, ink});
+                continue;
+            }
+
+            let halo;
+            if (mode === "fixed-halo") {
+                halo = skyHaloPaint(options, 1);
+            } else if (mode === "adaptive-halo") {
+                const need = Math.max(...items.map(({original, segments, alpha, minimum}) => {
+                    const ratios = skyModeledRatios(original, segments, alpha);
+                    return ratios ? contrastMath.clampUnit((minimum - ratios.effective) / (minimum - 1)) : 0;
+                }));
+                // A small deadband avoids changes from adjacent gradient bands.
+                const previous = haloNeeds.get(key) ?? 0;
+                const stable = need === 0 || previous === 0 || Math.abs(previous - need) >= .06 ? need : previous;
+                haloNeeds.set(key, stable);
+                halo = skyHaloPaint(options, stable);
+            }
+            for (const {target, kind} of items) measurements.push({target, kind, halo});
         }
         return measurements;
     }
@@ -502,20 +550,26 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
         const foregrounds = measureDashboardForegrounds(height, scene, styleFor);
         const measurements = Array.from(haloTargets, target => [target, measureHalo(target, height, scene)]);
-        for (const {target, ink, kind} of foregrounds) {
+        for (const {target, ink, kind, halo} of foregrounds) {
             if (!kind) {
                 clearForeground(target);
                 continue;
             }
             if (target.dataset.skyForeground !== kind) target.dataset.skyForeground = kind;
-            const value = ink || "currentColor";
+            const value = skyTrialInk(ink) || "currentColor";
             if (target.style.getPropertyValue("--sky-foreground-ink") !== value)
                 target.style.setProperty("--sky-foreground-ink", value);
+            const text = kind === "text" ? halo?.text || "" : "";
+            const svg = halo?.svg || "";
+            if (target.style.getPropertyValue("--sky-reading-halo") !== text)
+                target.style.setProperty("--sky-reading-halo", text);
+            if (target.style.getPropertyValue("--sky-symbol-halo") !== svg)
+                target.style.setProperty("--sky-symbol-halo", svg);
         }
         for (const [target, appearance] of measurements) {
             if (appearance === null) continue;
             if (target.matches(SKY_ADAPTIVE_TEXT)) {
-                target.style.setProperty("--sky-label-ink", appearance.ink);
+                target.style.setProperty("--sky-label-ink", skyTrialInk(appearance.ink));
                 target.style.setProperty("--sky-label-backing", appearance.backing || "transparent");
                 continue;
             }
@@ -542,6 +596,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 foregroundTargets.forEach(clearForeground);
                 foregroundTargets.clear();
                 foregroundChoices = new WeakMap();
+                haloNeeds = new WeakMap();
                 foregroundDirty = true;
                 for (const target of haloTargets) {
                     delete target.dataset.skyHalo;
@@ -598,6 +653,13 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         getPreview: () => preview,
         checkPreviewDeadline,
         onTooltipVisibilityChange: schedulePreviewReset,
+        setTextAppearance(settings) {
+            if (!options) return;
+            options = {...options, dashboardTextMode:settings.dashboardTextMode,
+                dashboardHaloRadius:settings.dashboardHaloRadius, dashboardHaloIntensity:settings.dashboardHaloIntensity,
+                dashboardHaloLayers:settings.dashboardHaloLayers};
+            scheduleContrast();
+        },
         setOptions(next) {
             options = next;
             if (!options.skyEnabled) {stop();onState(null);return;}

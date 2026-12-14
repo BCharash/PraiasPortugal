@@ -84,8 +84,11 @@ body[data-live-sky="enabled"] #conditionsOverlay {
     gap: 5px 12px;
 }
 #liveSkyDetails dd { margin: 0; overflow-wrap: anywhere; }
-:is(#liveSkySettings, #opacitySettings) input[type="range"] { max-width: 160px; width: 100%; }
-:is(#liveSkySettings, #opacitySettings) output { min-width: 3em; display: inline-block; }
+:is(#liveSkySettings, #opacitySettings, #dashboardTextSettings) input[type="range"] { max-width: 160px; width: 100%; }
+:is(#liveSkySettings, #opacitySettings, #dashboardTextSettings) output { min-width: 3em; display: inline-block; }
+#dashboardHaloControls:not([hidden]) { display: grid; gap: .55rem; margin-top: .75rem; }
+#dashboardHaloDefaults { justify-self: start; }
+
 body[data-live-sky="enabled"] {
     isolation: isolate;
 }
@@ -154,19 +157,24 @@ body[data-live-sky="enabled"] :is(.dashboard-data-card, #cloudSunCard) {
 
 body[data-live-sky="enabled"] [data-sky-foreground="text"] {
     -webkit-text-fill-color: var(--sky-foreground-ink, currentColor);
-    text-shadow: none;
+    text-shadow: var(--sky-reading-halo, none);
 }
 body[data-live-sky="enabled"] [data-sky-foreground="text"] .environment-direction-head {
     color: var(--sky-foreground-ink, currentColor);
 }
+body[data-live-sky="enabled"] [data-sky-foreground="text"] .environment-direction-head {
+    filter: var(--sky-symbol-halo, none);
+}
 body[data-live-sky="enabled"] :is(.metric-symbol > svg, #pressureGauge)[data-sky-foreground="svg"] {
     stroke: var(--sky-foreground-ink, currentColor);
+    filter: var(--sky-symbol-halo, none);
 }
 body[data-live-sky="enabled"] #pressureGauge[data-sky-foreground="svg"] :is(circle, text) {
     fill: var(--sky-foreground-ink, currentColor);
 }
 body[data-live-sky="enabled"] .reading-disclosure > summary[data-sky-foreground="chevron"]::after {
     border-color: var(--sky-foreground-ink, currentColor);
+    filter: var(--sky-symbol-halo, none);
 }
 
 body[data-live-sky="enabled"] .forecast-chart-card {

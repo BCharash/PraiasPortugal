@@ -55,7 +55,7 @@
           href="src/css/styles.css?release=92c5dec79de5f3231f28080b129cc839ff4f3e3ef31778d8dad98a2268757474">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=cdfc504feeeba27bf57024c337f3b8c4666cb57c2141997e74cce970885967f4">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=984cbb87aec9e39440016a4b7f9ed380a2dec0b7f0b0061f177df44a437d25f5">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=89f5903509f601a1169fac4b9be50a09d4a67b34b784cd79f8e9a4714820512e">
 </head>
 
 
@@ -979,6 +979,35 @@
                 <output id="skyGraphOpacityValue" for="skyGraphOpacitySlider">85%</output></div>
         </section>
 
+        <section id="dashboardTextSettings" class="settings-section" aria-labelledby="dashboardTextAppearanceHeading">
+            <h3 id="dashboardTextAppearanceHeading" data-i18n="dashboardTextAppearance">Dashboard text appearance</h3>
+            <div>
+                <label for="dashboardTextMode" data-i18n="dashboardForegroundMode">Foreground treatment</label>
+                <select id="dashboardTextMode">
+                    <option value="adaptive-halo" data-i18n="dashboardAdaptiveHalo">Adaptive halo</option>
+                    <option value="fixed-halo" data-i18n="dashboardFixedHalo">Fixed halo</option>
+                    <option value="foreground" data-i18n="dashboardAdaptiveForeground" selected>Adaptive foreground color</option>
+                    <option value="original" data-i18n="dashboardOriginalColors">Original colors</option>
+                </select>
+            </div>
+            <div id="dashboardHaloControls" hidden>
+                <div><label for="dashboardHaloRadius" data-i18n="dashboardHaloRadiusLabel">Halo radius</label>
+                    <input id="dashboardHaloRadius" type="range" min="0" max="6" step="0.25" value="4">
+                    <output id="dashboardHaloRadiusValue" for="dashboardHaloRadius">4 px</output></div>
+                <div><label for="dashboardHaloIntensity" data-i18n="dashboardHaloIntensityLabel">Halo intensity</label>
+                    <input id="dashboardHaloIntensity" type="range" min="0" max="100" step="5" value="75">
+                    <output id="dashboardHaloIntensityValue" for="dashboardHaloIntensity">75%</output></div>
+                <div><label for="dashboardHaloLayers" data-i18n="dashboardHaloLayersLabel">Overlapping halos</label>
+                    <select id="dashboardHaloLayers">
+                        <option value="1" data-i18n="dashboardHaloSingle">Single</option>
+                        <option value="2" data-i18n="dashboardHaloDouble" selected>Double</option>
+                        <option value="3" data-i18n="dashboardHaloTriple">Triple</option>
+                    </select>
+                </div>
+                <button id="dashboardHaloDefaults" type="button" data-i18n="dashboardRestoreHaloDefaults">Restore halo defaults</button>
+            </div>
+        </section>
+
         <section id="unitSettings"
                  class="settings-section">
 
@@ -1313,9 +1342,9 @@
 
     <script src="src/js/skyBackground.js?release=eebbc4def5172998daff19021b33f7de2bcf53b83b76fd7b8c1735221b7388bf"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=2c84141df28200dbd01eddf3966f1b9b4ae3922b0a90ec19e4f742a11574aa95"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=e8e48ee419dc9404e9ac6f04b3fd46314e62aae72b2aadfb5ca2a87e85795c14"></script>
     <script src="src/js/interfaceTranslations.js?release=baced5d2a953daf8ae8de12579cd2645204aa7524bb73f21e2929ab103e1e362"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=e6da1641d7fc67d300b0d51f4c6e4b7ce1aa1a58a69add49fb0b00477bbb5e62"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=d76be549e94f455af6a500f8bb9f3117acd476151b80f9024a0983503d166a8d"></script>
 
 
 </body>

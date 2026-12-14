@@ -84,6 +84,55 @@ const skyControlMap = {
     skySceneOpacitySlider:["skySceneOpacity","number"],
     skyRenderingSelect:["skyRendering","value"]
 };
+const dashboardHaloDefaults = {dashboardHaloRadius:4, dashboardHaloIntensity:75, dashboardHaloLayers:2};
+const dashboardAppearanceControls = {
+    dashboardTextMode:["dashboardTextMode","value"],
+    dashboardHaloRadius:["dashboardHaloRadius","number"],
+    dashboardHaloIntensity:["dashboardHaloIntensity","number"],
+    dashboardHaloLayers:["dashboardHaloLayers","number"]
+};
+
+function syncDashboardAppearance() {
+    const settings = appState.settings;
+    if (!["adaptive-halo","fixed-halo","foreground","original"].includes(settings.dashboardTextMode))
+        settings.dashboardTextMode = "foreground";
+    for (const [key, maximum, step] of [["dashboardHaloRadius",6,.25], ["dashboardHaloIntensity",100,5]]) {
+        const value = Number.isFinite(settings[key]) ? settings[key] : dashboardHaloDefaults[key];
+        settings[key] = Math.round(Math.max(0, Math.min(maximum, value)) / step) * step;
+    }
+    if (![1,2,3].includes(settings.dashboardHaloLayers)) settings.dashboardHaloLayers = dashboardHaloDefaults.dashboardHaloLayers;
+    for (const [id,[key]] of Object.entries(dashboardAppearanceControls)) {
+        const control = document.getElementById(id);
+        if (control) control.value = settings[key];
+    }
+    const group = document.getElementById("dashboardHaloControls");
+    if (group) group.hidden = !settings.dashboardTextMode.endsWith("-halo");
+    const radius = document.getElementById("dashboardHaloRadiusValue");
+    const intensity = document.getElementById("dashboardHaloIntensityValue");
+    if (radius) radius.value = `${settings.dashboardHaloRadius} px`;
+    if (intensity) intensity.value = `${settings.dashboardHaloIntensity}%`;
+}
+
+function initializeDashboardAppearance() {
+    const apply = () => {
+        syncDashboardAppearance();
+        saveSettings();
+        liveSkyController?.setTextAppearance(appState.settings);
+    };
+    for (const [id,[key,type]] of Object.entries(dashboardAppearanceControls)) {
+        const control = document.getElementById(id);
+        if (!control) continue;
+        control.addEventListener(control.type === "range" ? "input" : "change", () => {
+            appState.settings[key] = type === "number" ? Number(control.value) : control.value;
+            apply();
+        });
+    }
+    document.getElementById("dashboardHaloDefaults")?.addEventListener("click", () => {
+        Object.assign(appState.settings, dashboardHaloDefaults);
+        apply();
+    });
+}
+
 function normalizeSkySettings() {
     const settings=appState.settings;
     settings.skyEnabled=settings.skyEnabled !== false;
@@ -101,6 +150,7 @@ function normalizeSkySettings() {
 }
 function syncSkyControls() {
     normalizeSkySettings();
+    syncDashboardAppearance();
     for (const [id,[key,type]] of Object.entries(skyControlMap)) {
         const node=document.getElementById(id);
         if (node) node[type === "checked" ? "checked" : "value"]=appState.settings[key];
@@ -167,6 +217,7 @@ function initializeLiveSky() {
                 renderConditionsCelestial(currentDashboardData);
         });
     }
+    initializeDashboardAppearance();
     applyLiveSkySettings();
 }
 
@@ -349,6 +400,19 @@ const translations = {
         skyFreshness: "Data status",
         skyAnimation: "Animate clouds",
         skySpeed: "Animation speed (0–2)",
+        dashboardTextAppearance: "Dashboard text appearance",
+        dashboardForegroundMode: "Foreground treatment",
+        dashboardAdaptiveHalo: "Adaptive halo",
+        dashboardFixedHalo: "Fixed halo",
+        dashboardAdaptiveForeground: "Adaptive foreground color",
+        dashboardOriginalColors: "Original colors",
+        dashboardHaloRadiusLabel: "Halo radius",
+        dashboardHaloIntensityLabel: "Halo intensity",
+        dashboardHaloLayersLabel: "Overlapping halos",
+        dashboardHaloSingle: "Single",
+        dashboardHaloDouble: "Double",
+        dashboardHaloTriple: "Triple",
+        dashboardRestoreHaloDefaults: "Restore halo defaults",
         opacitySettings: "Opacity",
         skyOpacity: "Panel opacity",
         skySceneOpacity: "Sky panel opacity",
@@ -891,6 +955,19 @@ const translations = {
         skyFreshness: "Estado dos dados",
         skyAnimation: "Animar nuvens",
         skySpeed: "Velocidade da animação (0–2)",
+        dashboardTextAppearance: "Aspeto do texto do painel",
+        dashboardForegroundMode: "Tratamento do texto",
+        dashboardAdaptiveHalo: "Halo adapt?vel",
+        dashboardFixedHalo: "Halo fixo",
+        dashboardAdaptiveForeground: "Cor do texto adapt?vel",
+        dashboardOriginalColors: "Cores originais",
+        dashboardHaloRadiusLabel: "Raio do halo",
+        dashboardHaloIntensityLabel: "Intensidade do halo",
+        dashboardHaloLayersLabel: "Halos sobrepostos",
+        dashboardHaloSingle: "Simples",
+        dashboardHaloDouble: "Duplo",
+        dashboardHaloTriple: "Triplo",
+        dashboardRestoreHaloDefaults: "Repor valores do halo",
         opacitySettings: "Opacidade",
         skyOpacity: "Opacidade dos painéis",
         skySceneOpacity: "Opacidade do painel do céu",

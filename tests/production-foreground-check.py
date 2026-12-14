@@ -40,6 +40,12 @@ def check_production_foreground(client, wait_for, origin, bootstrap, directory):
                 viewport:innerWidth, documentWidth:document.documentElement.scrollWidth};
         })()""")
 
+    rendered_navy = client.evaluate("""(() => {
+        const sample = document.createElement('span');
+        sample.style.color = skyTrialInk('#020c1d');
+        return sample.style.color;
+    })()""")
+
     for width, height in ((1100, 1320), (390, 1600), (320, 1500)):
         viewport(width, height)
         for font in (16, 24):
@@ -56,7 +62,7 @@ def check_production_foreground(client, wait_for, origin, bootstrap, directory):
                 assert current["cloudBorder"] == current["tileBorder"] and current["cloudBorder"].startswith("1px solid"), current
                 assert current["documentWidth"] <= width, current
                 for id in ("dashboardAirTempValue", "dashboardUVValue"):
-                    assert current["paints"][id] == "rgb(2, 12, 29)", current
+                    assert current["paints"][id] == rendered_navy, current
                 report["cases"].append(dict(current, fontSize=font, panelOpacity=opacity))
         if width == 320:
             continue
@@ -64,8 +70,8 @@ def check_production_foreground(client, wait_for, origin, bootstrap, directory):
         if width == 1100:
             reference = snapshot()["paints"]
             assert reference["dashboardAirReading"] == reference["dashboardWind"] == "rgb(0, 0, 0)", reference
-            assert reference["dashboardSeaTemp"] == reference["dashboardSurf"] == "rgb(2, 12, 29)", reference
-            assert snapshot()["pressureInk"] in ("rgb(0, 0, 0)", "rgb(2, 12, 29)")
+            assert reference["dashboardSeaTemp"] == reference["dashboardSurf"] == rendered_navy, reference
+            assert snapshot()["pressureInk"] in ("rgb(0, 0, 0)", rendered_navy)
         capture = client.call("Page.captureScreenshot", {"format": "webp", "quality": 85})
         (directory / f"overcast-{width}.webp").write_bytes(base64.b64decode(capture["data"]))
 
@@ -110,7 +116,7 @@ def check_production_foreground(client, wait_for, origin, bootstrap, directory):
         await contrastLab.scene('clear',25,16);
     })()""")
     clear = snapshot()
-    assert clear["paints"]["dashboardUVValue"] == "rgb(2, 12, 29)", clear
+    assert clear["paints"]["dashboardUVValue"] == rendered_navy, clear
     scene("overcast", motion=True)
     before = snapshot()
     client.evaluate("""new Promise(resolve=>setTimeout(resolve,300))""")
@@ -157,6 +163,49 @@ def check_production_foreground(client, wait_for, origin, bootstrap, directory):
         client.evaluate(f"document.querySelector({json.dumps(selector)}).scrollIntoView({{block:'center'}})")
         wait_for(client, f"!!document.querySelector({json.dumps(selector)}).style.getPropertyValue('--sky-label-ink')")
         assert client.evaluate(f"getComputedStyle(document.querySelector({json.dumps(selector)})).textShadow === 'none'")
+    scene("clear")
+    assert client.evaluate("dashboardTextMode.value === 'foreground' && dashboardHaloControls.hidden")
+    gauge_colors = {id: snapshot()["paints"][id] for id in ("dashboardAirTempValue", "dashboardUVValue")}
+
+    def appearance_control(id, value, event="change"):
+        client.evaluate(f"""(() => {{
+            const node = document.getElementById({json.dumps(id)});
+            node.value = {json.dumps(value)};
+            node.dispatchEvent(new Event({json.dumps(event)}));
+        }})()""")
+
+    appearance_control("dashboardTextMode", "fixed-halo")
+    wait_for(client, """document.querySelector('#dashboardAirReading').style.getPropertyValue('--sky-reading-halo') ===
+        '0 0 4px rgba(5, 20, 45, 0.75), 0 0 4px rgba(5, 20, 45, 0.75)'""")
+    assert client.evaluate("""!dashboardHaloControls.hidden &&
+        getComputedStyle(dashboardAirReading).webkitTextFillColor === getComputedStyle(dashboardAirReading).color &&
+        getComputedStyle(pressureGauge).filter.includes('drop-shadow')""")
+    assert all(snapshot()["paints"][id] == color for id, color in gauge_colors.items())
+    appearance_control("dashboardHaloRadius", "2.25", "input")
+    appearance_control("dashboardHaloIntensity", "55", "input")
+    appearance_control("dashboardHaloLayers", "3")
+    wait_for(client, """document.querySelector('#dashboardAirReading').style.getPropertyValue('--sky-reading-halo')
+        .split('2.25px').length === 4""")
+    assert client.evaluate("""(() => {
+        const saved = JSON.parse(readCatalogueStorage(SETTINGS_STORAGE_KEY));
+        return saved.dashboardTextMode === 'fixed-halo' && saved.dashboardHaloRadius === 2.25 &&
+            saved.dashboardHaloIntensity === 55 && saved.dashboardHaloLayers === 3;
+    })()""")
+    client.evaluate("document.getElementById('dashboardHaloDefaults').click()")
+    wait_for(client, "dashboardHaloRadius.value === '4' && dashboardHaloIntensity.value === '75' && dashboardHaloLayers.value === '2'")
+
+    appearance_control("dashboardTextMode", "adaptive-halo")
+    wait_for(client, """getComputedStyle(dashboardAirReading).textShadow !== 'none' &&
+        !document.querySelector('#dashboardAirReading').style.getPropertyValue('--sky-reading-halo').includes('4px')""")
+    scene("night")
+    wait_for(client, "getComputedStyle(dashboardAirReading).textShadow === 'none'")
+    appearance_control("dashboardTextMode", "original")
+    wait_for(client, "dashboardHaloControls.hidden && getComputedStyle(dashboardAirReading).textShadow === 'none'")
+    scene("overcast")
+    assert client.evaluate("getComputedStyle(dashboardAirReading).webkitTextFillColor === getComputedStyle(dashboardAirReading).color")
+    appearance_control("dashboardTextMode", "foreground")
+    wait_for(client, "getComputedStyle(dashboardAirReading).webkitTextFillColor !== getComputedStyle(dashboardAirReading).color")
+
     client.evaluate("liveSkyToggle.click()")
     wait_for(client, "!document.querySelector('[data-sky-foreground]')")
     assert client.evaluate("!previewErrors.some(error=>/sky|foreground|contrast|temperature/i.test(error))")
