@@ -270,7 +270,23 @@ Reviewed application checkpoint: commit `555ac0c`. The user reported that the pr
 - Edge 159 passed 10 weather-service, 11 request-ownership and 6 environment checks. Two fresh browser fixtures, one with production legacy slugs and one with production UUIDs, each survived two national preview loads. The configured startup beach, favourites, ordered recents and an Include/Exclude profile resolved correctly. The preview left the seeded production keys intact. Returning to the default route restored the configured beach in the 173-beach catalogue. This tested the current route separation.
 - The qualitative device result supports keeping the current map. The desktop measurements and headless drag outlier above remain the comparison baseline. Measured physical-device timings, deployed transfer, offline reload and a live iPhone check of the compact warning remain unverified.
 
-The remaining data limitations include eleven expected hydrology gaps, provisional Carcavelos section pins, incomplete verified local tidal or named station coverage, and unresolved warning-area assignments in parts of Madeira. Existing provider guards and evidence status continue to apply.
+At that checkpoint, remaining data limitations included eleven expected hydrology gaps, provisional Carcavelos section pins, incomplete verified local tidal or named station coverage, and unresolved warning-area assignments in parts of Madeira. The Carcavelos pins were subsequently resolved as recorded below. Existing provider guards and evidence status continue to apply.
+
+#### Protected Carcavelos reconciliation — 14 December 2026
+
+The user approved all three points and explicitly authorized correcting the previously shipped parent pin. No further manual review of these points is required. The v0.98 archive and existing default-route catalogue remain the source and deployment baselines. The preview importer applies the [protected coordinate ledger](../labs/catalogue/protected-representative-points.json) by UUID. The corrected points carry manual verification and protection flags and retain the original coordinate record and source URL. The importer validates the source identity, original pin and APA code before applying the override. Future automated source refreshes must reapply these approved points and report source conflicts for review.
+
+| Canonical identity, west to east | Approved representative point | APA identifier | Food within 500 m | Food from 501 m to 1 km | Mapped surf within 1 km |
+| --- | --- | --- | ---: | ---: | ---: |
+| Praia Carcavelos Poente | 38.681389, −9.340556 | 9636731676 | 28 | 27 | 21 |
+| Praia de Carcavelos | 38.680313, −9.335942 | Parent | 10 | 40 | 21 |
+| Praia Carcavelos Nascente | 38.678308, −9.331791 | 8979630472 | 7 | 11 | 21 |
+
+The temporary UI name swap and Carcavelos sorting override are gone. The existing coastal sort orders the canonical identities using the approved longitudes. UUIDs, APA identifiers, legacy mapping, parent and child links, physical counts, identity-specific attributes, visitor evidence and PTCQ8X history links remain intact. The section hydrology gaps remain. Beach details omit parent and section shortcut pills across the catalogue. The picker and map still support selecting each identity. Only the three agreed points differ in the discovery asset. The other 172 shipped pins still match exactly, and the original shipped parent pin is retained as provenance.
+
+The importer rebuilds these three UUIDs' mapped associations from a [bounded establishment snapshot](../labs/catalogue/carcavelos-establishment-snapshot.json) extracted from the cached Geofabrik 10 December source and complete cached SIGTUR response. The snapshot records the source URLs and file hashes. It supports recalculation even without the optional nationwide food extension input. The [snapshot extraction command](../labs/catalogue/build-carcavelos-listing-snapshot.cjs) reproduces the checked-in source slice byte for byte. The counts reflect the named mapped inventory and exclude surf schools already listed as documented services for the same identity. The other listings were compared and remain unchanged. Two complete staging runs against the original ZIP and cached national food snapshot produced identical manifests.
+
+Live Open-Meteo requests used each corrected point with sea-cell selection. Poente and the parent returned model grid 38.708336, −9.374985. Nascente returned 38.708336, −9.2916565. All three returned usable temperature, wave height and model sea level. The inland control issued no marine request. The regression suite checks the protected coordinates, source provenance, unchanged water links, picker order, 1 km distances and marine request ownership. These model grids are observed provider results and are not pinned as application coordinates.
 
 #### Cutover candidate and rollback drill
 

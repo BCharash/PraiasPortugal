@@ -1,0 +1,1397 @@
+{
+  "schemaVersion": 1,
+  "bounds": {
+    "south": 38.665,
+    "west": -9.355,
+    "north": 38.695,
+    "east": -9.315
+  },
+  "food": {
+    "source": "https://download.geofabrik.de/europe/portugal/portugal-261210-free.shp.zip",
+    "sha256": {
+      "geo-range-476086198.bin": "6f202c45eb69e428c84d753f43373b99a71e84eaa5ecfd0e2423f28deb150bd4",
+      "geo-range-493386287.bin": "3e881f628905188a3f5a964dc53b8933a796dd3835dcb2ccf00216588c4a979b",
+      "geo-tail-261210.bin": "1db45ed4f500e1c2221ac2444a6f0ab81d5bff25877ac2c27ea37778c514db5d"
+    },
+    "records": [
+      {
+        "name": "Fénix Café",
+        "category": "cafe",
+        "latitude": 38.6890114,
+        "longitude": -9.3538353,
+        "osm": "gis_osm_pois_free_1/321604349"
+      },
+      {
+        "name": "Ashiana",
+        "category": "restaurant",
+        "latitude": 38.6902657,
+        "longitude": -9.3358751,
+        "osm": "gis_osm_pois_free_1/578418255"
+      },
+      {
+        "name": "A Tasquinha",
+        "category": "restaurant",
+        "latitude": 38.6862259,
+        "longitude": -9.3288782,
+        "osm": "gis_osm_pois_free_1/721742718"
+      },
+      {
+        "name": "Pizza na Brasa",
+        "category": "fast_food",
+        "latitude": 38.6890485,
+        "longitude": -9.3539724,
+        "osm": "gis_osm_pois_free_1/1281541559"
+      },
+      {
+        "name": "Almare by Benini",
+        "category": "restaurant",
+        "latitude": 38.6841257,
+        "longitude": -9.343519,
+        "osm": "gis_osm_pois_free_1/1545678995"
+      },
+      {
+        "name": "Hollywood",
+        "category": "restaurant",
+        "latitude": 38.6843263,
+        "longitude": -9.3435191,
+        "osm": "gis_osm_pois_free_1/1545679012"
+      },
+      {
+        "name": "Marisqueira Atlântico",
+        "category": "restaurant",
+        "latitude": 38.6843929,
+        "longitude": -9.3431592,
+        "osm": "gis_osm_pois_free_1/1545679108"
+      },
+      {
+        "name": "Gutsy",
+        "category": "restaurant",
+        "latitude": 38.6840492,
+        "longitude": -9.3435012,
+        "osm": "gis_osm_pois_free_1/1545679175"
+      },
+      {
+        "name": "Sky Divers",
+        "category": "cafe",
+        "latitude": 38.6941032,
+        "longitude": -9.3345961,
+        "osm": "gis_osm_pois_free_1/1562871355"
+      },
+      {
+        "name": "Yate Ben",
+        "category": "bar",
+        "latitude": 38.6826761,
+        "longitude": -9.3423189,
+        "osm": "gis_osm_pois_free_1/1583597417"
+      },
+      {
+        "name": "Chaleira",
+        "category": "cafe",
+        "latitude": 38.6844997,
+        "longitude": -9.3426173,
+        "osm": "gis_osm_pois_free_1/1583787200"
+      },
+      {
+        "name": "Trecento Sessanta",
+        "category": "restaurant",
+        "latitude": 38.6836141,
+        "longitude": -9.3429118,
+        "osm": "gis_osm_pois_free_1/1587123186"
+      },
+      {
+        "name": "Lombos",
+        "category": "cafe",
+        "latitude": 38.687573,
+        "longitude": -9.3253824,
+        "osm": "gis_osm_pois_free_1/1589937210"
+      },
+      {
+        "name": "Restaurante Boa Sorte",
+        "category": "restaurant",
+        "latitude": 38.6919549,
+        "longitude": -9.326753,
+        "osm": "gis_osm_pois_free_1/1590024653"
+      },
+      {
+        "name": "Paris",
+        "category": "cafe",
+        "latitude": 38.6934622,
+        "longitude": -9.3274128,
+        "osm": "gis_osm_pois_free_1/1590024718"
+      },
+      {
+        "name": "Eskina",
+        "category": "bar",
+        "latitude": 38.6867407,
+        "longitude": -9.3198607,
+        "osm": "gis_osm_pois_free_1/1897863070"
+      },
+      {
+        "name": "Taberna 12",
+        "category": "restaurant",
+        "latitude": 38.6845218,
+        "longitude": -9.3424845,
+        "osm": "gis_osm_pois_free_1/1955856974"
+      },
+      {
+        "name": "O Chalet",
+        "category": "cafe",
+        "latitude": 38.6887026,
+        "longitude": -9.3363162,
+        "osm": "gis_osm_pois_free_1/1955857011"
+      },
+      {
+        "name": "Cappuccinos",
+        "category": "cafe",
+        "latitude": 38.6881373,
+        "longitude": -9.3356483,
+        "osm": "gis_osm_pois_free_1/1955857059"
+      },
+      {
+        "name": "Jasmin",
+        "category": "restaurant",
+        "latitude": 38.6837926,
+        "longitude": -9.3421073,
+        "osm": "gis_osm_pois_free_1/1955857615"
+      },
+      {
+        "name": "The Gift",
+        "category": "restaurant",
+        "latitude": 38.683979,
+        "longitude": -9.3202336,
+        "osm": "gis_osm_pois_free_1/1973769334"
+      },
+      {
+        "name": "O Papagaio",
+        "category": "cafe",
+        "latitude": 38.6909405,
+        "longitude": -9.3213469,
+        "osm": "gis_osm_pois_free_1/2011624932"
+      },
+      {
+        "name": "Eduardo das Conquilhas",
+        "category": "restaurant",
+        "latitude": 38.6894108,
+        "longitude": -9.3549636,
+        "osm": "gis_osm_pois_free_1/2095716552"
+      },
+      {
+        "name": "Bar dos Gémeos",
+        "category": "bar",
+        "latitude": 38.676981,
+        "longitude": -9.3286445,
+        "osm": "gis_osm_pois_free_1/2229746362"
+      },
+      {
+        "name": "Olá",
+        "category": "cafe",
+        "latitude": 38.6796738,
+        "longitude": -9.3343924,
+        "osm": "gis_osm_pois_free_1/2229761706"
+      },
+      {
+        "name": "Olá",
+        "category": "cafe",
+        "latitude": 38.6779861,
+        "longitude": -9.3306427,
+        "osm": "gis_osm_pois_free_1/2229763916"
+      },
+      {
+        "name": "Café da Esquina",
+        "category": "cafe",
+        "latitude": 38.692573,
+        "longitude": -9.3424532,
+        "osm": "gis_osm_pois_free_1/2229904946"
+      },
+      {
+        "name": "A Quinta",
+        "category": "restaurant",
+        "latitude": 38.6889102,
+        "longitude": -9.3169026,
+        "osm": "gis_osm_pois_free_1/2382314526"
+      },
+      {
+        "name": "Pastelaria Marta",
+        "category": "cafe",
+        "latitude": 38.6907785,
+        "longitude": -9.3524864,
+        "osm": "gis_osm_pois_free_1/3398113802"
+      },
+      {
+        "name": "Flor de Carcavelos",
+        "category": "restaurant",
+        "latitude": 38.69029,
+        "longitude": -9.336894,
+        "osm": "gis_osm_pois_free_1/3817699733"
+      },
+      {
+        "name": "Cup of Joe",
+        "category": "cafe",
+        "latitude": 38.6772518,
+        "longitude": -9.317541,
+        "osm": "gis_osm_pois_free_1/3878493614"
+      },
+      {
+        "name": "8ª Colina",
+        "category": "restaurant",
+        "latitude": 38.6774984,
+        "longitude": -9.3179762,
+        "osm": "gis_osm_pois_free_1/3878505518"
+      },
+      {
+        "name": "Cata-Sol",
+        "category": "restaurant",
+        "latitude": 38.6895903,
+        "longitude": -9.346,
+        "osm": "gis_osm_pois_free_1/4308810521"
+      },
+      {
+        "name": "O Bacano",
+        "category": "cafe",
+        "latitude": 38.6900449,
+        "longitude": -9.3455379,
+        "osm": "gis_osm_pois_free_1/4308828941"
+      },
+      {
+        "name": "Limo Verde",
+        "category": "restaurant",
+        "latitude": 38.6901421,
+        "longitude": -9.3543023,
+        "osm": "gis_osm_pois_free_1/4346875294"
+      },
+      {
+        "name": "Sakura (Oeiras)",
+        "category": "restaurant",
+        "latitude": 38.692092,
+        "longitude": -9.3270302,
+        "osm": "gis_osm_pois_free_1/4589998807"
+      },
+      {
+        "name": "Doce Transmontano",
+        "category": "restaurant",
+        "latitude": 38.682513,
+        "longitude": -9.3272963,
+        "osm": "gis_osm_pois_free_1/4596648816"
+      },
+      {
+        "name": "Café Galp",
+        "category": "cafe",
+        "latitude": 38.6822938,
+        "longitude": -9.3425763,
+        "osm": "gis_osm_pois_free_1/4756036562"
+      },
+      {
+        "name": "Marino",
+        "category": "restaurant",
+        "latitude": 38.6843036,
+        "longitude": -9.3436432,
+        "osm": "gis_osm_pois_free_1/4874966771"
+      },
+      {
+        "name": "Alhinho",
+        "category": "restaurant",
+        "latitude": 38.6845523,
+        "longitude": -9.3423344,
+        "osm": "gis_osm_pois_free_1/4874966772"
+      },
+      {
+        "name": "Café Regine",
+        "category": "cafe",
+        "latitude": 38.6844366,
+        "longitude": -9.3422833,
+        "osm": "gis_osm_pois_free_1/4874966970"
+      },
+      {
+        "name": "Já Foii",
+        "category": "bar",
+        "latitude": 38.6860023,
+        "longitude": -9.3464537,
+        "osm": "gis_osm_pois_free_1/4879539327"
+      },
+      {
+        "name": "Restaurante Shangrilla",
+        "category": "restaurant",
+        "latitude": 38.688559,
+        "longitude": -9.3356986,
+        "osm": "gis_osm_pois_free_1/5441594280"
+      },
+      {
+        "name": "O Naval",
+        "category": "restaurant",
+        "latitude": 38.6889629,
+        "longitude": -9.3371212,
+        "osm": "gis_osm_pois_free_1/5441594285"
+      },
+      {
+        "name": "O Paladar",
+        "category": "restaurant",
+        "latitude": 38.6881006,
+        "longitude": -9.3365749,
+        "osm": "gis_osm_pois_free_1/5441594286"
+      },
+      {
+        "name": "Guida's",
+        "category": "restaurant",
+        "latitude": 38.6927499,
+        "longitude": -9.3436319,
+        "osm": "gis_osm_pois_free_1/5483275526"
+      },
+      {
+        "name": "Masaka",
+        "category": "restaurant",
+        "latitude": 38.6919111,
+        "longitude": -9.3402516,
+        "osm": "gis_osm_pois_free_1/5483279440"
+      },
+      {
+        "name": "Kaia Kahina I",
+        "category": "restaurant",
+        "latitude": 38.6945602,
+        "longitude": -9.3428503,
+        "osm": "gis_osm_pois_free_1/5483304368"
+      },
+      {
+        "name": "Gordos",
+        "category": "restaurant",
+        "latitude": 38.6895455,
+        "longitude": -9.329209,
+        "osm": "gis_osm_pois_free_1/5569987554"
+      },
+      {
+        "name": "Páteo dos Prazeres",
+        "category": "cafe",
+        "latitude": 38.6904814,
+        "longitude": -9.3352271,
+        "osm": "gis_osm_pois_free_1/5570915006"
+      },
+      {
+        "name": "Taberna - Oporto",
+        "category": "restaurant",
+        "latitude": 38.689702,
+        "longitude": -9.3354997,
+        "osm": "gis_osm_pois_free_1/5570915008"
+      },
+      {
+        "name": "Marina Caffé",
+        "category": "cafe",
+        "latitude": 38.6893738,
+        "longitude": -9.3317658,
+        "osm": "gis_osm_pois_free_1/5578428067"
+      },
+      {
+        "name": "Café do Meio",
+        "category": "cafe",
+        "latitude": 38.6893622,
+        "longitude": -9.3291863,
+        "osm": "gis_osm_pois_free_1/5607488351"
+      },
+      {
+        "name": "Sanduiche Bar Mata Bicho L.d.a",
+        "category": "cafe",
+        "latitude": 38.6891665,
+        "longitude": -9.329161,
+        "osm": "gis_osm_pois_free_1/5607519446"
+      },
+      {
+        "name": "Notáveis Pub",
+        "category": "pub",
+        "latitude": 38.6905896,
+        "longitude": -9.3355551,
+        "osm": "gis_osm_pois_free_1/5607645941"
+      },
+      {
+        "name": "Grupo desportivo",
+        "category": "cafe",
+        "latitude": 38.6901918,
+        "longitude": -9.3363644,
+        "osm": "gis_osm_pois_free_1/5607645955"
+      },
+      {
+        "name": "Café e companhia",
+        "category": "cafe",
+        "latitude": 38.6904084,
+        "longitude": -9.334134,
+        "osm": "gis_osm_pois_free_1/5607903506"
+      },
+      {
+        "name": "Pitéu",
+        "category": "cafe",
+        "latitude": 38.6905054,
+        "longitude": -9.3351285,
+        "osm": "gis_osm_pois_free_1/5608278752"
+      },
+      {
+        "name": "Cafetaria do Mecado",
+        "category": "cafe",
+        "latitude": 38.6891923,
+        "longitude": -9.3322286,
+        "osm": "gis_osm_pois_free_1/5609981672"
+      },
+      {
+        "name": "Eduardo dos Petiscos",
+        "category": "restaurant",
+        "latitude": 38.6893945,
+        "longitude": -9.3318966,
+        "osm": "gis_osm_pois_free_1/5609981673"
+      },
+      {
+        "name": "Panisol",
+        "category": "cafe",
+        "latitude": 38.6899247,
+        "longitude": -9.3335286,
+        "osm": "gis_osm_pois_free_1/5609981677"
+      },
+      {
+        "name": "Supremo Sushi",
+        "category": "restaurant",
+        "latitude": 38.6940863,
+        "longitude": -9.3346981,
+        "osm": "gis_osm_pois_free_1/5611743970"
+      },
+      {
+        "name": "O Barão",
+        "category": "cafe",
+        "latitude": 38.6941006,
+        "longitude": -9.3350094,
+        "osm": "gis_osm_pois_free_1/5611743972"
+      },
+      {
+        "name": "Paezinhos D'Avó",
+        "category": "restaurant",
+        "latitude": 38.694246,
+        "longitude": -9.3352597,
+        "osm": "gis_osm_pois_free_1/5611743975"
+      },
+      {
+        "name": "Brisa de Mar",
+        "category": "restaurant",
+        "latitude": 38.6895693,
+        "longitude": -9.3348428,
+        "osm": "gis_osm_pois_free_1/5611769246"
+      },
+      {
+        "name": "Peso Leve",
+        "category": "restaurant",
+        "latitude": 38.689685,
+        "longitude": -9.3538956,
+        "osm": "gis_osm_pois_free_1/5611920640"
+      },
+      {
+        "name": "Sabores da vila",
+        "category": "fast_food",
+        "latitude": 38.6886558,
+        "longitude": -9.3370482,
+        "osm": "gis_osm_pois_free_1/5612072223"
+      },
+      {
+        "name": "Soeiro & Filhos, Lda",
+        "category": "cafe",
+        "latitude": 38.6835883,
+        "longitude": -9.3430518,
+        "osm": "gis_osm_pois_free_1/5612089275"
+      },
+      {
+        "name": "Soya",
+        "category": "restaurant",
+        "latitude": 38.6836534,
+        "longitude": -9.3433567,
+        "osm": "gis_osm_pois_free_1/5612089278"
+      },
+      {
+        "name": "5ª Avenida",
+        "category": "cafe",
+        "latitude": 38.6838057,
+        "longitude": -9.3434156,
+        "osm": "gis_osm_pois_free_1/5612089280"
+      },
+      {
+        "name": "Hamburgueria do Bairro",
+        "category": "restaurant",
+        "latitude": 38.6838882,
+        "longitude": -9.3434421,
+        "osm": "gis_osm_pois_free_1/5612089281"
+      },
+      {
+        "name": "Tacaña",
+        "category": "restaurant",
+        "latitude": 38.6839755,
+        "longitude": -9.3434705,
+        "osm": "gis_osm_pois_free_1/5612089282"
+      },
+      {
+        "name": "O Futuro",
+        "category": "restaurant",
+        "latitude": 38.6843626,
+        "longitude": -9.3433303,
+        "osm": "gis_osm_pois_free_1/5612089284"
+      },
+      {
+        "name": "American Music Burger",
+        "category": "fast_food",
+        "latitude": 38.6842595,
+        "longitude": -9.3422285,
+        "osm": "gis_osm_pois_free_1/5612089285"
+      },
+      {
+        "name": "Kikas",
+        "category": "cafe",
+        "latitude": 38.6917174,
+        "longitude": -9.3402976,
+        "osm": "gis_osm_pois_free_1/5612189297"
+      },
+      {
+        "name": "Café Soares",
+        "category": "cafe",
+        "latitude": 38.6916746,
+        "longitude": -9.3406954,
+        "osm": "gis_osm_pois_free_1/5612206923"
+      },
+      {
+        "name": "Hortelã da Ribeira",
+        "category": "restaurant",
+        "latitude": 38.6939914,
+        "longitude": -9.3412753,
+        "osm": "gis_osm_pois_free_1/5612243045"
+      },
+      {
+        "name": "Cabana Velha",
+        "category": "restaurant",
+        "latitude": 38.6944053,
+        "longitude": -9.3415755,
+        "osm": "gis_osm_pois_free_1/5612281038"
+      },
+      {
+        "name": "Casa do Pico",
+        "category": "restaurant",
+        "latitude": 38.6945674,
+        "longitude": -9.3413767,
+        "osm": "gis_osm_pois_free_1/5612283492"
+      },
+      {
+        "name": "Traga luz",
+        "category": "restaurant",
+        "latitude": 38.694738,
+        "longitude": -9.341642,
+        "osm": "gis_osm_pois_free_1/5612292289"
+      },
+      {
+        "name": "Doner Kebab",
+        "category": "pub",
+        "latitude": 38.694556,
+        "longitude": -9.3415013,
+        "osm": "gis_osm_pois_free_1/5612293939"
+      },
+      {
+        "name": "Restaurante Califórnia",
+        "category": "restaurant",
+        "latitude": 38.6900355,
+        "longitude": -9.3537653,
+        "osm": "gis_osm_pois_free_1/5613482567"
+      },
+      {
+        "name": "Cafetaria Pastelaria",
+        "category": "cafe",
+        "latitude": 38.6883305,
+        "longitude": -9.3370844,
+        "osm": "gis_osm_pois_free_1/5614973530"
+      },
+      {
+        "name": "Café da Vila",
+        "category": "cafe",
+        "latitude": 38.6893169,
+        "longitude": -9.3375633,
+        "osm": "gis_osm_pois_free_1/5614991292"
+      },
+      {
+        "name": "MaChe Pizza",
+        "category": "restaurant",
+        "latitude": 38.6895209,
+        "longitude": -9.3372462,
+        "osm": "gis_osm_pois_free_1/5614994906"
+      },
+      {
+        "name": "Galifrango",
+        "category": "restaurant",
+        "latitude": 38.690139,
+        "longitude": -9.3537955,
+        "osm": "gis_osm_pois_free_1/5615061561"
+      },
+      {
+        "name": "Tony's Bar",
+        "category": "bar",
+        "latitude": 38.6902785,
+        "longitude": -9.3541351,
+        "osm": "gis_osm_pois_free_1/5615061567"
+      },
+      {
+        "name": "A Lanchonete",
+        "category": "cafe",
+        "latitude": 38.69014,
+        "longitude": -9.3548493,
+        "osm": "gis_osm_pois_free_1/5615061581"
+      },
+      {
+        "name": "PaladArte Restaurante",
+        "category": "restaurant",
+        "latitude": 38.6898517,
+        "longitude": -9.3489758,
+        "osm": "gis_osm_pois_free_1/5615061584"
+      },
+      {
+        "name": "A Cozinha da Mãe",
+        "category": "restaurant",
+        "latitude": 38.6895492,
+        "longitude": -9.351114,
+        "osm": "gis_osm_pois_free_1/5615061589"
+      },
+      {
+        "name": "Fika",
+        "category": "cafe",
+        "latitude": 38.6894278,
+        "longitude": -9.3511032,
+        "osm": "gis_osm_pois_free_1/5615061590"
+      },
+      {
+        "name": "Miquial",
+        "category": "restaurant",
+        "latitude": 38.6916137,
+        "longitude": -9.3472535,
+        "osm": "gis_osm_pois_free_1/5615061596"
+      },
+      {
+        "name": "Café Dois Pontos",
+        "category": "cafe",
+        "latitude": 38.6911073,
+        "longitude": -9.348654,
+        "osm": "gis_osm_pois_free_1/5615061599"
+      },
+      {
+        "name": "Rident",
+        "category": "cafe",
+        "latitude": 38.6900718,
+        "longitude": -9.3522706,
+        "osm": "gis_osm_pois_free_1/5615061611"
+      },
+      {
+        "name": "Epá Boareapa",
+        "category": "cafe",
+        "latitude": 38.6903925,
+        "longitude": -9.3513873,
+        "osm": "gis_osm_pois_free_1/5615061823"
+      },
+      {
+        "name": "Telepizza",
+        "category": "restaurant",
+        "latitude": 38.690419,
+        "longitude": -9.3515413,
+        "osm": "gis_osm_pois_free_1/5615061825"
+      },
+      {
+        "name": "Paladares da Bairrada",
+        "category": "restaurant",
+        "latitude": 38.69497,
+        "longitude": -9.3416441,
+        "osm": "gis_osm_pois_free_1/5615258549"
+      },
+      {
+        "name": "ABrasa da Bela Vista",
+        "category": "restaurant",
+        "latitude": 38.6942667,
+        "longitude": -9.3415904,
+        "osm": "gis_osm_pois_free_1/5615258559"
+      },
+      {
+        "name": "A Tasca Velha",
+        "category": "restaurant",
+        "latitude": 38.6941315,
+        "longitude": -9.3416042,
+        "osm": "gis_osm_pois_free_1/5615258560"
+      },
+      {
+        "name": "Carícias",
+        "category": "cafe",
+        "latitude": 38.6861879,
+        "longitude": -9.3464976,
+        "osm": "gis_osm_pois_free_1/5841554027"
+      },
+      {
+        "name": "Santo Graal",
+        "category": "restaurant",
+        "latitude": 38.686161,
+        "longitude": -9.3495605,
+        "osm": "gis_osm_pois_free_1/5844089812"
+      },
+      {
+        "name": "Bijou da Parede",
+        "category": "cafe",
+        "latitude": 38.6861483,
+        "longitude": -9.3496142,
+        "osm": "gis_osm_pois_free_1/5844089813"
+      },
+      {
+        "name": "Belomar",
+        "category": "restaurant",
+        "latitude": 38.6856202,
+        "longitude": -9.3520435,
+        "osm": "gis_osm_pois_free_1/7039450230"
+      },
+      {
+        "name": "Dom Pepe",
+        "category": "restaurant",
+        "latitude": 38.6856636,
+        "longitude": -9.3521028,
+        "osm": "gis_osm_pois_free_1/7039450232"
+      },
+      {
+        "name": "Astória",
+        "category": "cafe",
+        "latitude": 38.6866919,
+        "longitude": -9.3525431,
+        "osm": "gis_osm_pois_free_1/7039450233"
+      },
+      {
+        "name": "Restaurante Petiscos do Miguelito",
+        "category": "bar",
+        "latitude": 38.684566,
+        "longitude": -9.3199259,
+        "osm": "gis_osm_pois_free_1/7849852685"
+      },
+      {
+        "name": "Marisca Petisca",
+        "category": "restaurant",
+        "latitude": 38.6816868,
+        "longitude": -9.3409938,
+        "osm": "gis_osm_pois_free_1/8072442423"
+      },
+      {
+        "name": "O Nosso Prego",
+        "category": "restaurant",
+        "latitude": 38.689674,
+        "longitude": -9.3415503,
+        "osm": "gis_osm_pois_free_1/8661571169"
+      },
+      {
+        "name": "Tea Lounge",
+        "category": "restaurant",
+        "latitude": 38.6902665,
+        "longitude": -9.3541582,
+        "osm": "gis_osm_pois_free_1/8895033525"
+      },
+      {
+        "name": "Barra e Barrinha",
+        "category": "restaurant",
+        "latitude": 38.6800745,
+        "longitude": -9.3196807,
+        "osm": "gis_osm_pois_free_1/9591761890"
+      },
+      {
+        "name": "The Beer Hunter",
+        "category": "pub",
+        "latitude": 38.688705,
+        "longitude": -9.3195017,
+        "osm": "gis_osm_pois_free_1/9623971217"
+      },
+      {
+        "name": "Os Grelhados do Reis",
+        "category": "restaurant",
+        "latitude": 38.6928355,
+        "longitude": -9.3546851,
+        "osm": "gis_osm_pois_free_1/9876462117"
+      },
+      {
+        "name": "A Risca",
+        "category": "restaurant",
+        "latitude": 38.684509,
+        "longitude": -9.3424783,
+        "osm": "gis_osm_pois_free_1/9891848327"
+      },
+      {
+        "name": "Soya",
+        "category": "restaurant",
+        "latitude": 38.6836301,
+        "longitude": -9.3433564,
+        "osm": "gis_osm_pois_free_1/9891848328"
+      },
+      {
+        "name": "Padaria portuguesa",
+        "category": "cafe",
+        "latitude": 38.6843663,
+        "longitude": -9.3426874,
+        "osm": "gis_osm_pois_free_1/10237482609"
+      },
+      {
+        "name": "Jay's Brunch Caffe",
+        "category": "cafe",
+        "latitude": 38.6858139,
+        "longitude": -9.3526878,
+        "osm": "gis_osm_pois_free_1/10611362629"
+      },
+      {
+        "name": "Cinnamon",
+        "category": "restaurant",
+        "latitude": 38.6919686,
+        "longitude": -9.3504815,
+        "osm": "gis_osm_pois_free_1/10719388169"
+      },
+      {
+        "name": "A Sede",
+        "category": "restaurant",
+        "latitude": 38.684429,
+        "longitude": -9.3217442,
+        "osm": "gis_osm_pois_free_1/10782761006"
+      },
+      {
+        "name": "A Sede",
+        "category": "restaurant",
+        "latitude": 38.6854905,
+        "longitude": -9.3217773,
+        "osm": "gis_osm_pois_free_1/10782763405"
+      },
+      {
+        "name": "Limo Verde",
+        "category": "restaurant",
+        "latitude": 38.6900822,
+        "longitude": -9.3543343,
+        "osm": "gis_osm_pois_free_1/11005329594"
+      },
+      {
+        "name": "Grelha da Barra",
+        "category": "restaurant",
+        "latitude": 38.6840098,
+        "longitude": -9.3201175,
+        "osm": "gis_osm_pois_free_1/11112643379"
+      },
+      {
+        "name": "Cozinha do Campo",
+        "category": "restaurant",
+        "latitude": 38.6903801,
+        "longitude": -9.3339329,
+        "osm": "gis_osm_pois_free_1/13037555534"
+      },
+      {
+        "name": "Porta 01",
+        "category": "bar",
+        "latitude": 38.6891191,
+        "longitude": -9.3318851,
+        "osm": "gis_osm_pois_free_1/13116515365"
+      },
+      {
+        "name": "Poncha na Linha",
+        "category": "bar",
+        "latitude": 38.6891811,
+        "longitude": -9.3320302,
+        "osm": "gis_osm_pois_free_1/13116526387"
+      },
+      {
+        "name": "Cantinho do Pão de Queijo",
+        "category": "cafe",
+        "latitude": 38.6892222,
+        "longitude": -9.3319254,
+        "osm": "gis_osm_pois_free_1/13116556077"
+      },
+      {
+        "name": "Por.1.Triz",
+        "category": "restaurant",
+        "latitude": 38.6861295,
+        "longitude": -9.3462444,
+        "osm": "gis_osm_pois_free_1/13124092169"
+      },
+      {
+        "name": "MakiSushi",
+        "category": "restaurant",
+        "latitude": 38.6871848,
+        "longitude": -9.3186687,
+        "osm": "gis_osm_pois_free_1/13195895260"
+      },
+      {
+        "name": "H&R BURGER HOUSE",
+        "category": "fast_food",
+        "latitude": 38.6915103,
+        "longitude": -9.3214609,
+        "osm": "gis_osm_pois_free_1/13387677502"
+      },
+      {
+        "name": "Alma Veg",
+        "category": "restaurant",
+        "latitude": 38.6886264,
+        "longitude": -9.3370934,
+        "osm": "gis_osm_pois_free_1/13456745801"
+      },
+      {
+        "name": "Charkoal",
+        "category": "restaurant",
+        "latitude": 38.6771773,
+        "longitude": -9.3171099,
+        "osm": "gis_osm_pois_free_1/13602009556"
+      },
+      {
+        "name": "Olim - Waves Sand & Coffee",
+        "category": "cafe",
+        "latitude": 38.6788384,
+        "longitude": -9.3319394,
+        "osm": "gis_osm_pois_free_1/13722238801"
+      },
+      {
+        "name": "Tricana Carcavelos",
+        "category": "restaurant",
+        "latitude": 38.6810586,
+        "longitude": -9.3380666,
+        "osm": "gis_osm_pois_free_1/13722247701"
+      },
+      {
+        "name": "Pizzaria Don Pancho",
+        "category": "restaurant",
+        "latitude": 38.6933255,
+        "longitude": -9.354907,
+        "osm": "gis_osm_pois_free_1/13917027401"
+      },
+      {
+        "name": "Farah's Tandoori",
+        "category": "restaurant",
+        "latitude": 38.6822973,
+        "longitude": -9.3267156,
+        "osm": "gis_osm_pois_free_1/13917048401"
+      },
+      {
+        "name": "Chirashi",
+        "category": "restaurant",
+        "latitude": 38.6948049,
+        "longitude": -9.3281013,
+        "osm": "gis_osm_pois_free_1/14150180054"
+      },
+      {
+        "name": "BURG! Hamburgueria Artesanal Take Away",
+        "category": "fast_food",
+        "latitude": 38.6844245,
+        "longitude": -9.3167388,
+        "osm": "gis_osm_pois_free_1/14155938101"
+      },
+      {
+        "name": "Euphoria Specialty Coffee & Brunch",
+        "category": "cafe",
+        "latitude": 38.688425,
+        "longitude": -9.3379458,
+        "osm": "gis_osm_pois_free_1/14201199401"
+      },
+      {
+        "name": "Bullguer",
+        "category": "fast_food",
+        "latitude": 38.688133,
+        "longitude": -9.3357224,
+        "osm": "gis_osm_pois_free_1/14455314180"
+      },
+      {
+        "name": "Sunset bar",
+        "category": "cafe",
+        "latitude": 38.6798495,
+        "longitude": -9.3162953,
+        "osm": "gis_osm_pois_a_free_1/155320196"
+      },
+      {
+        "name": "Torremar",
+        "category": "restaurant",
+        "latitude": 38.676328600000005,
+        "longitude": -9.323065450000001,
+        "osm": "gis_osm_pois_a_free_1/155320220"
+      },
+      {
+        "name": "Restaurante INATEL",
+        "category": "restaurant",
+        "latitude": 38.68034755,
+        "longitude": -9.3163745,
+        "osm": "gis_osm_pois_a_free_1/167483451"
+      },
+      {
+        "name": "Pizzaria Capricciosa",
+        "category": "restaurant",
+        "latitude": 38.677520200000004,
+        "longitude": -9.3297223,
+        "osm": "gis_osm_pois_a_free_1/213238769"
+      },
+      {
+        "name": "A Pastorinha",
+        "category": "restaurant",
+        "latitude": 38.67776995,
+        "longitude": -9.33002605,
+        "osm": "gis_osm_pois_a_free_1/213238771"
+      },
+      {
+        "name": "Windsurf Cafe",
+        "category": "bar",
+        "latitude": 38.6794142,
+        "longitude": -9.333502750000001,
+        "osm": "gis_osm_pois_a_free_1/228164478"
+      },
+      {
+        "name": "Pérola",
+        "category": "cafe",
+        "latitude": 38.68170825,
+        "longitude": -9.340942349999999,
+        "osm": "gis_osm_pois_a_free_1/228164479"
+      },
+      {
+        "name": "Churrasqueira O Reis, Lda",
+        "category": "restaurant",
+        "latitude": 38.6886893,
+        "longitude": -9.3175691,
+        "osm": "gis_osm_pois_a_free_1/288209596"
+      },
+      {
+        "name": "La Plage",
+        "category": "cafe",
+        "latitude": 38.6814635,
+        "longitude": -9.3401124,
+        "osm": "gis_osm_pois_a_free_1/371403475"
+      },
+      {
+        "name": "Luar da Barra (Carruagem)",
+        "category": "bar",
+        "latitude": 38.67662285,
+        "longitude": -9.3226248,
+        "osm": "gis_osm_pois_a_free_1/440390312"
+      },
+      {
+        "name": "Adamastor",
+        "category": "restaurant",
+        "latitude": 38.6852954,
+        "longitude": -9.3528245,
+        "osm": "gis_osm_pois_a_free_1/482814696"
+      },
+      {
+        "name": "Antiga Fundição",
+        "category": "cafe",
+        "latitude": 38.68848645,
+        "longitude": -9.3168249,
+        "osm": "gis_osm_pois_a_free_1/505163586"
+      },
+      {
+        "name": "Grande Onda",
+        "category": "restaurant",
+        "latitude": 38.680000250000006,
+        "longitude": -9.33470865,
+        "osm": "gis_osm_pois_a_free_1/509977237"
+      },
+      {
+        "name": "Vitamimos",
+        "category": "cafe",
+        "latitude": 38.693672750000005,
+        "longitude": -9.3377877,
+        "osm": "gis_osm_pois_a_free_1/527383597"
+      },
+      {
+        "name": "Pizza na Brasa",
+        "category": "restaurant",
+        "latitude": 38.6890044,
+        "longitude": -9.35393695,
+        "osm": "gis_osm_pois_a_free_1/560156675"
+      },
+      {
+        "name": "O Tuscano",
+        "category": "restaurant",
+        "latitude": 38.68570085,
+        "longitude": -9.351693999999998,
+        "osm": "gis_osm_pois_a_free_1/560156746"
+      },
+      {
+        "name": "Num instante",
+        "category": "cafe",
+        "latitude": 38.686075,
+        "longitude": -9.3511699,
+        "osm": "gis_osm_pois_a_free_1/560160007"
+      },
+      {
+        "name": "Restaurante Casa das Palmeiras",
+        "category": "restaurant",
+        "latitude": 38.6887318,
+        "longitude": -9.34820405,
+        "osm": "gis_osm_pois_a_free_1/8493511"
+      },
+      {
+        "name": "Solarika",
+        "category": "cafe",
+        "latitude": 38.68817785,
+        "longitude": -9.33726495,
+        "osm": "gis_osm_pois_a_free_1/564886834"
+      },
+      {
+        "name": "Beira Baixa",
+        "category": "restaurant",
+        "latitude": 38.688147099999995,
+        "longitude": -9.33789865,
+        "osm": "gis_osm_pois_a_free_1/564887164"
+      },
+      {
+        "name": "Notáveis",
+        "category": "bar",
+        "latitude": 38.68911285,
+        "longitude": -9.33855915,
+        "osm": "gis_osm_pois_a_free_1/564887178"
+      },
+      {
+        "name": "D'Alagoa",
+        "category": "cafe",
+        "latitude": 38.693597749999995,
+        "longitude": -9.3391378,
+        "osm": "gis_osm_pois_a_free_1/564887324"
+      },
+      {
+        "name": "Taverna d's Pereiras",
+        "category": "restaurant",
+        "latitude": 38.6906401,
+        "longitude": -9.334266249999999,
+        "osm": "gis_osm_pois_a_free_1/564888142"
+      },
+      {
+        "name": "Pizzaria Ma Che Pizza",
+        "category": "restaurant",
+        "latitude": 38.68955535,
+        "longitude": -9.3372335,
+        "osm": "gis_osm_pois_a_free_1/564888148"
+      },
+      {
+        "name": "A Meia-Gaiola",
+        "category": "restaurant",
+        "latitude": 38.69453105,
+        "longitude": -9.341772299999999,
+        "osm": "gis_osm_pois_a_free_1/564889481"
+      },
+      {
+        "name": "Hamburguiço",
+        "category": "fast_food",
+        "latitude": 38.689302749999996,
+        "longitude": -9.33206435,
+        "osm": "gis_osm_pois_a_free_1/583490380"
+      },
+      {
+        "name": "Angels Bar",
+        "category": "restaurant",
+        "latitude": 38.681096350000004,
+        "longitude": -9.338319250000001,
+        "osm": "gis_osm_pois_a_free_1/663253738"
+      },
+      {
+        "name": "Casa da Praia",
+        "category": "restaurant",
+        "latitude": 38.680752999999996,
+        "longitude": -9.33687665,
+        "osm": "gis_osm_pois_a_free_1/663253739"
+      }
+    ]
+  },
+  "surf": {
+    "source": "https://geo.turismodeportugal.pt/server/rest/services/TDP/SIGTUR_TurismoNautico/FeatureServer/32",
+    "sha256": {
+      "surf.txt": "93e3ed25a2de0980aedc9d6295409c52ea00899394d7cd7c9964d23631f96663",
+      "surfCount.txt": "455c0d2ecbcf33bf42a843b256c3493e8fb7d4c63b3d6f5810862f4f93a3d855"
+    },
+    "records": [
+      {
+        "id": 5,
+        "name": "7ª Essência Escola de Surf e Bodyboard",
+        "address": "Praia de Carcavelos, Edifício Veleiro, 2775-604 Carcavelos",
+        "website": "https://www.7essencia.com/",
+        "municipality": "Cascais",
+        "latitude": 38.68016788679323,
+        "longitude": -9.33514565195377
+      },
+      {
+        "id": 19,
+        "name": "Angels Surf School",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://www.angelsurfschool.com/",
+        "municipality": "Cascais",
+        "latitude": 38.68110691956996,
+        "longitude": -9.338221760363757
+      },
+      {
+        "id": 20,
+        "name": "Aqua Carca",
+        "address": "Largo Girassol Bloco E Loja 2, 2775-604 Carcavelos",
+        "website": "https://aquacarca.pt/",
+        "municipality": "Cascais",
+        "latitude": 38.68052596088469,
+        "longitude": -9.32989622428752
+      },
+      {
+        "id": 34,
+        "name": "Black Board Surf & Stay",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://surfcarcavelos.com/",
+        "municipality": "Cascais",
+        "latitude": 38.68127388330994,
+        "longitude": -9.339602490174602
+      },
+      {
+        "id": 43,
+        "name": "Carcavelos Surf School",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "http://www.carcavelossurfschool.com/",
+        "municipality": "Cascais",
+        "latitude": 38.67936283292325,
+        "longitude": -9.333381956762224
+      },
+      {
+        "id": 84,
+        "name": "Feel Free Surf School",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://feelfreesurfschool.com/",
+        "municipality": "Cascais",
+        "latitude": 38.68096055791406,
+        "longitude": -9.33569197807766
+      },
+      {
+        "id": 86,
+        "name": "Flow Surf School",
+        "address": "Praia de Carcavelos, Edifício Veleiro, 2775-604 Carcavelos",
+        "website": "https://www.facebook.com/flowsurfschool",
+        "municipality": "Cascais",
+        "latitude": 38.68027356321389,
+        "longitude": -9.335126332570477
+      },
+      {
+        "id": 100,
+        "name": "Green Wave Cascais",
+        "address": "Praia da Torre, 2780-267 Oeiras",
+        "website": "https://www.greenwavecascais.com/",
+        "municipality": "Oeiras",
+        "latitude": 38.67597576858331,
+        "longitude": -9.32333862616182
+      },
+      {
+        "id": 106,
+        "name": "Hurley Surf Club Carcavelos",
+        "address": "Praça do Junqueiro 3 R/C Esq, 2775-597 Carcavelos",
+        "website": "https://www.hurleycarcavelos.com",
+        "municipality": "Cascais",
+        "latitude": 38.68353294571244,
+        "longitude": -9.343257764735032
+      },
+      {
+        "id": 109,
+        "name": "Kai Surf School",
+        "address": "Praia de Carcavelos, Avenida Marginal, 2775-604 Carcavelos",
+        "website": "https://www.instagram.com/kai.surf.school/",
+        "municipality": "Cascais",
+        "latitude": 38.67816782943226,
+        "longitude": -9.330702923358668
+      },
+      {
+        "id": 122,
+        "name": "Lisbon Surf Connection",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://www.lisbonsurfconnection.com/",
+        "municipality": "Cascais",
+        "latitude": 38.67933023537605,
+        "longitude": -9.334863695402966
+      },
+      {
+        "id": 124,
+        "name": "Lisbon Surfaris",
+        "address": "Praia de Carcavelos, Edifício Veleiro, 2775-604 Carcavelos",
+        "website": "https://lisbonsurfaris.com",
+        "municipality": "Cascais",
+        "latitude": 38.68026900314627,
+        "longitude": -9.335131445945422
+      },
+      {
+        "id": 172,
+        "name": "Sal Surfing School By Tomé",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://salsurfingschool.com/",
+        "municipality": "Cascais",
+        "latitude": 38.68093832228175,
+        "longitude": -9.338103316665853
+      },
+      {
+        "id": 188,
+        "name": "ShoreBreak Wave School",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://www.instagram.com/shorebreak_wave_school/",
+        "municipality": "Cascais",
+        "latitude": 38.679740684694366,
+        "longitude": -9.334482396880164
+      },
+      {
+        "id": 199,
+        "name": "Surf's Up Portugal",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://www.surfsupportugal.com/",
+        "municipality": "Cascais",
+        "latitude": 38.68087284089949,
+        "longitude": -9.336912992326877
+      },
+      {
+        "id": 251,
+        "name": "Tricana Surf Experience",
+        "address": "Praia de Carcavelos, Avenida Marginal, 2775-604 Carcavelos",
+        "website": "https://tricanasurfexperience.pt/",
+        "municipality": "Cascais",
+        "latitude": 38.68103480191845,
+        "longitude": -9.338061556494505
+      },
+      {
+        "id": 254,
+        "name": "Tubeline Surf School",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://www.tubelinesurfschool.pt/",
+        "municipality": "Cascais",
+        "latitude": 38.67956004972732,
+        "longitude": -9.335166859921932
+      },
+      {
+        "id": 259,
+        "name": "Wanted Surf School",
+        "address": "Bar dos Gémeos, Praia de Carcavelos, 2775-000 Carcavelos",
+        "website": "https://www.instagram.com/wantedsurfschool/",
+        "municipality": "Cascais",
+        "latitude": 38.67720730363152,
+        "longitude": -9.329075611370765
+      },
+      {
+        "id": 284,
+        "name": "Better Ride Wave Hub",
+        "address": "Praia de Carcavelos, Avenida Marginal, 2775-604 Carcavelos",
+        "website": "https://www.instagram.com/betterride_wavehub",
+        "municipality": "Cascais",
+        "latitude": 38.67814728954388,
+        "longitude": -9.330792664315952
+      },
+      {
+        "id": 289,
+        "name": "Escola Lombos Surfing",
+        "address": "Praia de Carcavelos, Carcavelos Surf Center, 2775-604 Carcavelos",
+        "website": "https://crcql.org.pt/",
+        "municipality": "Cascais",
+        "latitude": 38.67860039940672,
+        "longitude": -9.33137426917605
+      },
+      {
+        "id": 297,
+        "name": "Lisbon Surf Camp",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://www.lisbonsurfcamp.com/",
+        "municipality": "Cascais",
+        "latitude": 38.68177759606822,
+        "longitude": -9.341411626213906
+      },
+      {
+        "id": 298,
+        "name": "Linha Surf School",
+        "address": "Rua de Gaza 16, 2775-597 Carcavelos",
+        "website": "https://www.linhasurfschool.com",
+        "municipality": "Cascais",
+        "latitude": 38.6833536687887,
+        "longitude": -9.342434597628557
+      },
+      {
+        "id": 1111,
+        "name": "Shell Surf School",
+        "address": "Praia de Carcavelos, 2775-604 Carcavelos",
+        "website": "https://www.instagram.com/shellsurfschool",
+        "municipality": "Cascais",
+        "latitude": 38.68162727111092,
+        "longitude": -9.340603669737074
+      }
+    ]
+  }
+}

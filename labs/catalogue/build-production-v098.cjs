@@ -19,6 +19,51 @@ const json = value => Buffer.from(JSON.stringify(value) + "\n");
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 const byKey = (records, key) => records.sort((a, b) => a[key] < b[key] ? -1 : Number(a[key] > b[key]));
 
+const {distance, nearby, normalized} = require("./review-attribute-sources.cjs");
+const ledger = readJson(path.join(__dirname, "protected-representative-points.json"));
+const establishmentSnapshot = readJson(path.join(__dirname, "carcavelos-establishment-snapshot.json"));
+
+function approvedPoint(beach, correction, existing) {
+    const {beachId, preferredName, identityRole, legacyId, representativePoint: originalSourcePoint} = beach;
+    assert.equal(preferredName, correction.canonicalName, `Approved identity name: ${beachId}`);
+    assert.equal(identityRole, correction.identityRole, `Approved identity role: ${beachId}`);
+    assert.equal(legacyId, correction.legacyId, `Approved legacy ID: ${beachId}`);
+    if (correction.apaBeachCode) {
+        assert.equal(new URL(originalSourcePoint.source).pathname.split("/").at(-1), correction.apaBeachCode);
+    }
+    const {latitude, longitude} = correction;
+    const {south, west, north, east} = establishmentSnapshot.bounds;
+    for (const axis of ["latitude", "longitude"]) {
+        assert.equal(originalSourcePoint[axis], correction.original[axis], `Approved baseline point: ${beachId}/${axis}`);
+    }
+    assert.equal(Boolean(correction.allowShippedPointCorrection), Boolean(existing), `Shipped point exception: ${beachId}`);
+    assert(latitude > south + 0.01 && latitude < north - 0.01 &&
+        longitude > west + 0.012 && longitude < east - 0.012, `Snapshot coverage: ${beachId}`);
+    return {
+        latitude, longitude, role: originalSourcePoint.role,
+        verificationStatus: "manually-verified", protected: true, originalSourcePoint
+    };
+}
+
+function correctedAssociations(point, visitor) {
+    const search = records => nearby(point, records, 1000)
+        .filter(item => distance(point, item) <= 1000);
+    const selectUnique = (records, excluded = []) => {
+        const seen = new Set(excluded.map(item => normalized(typeof item === "string" ? item : item.name)));
+        return records.filter(item => {
+            const name = normalized(item.name);
+            if (!name || seen.has(name)) return false;
+            seen.add(name);
+            return true;
+        });
+    };
+    const food = selectUnique(search(establishmentSnapshot.food.records))
+        .map(({name, category, metres, latitude, longitude, osm}) => ({name, category, metres, latitude, longitude, osm}));
+    const surf = selectUnique(search(establishmentSnapshot.surf.records), visitor?.surfSchools)
+        .map(({id, name, metres, latitude, longitude}) => ({id, name, metres, latitude, longitude}));
+    return {food: food.filter(item => item.metres <= 500), extension: food.filter(item => item.metres > 500), surf};
+}
+
 function extendFoodAssociations(beach, original, snapshot) {
     if (!snapshot) return [];
     const {nearby, normalized, records} = snapshot;
@@ -48,6 +93,9 @@ function build(input, output, foodSnapshot) {
     const source = file => JSON.parse(assets.get(file));
     const validation = source("validation.json");
     assert.equal(validation.version, "0.98");
+    assert.equal(ledger.schemaVersion, 1);
+    assert.equal(ledger.baselineVersion, validation.version);
+    assert.equal(establishmentSnapshot.schemaVersion, 1);
     const contract = source("maintenance/Attribute_Filter_Contract_v0.93.json");
     const history = source("national-bathing-water-history.json");
     const shipped = readJson(path.join(root, "data/mainland-catalogue.json"));
@@ -90,6 +138,7 @@ function build(input, output, foodSnapshot) {
         const food = records.get("mapped-food-listings.json") ?? {};
         const surf = records.get("surf-school-listings.json") ?? {};
         const foodExtension = {};
+        const listingSourcesByBeachId = {};
         let hydrologyCount = 0;
         for (const beach of catalogue.identities) {
             const {beachId: id, areaId, legacyId, representativePoint: incomingPoint, identityRole = "independent"} = beach;
@@ -109,6 +158,7 @@ function build(input, output, foodSnapshot) {
             }
 
             const existing = shippedById.get(id);
+            const correction = ledger.byBeachId[id];
             if (existing) {
                 assert.equal(legacyId, existing.legacyId, `Shipped legacy mapping for ${id}`);
                 for (const axis of ["latitude", "longitude"]) {
@@ -136,7 +186,22 @@ function build(input, output, foodSnapshot) {
                 item.value === "official" && item.scope === "designated-location");
             const visitor = designation && !recordedVisitor?.naturism
                 ? {...recordedVisitor, naturism: {status: "official"}} : recordedVisitor;
+            const point = correction ? approvedPoint(beach, correction, existing) : existing?.representativePoint ?? incomingPoint;
+            if (correction) {
+                protectedPoints[id] = point;
+                listingSourcesByBeachId[id] = {food: {
+                    attribution: "© OpenStreetMap contributors · Geofabrik",
+                    url: establishmentSnapshot.food.source,
+                    license: "https://opendatacommons.org/licenses/odbl/1-0/"
+                }};
+                const listings = correctedAssociations(point, visitor);
+                for (const [target, rows] of [[food, listings.food], [foodExtension, listings.extension], [surf, listings.surf]]) {
+                    if (rows.length) target[id] = rows;
+                    else delete target[id];
+                }
+            }
             const codes = history.byBeachId[id] ?? [];
+            if (correction) assert.deepEqual(codes, ["PTCQ8X"], `Protected water-history association: ${id}`);
             const grades = [];
             for (const code of codes) {
                 const record = history.byBathingWaterCode[code];
@@ -161,7 +226,7 @@ function build(input, output, foodSnapshot) {
             beaches.set(id, {
                 ...beach, identityRole, territory, scope,
                 aliases: [...new Set([...(beach.aliases ?? []), ...(existing?.aliases ?? [])])],
-                representativePoint: existing?.representativePoint ?? incomingPoint,
+                representativePoint: point,
                 attributes, attributeYear: asOfYear,
                 waterEnvironment: water ? {
                     officialCategory: water.officialCategory ?? null,
@@ -179,6 +244,7 @@ function build(input, output, foodSnapshot) {
         }
         if (foodSnapshot) {
             for (const id of ids) {
+                if (ledger.byBeachId[id]) continue;
                 const additions = extendFoodAssociations(beaches.get(id), food[id] ?? [], foodSnapshot);
                 if (additions.length) foodExtension[id] = additions;
             }
@@ -192,12 +258,20 @@ function build(input, output, foodSnapshot) {
                 const {attribution, source: url, license} = source(prefix + suffix);
                 return [kind, {attribution, url, license}];
             }));
+        const extensionSource = foodSnapshot?.source ?? establishmentSnapshot.food.source;
+        const correctedListingIds = Object.keys(listingSourcesByBeachId);
+        if (correctedListingIds.length) {
+            assert.equal(listingSources.surf?.url, establishmentSnapshot.surf.source);
+            assert.equal(extensionSource, establishmentSnapshot.food.source);
+        }
         detailAssets.set("listings/" + scope + ".json", json({version: validation.version, scope, food, surf, listingSources,
             coverage: {food: Object.keys(food).length ? 500 : null, surf: Object.keys(surf).length ? 1000 : null},
-            ...(foodSnapshot ? {foodExtensionAvailable: true} : {})}));
-        if (foodSnapshot) detailAssets.set("food-extension/" + scope + ".json", json({version: validation.version, scope,
+            ...(correctedListingIds.length ? {listingSourcesByBeachId} : {}),
+            ...(foodSnapshot || correctedListingIds.length ? {foodExtensionAvailable: true} : {}),
+            ...(!foodSnapshot && correctedListingIds.length ? {foodExtensionBeachIds: correctedListingIds} : {})}));
+        if (foodSnapshot || correctedListingIds.length) detailAssets.set("food-extension/" + scope + ".json", json({version: validation.version, scope,
             foodExtension, foodExtensionSource: {
-                url: foodSnapshot.source, attribution: "© OpenStreetMap contributors · Geofabrik",
+                url: extensionSource, attribution: "© OpenStreetMap contributors · Geofabrik",
                 license: "https://opendatacommons.org/licenses/odbl/1-0/",
                 distanceMethod: "haversine from catalogue representative pin to OSM point or area bounding-box centre",
                 innerMetresExclusive: 500, outerMetresInclusive: 1000
@@ -227,10 +301,16 @@ function build(input, output, foodSnapshot) {
     const missingHydrology = [...beaches.values()].filter(beach => !beach.waterEnvironment).map(beach => beach.beachId).sort();
     assert.deepEqual(missingHydrology, [...validation.newSections].sort());
     for (const id of missingHydrology) {
-        assert.equal(beaches.get(id).representativePoint.verificationStatus, "provisional-source-point", `Section pin: ${id}`);
+        assert.equal(beaches.get(id).representativePoint.verificationStatus,
+            ledger.byBeachId[id] ? "manually-verified" : "provisional-source-point", `Section pin: ${id}`);
     }
     for (const existing of shipped.identities) {
-        assert.deepEqual(beaches.get(existing.beachId)?.representativePoint, existing.representativePoint, `Shipped point: ${existing.beachId}`);
+        const point = beaches.get(existing.beachId)?.representativePoint;
+        const baseline = ledger.byBeachId[existing.beachId] ? point.originalSourcePoint : point;
+        assert.deepEqual(baseline, existing.representativePoint, `Shipped point: ${existing.beachId}`);
+    }
+    for (const id of Object.keys(ledger.byBeachId)) {
+        assert.equal(beaches.get(id)?.representativePoint.protected, true, `Protected point: ${id}`);
     }
     for (const beach of legacy) assert(shippedById.has(aliases.get(beach.id)), `Unresolved legacy selection: ${beach.id}`);
 
@@ -241,13 +321,14 @@ function build(input, output, foodSnapshot) {
     };
     const report = {
         version: validation.version, coverage, identities: beaches.size, areas: areas.size, missingHydrology,
-        protectedShippedPoints: Object.keys(protectedPoints).length, legacySelections: legacy.length
+        protectedShippedPoints: shippedById.size, approvedPointCorrections: Object.keys(ledger.byBeachId), legacySelections: legacy.length
     };
     const staged = new Map([
         ["discovery.json", json(discovery)],
         ["water-quality.json", json({version: validation.version, years: history.years, waterHistory, sourceDocuments})],
         ["validation-report.json", json(report)],
         ["shipped-representative-points.json", json(protectedPoints)],
+        ["protected-representative-points.json", json(ledger)],
         ["source/manifest.json", sourceManifest]
     ]);
     for (const [file, bytes] of detailAssets) staged.set(file, bytes);
@@ -270,7 +351,7 @@ async function main() {
         "Usage: node build-production-v098.cjs <extracted-production-zip> <new-staging-directory> [--food-snapshots <cached-Geofabrik-directory>]");
     let foodSnapshot;
     if (directory) {
-        const {loadNamedFoodSnapshot, nearby, normalized} = require("./review-attribute-sources.cjs");
+        const {loadNamedFoodSnapshot} = require("./review-attribute-sources.cjs");
         foodSnapshot = {...await loadNamedFoodSnapshot(path.resolve(directory)), nearby, normalized};
     }
     build(path.resolve(input), path.resolve(output), foodSnapshot);

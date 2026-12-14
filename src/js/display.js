@@ -317,22 +317,6 @@ function beachMapUrl(beach) {
     return `https://www.google.com/maps/search/?api=1&query=${beach.latitude},${beach.longitude}`;
 }
 
-function renderBeachRelationships(beach) {
-    const container = document.getElementById("beachRelationships");
-    if (!container) return;
-    const relatedIds = beach?.parentBeachId ? [beach.parentBeachId] : beach?.sectionBeachIds ?? [];
-    const related = relatedIds.map(findBeach).filter(Boolean);
-    container.hidden = !related.length;
-    container.replaceChildren(...related.map(item => {
-        const button = document.createElement("button");
-        button.type = "button";
-        const label = translate(beach.parentBeachId ? "beachParent" : "beachSection");
-        button.textContent = `${label} · ${item.name}`;
-        button.addEventListener("click", () => selectBeach(item.id));
-        return button;
-    }));
-}
-
 async function displayBeach(beachId, {forceWeather = false, manualRefresh = false} = {}) {
     const found = findBeach(beachId);
     if (!found || appState.selectedBeachId !== found.id) return;
@@ -363,7 +347,6 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     const seaSection = document.getElementById("dashboardSeaSection");
     if (seaSection) seaSection.hidden = marineScope === "unverified";
     setText(document.getElementById("selectedBeachName"), beach.name);
-    renderBeachRelationships(beach);
     renderBeachAttributes(beach);
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);

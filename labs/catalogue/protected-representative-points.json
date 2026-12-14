@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "baselineVersion": "0.98",
+  "byBeachId": {
+    "c4efd814-9b0a-5a0f-b6f1-139846dab91d": {
+      "canonicalName": "Praia Carcavelos Poente",
+      "identityRole": "section",
+      "apaBeachCode": "9636731676",
+      "original": {
+        "latitude": 38.678205999079346,
+        "longitude": -9.332131999999945
+      },
+      "latitude": 38.681389,
+      "longitude": -9.340556,
+      "evidence": "User-approved representative point supported by Portuguese Maritime Authority geographical evidence."
+    },
+    "1258e47a-f334-4599-970e-a13a88a6e5a3": {
+      "canonicalName": "Praia de Carcavelos",
+      "identityRole": "parent",
+      "legacyId": "praia-de-carcavelos",
+      "original": {
+        "latitude": 38.67983,
+        "longitude": -9.335344
+      },
+      "latitude": 38.680313,
+      "longitude": -9.335942,
+      "allowShippedPointCorrection": true,
+      "evidence": "User-approved representative point. Explicit exception to preservation of the previously shipped point."
+    },
+    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad": {
+      "canonicalName": "Praia Carcavelos Nascente",
+      "identityRole": "section",
+      "apaBeachCode": "8979630472",
+      "original": {
+        "latitude": 38.680244999079356,
+        "longitude": -9.337260999999955
+      },
+      "latitude": 38.678308,
+      "longitude": -9.331791,
+      "evidence": "User-approved representative point."
+    }
+  }
+}

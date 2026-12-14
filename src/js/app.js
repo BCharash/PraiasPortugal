@@ -386,8 +386,6 @@ const translations = {
         offshoreSurfaceTemperature: "Modelled sea surface temperature",
         offshoreWaveHeight: "Offshore wave height",
         offshoreModelSeaLevel: "Offshore model sea level",
-        beachParent: "Whole beach",
-        beachSection: "Section",
         marineRetained: "Showing the last successful sea data",
         dashboardAir: "Air",
         dashboardSea: "Sea",
@@ -730,6 +728,8 @@ const translations = {
         "beachConflictingEvidence": "Conflicting evidence",
         "beachSurfaceEvidence": "Surface evidence",
         "beachPointEvidence": "Representative point",
+        beachVerifiedPointEvidence: "Representative point manually verified",
+        beachOriginalPointEvidence: "Original representative point source",
         "beachEvidenceSource": "Source record",
         "beachEvidenceSources": "Sources",
         "beachEvidenceLoading": "Loading beach evidence",
@@ -916,8 +916,6 @@ const translations = {
         offshoreSurfaceTemperature: "Temperatura da superfície do mar prevista pelo modelo",
         offshoreWaveHeight: "Altura das ondas ao largo",
         offshoreModelSeaLevel: "Nível do mar ao largo (modelo)",
-        beachParent: "Praia",
-        beachSection: "Setor",
         marineRetained: "A mostrar os últimos dados do mar disponíveis",
         dashboardAir: "Ar",
         dashboardSea: "Mar",
@@ -1263,6 +1261,8 @@ const translations = {
         "beachConflictingEvidence": "Informação contraditória",
         "beachSurfaceEvidence": "Tipo de superfície",
         "beachPointEvidence": "Ponto representativo",
+        beachVerifiedPointEvidence: "Ponto representativo verificado manualmente",
+        beachOriginalPointEvidence: "Fonte do ponto representativo original",
         "beachEvidenceSource": "Registo de origem",
         "beachEvidenceSources": "Fontes",
         "beachEvidenceLoading": "A carregar informação da praia",
@@ -1494,7 +1494,6 @@ function applyLanguage() {
     });
 
     renderBeachAttributes(currentDashboardData?.beach);
-    renderBeachRelationships(currentDashboardData?.beach);
     renderBeachFilterSummary();
 
     //--------------------------------------------------

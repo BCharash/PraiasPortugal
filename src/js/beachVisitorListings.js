@@ -71,16 +71,20 @@ function appendVisitorListing(list, item, labels, beach) {
     list.append(row);
 }
 
+function hasFoodListingExtension(pack, beachId) {
+    return pack.foodExtensionAvailable && (!pack.foodExtensionBeachIds || pack.foodExtensionBeachIds.includes(beachId));
+}
+
 async function loadVisitorListingSources(beach) {
     const pack = await loadNearbyListings(beach.scope);
     const sources = [];
     for (const [kind, fallback] of [["food", MAPPED_FOOD_SOURCE], ["surf", MAPPED_SURF_SOURCE]]) {
         if (!pack[kind][beach.id]?.length) continue;
-        const source = pack.listingSources?.[kind];
+        const source = pack.listingSourcesByBeachId?.[beach.id]?.[kind] ?? pack.listingSources?.[kind];
         const label = source?.attribution ?? fallback.label;
         sources.push([source?.url, label], [source?.license, label], [fallback.url, fallback.label]);
     }
-    if (pack.foodExtensionAvailable) {
+    if (hasFoodListingExtension(pack, beach.id)) {
         const extension = await loadFoodExtension(beach.scope).catch(() => null);
         if (extension?.foodExtension[beach.id]?.length) {
             const source = extension.foodExtensionSource;
@@ -158,7 +162,7 @@ function renderBeachVisitorListings(beach) {
         const radius = Number(control.value);
         error.textContent = "";
         for (const kind of ["food", "surf"]) renderListingGroup(kind, beach, pack, radius);
-        if (radius <= 500 || !pack.foodExtensionAvailable) return;
+        if (radius <= 500 || !hasFoodListingExtension(pack, beach.id)) return;
         error.textContent = translate("beachListingLoadingExtension");
         const isCurrent = () => appState.selectedBeachId === selection && Number(control.value) === radius;
         loadFoodExtension(beach.scope).then(extension => {

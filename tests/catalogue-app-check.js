@@ -8,6 +8,7 @@ const {gzipSync} = require("node:zlib");
 const root = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8").replace(/^﻿/, "");
 const loadJson = file => JSON.parse(read(file));
+const carcavelosPoints = loadJson("labs/catalogue/protected-representative-points.json").byBeachId;
 const app = read("src/js/app.js");
 const storageKeys = app.slice(app.indexOf("const SETTINGS_STORAGE_KEY"), app.indexOf("// LANGUAGE SYSTEM"));
 const storageFunctions = app.slice(app.indexOf("function loadSettings()"), app.indexOf("\n}", app.indexOf("function migrateSavedBeachIds()")) + 2);
@@ -823,7 +824,9 @@ async function checkCatalogue() {
     ]);
     const nationalPoints = JSON.parse(national.evaluate("JSON.stringify(Object.fromEntries(beaches.map(beach => [beach.id, beach.representativePoint])))"));
     for (const beach of loadJson("data/mainland-catalogue.json").identities) {
-        assert.deepEqual(nationalPoints[beach.beachId], beach.representativePoint);
+        const point = nationalPoints[beach.beachId];
+        const baseline = carcavelosPoints[beach.beachId]?.allowShippedPointCorrection ? point.originalSourcePoint : point;
+        assert.deepEqual(baseline, beach.representativePoint);
     }
     assert.equal(national.evaluate("appState.settings.startupBeach"), expected.get(startup));
     assert.equal(national.evaluate("appState.selectedBeachId"), expected.get(saved));
@@ -868,8 +871,7 @@ async function checkCatalogue() {
         assert.equal(national.evaluate("currentDashboardData.marine?.waves.height ?? null"), eligible ? 0.8 : null);
         assert.equal(national.evaluate("currentDashboardData.tide?.heights[0] ?? null"), eligible ? 0.1 : null);
     }
-    assert.equal(national.nodes.get("beachRelationships").children.length, 1);
-    national.nodes.get("beachRelationships").children[0].click();
+    await national.evaluate("selectBeach(previewSites.at(-2).id)");
     assert.equal(national.evaluate("appState.selectedBeachId"), previewIds.at(-2));
     await national.evaluate("displayBeach(appState.selectedBeachId, {manualRefresh: true})");
     assert.equal(national.evaluate("previewMarineRequests.every(request => request.offshoreReference && canShowOffshore(findBeach(request.id)))"), true);
@@ -976,8 +978,33 @@ async function checkCatalogue() {
     assert.equal(national.nodes.get("beachSearchInput").value, "");
     assert.equal(national.evaluate('beachFilterModes.get("beachFilterToilets")'), "include");
 
-    national.evaluate("        setBeachCatalogueScope(\"\");\n        const carcavelos = beaches.find(beach => beach.name === \"Praia de Carcavelos\");\n        const east = beaches.find(beach => beach.name === \"Praia Carcavelos Nascente\");\n        const west = beaches.find(beach => beach.name === \"Praia Carcavelos Poente\");\n        const island = beaches.find(beach => beach.region === \"São Miguel\");\n        const validatedRelations = west.longitude < carcavelos.longitude && carcavelos.longitude < east.longitude && offshoreForecastLocation(west) === carcavelos && offshoreForecastLocation(east) === east;\n        const childrenKeepEvidence = [east, west].every(section => section.waterEnvironment === null &&\n            section.resolvedAttributes.blueFlag === undefined);");
+    national.evaluate("        setBeachCatalogueScope(\"\");\n        const carcavelos = beaches.find(beach => beach.name === \"Praia de Carcavelos\");\n        const east = beaches.find(beach => beach.name === \"Praia Carcavelos Nascente\");\n        const west = beaches.find(beach => beach.name === \"Praia Carcavelos Poente\");\n        const island = beaches.find(beach => beach.region === \"São Miguel\");\n        const validatedRelations = west.longitude < carcavelos.longitude && carcavelos.longitude < east.longitude && offshoreForecastLocation(west) === west && offshoreForecastLocation(east) === east;\n        const childrenKeepEvidence = [east, west].every(section => section.waterEnvironment === null &&\n            section.resolvedAttributes.blueFlag === undefined);");
     assert.equal(national.evaluate("validatedRelations && childrenKeepEvidence"), true);
+    const {distance} = require("../labs/catalogue/review-attribute-sources.cjs");
+    const {food, surf} = loadJson("data/v098/listings/mainland.json");
+    const {foodExtension} = loadJson("data/v098/food-extension/mainland.json");
+    for (const [id, point] of Object.entries(carcavelosPoints)) {
+        const beach = JSON.parse(national.evaluate(`JSON.stringify(findBeach(${JSON.stringify(id)}))`));
+        assert.equal(beach.name, point.canonicalName);
+        assert.equal(beach.latitude, point.latitude);
+        assert.equal(beach.longitude, point.longitude);
+        assert.equal(beach.identityRole, point.identityRole);
+        assert.equal(beach.representativePoint.verificationStatus, "manually-verified");
+        assert.equal(beach.representativePoint.protected, true);
+        assert.deepEqual(beach.bathingWaterCodes, ["PTCQ8X"]);
+        const source = beach.representativePoint.originalSourcePoint;
+        assert.deepEqual({latitude: source.latitude, longitude: source.longitude}, point.original);
+        if (point.apaBeachCode) assert.ok(source.source.endsWith("/" + point.apaBeachCode));
+        for (const [rows, minimum, maximum] of [[food[id], 0, 500], [foodExtension[id], 501, 1000], [surf[id], 0, 1000]]) {
+            assert.ok(rows.length, id);
+            for (const item of rows) {
+                const exact = distance(point, item);
+                assert.ok(item.metres >= minimum && item.metres <= maximum && exact <= 1000);
+                assert.equal(item.metres, Math.round(exact));
+            }
+        }
+        assert.equal(national.evaluate(`offshoreForecastLocation(findBeach(${JSON.stringify(id)})).id`), id);
+    }
     assert.equal(national.evaluate("new Set([...Object.values(RESOLVED_FILTER_FIELDS), ...NATIONAL_EXTRA_CONDITIONS.map(condition => condition.field)]).size"), 28);
     national.evaluate(`
         appState.settings.language = "en";
@@ -1269,20 +1296,22 @@ async function checkLiveMarineReturn() {
     assert.equal(preview.fetches.filter(url => url.includes("marine-api.open-meteo.com")).length, 0);
     assert.equal(preview.nodes.get("dashboardSeaSection").hidden, true);
 
-    await preview.evaluate('selectBeach(beaches.find(beach => beach.name === "Praia de Carcavelos").id)');
-    assert.equal(preview.fetches.filter(url => url.includes("marine-api.open-meteo.com")).length, 1);
-    assert.equal(preview.nodes.get("dashboardSeaSection").hidden, false);
-    assert.equal(preview.evaluate("currentDashboardData.marineStatus"), "ready");
-    assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.marine.sea.temperature)"), true);
-    assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.marine.waves.height)"), true);
-    assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.tide.currentHeight)"), true);
-    for (const [name, longitude] of [["Praia Carcavelos Poente", -9.335344], ["Praia Carcavelos Nascente", null]]) {
-        await preview.evaluate("selectBeach(beaches.find(beach => beach.name === " + JSON.stringify(name) + ").id)");
+    for (const [id, point] of Object.entries(carcavelosPoints)) {
+        await preview.evaluate(`selectBeach(${JSON.stringify(id)})`);
+        assert.equal(preview.nodes.get("dashboardSeaSection").hidden, false);
         assert.equal(preview.evaluate("currentDashboardData.marineStatus"), "ready");
         const request = new URL(preview.fetches.at(-1));
-        assert.equal(Number(request.searchParams.get("longitude")), longitude ?? preview.evaluate("currentDashboardData.beach.longitude"));
+        assert.equal(Number(request.searchParams.get("latitude")), point.latitude);
+        assert.equal(Number(request.searchParams.get("longitude")), point.longitude);
+        assert.equal(request.searchParams.get("cell_selection"), "sea");
+        assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.marine.sea.temperature)"), true);
+        assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.marine.waves.height)"), true);
         assert.equal(preview.evaluate("Number.isFinite(currentDashboardData.tide.currentHeight)"), true);
+        const grid = JSON.parse(preview.evaluate("JSON.stringify([currentDashboardData.marine.modelLatitude, currentDashboardData.marine.modelLongitude])"));
+        assert.ok(grid.every(Number.isFinite));
+        console.log(point.canonicalName, "request", point.latitude, point.longitude, "model grid", ...grid);
     }
+    assert.equal(preview.fetches.filter(url => url.includes("marine-api.open-meteo.com")).length, 3);
     console.log("Live inland-to-Carcavelos and both sections passed for offshore forecasts and sea level.");
 }
 

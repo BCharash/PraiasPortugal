@@ -109,16 +109,6 @@ const VILA_DO_BISPO_EASTWARD = new Set([
     "221f2ca0-616a-5948-9b19-0d0bc0cba03f", // Cabanas Velhas
     "23bb9d1f-5fd9-56fe-b3e6-26951f980a03" // Burgau
 ]);
-const CARCAVELOS_PREVIEW_NAMES = new Map([
-    ["5490dad6-20e3-5811-afe7-4d10fa1ea0ad", "Praia Carcavelos Poente"],
-    ["c4efd814-9b0a-5a0f-b6f1-139846dab91d", "Praia Carcavelos Nascente"]
-]);
-const CARCAVELOS_BROWSE_GROUP = [
-    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad", // West pin
-    "1258e47a-f334-4599-970e-a13a88a6e5a3", // Whole beach
-    "c4efd814-9b0a-5a0f-b6f1-139846dab91d" // East pin
-];
-
 function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFood, surfListings} = {}) {
     const aliases = new Map();
     const areaById = new Map(catalogue.areas.map(area => [area.areaId, {
@@ -146,7 +136,7 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
         if (beach.legacyId) aliases.set(beach.legacyId, beach.beachId);
         return {
             id: beach.beachId,
-            name: (useNationalCataloguePreview ? CARCAVELOS_PREVIEW_NAMES.get(beach.beachId) : undefined) ?? beach.preferredName,
+            name: beach.preferredName,
             aliases: beach.aliases ?? [],
             territory: beach.territory,
             scope: beach.scope,
@@ -191,9 +181,9 @@ function findBeach(id) {
 
 
 // Reviewed offshore coverage only. Facility, award and visitor evidence remains section-specific.
-const REVIEWED_OFFSHORE_SECTIONS = new Map([
-    ["5490dad6-20e3-5811-afe7-4d10fa1ea0ad", {parentId: "1258e47a-f334-4599-970e-a13a88a6e5a3", useParentPoint: true}],
-    ["c4efd814-9b0a-5a0f-b6f1-139846dab91d", {parentId: "1258e47a-f334-4599-970e-a13a88a6e5a3", useParentPoint: false}]
+const REVIEWED_OFFSHORE_SECTIONS = new Set([
+    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad",
+    "c4efd814-9b0a-5a0f-b6f1-139846dab91d"
 ]);
 
 function offshoreForecastLocation(beach) {
@@ -202,11 +192,10 @@ function offshoreForecastLocation(beach) {
         site.waterEnvironment.offshoreForecast === "reference-only";
     if (eligible(beach)) return beach;
     if (beach.waterEnvironment && !["unknown", null].includes(beach.waterEnvironment.officialCategory)) return null;
-    const assignment = REVIEWED_OFFSHORE_SECTIONS.get(beach.id);
-    if (!assignment || beach.identityRole !== "section" || beach.parentBeachId !== assignment.parentId) return null;
-    const parent = findBeach(assignment.parentId);
+    if (!REVIEWED_OFFSHORE_SECTIONS.has(beach.id) || beach.identityRole !== "section") return null;
+    const parent = findBeach(beach.parentBeachId);
     if (!eligible(parent) || !parent.sectionBeachIds.includes(beach.id)) return null;
-    return assignment.useParentPoint ? parent : beach;
+    return beach;
 }
 
 function findArea(id) {
@@ -304,7 +293,7 @@ function getBeaches(areaId) {
     if (!area)
         return [];
 
-    const ordered = area.beaches
+    return area.beaches
         .map(
             beachId =>
                 findBeach(beachId)
@@ -318,10 +307,4 @@ function getBeaches(areaId) {
             first.name.localeCompare(second.name, "pt")
         );
 
-    if (areaId !== "cascais" || !useNationalCataloguePreview) return ordered;
-    const group = CARCAVELOS_BROWSE_GROUP.map(id => ordered.find(beach => beach.id === id));
-    if (group.some(beach => !beach)) return ordered;
-    const [poente, wholeBeach, nascente] = group;
-    // Keep the sections beside the whole-beach entry in west-to-east pin order.
-    return ordered.flatMap(beach => beach === wholeBeach ? group : beach === poente || beach === nascente ? [] : [beach]);
 }

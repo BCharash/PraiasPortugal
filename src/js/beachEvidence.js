@@ -89,7 +89,13 @@ function renderNationalEvidenceContent(container, beach, pack, listingSources = 
     const add = (url, name) => { if (typeof url === "string" && /^https?:\/\//i.test(url) && !references.has(url)) references.set(url, name); };
     const pointStatus = beach.representativePoint?.verificationStatus === "provisional-source-point"
         ? " · " + translate("beachProvisionalEvidence") : "";
-    add(beach.representativePoint?.source, translate("beachPointEvidence") + pointStatus);
+    const point = beach.representativePoint;
+    if (point?.verificationStatus === "manually-verified") {
+        container.append(evidenceElement("p", translate("beachVerifiedPointEvidence")));
+        add(point.originalSourcePoint?.source, translate("beachOriginalPointEvidence"));
+    } else {
+        add(point?.source, translate("beachPointEvidence") + pointStatus);
+    }
     if (REVIEWED_OFFSHORE_SECTIONS.has(beach.id)) add("https://ambiente.cascais.pt/pt/espacos/praias/praia-carcavelos", translate("chartOffshoreReference"));
     for (const url of Object.values(evidence.resolvedSources ?? {})) add(url, translate("beachEvidenceAttributes"));
     const {quality, ...attributeSources} = evidence.sources ?? {};

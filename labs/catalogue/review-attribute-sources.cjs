@@ -230,12 +230,7 @@ async function main() {
     const inSeason = site => new Date(site.data_inicio_epoca_balnear).getUTCFullYear() === attributes.year;
     const facilitySites = new Map(checkedFeatures(facilities, facilityTotal, site => site.codigo_praia)
         .map(({attributes: site}) => site).filter(inSeason).map(site => [String(site.codigo_praia), site]));
-    const schools = checkedFeatures(surf, schoolCount).flatMap(({attributes, geometry}) =>
-        attributes.surf === "Sim" && attributes.escola && geometry ? [{
-            id: attributes.OBJECTID, name: attributes.escola, address: attributes.endereco,
-            website: attributes.website, municipality: attributes.municipio,
-            latitude: geometry.y, longitude: geometry.x
-        }] : []);
+    const schools = readSurfSchools(surf, schoolCount);
     const accessSites = new Map(checkedFeatures(access, accessTotal)
         .filter(({attributes: site}) => site.acessivel === 1 && inSeason(site))
         .map(({attributes: site}) => [String(site.codigo_praia), {
@@ -347,13 +342,32 @@ async function main() {
     console.log(JSON.stringify({sourceCounts: output.sourceCounts, total: output.total, byRegion}, null, 2));
 }
 
+function readSurfSchools(surf, schoolCount) {
+    return checkedFeatures(surf, schoolCount).flatMap(({attributes, geometry}) =>
+        attributes.surf === "Sim" && attributes.escola && geometry ? [{
+            id: attributes.OBJECTID, name: attributes.escola, address: attributes.endereco,
+            website: attributes.website, municipality: attributes.municipio,
+            latitude: geometry.y, longitude: geometry.x
+        }] : []);
+}
+
 async function loadNamedFoodSnapshot(directory) {
     const records = (await foodLayers(directory, true)).flatMap(readFood)
         .filter(item => item.name && !closedFoodListings.has(normalized(item.name)));
     return {records, source: archive};
 }
 
-module.exports = {loadNamedFoodSnapshot, nearby, normalized};
+async function loadSurfSchoolSnapshot(directory) {
+    const [surf, count] = await Promise.all(["surf.txt", "surfCount.txt"].map(file =>
+        fs.readFile(path.join(directory, file))));
+    return {
+        records: readSurfSchools(surf, JSON.parse(count).count),
+        source: surfLayer,
+        sha256: {"surf.txt": digest(surf), "surfCount.txt": digest(count)}
+    };
+}
+
+module.exports = {loadNamedFoodSnapshot, loadSurfSchoolSnapshot, distance, nearby, normalized};
 
 if (require.main === module) {
     main().catch(error => {
