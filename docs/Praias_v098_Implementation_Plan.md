@@ -227,6 +227,24 @@ Carry the selected site's time zone through forecast requests and rendering, ast
 
 **Gate:** Exercise verified open coast, sheltered or tidal water, inland water, an unverified section, rapid switching, and Azores daylight-saving behavior. Ineligible locations issue zero marine requests.
 
+#### Desktop preview performance check — 14 December 2026
+
+Headless Edge 159 on Windows (Core i9-9900K) loaded both routes from the same loopback HTTP server. The first populated Region picker was the startup milestone. Each route had five browser-cache-cold and five warm navigations. Values below are in milliseconds unless indicated.
+
+| Measurement | Default catalogue | National preview |
+| --- | ---: | ---: |
+| Cold picker ready, median / slowest | 236 / 325 | 160 / 168 |
+| Warm picker ready, median / slowest | 108 / 126 | 99 / 115 |
+| Blue Flag toggle through two animation frames, median / slowest | 33 / 35 | 33 / 35 |
+| Cold catalogue transfer, bytes | 632,721 | 1,049,890 |
+| Warm catalogue transfer, bytes | 0 | 0 |
+| Startup localStorage key and value text, estimated UTF-16 bytes | 1,182 | 1,212 |
+| Marker icons present at the end of the map check | 152 | 942 |
+
+The filter test used ten toggles per route with the Leaflet map open. Both maps initialized. The marker count describes rendered icons at the sampled viewport. It differs from the total catalogue size. The local server served uncompressed responses. The separate gzip estimate for catalogue bodies is 60,758 bytes for default and 95,868 bytes for national. The browser storage estimate covers localStorage text. The check did not measure disk or HTTP cache overhead.
+
+In a separate warm run, the first marker icons appeared after 123 ms in the default route and 124 ms in national preview. Three scripted mouse drags per route gave animation frame intervals with a 95th percentile of about 17 ms in both routes. The longest observed interval was 17 ms for default and 350 ms for national. National also took substantially longer to acknowledge scripted input. Headless input pacing and the unequal number of animation frames limit this comparison. Repeat the drag in visible desktop Edge or Chrome and check pan and pinch on iPhone before deciding whether map optimization is warranted. Basemap paint, deployed transfer and physical-device performance remain open.
+
 ### 5. Preview, cutover, and rollback
 
 Run the catalogue, weather, request-ownership, environment, and dashboard regressions. Use seeded browser state for the upgrade tests and exercise mobile layout, accessibility, translations, grouped map pins and performance at national scale. Review the national preview before making it the default.
