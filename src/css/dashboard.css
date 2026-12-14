@@ -882,9 +882,9 @@
     font-size: .85rem;
 }
 #cloudSunCard #liveSkyDetails .sun-detail-column { border-inline-start: 1px solid #7186a4; padding-inline-start: 12px; }
-#cloudSunCard #liveSkyDetails dl[hidden] { display: none; }
-#cloudSunCard #liveSkyDetails:has(> dl[hidden]) { grid-template-columns: minmax(0, 1fr); }
-#cloudSunCard #liveSkyDetails:has(> .cloud-detail-column[hidden]) > .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
+#cloudSunCard #liveSkyDetails dl[hidden], .cloud-detail-group:has(> dl[hidden]):has(> p[hidden]) { display: none; }
+#cloudSunCard #liveSkyDetails:has(> dl[hidden], > .cloud-detail-group:has(> dl[hidden]):has(> p[hidden])) { grid-template-columns: minmax(0, 1fr); }
+#cloudSunCard #liveSkyDetails:has(.cloud-detail-group > dl[hidden]):has(.cloud-detail-group > p[hidden]) > .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
 @container (width < 16rem) {
     #cloudSunCard #liveSkyDetails { grid-template-columns: minmax(0, 1fr); }
     #cloudSunCard #liveSkyDetails .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
@@ -944,28 +944,48 @@
 #dashboardCurrentConditions .current-conditions-reading { font-size: inherit; }
 #dashboardVisibility { font-weight: inherit; }
 
-/* Start both detail columns together. Shared tracks accommodate wrapped values. */
-#cloudSunCard #liveSkyDetails .environment-metrics { align-content: start; }
-@supports (grid-template-rows: subgrid) {
-    #cloudSunCard #liveSkyDetails { grid-template-rows: repeat(5, auto); row-gap: 3px; }
-    #cloudSunCard #liveSkyDetails .environment-metrics { grid-row: 1 / span 5; grid-template-rows: subgrid; }
-    #cloudSunCard #liveSkyDetails .cloud-detail-column { grid-column: 1; }
-    #cloudSunCard #liveSkyDetails .sun-detail-column { grid-column: 2; }
-    #cloudSunCard #liveSkyDetails:has(> dl[hidden]) { grid-template-rows: none; }
-    #cloudSunCard #liveSkyDetails:has(> dl[hidden]) .environment-metrics { grid-column: 1; grid-row: auto; grid-template-rows: none; }
-    @container (width < 16rem) {
-        #cloudSunCard #liveSkyDetails { grid-template-rows: none; }
-        #cloudSunCard #liveSkyDetails .environment-metrics { grid-column: 1; grid-row: auto; grid-template-rows: none; }
-    }
+#dashboardCloudSource { margin: .25rem 0 0; }
+#cloudSunCard #liveSkyDetails .sun-detail-column { align-content: start; width: 100%; max-width: 50vw; box-sizing: border-box; }
+#cloudSunCard .sun-detail-column > div { display: block; min-width: 0; overflow-wrap: anywhere; }
+#cloudSunCard .sun-detail-column .sun-graphic { margin: .2rem 0 .45rem; font-size: .85em; }
+.solar-energy-gauge {
+    position: relative;
+    height: .55rem;
+    margin: .35rem 0;
+    border: 1px solid currentColor;
+    border-radius: .2rem;
+    background: #10233b;
 }
-
-/* The credit follows High cloud instead of waiting for the longer solar column. */
-@supports (grid-template-rows: subgrid) {
-    #dashboardCloudSource { grid-column: 1; grid-row: 4; align-self: start; }
-    #cloudSunCard #liveSkyDetails:has(> dl[hidden]) #dashboardCloudSource { grid-row: auto; }
-    @container (width < 16rem) {
-        #cloudSunCard #liveSkyDetails .cloud-detail-column { grid-row: 1; }
-        #cloudSunCard #liveSkyDetails .sun-detail-column { grid-row: 3; }
-        #dashboardCloudSource { grid-row: 2; }
-    }
+.solar-energy-gauge > span { display: block; width: var(--solar-fill, 0%); height: 100%; background: #ffc96c; }
+.solar-energy-gauge.has-reference::before,
+.solar-energy-gauge.has-reference::after {
+    content: "";
+    position: absolute;
+    top: -.17rem;
+    bottom: -.17rem;
+    border-inline-start: 2px solid #fff;
 }
+.solar-energy-gauge.has-reference::before { left: min(calc(100% - 2px), var(--solar-clear)); box-shadow: -1px 0 #10233b; }
+.solar-energy-gauge.has-reference::after { right: 0; }
+.solar-energy-references, .solar-chart-legend { display: flex; flex-wrap: wrap; gap: .15em .7em; }
+.solar-energy-references { justify-content: space-between; }
+#solarChart { display: block; width: 100%; height: auto; overflow: hidden; }
+#solarChart text { fill: currentColor; font: 10px sans-serif; }
+#solarChart .solar-y-labels text { font-size: 8px; }
+#solarChart .solar-y-labels .solar-chart-unit { font-size: 6.5px; }
+.solar-axis { fill: none; stroke: currentColor; stroke-opacity: .4; }
+.solar-grid { fill: none; stroke: currentColor; stroke-opacity: .16; stroke-width: .8; }
+.solar-clear-area { fill: #857658; stroke: #f1d9a7; stroke-width: 1; }
+.solar-forecast-area { fill: #ffc96c; }
+.solar-now-line { stroke: #fff; stroke-width: 1.2; filter: drop-shadow(0 0 1px #10233b); }
+.solar-chart-legend > span::before {
+    content: "";
+    display: inline-block;
+    width: .65em;
+    height: .65em;
+    margin-inline-end: .25em;
+    vertical-align: .04em;
+}
+.solar-clear-key::before { background: #857658; outline: 1px solid #f1d9a7; }
+.solar-forecast-key::before { background: #ffc96c; }
+.solar-now-key::before { background: linear-gradient(90deg, transparent 40%, currentColor 40% 60%, transparent 60%); }

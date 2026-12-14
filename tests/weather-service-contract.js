@@ -17,7 +17,7 @@
             cloud_cover_low:20,cloud_cover_mid:60,cloud_cover_high:95,precipitation_probability:30,
             precipitation:0,rain:0,showers:0,snowfall:0,uv_index:3,is_day:1},
         daily:{time:["2026-11-08","2026-11-09"],temperature_2m_max:[21],temperature_2m_min:[14],
-            uv_index_max:[4,3.8],uv_index_clear_sky_max:[5.2,4.7],
+            shortwave_radiation_sum:[14.4,-1],uv_index_max:[4,3.8],uv_index_clear_sky_max:[5.2,4.7],
             precipitation_probability_max:[40],sunrise:["2026-11-08T07:13"],sunset:["2026-11-08T17:28"],
             moon_phase:[.96],moonrise:["2026-11-08T06:00"],moonset:["2026-11-08T16:00"]},
         hourly:{time:["2026-11-08T12:00","2026-11-08T13:00"],temperature_2m:[18,19],
@@ -65,6 +65,9 @@
             "The same weather request fetches historical chart data, gusts and day/night flags");
         assert(full.uvIndexClearSkyMax===5.2 && full.dailyUvForecasts["2026-11-09"].peak===3.8 &&
             full.dailyUvForecasts["2026-11-09"].clearSkyPeak===4.7, "Clear-sky UV belongs to the correct Lisbon date");
+        assert(params.get("daily").split(",").includes("shortwave_radiation_sum"), "Daily solar energy uses the existing request");
+        assert(full.dailySolarEnergy["2026-11-08"] === 4 && !Object.hasOwn(full.dailySolarEnergy, "2026-11-09"),
+            "Daily energy converts MJ/m² to kWh/m² and rejects invalid totals");
         results.legacyShapeAndMetadata = true;
 
         const history = clone(raw);

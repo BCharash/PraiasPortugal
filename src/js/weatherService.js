@@ -19,7 +19,7 @@ const WEATHER_OPTIONAL_HOURLY_FIELDS = [
 ];
 const WEATHER_DAILY_FIELDS = [
     "temperature_2m_max", "temperature_2m_min", "uv_index_max", "uv_index_clear_sky_max", "precipitation_probability_max",
-    "sunrise", "sunset", "sunshine_duration", "moon_phase", "moonrise", "moonset"
+    "sunrise", "sunset", "sunshine_duration", "shortwave_radiation_sum", "moon_phase", "moonrise", "moonset"
 ];
 
 // All cloud layers and condition codes move together; other readings stay Best Match.
@@ -150,6 +150,13 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         ? Object.fromEntries(daily.time.flatMap((date, index) => civil(`${date}T00:00`)
             ? [[date, sunshineSeconds(daily.sunshine_duration[index])]] : []))
         : null;
+    const dailySolarEnergy = Array.isArray(daily.time) && Array.isArray(daily.shortwave_radiation_sum)
+        ? Object.fromEntries(daily.time.flatMap((date, index) => {
+            const energy = daily.shortwave_radiation_sum[index];
+            // Convert Open-Meteo's daily total from MJ/m² to kWh/m².
+            return civil(`${date}T00:00`) && Number.isFinite(energy) && energy >= 0 ? [[date, energy / 3.6]] : [];
+        }))
+        : null;
     const code = Number.isInteger(current.weather_code) ? current.weather_code : null;
     const isDay = current.is_day === 1 ? true : current.is_day === 0 ? false : null;
     const offset = Number.isInteger(data.utc_offset_seconds) && Math.abs(data.utc_offset_seconds) <= 14 * 3600
@@ -201,7 +208,7 @@ function normalizeWeatherResponse(data, requested, fetchedAtMs) {
         hourly,
         uvIndex: number(current.uv_index), uvIndexMax: number(first("uv_index_max")),
         uvIndexClearSkyMax: number(first("uv_index_clear_sky_max")), dailyUvForecasts,
-        sunshineDuration: sunshineSeconds(first("sunshine_duration")), dailySunshineDurations,
+        sunshineDuration: sunshineSeconds(first("sunshine_duration")), dailySunshineDurations, dailySolarEnergy,
         sunrise: civil(first("sunrise")), sunset: civil(first("sunset")),
         moonPhase: number(first("moon_phase")), moonrise: civil(first("moonrise")), moonset: civil(first("moonset")),
         isDay

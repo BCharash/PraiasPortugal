@@ -48,7 +48,7 @@
       href="src/css/conditions.css?release=525648d33496bfd74aa9c5df00e8313d91afc099ae705d639f4a296ef99b49a4">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=dc09cff352fc1bb9a618afe26b1119cb757532ac54f6ba256dddc105f6ad9ad2">
+      href="src/css/dashboard.css?release=528041db6713d470eccb92e438c585783394e8bd2d071715c738d16169261ff8">
 
 
     <link rel="stylesheet"
@@ -335,19 +335,56 @@
                     <span class="cloud-summary-sun" data-dashboard-reading="sunshine"><span id="dashboardSunshineSummaryLabel" data-i18n="sunshineToday">Sunshine today</span> <b id="dashboardSunshineSummary">--</b></span>
                 </summary>
                 <div id="liveSkyDetails" class="pane-details">
-                    <dl class="environment-metrics cloud-detail-column">
-                        <div data-dashboard-reading="cloudLow"><dt data-i18n="cloudLow">Low cloud</dt><dd id="liveSkyCloudLow">--</dd></div>
-                        <div data-dashboard-reading="cloudMid"><dt data-i18n="cloudMid">Mid cloud</dt><dd id="liveSkyCloudMid">--</dd></div>
-                        <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
-                    </dl>
+                    <div class="cloud-detail-group">
+                        <dl class="environment-metrics cloud-detail-column">
+                            <div data-dashboard-reading="cloudLow"><dt data-i18n="cloudLow">Low cloud</dt><dd id="liveSkyCloudLow">--</dd></div>
+                            <div data-dashboard-reading="cloudMid"><dt data-i18n="cloudMid">Mid cloud</dt><dd id="liveSkyCloudMid">--</dd></div>
+                            <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
+                        </dl>
+                        <p id="dashboardCloudSource" class="metric-secondary" hidden></p>
+                    </div>
                     <dl class="environment-metrics sun-detail-column">
-                        <div data-dashboard-reading="irradiance"><dt data-i18n="solarIrradiance">Solar irradiance</dt><dd id="dashboardIrradiance">--</dd></div>
+                        <div data-dashboard-reading="solarEnergy">
+                            <dt data-i18n="solarDailyEnergy">Daily solar energy</dt>
+                            <dd class="sun-graphic">
+                                <b id="dashboardSolarEnergy">--</b>
+                                <div id="solarEnergyGauge" class="solar-energy-gauge" aria-hidden="true"><span></span></div>
+                                <div class="solar-energy-references">
+                                    <span><span data-i18n="solarClearSky">Clear sky</span> <b id="solarEnergyClearMax">--</b></span>
+                                    <span><span data-i18n="solarYearMax">Year max</span> <b id="solarEnergyYearMax">--</b></span>
+                                </div>
+                            </dd>
+                        </div>
+                        <div data-dashboard-reading="irradiance">
+                            <dt id="solarChartLabel" data-i18n="solarIrradiance">Solar irradiance</dt>
+                            <dd class="sun-graphic">
+                                <svg id="solarChart" viewBox="0 0 172 108" role="img" aria-labelledby="solarChartLabel solarChartDescription">
+                                    <desc id="solarChartDescription"></desc>
+                                    <path class="solar-grid" d="M23 17H157M23 34.75H157M23 52.5H157M23 70.25H157"/>
+                                    <path class="solar-axis" d="M23 88H157"/>
+                                    <path id="solarClearArea" class="solar-clear-area"/>
+                                    <path id="solarForecastArea" class="solar-forecast-area"/>
+                                    <line id="solarNowLine" class="solar-now-line" y1="17" y2="88" visibility="hidden"/>
+                                    <g class="solar-y-labels">
+                                        <text class="solar-chart-unit" x="2" y="9">W/m²</text>
+                                        <text x="2" y="20">1000</text>
+                                        <text x="2" y="88">0</text>
+                                    </g>
+                                    <g text-anchor="middle">
+                                        <text id="solarChartStart" x="23" y="103">--</text>
+                                        <text id="solarChartNoon" x="90" y="103">12:00</text>
+                                        <text id="solarChartEnd" x="157" y="103">--</text>
+                                    </g>
+                                </svg>
+                                <div class="solar-chart-legend">
+                                    <span class="solar-clear-key" data-i18n="solarClearSky">Clear sky</span>
+                                    <span id="solarForecastKey" class="solar-forecast-key" data-i18n="solarForecast">Forecast</span>
+                                    <span id="solarNowKey" class="solar-now-key" data-i18n="chartNow">Now</span>
+                                </div>
+                            </dd>
+                        </div>
                         <div data-dashboard-reading="sunshine"><dt id="dashboardSunshineLabel" data-i18n="sunshineToday">Sunshine today</dt><dd id="dashboardSunshine">--</dd></div>
-                        <div data-dashboard-reading="cloudUv"><dt>UV</dt><dd><span id="dashboardCloudUv">--</span> <span id="dashboardCloudUvRisk">--</span></dd></div>
-                        <div data-dashboard-reading="cloudUv"><dt data-i18n="uvDailyPeak">UV daily peak</dt><dd id="dashboardCloudUvPeak">--</dd></div>
-                        <div data-dashboard-reading="cloudUv"><dt data-i18n="uvClearSkyPeak">UV clear-sky peak</dt><dd id="dashboardCloudUvClearSky">--</dd></div>
                     </dl>
-                    <p id="dashboardCloudSource" class="metric-secondary" hidden></p>
                     <span id="liveSkyTotal" hidden></span><span id="liveSkyLayers" hidden></span>
                     <span id="liveSkySun" hidden></span><span id="liveSkyFreshness" hidden></span>
                 </div>
@@ -1268,7 +1305,7 @@
     <script src="src/js/weatherState.js?release=765c35b8172be43f6cbec9a1210ef091ff4b0d92175a44b04177ae954316d2db"></script>
     <script src="src/js/environmentContext.js?release=3ea18da979cce92a90998a823913d226a6916671a12cbfaf746cd16d831405c7"></script>
 
-    <script src="src/js/weatherService.js?release=3e852b1e50c3093e7237ff6620002b2f9aa619dd05a7672db2679c09c05ba1f9"></script>
+    <script src="src/js/weatherService.js?release=2cecbf3a6f62bb67f75b45e81f17c54b445e1a55674b9f2e8f1342b6a700c3f2"></script>
     <script src="src/js/airQualityService.js?release=232fdfbea69f9e70b90f37c1fe841f7c97cb029143567f216648322516202ba3"></script>
 
     <script src="src/js/celestialService.js?release=c306ce085e846395ebb6267d264bd03909376a161fe934a3c0c0af1e0736357f"></script>
@@ -1330,10 +1367,11 @@
     <script src="src/js/conditions.js?release=b44cb8ea5c487829d3112d632c5a82fecd16610ed767cace5bd5469515afb30e"></script>
 
     <script src="src/js/dashboardCharts.js?release=0deb3c50b10ab3a814056a9b3345a71d6fed379edcddd20342c3df776fa046bc"></script>
-    <script src="src/js/dashboardPreferences.js?release=b81c7a543bb270554e6f24f12c6e9a694e4db2b83a7be035fdd755f384a03d2a"></script>
+    <script src="src/js/dashboardPreferences.js?release=3032a639af85e74fa0ce3a09bc201e3e2eb4d5daf9d54a80080feb480ca8dcc7"></script>
     <script src="src/js/lightning.js?release=9a94d269ed2feeca7c656b9e21bdba7bd280fef4ffb524c1990aa269f44c28ad"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
-    <script src="src/js/dashboard.js?release=647f50f63cd6c1288cac8b5844c53929c87811f8c206e2ad3e3ec95079917299"></script>
+    <script src="src/js/dashboardSolar.js?release=c251be6ee1f8c64bed651eb4b4a0674937af96a560664f2eae461ea850516130"></script>
+    <script src="src/js/dashboard.js?release=1820a5a05b244039b46f9cde996e57f03e218ed564ac9040fa1e1b57359e7ebd"></script>
 
 
     <!-- Application -->
@@ -1343,7 +1381,7 @@
     <script src="src/js/skyBackground.js?release=eebbc4def5172998daff19021b33f7de2bcf53b83b76fd7b8c1735221b7388bf"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=7a8c51c83260b6288e3868be822a83a55e5b9d8cc17e469fb0b1a5ca437036d8"></script>
-    <script src="src/js/interfaceTranslations.js?release=baced5d2a953daf8ae8de12579cd2645204aa7524bb73f21e2929ab103e1e362"></script>
+    <script src="src/js/interfaceTranslations.js?release=45ef367216215aa2addc2c544346e038aae445bd43f758915f784af6a398dfcf"></script>
     <script src="src/js/app.js?v=2026-12-13.2&amp;release=d76be549e94f455af6a500f8bb9f3117acd476151b80f9024a0983503d166a8d"></script>
 
 

@@ -188,17 +188,10 @@ function updateDashboardCloudSun(weather, clock) {
         cloudSource.hidden = !weather?.cloudSource;
         cloudSource.textContent = !weather?.cloudSource ? "" : translate(weather.cloudSource.model === "ecmwf_ifs" ? "cloudSourceEcmwf" : "cloudSourceFallback");
     }
-    put("dashboardCloudUv", formatUVValue(weather));
-    put("dashboardCloudUvRisk", formatUVRisk(weather));
-    const uvForecast = getDailyUvForecast(weather, clock);
-    const uvNumber = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:1});
-    const uvPeak = value => Number.isFinite(value) && value >= 0 ? uvNumber.format(value) : "--";
-    put("dashboardCloudUvPeak", uvPeak(uvForecast?.peak));
-    put("dashboardCloudUvClearSky", uvPeak(uvForecast?.clearSkyPeak));
-    put("dashboardIrradiance", Number.isFinite(weather?.solarIrradiance) ? `${Math.round(weather.solarIrradiance)} W/m²` : "--");
 }
 
 function updateDashboardSunshine(weather, clock) {
+    if (document.getElementById("solarChart")) updateDashboardSolarGraphics(weather, clock);
     const today = environmentContext.clock().civilTime.slice(0, 10);
     const seconds = clock ? weather?.hourlySunshineDuration : weather?.dailySunshineDurations?.[today] ??
         (!weather?.dailySunshineDurations && weather?.currentTime?.slice(0, 10) === today ? weather?.sunshineDuration : null);

@@ -14,7 +14,7 @@ const DASHBOARD_READING_GROUPS = [
         ["airTemperature", "currentTemperature"], ["airRange", "temperatureRangeLabel"], ["feelsLike", "feelsLikeLabel"],
         ["humidity", "humidityReading"]
     ]},
-    {pane:"cloudSun", title:"cloudSun", readings:[["cloudCover", "cloudCoverLabel"], ["cloudLow", "cloudLow"], ["cloudMid", "cloudMid"], ["cloudHigh", "cloudHigh"], ["irradiance", "solarIrradiance"], ["sunshine", "sunshineToday"], ["cloudUv", "uvGaugeLabel"]]},
+    {pane:"cloudSun", title:"cloudSun", readings:[["cloudCover", "cloudCoverLabel"], ["cloudLow", "cloudLow"], ["cloudMid", "cloudMid"], ["cloudHigh", "cloudHigh"], ["irradiance", "solarIrradiance"], ["sunshine", "sunshineToday"], ["solarEnergy", "solarDailyEnergy"]]},
     {pane:"wind", title:"windLabel", readings:[
         ["windSpeed", "windSpeedLabel"], ["windDirection", "directionLabel"], ["windGusts", "chartGusts"]
     ]},

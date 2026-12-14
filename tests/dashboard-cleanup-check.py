@@ -16,13 +16,14 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     })()""")
     client.evaluate("document.getElementById('dashboardNavButton').click()")
     client.evaluate('''window.cleanupFixture = currentDashboardData;
-        cleanupFixture.weather.solarIrradiance=420;
+        cleanupFixture.weather.dailySolarEnergy={'2026-11-08':3.5};
+        cleanupFixture.weather.hourly.shortwave_radiation_instant=cleanupFixture.weather.hourly.time.map(()=>200);
         cleanupFixture.weather.dailySunshineDurations={'2026-11-08':29520};
         cleanupFixture.airQuality={aqi:25,pm25:8,pm10:10,dust:2};
         cleanupFixture.airQualityFailed=false; cleanupFixture.airQualityPending=false;
         cleanupFixture.weather.weatherCode=45; cleanupFixture.weather.description='Fog';
         updateDashboard(cleanupFixture);''')
-    assert client.evaluate("document.getElementById('dashboardIrradiance').textContent==='420 W/m²'")
+    assert client.evaluate("document.getElementById('dashboardSolarEnergy').textContent.startsWith('3.5 kWh/m²')")
     assert client.evaluate("document.getElementById('dashboardCoastalCondition').hidden")
     assert client.evaluate("document.getElementById('dashboardDaylight').textContent.includes('Daylight')")
     assert client.evaluate("!!document.getElementById('dashboardSunTransit') && !!document.getElementById('dashboardMoonTransit')")
@@ -231,10 +232,9 @@ def check_cloud_layout_and_controls(client):
     client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
     assert client.evaluate("document.querySelector('.sun-detail-column').getBoundingClientRect().left>document.querySelector('.cloud-detail-column').getBoundingClientRect().right")
     assert client.evaluate("getComputedStyle(document.getElementById('dashboardSunshine').parentElement).display==='none'")
-    assert client.evaluate("document.getElementById('dashboardCloudUv').textContent===document.getElementById('dashboardUVValue').textContent")
-    assert client.evaluate("document.getElementById('dashboardCloudUvRisk').textContent===document.getElementById('dashboardUVRisk').textContent")
-    assert client.evaluate("document.getElementById('dashboardCloudUvPeak').textContent==='4' && document.getElementById('dashboardCloudUvClearSky').textContent===document.getElementById('dashboardUVScaleMax').textContent")
-    assert client.evaluate("(()=>{const rows=selector=>[...document.querySelectorAll(selector)].filter(n=>getComputedStyle(n).display!=='none').map(n=>n.getBoundingClientRect());const cloud=rows('.cloud-detail-column > div'),sun=rows('.sun-detail-column > div');return cloud.every((r,i)=>Math.abs(r.top-sun[i].top)<1)})()"), 'Cloud and solar row tops differ'
+    assert client.evaluate("document.getElementById('solarClearArea').getAttribute('d').length > 100")
+    assert client.evaluate("document.getElementById('solarForecastArea').getAttribute('d').length > 100")
+    assert client.evaluate("document.getElementById('solarEnergyYearMax').textContent === '100%'")
     assert client.evaluate("(()=>{const high=document.getElementById('liveSkyCloudHigh').parentElement.getBoundingClientRect(),source=document.getElementById('dashboardCloudSource').getBoundingClientRect();return source.top>=high.bottom && source.top-high.bottom<8})()"), 'Cloud source is separated from High cloud'
     check_row_heights(client)
     clip=client.evaluate("(()=>{const r=document.getElementById('cloudSunCard').getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()")
