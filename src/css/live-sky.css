@@ -119,11 +119,8 @@ body[data-live-sky="enabled"] #dashboardPage .app-build .preview-sky-credits {
     background: transparent;
     text-shadow: inherit;
 }
-body[data-live-sky="enabled"] #dashboardPage :is(.forecast-chart-controls > label, .forecast-chart-range, .app-build),
-body[data-live-sky="enabled"] #dashboardPage .app-build :is(.preview-sky-credits, a) {
-    color: var(--sky-label-ink, #fff);
-}
 body[data-live-sky="enabled"] #dashboardPage .app-build a {
+    color: inherit;
     text-decoration: underline;
 }
 
@@ -132,6 +129,12 @@ body[data-live-sky="enabled"] #dashboardPage :is(
     [data-sky-halo], #dashboardSkyControls *, #cloudSunCard #liveSkyDetails dl
 ) {
     text-shadow: var(--sky-dashboard-halo, none);
+}
+
+body[data-live-sky="enabled"] #dashboardPage [data-sky-adaptive-text] {
+    color: var(--sky-label-ink, #fff);
+    background-color: var(--sky-label-backing, transparent);
+    text-shadow: none;
 }
 
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

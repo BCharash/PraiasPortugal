@@ -1,20 +1,30 @@
 /* Main-app sky consumer. Weather requests and solar ticks remain app-owned. */
 const SKY_TILES = ".dashboard-data-card, #cloudSunCard";
-const SKY_SWITCHABLE_LABELS = ".forecast-chart-controls[data-position='bottom'] > label, .app-build";
+const SKY_ADAPTIVE_TEXT = "[data-sky-adaptive-text]";
 const SKY_HALO_TARGETS = [
     "#dashboardPage", "#dashboardStatus", "#alertsWidget", "#dashboardLightning",
     "#dashboardSkyControls", "#dashboardCurrentConditions", "#currentConditionsForecast",
     "#celestialGraphic", "#conditionsOverlay", "#liveSkyPreviewTime",
     SKY_TILES, "#dashboardAirHeading", "#dashboardSeaHeading", "#dashboardMarineStatus",
-    "#dashboardChartsHeading", ".forecast-chart-controls > *", ".forecast-chart-range", ".forecast-chart-card",
-    "#dashboardPage .app-build", "#dashboardPage dialog"
+    "#dashboardChartsHeading", ".forecast-chart-controls > :not(label)", ".forecast-chart-card",
+    SKY_ADAPTIVE_TEXT, "#dashboardPage dialog"
 ].join(", ");
 
 function skyGradientStops(gradient) {
-    return Array.from(gradient.matchAll(/#([\da-f]{6})\s+([\d.]+)%/gi), ([, hex, percent]) => ({
-        position: Number(percent) / 100,
-        rgb: hex.match(/../g).map(channel => parseInt(channel, 16) / 255)
-    }));
+    // The renderer emits a vertical gradient of six-digit sRGB stops.
+    const match = /^linear-gradient\(180deg,\s*(.*)\)$/.exec(gradient);
+    if (!match) return [];
+    const stops = [];
+    for (const entry of match[1].split(",")) {
+        const stop = /^\s*#([\da-f]{6})\s+([\d.]+)%\s*$/i.exec(entry);
+        if (!stop) return [];
+        const [, hex, percent] = stop;
+        const position = Number(percent) / 100;
+        if (!(position >= 0 && position <= 1) || (stops.length && position <= stops[stops.length - 1].position))
+            return [];
+        stops.push({position, rgb: hex.match(/../g).map(channel => parseInt(channel, 16) / 255)});
+    }
+    return stops.length >= 2 ? stops : [];
 }
 
 function sampleSkyGradient(stops, position) {
@@ -33,17 +43,58 @@ function skyMinimumContrast(backgrounds, color) {
     }));
 }
 
-function skyHaloAppearance(stops, positions, tint, opacity, canSwitchInk = false) {
+function skyHaloAppearance(stops, positions, tint, opacity) {
     const backgrounds = positions.map(position => {
         const sky = sampleSkyGradient(stops, position);
         return contrastMath.luminances(contrastMath.compositeOverOpaque(tint, opacity, sky));
     });
-    if (canSwitchInk && skyMinimumContrast(backgrounds, "#ffffff") < 4.5) {
-        const navyContrast = skyMinimumContrast(backgrounds, "#071b33");
-        if (navyContrast >= 4.5)
-            return {darkInk: true, strength: .32 + .3 * contrastMath.clampUnit((7 - navyContrast) / 2.5)};
+    return contrastMath.clampUnit((5 - skyMinimumContrast(backgrounds, "#c4d5e9")) / 3.5) * .78;
+}
+
+function skyTextAppearance(stops, first, last, layers) {
+    const white = [1, 1, 1];
+    const navy = [7 / 255, 27 / 255, 51 / 255];
+    const opaqueBacking = {ink: "#ffffff", backing: "#071b33"};
+    if (!stops.length || !layers) return opaqueBacking;
+
+    // Include each stop inside the occupied bounds so no interval crosses a kink.
+    const cuts = [first, ...stops.map(stop => stop.position).filter(position => position > first && position < last), last];
+    const composited = cuts.map(position => layers.reduce(
+        (background, {color, alpha}) => contrastMath.compositeOverOpaque(color, alpha, background),
+        sampleSkyGradient(stops, position)
+    ));
+    const segments = composited.slice(1).map((end, i) => contrastMath.luminanceBounds(composited[i], end));
+    for (const [ink, color] of [["#ffffff", white], ["#071b33", navy]]) {
+        const foreground = contrastMath.luminances(color);
+        const worst = segments.map(segment => {
+            const closest = (value, [low, high]) => Math.max(low, Math.min(high, value));
+            return contrastMath.ratios(foreground, {
+                standard: closest(foreground.standard, segment.standard),
+                protanopia: closest(foreground.protanopia, segment.protanopia)
+            });
+        });
+        if (worst.every(({standard, protanopia}) => standard >= 4.5 && protanopia >= 4.5))
+            return {ink, backing: null};
     }
-    return {darkInk: false, strength: contrastMath.clampUnit((5 - skyMinimumContrast(backgrounds, "#c4d5e9")) / 3.5) * .78};
+    return opaqueBacking;
+}
+
+// Evaluate ordinary background colors over the viewport sky. Other paint
+// effects require a controlled text surface instead of a gradient estimate.
+function skyTextLayers(target) {
+    const layers = [];
+    for (let node = target; node && node !== document.body; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.backgroundImage !== "none" || Number(style.opacity) !== 1 ||
+            style.mixBlendMode !== "normal" || style.filter !== "none" ||
+            (style.backdropFilter || style.webkitBackdropFilter || "none") !== "none") return null;
+        const match = /^rgba?\(([^)]+)\)$/.exec(style.backgroundColor);
+        if (!match) return null;
+        const [red, green, blue, alpha = 1] = match[1].split(",").map(Number);
+        if (![red, green, blue, alpha].every(Number.isFinite)) return null;
+        if (alpha > 0 && node !== target) layers.unshift({color: [red / 255, green / 255, blue / 255], alpha});
+    }
+    return layers;
 }
 
 function skyForecastWeather(weather, clock) {
@@ -183,12 +234,38 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     scrubber.addEventListener("input", handleScrub);
     // A native touch slider can commit its final value through change.
     scrubber.addEventListener("change", handleScrub);
-    const haloTargets = Array.from(document.querySelectorAll(SKY_HALO_TARGETS));
+    const haloTargets = new Set(document.querySelectorAll(SKY_HALO_TARGETS));
+    const dashboard = document.getElementById("dashboardPage");
+    function updateTextTargets() {
+        for (const target of haloTargets) {
+            if (target.matches(SKY_ADAPTIVE_TEXT) && !dashboard.contains(target)) {
+                contrastObserver.unobserve(target);
+                haloTargets.delete(target);
+            }
+        }
+        for (const target of dashboard.querySelectorAll(SKY_ADAPTIVE_TEXT)) {
+            if (haloTargets.has(target)) continue;
+            haloTargets.add(target);
+            contrastObserver.observe(target);
+        }
+        scheduleContrast();
+    }
+    const textObserver = new MutationObserver(records => {
+        if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
+            node.nodeType === 1 && (node.matches(SKY_ADAPTIVE_TEXT) || node.querySelector(SKY_ADAPTIVE_TEXT)))))
+            updateTextTargets();
+    });
     const celestialSky = document.getElementById("celestialSky");
     let gradient = "", stops = [], contrastFrame = 0;
     function measureHalo(target, viewportHeight, scene) {
         const bounds = target.getBoundingClientRect();
         if (!bounds.height || bounds.bottom <= 0 || bounds.top >= viewportHeight) return null;
+        if (target.matches(SKY_ADAPTIVE_TEXT)) {
+            const first = Math.max(0, bounds.top) / viewportHeight;
+            const last = Math.min(viewportHeight, bounds.bottom) / viewportHeight;
+            return skyTextAppearance(stops, first, last, skyTextLayers(target));
+        }
+        if (!stops.length) return null;
         const isSceneText = scene && celestialSky.contains(target);
         const fill = (isSceneText ? scene.fill : getComputedStyle(target).backgroundColor).match(/[\d.]+/g)?.map(Number);
         if (!fill || fill.length < 3) return null;
@@ -212,14 +289,14 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (first > last) return [];
             return [first, (first + last) / 2, last].map(y => contrastMath.clampUnit((y - origin) / span));
         });
-        if (!positions.length) return {darkInk: false, strength: 0};
+        if (!positions.length) return 0;
         const surfaceOpacity = isSceneText ? (options.skySceneOpacity ?? 0) / 100 : opacity;
-        return skyHaloAppearance(stops, positions, tint, surfaceOpacity, target.matches(SKY_SWITCHABLE_LABELS));
+        return skyHaloAppearance(stops, positions, tint, surfaceOpacity);
     }
 
     function updateDashboardHalo() {
         contrastFrame = 0;
-        if (!stops.length) return;
+        if (!gradient) return;
         const height = Math.max(1, window.innerHeight);
         let scene = null;
         if (celestialSky) {
@@ -228,25 +305,26 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const horizon = parseFloat(style.getPropertyValue("--sky-horizon-inset")) || 70;
             if (bounds.height > horizon) scene = {top: bounds.top, height: bounds.height - horizon, fill: style.backgroundColor};
         }
-        const measurements = haloTargets.map(target => [target, measureHalo(target, height, scene)]);
+        const measurements = Array.from(haloTargets, target => [target, measureHalo(target, height, scene)]);
         for (const [target, appearance] of measurements) {
-            if (!appearance) continue;
-            const {darkInk, strength} = appearance;
-            const compact = target.matches(".forecast-chart-controls > label, .forecast-chart-range, .app-build");
-            const core = Math.min(.98, strength * (compact ? 1.65 : 1));
-            const edge = strength * (compact ? 1.1 : .65);
-            const haloColor = darkInk ? "255 255 255" : "7 27 51";
-            const halo = strength > .01
-                ? `0 0 1px rgb(${haloColor} / ${core.toFixed(2)}), 0 0 ${compact ? 2 : 3}px rgb(${haloColor} / ${edge.toFixed(2)})`
-                : "none";
+            if (appearance === null) continue;
             target.dataset.skyHalo = "";
+            if (target.matches(SKY_ADAPTIVE_TEXT)) {
+                target.style.setProperty("--sky-label-ink", appearance.ink);
+                target.style.setProperty("--sky-label-backing", appearance.backing || "transparent");
+                continue;
+            }
+            const strength = appearance;
+            const core = Math.min(.98, strength);
+            const edge = strength * .65;
+            const halo = strength > .01
+                ? `0 0 1px rgb(7 27 51 / ${core.toFixed(2)}), 0 0 3px rgb(7 27 51 / ${edge.toFixed(2)})`
+                : "none";
             target.style.setProperty("--sky-dashboard-halo", halo);
-            if (darkInk) target.style.setProperty("--sky-label-ink", "#071b33");
-            else target.style.removeProperty("--sky-label-ink");
         }
     }
     function scheduleContrast() {
-        if (!contrastFrame && stops.length) contrastFrame = requestAnimationFrame(updateDashboardHalo);
+        if (!contrastFrame && gradient) contrastFrame = requestAnimationFrame(updateDashboardHalo);
     }
     function setGradient(value) {
         if (value !== gradient) {
@@ -259,6 +337,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     delete target.dataset.skyHalo;
                     target.style.removeProperty("--sky-dashboard-halo");
                     target.style.removeProperty("--sky-label-ink");
+                    target.style.removeProperty("--sky-label-backing");
                 }
             }
         }
@@ -300,6 +379,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         if (contrastFrame) cancelAnimationFrame(contrastFrame);
         contrastFrame = 0;
         contrastObserver.disconnect();
+        textObserver.disconnect();
         window.removeEventListener("scroll", scheduleContrast);
         window.removeEventListener("resize", scheduleContrast);
         delete document.body.dataset.liveSky;
@@ -318,6 +398,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     decorativeStars:false
                 });
                 haloTargets.forEach(target => contrastObserver.observe(target));
+                if (dashboard) {
+                    updateTextTargets();
+                    textObserver.observe(dashboard, {childList:true, subtree:true});
+                }
                 window.addEventListener("scroll", scheduleContrast, {passive:true});
                 window.addEventListener("resize", scheduleContrast);
             }

@@ -7,13 +7,28 @@ const contrastMath = (() => {
     const luminance = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;
     const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 
+    // Machado et al. (2009), complete protanopia in linear sRGB.
+    const protanopiaMatrix = [
+        [.152286, 1.052583, -.204868],
+        [.114503, .786281, .099216],
+        [-.003882, -.048116, 1.051998]
+    ];
+
     function protanopiaLinear([r, g, b]) {
-        // Machado et al. (2009), full severity. Clip to the displayable linear sRGB gamut.
-        return [
-            .152286 * r + 1.052583 * g - .204868 * b,
-            .114503 * r + .786281 * g + .099216 * b,
-            -.003882 * r - .048116 * g + 1.051998 * b
-        ].map(clampUnit);
+        return protanopiaMatrix.map(([red, green, blue]) => clampUnit(red * r + green * g + blue * b));
+    }
+
+    // Bound a segment interpolated in encoded sRGB. Signed matrix terms may
+    // reverse an input channel's minimum and maximum contribution.
+    function luminanceBounds(first, last) {
+        const lower = first.map((channel, i) => linearize(Math.min(channel, last[i])));
+        const upper = first.map((channel, i) => linearize(Math.max(channel, last[i])));
+        const projected = (positive, negative) => protanopiaMatrix.map(row => clampUnit(
+            row.reduce((total, coefficient, i) => total + coefficient * (coefficient >= 0 ? positive[i] : negative[i]), 0)));
+        return {
+            standard: [luminance(lower), luminance(upper)],
+            protanopia: [luminance(projected(lower, upper)), luminance(projected(upper, lower))]
+        };
     }
 
     function luminances(srgb) {
@@ -36,5 +51,5 @@ const contrastMath = (() => {
         return backdrop.map((channel, index) => channel * (1 - alpha) + source[index] * alpha);
     }
 
-    return Object.freeze({clampUnit, linearize, protanopiaLinear, luminances, ratios, compositeOverOpaque});
+    return Object.freeze({clampUnit, linearize, protanopiaLinear, luminances, luminanceBounds, ratios, compositeOverOpaque});
 })();

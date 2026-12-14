@@ -55,7 +55,7 @@
           href="src/css/styles.css?release=92c5dec79de5f3231f28080b129cc839ff4f3e3ef31778d8dad98a2268757474">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=cdfc504feeeba27bf57024c337f3b8c4666cb57c2141997e74cce970885967f4">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=6482b24c221a3449f4555c7c31641985577fbf4e5ad8aacc4adb5a42d92a7c6f">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=9006fbe61d06fcf76da8cc35f6d1c225c5d6574a96b516ab07ba1f3e569d44b4">
 </head>
 
 
@@ -461,7 +461,7 @@
             <section id="dashboardForecastCharts" aria-labelledby="dashboardChartsHeading">
                 <h2 id="dashboardChartsHeading" data-i18n="dashboardCharts">Forecast graphs</h2>
                 <div class="forecast-chart-controls">
-                    <label for="forecastChartDays" data-i18n="chartWindow">Days shown</label>
+                    <label data-sky-adaptive-text for="forecastChartDays" data-i18n="chartWindow">Days shown</label>
                     <select id="forecastChartDays">
                         <option value="1">1</option>
                         <option value="2">2</option>
@@ -479,7 +479,7 @@
                         <span class="forecast-step-label" data-i18n="chartNext">Next day</span> <span aria-hidden="true">›</span>
                     </button>
                 </div>
-                <p id="forecastChartNow" class="forecast-chart-range"></p>
+                <p data-sky-adaptive-text id="forecastChartNow" class="forecast-chart-range"></p>
                 <details class="forecast-chart-card" open>
                     <summary>
                         <h3 id="airChartHeading" data-i18n="chartAtmospheric">Atmospheric &amp; Wind</h3>
@@ -521,9 +521,9 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p>Praias de Portugal build 2026-12-11.2</p>
-            <span id="liveSkyAttribution"></span>
-            <p class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
+            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-11.2</p>
+            <span id="liveSkyAttribution" data-sky-adaptive-text></span>
+            <p data-sky-adaptive-text class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
                 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·
                 <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a></p>
         </footer>
@@ -1314,8 +1314,8 @@
     <script src="src/js/background.js?release=96c38f4ca431e69476729f11356e32292ac9d279107d86532df10312553a33cb"></script>
 
     <script src="src/js/skyBackground.js?release=eebbc4def5172998daff19021b33f7de2bcf53b83b76fd7b8c1735221b7388bf"></script>
-    <script src="src/js/contrastMath.js?release=72dbe69fc6223c30bcf1b02bfb77a39cb413492d5f1d856dd20d08c1f0025b50"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=680963a890d27cec19356800aaec48304a74c0ccfba9dcd8f1a2e3c129d21161"></script>
+    <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=364e006afdd63deb47bd5045226583a9b63837923bf2e595602daa186a89b1a4"></script>
     <script src="src/js/interfaceTranslations.js?release=baced5d2a953daf8ae8de12579cd2645204aa7524bb73f21e2929ab103e1e362"></script>
     <script src="src/js/app.js?v=2026-12-13.2&amp;release=e6da1641d7fc67d300b0d51f4c6e4b7ce1aa1a58a69add49fb0b00477bbb5e62"></script>
 
