@@ -890,7 +890,14 @@ async function checkCatalogue() {
     assert.equal(national.evaluate("appState.selectedBeachId"), previewIds.at(-2));
     await national.evaluate("displayBeach(appState.selectedBeachId, {manualRefresh: true})");
     assert.equal(national.evaluate("previewMarineRequests.every(request => request.offshoreReference && canShowOffshore(findBeach(request.id)))"), true);
-    assert.equal(national.evaluate("beaches.filter(canShowOffshore).length"), 540);
+    assert.equal(national.evaluate("beaches.filter(canShowOffshore).length"), 797);
+    assert.deepEqual(JSON.parse(national.evaluate(`JSON.stringify(Object.fromEntries(
+        ["mainland", "mainland-inland", "azores", "madeira"].map(scope =>
+            [scope, beaches.filter(beach => beach.scope === scope && canShowOffshore(beach)).length])
+    ))`)), {mainland: 649, "mainland-inland": 0, azores: 88, madeira: 60});
+    assert.equal(national.evaluate(`canShowOffshore(findBeach("c3c79f8d-94c1-5490-bcc1-827b84aab60d")) &&
+        beaches.filter(beach => !beach.waterEnvironment).every(canShowOffshore) &&
+        beaches.filter(beach => beach.waterEnvironment?.officialCategory === "transitional").every(canShowOffshore)`), true);
     assert.equal(national.stored.get(recentKey), JSON.stringify(recent));
     assert.equal(national.evaluate("JSON.stringify([...beachMapGroups()].flat().map(beach => beach.id).sort())"),
         national.evaluate("JSON.stringify(beaches.map(beach => beach.id).sort())"));
@@ -1270,10 +1277,11 @@ async function benchmarkCatalogue() {
 
 async function checkOffshoreModel() {
     let request;
+    let modelLatitude = 38.65;
     const context = vm.createContext({
         fetch: async url => {
             request = new URL(url);
-            return {ok: true, json: async () => ({latitude: 38.65, longitude: -9.45,
+            return {ok: true, json: async () => ({latitude: modelLatitude, longitude: -9.45,
                 current: {sea_surface_temperature: 19}, hourly: {}, daily: {}})};
         },
         getTemperatureSymbol: () => "°C", getWindSpeedSymbol: () => "km/h", getWaveHeightSymbol: () => "m",
@@ -1288,6 +1296,11 @@ async function checkOffshoreModel() {
     assert.equal(request.searchParams.get("hourly").includes("sea_level_height_msl"), true);
     assert.equal(model.modelLatitude, 38.65);
     assert.equal(model.modelLongitude, -9.45);
+    modelLatitude = 95;
+    await assert.rejects(vm.runInContext(
+        "getCurrentMarineConditions({latitude: 38.7, longitude: -9.4}, {offshoreReference: true})", context),
+        /Invalid offshore marine model grid/);
+    modelLatitude = 38.65;
     const seriesIds = scope => vm.runInContext(`JSON.stringify(buildForecastChartSeries({
         marineScope: ${JSON.stringify(scope)}, marine: {hourly: {tide: {seaLevel: [1, 2]}}}
     })[2].map(series => series.id))`, context);
@@ -1331,7 +1344,25 @@ async function checkLiveMarineReturn() {
         assert.ok(grid.every(Number.isFinite));
         console.log(point.canonicalName, "request", point.latitude, point.longitude, "model grid", ...grid);
     }
-    assert.equal(preview.fetches.filter(url => url.includes("marine-api.open-meteo.com")).length, 3);
+    for (const name of ["Poças Sul dos Mosteiros", "Poças de São Roque", "Poças do Gomes - Doca do Cavacas", "Praia de Albarquel", "Praia Amoreira - Rio"]) {
+        await preview.evaluate(`selectBeach(beaches.find(beach => beach.name === ${JSON.stringify(name)}).id)`);
+        assert.equal(preview.evaluate("currentDashboardData.marineStatus"), "ready", name);
+        assert.equal(preview.evaluate("currentDashboardData.marineScope"), "offshore-reference", name);
+        assert.ok(preview.evaluate("Number.isFinite(currentDashboardData.tide.currentHeight)"), name);
+        const point = JSON.parse(preview.evaluate("JSON.stringify(currentDashboardData.beach)"));
+        const latest = new URL(preview.fetches.at(-1));
+        assert.equal(Number(latest.searchParams.get("latitude")), point.latitude, name);
+        assert.equal(Number(latest.searchParams.get("longitude")), point.longitude, name);
+        assert.equal(latest.searchParams.get("cell_selection"), "sea", name);
+        if (["Poças Sul dos Mosteiros", "Poças de São Roque"].includes(name)) {
+            assert.equal(preview.evaluate("currentDashboardData.marineGridConcern"), "land-barrier", name);
+        }
+        console.log(name, "model grid",
+            preview.evaluate("currentDashboardData.marine.modelLatitude"),
+            preview.evaluate("currentDashboardData.marine.modelLongitude"),
+            preview.evaluate("currentDashboardData.marineGridConcern ?? 'no flag'"));
+    }
+    assert.equal(preview.fetches.filter(url => url.includes("marine-api.open-meteo.com")).length, 8);
     console.log("Live inland-to-Carcavelos and both sections passed for offshore forecasts and sea level.");
 }
 

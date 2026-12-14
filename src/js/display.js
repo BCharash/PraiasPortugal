@@ -360,6 +360,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     const data = {beach, weather:getDatasetData("weather",beach),
         marine:marineEligible && manualRefresh ? previous?.marine ?? null : null,
         tide:marineEligible && manualRefresh ? previous?.tide ?? null : null,
+        marineGridConcern:marineEligible && manualRefresh ? previous?.marineGridConcern : undefined,
         airQuality:previous?.airQuality ?? null, airQualityFailed:previous?.airQualityFailed ?? false,
         airQualityNextCheck:previous?.airQualityNextCheck ?? 0,
         weatherStatus:beforeWeather, weatherPending:true,
@@ -406,6 +407,13 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
             if (marine) {
                 data.tide = offshoreReference ? getTideInformation(marine, Date.now(), 0) : getTideInformation(marine);
                 data.marine = marine;
+                if (offshoreReference && Number.isFinite(marine.modelLatitude) && Number.isFinite(marine.modelLongitude)) {
+                    const grid = {latitude: marine.modelLatitude, longitude: marine.modelLongitude};
+                    const reviewed = beach.marineGridReview?.grid;
+                    data.marineGridConcern = reviewed && Math.abs(grid.latitude - reviewed.latitude) < 0.0002 &&
+                        Math.abs(grid.longitude - reviewed.longitude) < 0.0002 ? beach.marineGridReview.flags[0]
+                        : straightLineDistanceKm(offshoreLocation, grid) > 25 ? "distant-grid" : undefined;
+                }
                 data.marineStatus = "ready";
             } else data.marineStatus = data.marine ? "error" : "unavailable";
         } catch (error) {

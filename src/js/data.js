@@ -184,6 +184,8 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
             sectionBeachIds: beach.sectionBeachIds ?? [],
             representativePoint: point,
             waterEnvironment: beach.waterEnvironment,
+            marineForecastEligibility: beach.marineForecastEligibility,
+            marineGridReview: beach.marineGridReview,
             surface: beach.surface,
             bathingWaterCodes: beach.bathingWaterCodes ?? [],
             resolvedAttributes: useNationalCataloguePreview ? beach.attributes : undefined,
@@ -219,22 +221,12 @@ function findBeach(id) {
 }
 
 
-// Reviewed offshore coverage only. Facility, award and visitor evidence remains section-specific.
-const REVIEWED_OFFSHORE_SECTIONS = new Set([
-    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad",
-    "c4efd814-9b0a-5a0f-b6f1-139846dab91d"
-]);
+const MARINE_CATALOGUE_SCOPES = new Set(["mainland", "azores", "madeira"]);
 
 function offshoreForecastLocation(beach) {
-    if (beach.scope === "mainland-inland") return null;
-    const eligible = site => site?.waterEnvironment?.officialCategory === "coastal" &&
-        site.waterEnvironment.offshoreForecast === "reference-only";
-    if (eligible(beach)) return beach;
-    if (beach.waterEnvironment && !["unknown", null].includes(beach.waterEnvironment.officialCategory)) return null;
-    if (!REVIEWED_OFFSHORE_SECTIONS.has(beach.id) || beach.identityRole !== "section") return null;
-    const parent = findBeach(beach.parentBeachId);
-    if (!eligible(parent) || !parent.sectionBeachIds.includes(beach.id)) return null;
-    return beach;
+    // The mainland coastal scope includes coastal estuaries. Hydrology evidence remains independent.
+    if (!MARINE_CATALOGUE_SCOPES.has(beach?.scope)) return null;
+    return (beach.marineForecastEligibility ?? "offshore-reference") === "offshore-reference" ? beach : null;
 }
 
 function findArea(id) {

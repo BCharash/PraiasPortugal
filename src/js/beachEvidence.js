@@ -1,5 +1,9 @@
 // Detail packs are fetched only after opening the evidence disclosure.
 const nationalEvidencePacks = new Map();
+const CARCAVELOS_OFFSHORE_EVIDENCE_SECTIONS = new Set([
+    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad",
+    "c4efd814-9b0a-5a0f-b6f1-139846dab91d"
+]);
 const EVIDENCE_SCOPES = new Set(["mainland", "mainland-inland", "azores", "madeira"]);
 const evidenceTypes = {
     present: "beachAttributeYes", absent: "beachAttributeNo",
@@ -94,7 +98,7 @@ function renderNationalEvidenceContent(container, beach, pack, listingSources = 
     } else {
         add(point?.source, translate("beachPointEvidence") + pointStatus);
     }
-    if (REVIEWED_OFFSHORE_SECTIONS.has(beach.id)) add("https://ambiente.cascais.pt/pt/espacos/praias/praia-carcavelos", translate("chartOffshoreReference"));
+    if (CARCAVELOS_OFFSHORE_EVIDENCE_SECTIONS.has(beach.id)) add("https://ambiente.cascais.pt/pt/espacos/praias/praia-carcavelos", translate("chartOffshoreReference"));
     for (const url of Object.values(evidence.resolvedSources ?? {})) add(url, translate("beachEvidenceAttributes"));
     const {quality, ...attributeSources} = evidence.sources ?? {};
     for (const urls of Object.values({...attributeSources, ...beach.visitorDetails?.sources}))

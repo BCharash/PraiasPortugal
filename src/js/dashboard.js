@@ -55,7 +55,7 @@ function updateDashboard(dashboardData) {
 
 }
 
-function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus, marineScope, airQuality, airQualityPending, airQualityFailed}) {
+function updateDashboardPanels({weather, marine, tide, marinePending, marineStatus, marineScope, marineGridConcern, airQuality, airQualityPending, airQualityFailed}) {
     const put = (id, value) => {
         const node = document.getElementById(id);
         // The isolated sky preview omits the cloud disclosure.
@@ -109,15 +109,19 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
         tideHeading.setAttribute("aria-label", translate(label));
     }
 
+    const reference = document.getElementById("dashboardMarineReference");
+    reference.hidden = marineScope !== "offshore-reference";
     const status = document.getElementById("dashboardMarineStatus");
     if (marineScope === "unverified") {
         status.hidden = true;
         status.textContent = "";
         return;
     }
-    status.hidden = Boolean(marine && marineStatus === "ready");
-    status.textContent = status.hidden ? "" : translate(marinePending ? "marineLoading"
+    const availability = marine && marineStatus === "ready" ? "" : translate(marinePending ? "marineLoading"
         : marine ? "marineRetained" : "marineUnavailable");
+    const concern = marineGridConcern && marine ? translate("marineGridConcern") : "";
+    status.textContent = [availability, concern].filter(Boolean).join(" · ");
+    status.hidden = !status.textContent;
 }
 
 

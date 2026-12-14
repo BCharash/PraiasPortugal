@@ -326,6 +326,35 @@ The user approved the switch. The additive release commit `e1ec75e` left the mai
 
 The dashboard displays existing catalogue evidence for surface, other awards, specific accessibility features, and amenities. It shows a row only when it has a value. Surface wording follows the recorded categories and marks mapped observations provisional. The discovery importer includes compact surface summaries for 210 identities. Full evidence and source links remain in the disclosure. Gold Quality, Zero Pollution and Accessible Beach awards display recorded years. The new rows use the existing evidence and do not change discovery filter behavior. The updated catalogue is packaged as a separate hash-pinned release for local review.
 
+#### Revised marine relevance policy
+
+The catalogue generator derives offshore forecast eligibility from geographic scope. Mainland coastal and transitional locations, the Azores, and Madeira are eligible. This includes independently selectable sections, sheltered locations, coastal pools and sites with sparse hydrology. All 166 mainland inland identities remain excluded under the inland request guard. There are no excluded coastal identities. Regulatory category, local tidal influence, consolidated hydrology, local provider evidence and provenance retain their original values. The previous hydrology policy is retained as source evidence alongside the generated operational eligibility field.
+
+| Catalogue scope | Previous eligibility | Revised eligibility | Newly eligible |
+| --- | ---: | ---: | ---: |
+| Mainland coastal and transitional | 406 | 649 | 243 |
+| Mainland inland | 0 | 0 | 0 |
+| Azores | 78 | 88 | 10 |
+| Madeira | 56 | 60 | 4 |
+| Total | 540 | 797 | 257 |
+
+The full Sea panel uses the offshore model at eligible sites. A short Offshore forecast label distinguishes this product from verified local conditions. The sea-level series and its high and low turning points use the model datum. Requests continue to prefer sea cells. Missing or malformed provider responses affect only the current forecast. They do not change eligibility.
+
+The [one-time grid audit](../labs/catalogue/marine-grid-audit-v098.json) checked all 257 newly eligible identities and two previously reviewed Carcavelos sections using batched provider requests. All 259 returned coordinates and the requested variables. The [audit command](../labs/catalogue/audit-marine-grids.cjs) uses Natural Earth 1:10m land polygons. It screens the straight line between beach and grid for a continuous land crossing of at least 2 km, after allowing for the first 750 m near the shoreline, and flags distances above 25 km. It found 80 possible land barriers, 73 in mainland coastal and transitional and seven in the Azores. This is a geometric screen with a generalized shoreline. A flagged grid is a potentially poor local reference, especially around islands and peninsulas.
+
+| Validation site | Grid latitude, longitude | Grid assessment |
+| --- | --- | --- |
+| Poças Sul dos Mosteiros | 37.875, −25.791656 | Possible land barrier |
+| Poças de São Roque | 38.375, −28.291656 | Possible land barrier |
+| Poças do Gomes – Doca do Cavacas | 32.625, −16.958328 | No concern detected in screening |
+| Praia de Albarquel | 38.458336, −8.874985 | Possible land barrier |
+| Praia Amoreira – Rio | 37.375, −8.874985 | No concern detected in screening |
+| Praia Furnas Rio | 37.708336, −8.7916565 | No concern detected in screening |
+| Praia Carcavelos Poente | 38.708336, −9.374985 | Possible land barrier |
+| Praia Carcavelos Nascente | 38.708336, −9.2916565 | Possible land barrier |
+
+The runtime validates returned coordinates, flags a distant grid, and shows the land-barrier warning when the provider returns a grid matching the checked observation for that beach. The audit is a dated snapshot. A different nearby grid requires another targeted geography check. The app does not fetch coastline geometry or make recurring validation requests. Rebuilding the catalogue twice with the approved coordinate ledger and audit data reproduced the staged manifest. The complete candidate retains the immutable release mechanism and the existing inland guard, cancellation and late-response checks. Automated maintenance publication remains disabled.
+
 ### 6. Periodic maintenance
 
 Implement two independent controls per source. Scheduled acquisition, validation and dry-run reporting start disabled and can be enabled first for qualified adapters with read-only acquisition permissions. Run discovery, acquisition, fingerprinting, parsing, reconciliation, validation and staging on the registry cadence. Check complete ArcGIS pagination and PDF year and code coverage. Archive raw evidence by hash outside the public payload, preserve annual histories, and reapply the UUID, alias and protected-coordinate ledger on every rebuild. Keep live advisories on a separate refresh path.

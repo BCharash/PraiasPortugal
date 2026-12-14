@@ -22,6 +22,7 @@ const byKey = (records, key) => records.sort((a, b) => a[key] < b[key] ? -1 : Nu
 const {distance, nearby, normalized} = require("./review-attribute-sources.cjs");
 const ledger = readJson(path.join(__dirname, "protected-representative-points.json"));
 const establishmentSnapshot = readJson(path.join(__dirname, "carcavelos-establishment-snapshot.json"));
+const marineGridAudit = readJson(path.join(__dirname, "marine-grid-audit-v098.json"));
 
 function approvedPoint(beach, correction, existing) {
     const {beachId, preferredName, identityRole, legacyId, representativePoint: originalSourcePoint} = beach;
@@ -230,10 +231,15 @@ function build(input, output, foodSnapshot) {
                 hydrologyReferences: water?.evidenceRefs
             };
             if (water) hydrologyCount++;
+            const marineForecastEligibility = scope === "mainland-inland" ? "inland" : "offshore-reference";
+            const auditedGrid = marineGridAudit.observations[id];
+            const marineGridReview = marineForecastEligibility === "offshore-reference" && auditedGrid?.flags?.length &&
+                auditedGrid.request.latitude === point.latitude && auditedGrid.request.longitude === point.longitude
+                ? {grid: auditedGrid.grid, flags: auditedGrid.flags} : undefined;
             beaches.set(id, {
                 ...beach, identityRole, territory, scope,
                 aliases: [...new Set([...(beach.aliases ?? []), ...(existing?.aliases ?? [])])],
-                representativePoint: point,
+                representativePoint: point, marineForecastEligibility, marineGridReview,
                 ...(surfaceEntries.size ? {surface: [...surfaceEntries.values()]} : {}),
                 attributes, attributeYear: asOfYear,
                 waterEnvironment: water ? {

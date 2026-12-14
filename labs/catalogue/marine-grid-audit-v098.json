@@ -1,0 +1,4600 @@
+{
+  "source": "https://marine-api.open-meteo.com/v1/marine",
+  "checkedAt": "2026-12-14T16:47:38.681Z",
+  "land": {
+    "file": "praias-ne-10m-land-v5.1.1.geojson",
+    "sha256": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416"
+  },
+  "totals": {
+    "mainland": {
+      "before": 406,
+      "after": 649,
+      "newlyEligible": 243,
+      "excluded": 0
+    },
+    "mainland-inland": {
+      "before": 0,
+      "after": 0,
+      "newlyEligible": 0,
+      "excluded": 166
+    },
+    "azores": {
+      "before": 78,
+      "after": 88,
+      "newlyEligible": 10,
+      "excluded": 0
+    },
+    "madeira": {
+      "before": 56,
+      "after": 60,
+      "newlyEligible": 4,
+      "excluded": 0
+    }
+  },
+  "excludedCoastal": [],
+  "observations": {
+    "00689d79-7ac5-577e-a861-b4dc19c69472": {
+      "name": "Praia do Caniçal",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.281627059690116,
+        "longitude": -9.336250638185694
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.291664,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.52,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "0085f611-cdc9-548b-8691-02b55353df9b": {
+      "name": "Praia Nova do Sul da Nazaré",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.57319869960847,
+        "longitude": -9.0892010067214
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 10.8,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "01f58c6b-c0a3-8116-8e2e-2695e8728fd7": {
+      "name": "Praia da Armona-Ria",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0233445,
+        "longitude": -7.806014808029333
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 36.958336,
+        "longitude": -7.7916565
+      },
+      "distanceKm": 7.34,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "01fef7da-3cd4-5a7c-90df-9cc709a429de": {
+      "name": "Praia do Tonel",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.558752168167366,
+        "longitude": -8.791633587385686
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.541664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.9,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "02619a07-77f8-5139-945b-d48123369e22": {
+      "name": "Praia das Adegas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.4391802,
+        "longitude": -8.8005448
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.458336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.27,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "055afb6b-69c5-5fb6-9719-b7e652ef1aba": {
+      "name": "Praia do Pico da Mota",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.38737178271058,
+        "longitude": -9.29745659426641
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 1.46,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "05b2fc9f-b49e-512b-b528-a7240f083582": {
+      "name": "Praia Beijinhos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.195543,
+        "longitude": -8.709444
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 1.43,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "05f95875-051b-5047-a955-4f9426190300": {
+      "name": "Praia da Levadia",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.34052772128671,
+        "longitude": -8.840847647807587
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.375,
+        "longitude": -8.874985
+      },
+      "distanceKm": 4.8,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "08afc1de-a5e8-5ea6-9350-ddfa31a6e8eb": {
+      "name": "Praia do Canavial",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0838618,
+        "longitude": -8.6792907
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.708328
+      },
+      "distanceKm": 5.25,
+      "barrierKm": 4.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "09f2685d-93c8-82de-83f5-41af4e4d21eb": {
+      "name": "Lagoa de Albufeira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.50847375,
+        "longitude": -9.176355527356908
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 4.62,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "0a58930a-2bd6-5a64-a7ff-1022cd7d2409": {
+      "name": "Praia Areia Branca",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.053671,
+        "longitude": -8.655794
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.041664,
+        "longitude": -8.624985
+      },
+      "distanceKm": 2.91,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "0b0be7b9-396e-5aa6-ad02-27ec371c14c6": {
+      "name": "Praia das Garças",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.43826640630559,
+        "longitude": -8.844961212954464
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 3.44,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "0b9aee02-8b52-53ac-8db1-2ca70135f846": {
+      "name": "Praia Dezanove",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.585182317626035,
+        "longitude": -9.203713000446404
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.625,
+        "longitude": -9.208328
+      },
+      "distanceKm": 4.45,
+      "barrierKm": 3.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "0d4bb8c5-9219-5369-9cc0-147c738dd3e0": {
+      "name": "Praia de Pedrinhas e Cedovém",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.494705,
+        "longitude": -8.785079
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.458336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.08,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "0dbe90f4-1bb0-5f4c-87b0-3dae78b2fde9": {
+      "name": "Praia dos Brejos da Carregueira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.324202323349375,
+        "longitude": -8.784071507104624
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.291664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.68,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "0fa5e0d0-bf4c-55b1-a364-878c15cbffa6": {
+      "name": "Praia Cabedelo",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.67999999906297,
+        "longitude": -8.835559999999932
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 4.54,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "103ed16e-1d4b-5561-b54e-2e382097cfc8": {
+      "name": "Praia Furnas Mar",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.71631899908675,
+        "longitude": -8.784174999999946
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.11,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "10fc5f79-62f4-56c2-b339-624693994e00": {
+      "name": "Praia Meia Laranja",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.64268399906745,
+        "longitude": -8.74857099999997
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.13,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "120f7e73-4d67-5a24-9ac4-8fde66053bc9": {
+      "name": "Praia Azul Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.346989,
+        "longitude": -8.753621
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.45,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "127076e8-5659-5fbd-9357-0228899c18d8": {
+      "name": "Praia Azul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.204218,
+        "longitude": -8.714689
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 0.7,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "15e0a2e2-62c2-5e3e-af49-bbcc4a7a0006": {
+      "name": "Praia Lousado",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.627317082324495,
+        "longitude": -8.821727565772342
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.51,
+      "barrierKm": 2,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "1696a22f-6cc9-552b-9a38-97656b461f7c": {
+      "name": "Praia de Vale dos Frades",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.27532785889455,
+        "longitude": -9.335445484381168
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.291664,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.86,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "19293056-6f4b-559e-b548-be2953bd9b83": {
+      "name": "Praia das Valeiras",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.74702937843584,
+        "longitude": -9.036032632604659
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 8.74,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "19cbf829-6e2b-5a45-9c00-4e4d213bf496": {
+      "name": "Praia Ladeira Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.34377,
+        "longitude": -8.754056
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.68,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "1a490c5a-f8c2-5957-a201-3bc35d98a195": {
+      "name": "Praia Nazaré Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.59487299907328,
+        "longitude": -9.073721999999975
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 13.36,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "1baf9f01-b71d-5c1e-9009-7da0e9c857ec": {
+      "name": "Praia do Norte (Guia)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.976383619577305,
+        "longitude": -8.866419606898809
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.958336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.14,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "1d7068d6-13e8-5331-9246-dd1fdf40342c": {
+      "name": "Praia da Samarra",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.89693601196528,
+        "longitude": -9.434969365764287
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.875,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.17,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "1ddb1a6f-eebb-558c-a9d5-32c66809b869": {
+      "name": "Praia do Muro da Galera",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.94922915016744,
+        "longitude": -9.415135343084716
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.958336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.87,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "1e1289bf-c8f3-5663-ad98-f47cc89c2765": {
+      "name": "Praia da Amália",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.48230243603224,
+        "longitude": -8.79423186903378
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.458336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.67,
+      "barrierKm": 2,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "1f0f0562-6f82-5661-a86a-1dfcb257d72b": {
+      "name": "Praia Amoreira - Rio",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.343949999089915,
+        "longitude": -8.840209999999956
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.375,
+        "longitude": -8.874985
+      },
+      "distanceKm": 4.62,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "1f8c713d-cc4a-5827-ba13-1ef36b30c85c": {
+      "name": "Praia da Gralha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.524225530956514,
+        "longitude": -9.132443315900243
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 6.79,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "2155dd46-a25a-538c-b5dc-6fc9517a999c": {
+      "name": "Praia Turismo Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.349464,
+        "longitude": -8.753719
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.25,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "23bab3b8-01a2-88e0-87f7-5e3d919126ae": {
+      "name": "Praia da Franquia",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.72251055,
+        "longitude": -8.787823151531276
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.61,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "2472bdc1-6279-5eef-9c42-f443ce0c9cda": {
+      "name": "Praia do Brejo Largo",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.67448275305285,
+        "longitude": -8.796187204406657
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.79,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "24af1ead-2689-56c3-9e9f-cd1101606300": {
+      "name": "Praia Matosinhos (Norte)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.17935799906497,
+        "longitude": -8.69428899999997
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 3.43,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "25ad16ba-4108-87cd-8d1b-c36b38c854bf": {
+      "name": "Praia do Bico",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.7298585,
+        "longitude": -8.65014036697332
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.791664,
+        "longitude": -8.708328
+      },
+      "distanceKm": 8.44,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "25c5ad8e-8198-55b1-97c8-af812a2c3e76": {
+      "name": "Porto de Barcas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.22692782778872,
+        "longitude": -9.339699084125773
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.208336,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.68,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "277fb4e1-fd63-4937-8526-43a71e5547a5": {
+      "name": "Praia de Caxias",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.698499,
+        "longitude": -9.277526
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 1.64,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "287038d0-2e99-57d4-9b03-f35458640874": {
+      "name": "Praia da Mijona",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.43074565696111,
+        "longitude": -9.145875160687417
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -9.124985
+      },
+      "distanceKm": 6.46,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "2a0be03d-ee60-5197-94d7-920bd2244c3f": {
+      "name": "Praia dos Lagosteiros",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.42370497315405,
+        "longitude": -9.214603124502666
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 3.89,
+      "barrierKm": 3.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "2c723f24-2861-5033-8c29-2180e8b9651e": {
+      "name": "Praia da Sétima Arte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.044686,
+        "longitude": -8.652315
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.041664,
+        "longitude": -8.624985
+      },
+      "distanceKm": 2.32,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "2d12631a-cde9-589e-bcef-bfecabdcd71e": {
+      "name": "Praia Luzimar Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.360875,
+        "longitude": -8.758325
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.19,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "2dbe135c-db3d-588c-88e9-adedf21b4c11": {
+      "name": "Poça das Mujas",
+      "scope": "azores",
+      "request": {
+        "latitude": 38.39961999908136,
+        "longitude": -28.083109999999976
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -28.041656
+      },
+      "distanceKm": 4.53,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "2e0f8225-1280-5d8e-bc66-9b1756f06598": {
+      "name": "Praia Moledo (Norte)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.85289499906232,
+        "longitude": -8.866190999999956
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.875,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.56,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "2eae8c85-17c9-5a09-953b-417a689e334a": {
+      "name": "Praia Mira I",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.44083502307261,
+        "longitude": -8.808512117133805
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.458336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.41,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "2f8f6932-9fbb-58b8-b9fd-b529eebe8437": {
+      "name": "Praia Cabedelo/Luziamar",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.67795199906297,
+        "longitude": -8.831125999999927
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.71,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "31227060-9328-5f28-9d7b-a755cc96f2d8": {
+      "name": "Praia Areínho (Ria de Aveiro)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.84582999906648,
+        "longitude": -8.661939999999959
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.875,
+        "longitude": -8.708328
+      },
+      "distanceKm": 5.07,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "31870be3-40a1-4602-958a-d27adc0fd537": {
+      "name": "Praia do Dafundo",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.69747,
+        "longitude": -9.23809
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 2.85,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "3187491f-c979-57c3-b268-7db8b8284c08": {
+      "name": "Praia da Murração",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.1547638,
+        "longitude": -8.9083555
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.874985
+      },
+      "distanceKm": 4.44,
+      "barrierKm": 3.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "32718778-4e67-560e-9cde-8dbc4fd20855": {
+      "name": "Praia da Malha Branca",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.1919620594401,
+        "longitude": -8.778912278430047
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.208336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 8.59,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "333c80c2-ab64-5259-967d-7107931ece38": {
+      "name": "Praia da Orelheira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.98139816320642,
+        "longitude": -9.42171264232182
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.958336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 4.07,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "3452e5b3-be89-4ad7-99d7-d7743fb5025d": {
+      "name": "Praia da Bafureira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.69196,
+        "longitude": -9.36565
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.374985
+      },
+      "distanceKm": 1.99,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "35040a56-a66f-53b9-a9d1-556c1f49db78": {
+      "name": "Praia dos Medos de Albufeira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.53280256300333,
+        "longitude": -9.183540242251219
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 2.37,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "3547326d-e58e-56e2-bddc-968382effc8c": {
+      "name": "Praia da Areeira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.63473917463407,
+        "longitude": -9.078258241706603
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 9.11,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "393e193f-fb2e-5882-b999-def1ca6ec3d9": {
+      "name": "Praia do Porto do Touro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.757892509334795,
+        "longitude": -9.481791659913412
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.791664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 4.27,
+      "barrierKm": 3.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "3bc9c76b-5bb7-45d6-bc4d-9827527da3b1": {
+      "name": "Praia da Ribeira de Cascais",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.69666,
+        "longitude": -9.419863
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.58,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "3d1dc09e-186c-5970-a7fa-6f46b0723e4f": {
+      "name": "Praia Senhor dos Navegantes",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.363209,
+        "longitude": -8.760557
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.91,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "3d338cc3-cb51-59c6-bf59-c795bfd735a2": {
+      "name": "Praia Quarteira Poente",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.06739999909236,
+        "longitude": -8.104199999999935
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.124985
+      },
+      "distanceKm": 3.4,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "3eeaad0e-468d-53e5-865d-d2f374d23e9a": {
+      "name": "Praia Ferragudo (Praia Grande)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.11727999909188,
+        "longitude": -8.521819999999934
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.5416565
+      },
+      "distanceKm": 1.96,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "4072648d-087c-5612-947c-28db7bbc0b81": {
+      "name": "Praia Vale das Pombas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.29266113420673,
+        "longitude": -9.340244727881078
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.291664,
+        "longitude": -9.374985
+      },
+      "distanceKm": 2.99,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "42141703-8d3c-5f0b-835c-11b9e40278d8": {
+      "name": "Praia Esmoriz/Barrinha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.96109305969152,
+        "longitude": -8.653666649169288
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.958336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 4.6,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "42307a92-da27-542e-894a-0a03db3fd772": {
+      "name": "Piscina Natural das Portas do Mar",
+      "scope": "azores",
+      "request": {
+        "latitude": 37.73962999908655,
+        "longitude": -25.66113999999993
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -25.624985
+      },
+      "distanceKm": 4.71,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "4364db08-1411-580e-82e9-a5327df8b86b": {
+      "name": "Praia Matosinhos (Sul)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.17450599906501,
+        "longitude": -8.690101999999968
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 4.06,
+      "barrierKm": 3.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "458c8829-4b72-5ad2-86ff-1ff7eb9b9398": {
+      "name": "Poças do Gomes - Doca do Cavacas",
+      "scope": "madeira",
+      "request": {
+        "latitude": 32.63560999914271,
+        "longitude": -16.94796999999994
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 32.625,
+        "longitude": -16.958328
+      },
+      "distanceKm": 1.53,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "4609dd83-d773-8c09-8300-e472469e00e1": {
+      "name": "Praia do Cabedelinho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.1437312,
+        "longitude": -8.865897230834753
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.125,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.22,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "46495348-6619-5883-8e77-76c6d16c2d7b": {
+      "name": "Praia Pedras Negras",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.422389,
+        "longitude": -8.784688
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.458336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.04,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "4732b200-4185-5328-8c8f-137dc8b0c333": {
+      "name": "Praia do Caneiro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.795438147859926,
+        "longitude": -9.489929785262095
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.791664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 2.77,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "4763d2f7-820a-5eea-91f9-cd889dbdb3fc": {
+      "name": "Praia do Vale Covo",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0933125,
+        "longitude": -8.4601289
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.458328
+      },
+      "distanceKm": 3.53,
+      "barrierKm": 3,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "490660f7-33dd-54b6-ae8c-76faccab912e": {
+      "name": "Praia de São Félix da Marinha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.02210568630558,
+        "longitude": -8.647586454730275
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.041664,
+        "longitude": -8.624985
+      },
+      "distanceKm": 2.89,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "49428777-d74b-5453-987e-2a256f54ff9f": {
+      "name": "Complexo Balnear Ponta Gorda - Poças do Governador",
+      "scope": "madeira",
+      "request": {
+        "latitude": 32.63396999914273,
+        "longitude": -16.94085999999993
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 32.625,
+        "longitude": -16.958328
+      },
+      "distanceKm": 1.92,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "4a469362-ba95-5ba0-85fe-087caf4738fb": {
+      "name": "Praia dos Coelhos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.48175499940752,
+        "longitude": -8.96966599992377
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 8.64,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "4b9d2af7-ee70-5b69-aad4-11788d0cb4d8": {
+      "name": "Praia Lagoa",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.39319899906406,
+        "longitude": -8.776722999999947
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.38,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "4c250962-8539-57c6-9ca5-87337a79ab29": {
+      "name": "Praia do Salto",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.8603487,
+        "longitude": -8.7943613
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.791664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 7.64,
+      "barrierKm": 7,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "4dd8c9c0-b81a-502b-8d67-195fceb43f14": {
+      "name": "Praia da Torre",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.34986305104196,
+        "longitude": -8.791251282803914
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.8,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "50cae8e4-5f8b-55f9-9798-0a3815f205ab": {
+      "name": "Praia da Falca",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.648743,
+        "longitude": -9.071363
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 8.06,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "518c76aa-8554-50bc-b4bd-8cdc1dd48705": {
+      "name": "Praia Pôr do Sol Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.359594,
+        "longitude": -8.757047
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.36,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad": {
+      "name": "Praia Carcavelos Nascente",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.678308,
+        "longitude": -9.331791
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 4.83,
+      "barrierKm": 4.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "54ea3fe0-55f5-5a69-bccf-96fb24c74765": {
+      "name": "Praia Lagoa de Albufeira-Mar",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.50647299908057,
+        "longitude": -9.183370999999966
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 4.48,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "566b4202-b934-50b3-877e-732eaa77ae44": {
+      "name": "Porto Santo - Lagoa",
+      "scope": "madeira",
+      "request": {
+        "latitude": 33.030199999137366,
+        "longitude": -16.366749999999968
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 33.041664,
+        "longitude": -16.374985
+      },
+      "distanceKm": 1.49,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "5683723a-233e-5176-93ea-323bdb30ad36": {
+      "name": "Praia da Calada",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.03259334123083,
+        "longitude": -9.418480000156624
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.59,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "57fbba7f-dbac-5f87-9f32-af6ec21f2aa3": {
+      "name": "Praia do Porto Barril",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.04224760217047,
+        "longitude": -9.416372064743106
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.57,
+      "barrierKm": 3,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "5a14c9f7-2fb1-5bbe-8702-2babad1f592c": {
+      "name": "Praia do Assentiz",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.77562547171591,
+        "longitude": -9.493865695182938
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.791664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.56,
+      "barrierKm": 3,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "5b142fe1-3eb9-58dd-9940-474031b4f72e": {
+      "name": "Praia da Duna Cinzenta",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.46890631769512,
+        "longitude": -8.88609090571342
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 1.52,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "5b9e22ff-b833-5c4f-9b8c-9581458be8f5": {
+      "name": "Praia do Porto Covinho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.86389099918644,
+        "longitude": -8.793219000526598
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.791664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 8.03,
+      "barrierKm": 7.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "5bcc576d-f3d2-8c2c-8bd9-13e88e96f1b3": {
+      "name": "Praia de Albarquel",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.51118145,
+        "longitude": -8.914936805400616
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 6.83,
+      "barrierKm": 2,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "5d4e2d2c-78be-59f3-b4ff-b55d9be7de9d": {
+      "name": "Praia Forno Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.343333,
+        "longitude": -8.754055
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.72,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "5df3e151-edb3-5931-a3c3-0a1cc4aefa8a": {
+      "name": "Praia do Baío",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.07654923194296,
+        "longitude": -9.419850507161934
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 5.11,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "5e34a5f9-1b25-80d7-8840-ce94fc2caebb": {
+      "name": "Praia do Farol",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.719967,
+        "longitude": -8.788732251572327
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.32,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "5eedf273-373b-8b44-8210-9c333d13ccdd": {
+      "name": "Pedras Ruivas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.89053735,
+        "longitude": -8.82495106160723
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.875,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.25,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "5fb8a9b5-3b10-5cbb-9961-bf307cbe85f0": {
+      "name": "Praia Fragosinho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.39412099906408,
+        "longitude": -8.777542999999978
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.43,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "6070c103-4e2e-557b-908b-3c0e635b98d3": {
+      "name": "Praia Nazaré Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.60077399907323,
+        "longitude": -9.074316999999951
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 12.72,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "6142baa8-503d-50d4-b0cb-feab94a3252c": {
+      "name": "Praia Mindelo Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.306934,
+        "longitude": -8.739165
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.291664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.7,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "61a27330-417c-46a2-8844-951b667e684c": {
+      "name": "Praia de São Bruno",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.69829,
+        "longitude": -9.27396
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 1.9,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "62c4e75e-ba0b-55c3-ab2a-1d04ae34df97": {
+      "name": "Praia da Almagreira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.3787514031286,
+        "longitude": -9.314785308021797
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 2.03,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "636b4575-9fd7-5911-ada5-1752c44725b0": {
+      "name": "Praia do Parque de Campismo Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.60390418568321,
+        "longitude": -8.755736328941532
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.83,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "640fa008-a4e2-5971-a0b5-6c4787ae8b37": {
+      "name": "Praia Alagoa - Altura",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.16905999909143,
+        "longitude": -7.4975599999999645
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -7.4583282
+      },
+      "distanceKm": 6.01,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "643a6990-9461-5cda-aaf0-c88deb4b50e9": {
+      "name": "Praia Olinda Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.351288,
+        "longitude": -8.754559
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.07,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "67a214a3-8b1b-5db0-9063-bf36e9ee57a4": {
+      "name": "Praia do Alibabá",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.98449268406284,
+        "longitude": -9.419380154645147
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.958336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 4.45,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "69620cd8-d886-5fca-91bd-d28e150c378d": {
+      "name": "Praia da Raposa",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.25751523535199,
+        "longitude": -8.775640875319986
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.291664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.05,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "6a0e9a13-c378-5bfa-967a-b2825e4f79f4": {
+      "name": "Praia do Giribeto",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.87461378461445,
+        "longitude": -9.444442515173083
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.875,
+        "longitude": -9.458328
+      },
+      "distanceKm": 1.2,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "6b225703-84e2-4860-a7fe-25d81fd652f0": {
+      "name": "Praia de Algés",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.695701,
+        "longitude": -9.230929
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 2.41,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "6bb6ad84-8e4f-46a1-b3e9-050deb25e5fc": {
+      "name": "Praia da Torre",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.6757,
+        "longitude": -9.32299
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 4.53,
+      "barrierKm": 4,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "6c420625-b2b2-506e-8d81-12451a68b713": {
+      "name": "Praia Forno Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.342903,
+        "longitude": -8.753557
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.78,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "6cadb1cd-c570-590e-acdf-e3d49c920018": {
+      "name": "Praia do Porto de Vinha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.711781,
+        "longitude": -8.861771
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 1.16,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "6d06a103-7c2e-5dd5-b606-f1cb60884a9a": {
+      "name": "Praia da Fincha Grande",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.41119528863791,
+        "longitude": -9.26055265270936
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 4.83,
+      "barrierKm": 4.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "6d1ef7c7-072b-558a-8a51-dd40815c2d05": {
+      "name": "Praia Areia Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.36908119515193,
+        "longitude": -9.377821326411842
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.374985
+      },
+      "distanceKm": 0.7,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "6dcbdc11-5036-5bae-9033-7d8d46bf8387": {
+      "name": "Praia da Concha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.765229799574634,
+        "longitude": -9.031247515594755
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.791664,
+        "longitude": -9.124985
+      },
+      "distanceKm": 8.53,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "6e6ab44d-a9b2-559f-b864-bedbff03d586": {
+      "name": "Praia Verde Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.385408,
+        "longitude": -8.77332
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.92,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "70059902-a9cb-5576-bf03-3076bad90f26": {
+      "name": "Praia dos 40",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.162775819274344,
+        "longitude": -9.3648449162863
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.125,
+        "longitude": -9.374985
+      },
+      "distanceKm": 4.29,
+      "barrierKm": 3.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "70268edc-582f-4dcf-ac4b-6e4dddf7f33b": {
+      "name": "Praia da Giribita",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.69717,
+        "longitude": -9.283516
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 1.43,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "70387ec2-5b58-5d64-8824-33e21f4d0318": {
+      "name": "Praia Paraíso",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.225864,
+        "longitude": -8.716821
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 2.07,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "704c9a22-1cdb-5e7a-9d00-4f1fc61f4f46": {
+      "name": "Praia da Aroeira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.785646873987,
+        "longitude": -9.495838586342904
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.791664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.32,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "7130bbf5-4f4b-5a2f-aa3d-24cd08ffa6cd": {
+      "name": "Praia do Forte (Farol)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.14677999907004,
+        "longitude": -8.86781999999994
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.125,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.5,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "71b71378-7a38-591c-8270-767118e2fe62": {
+      "name": "Praia do Point Fabril",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.3841060641199,
+        "longitude": -9.303058493502459
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 1.41,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "7280e66f-9342-55f6-91bc-aed5add38d03": {
+      "name": "Praia da Foz do Neiva",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.612372,
+        "longitude": -8.810929
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.13,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "72a20e64-9b70-5bc1-9f33-939c292689e2": {
+      "name": "Praia Guincho Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.730673999079,
+        "longitude": -9.474901999999927
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 2.87,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "72e30256-ad60-5308-b9d4-5e5739482f49": {
+      "name": "Praia da Assenta Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.0620897847642,
+        "longitude": -9.415757684922875
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -9.374985
+      },
+      "distanceKm": 4.19,
+      "barrierKm": 3.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "73c10891-74aa-5f7d-92a0-75cfdbe9e452": {
+      "name": "Praia da Estrela",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.41711554341073,
+        "longitude": -9.251698080127593
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.458336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 5.73,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "73c67a1c-c7bc-546c-b67f-6795c2f2dfab": {
+      "name": "Praia Facho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.227931,
+        "longitude": -8.720774
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 2.41,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "744f44f0-833d-5eb5-92d9-934f25c55699": {
+      "name": "Praia Suave Mar (Centro)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.54553399906345,
+        "longitude": -8.792368999999951
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.541664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 0.43,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "759aea9b-6ac4-5496-b63d-31cf304adbeb": {
+      "name": "Praia Luzimar Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.360261,
+        "longitude": -8.757762
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.27,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "75c5a67e-d5c8-5e91-a8b6-a38591ad0039": {
+      "name": "Praia da Carraca",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.605833936127844,
+        "longitude": -8.815967360617755
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.02,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "761f90b3-dc26-4263-9137-9b8160994c08": {
+      "name": "Praia da Poça",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.701932,
+        "longitude": -9.392043
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.374985
+      },
+      "distanceKm": 1.64,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "767e346f-77b8-5aec-a6f0-a7b5540e6fd8": {
+      "name": "Praia do Olho do Samouco",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.81968471978961,
+        "longitude": -9.000372991883479
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.875,
+        "longitude": -9.0416565
+      },
+      "distanceKm": 7.09,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "76b0efc4-e775-44b8-a278-c450e0a6f611": {
+      "name": "Praia das Fontainhas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.68713,
+        "longitude": -9.30154
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 2.51,
+      "barrierKm": 2,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "76b24a96-4ce9-56f6-8b8b-6b21c8d4d424": {
+      "name": "Praia do Porto Chão",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.09034490501159,
+        "longitude": -9.412304252280975
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.125,
+        "longitude": -9.374985
+      },
+      "distanceKm": 5.02,
+      "barrierKm": 4.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "7b0460a9-b9cb-5cd6-85aa-1e5cdd19d197": {
+      "name": "Praia da Tramagueira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.47945764166333,
+        "longitude": -9.186211598635747
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 3.04,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "7b186505-c616-5a75-ac85-d3800bd5ccea": {
+      "name": "Piscina do Carapacho",
+      "scope": "azores",
+      "request": {
+        "latitude": 39.01255999907703,
+        "longitude": -27.95909999999998
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -27.958328
+      },
+      "distanceKm": 3.24,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "7b1ec623-944d-50b3-aa69-415d061534fe": {
+      "name": "Praia de Alpertuche",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.467143998854105,
+        "longitude": -8.990457000294983
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -8.958328
+      },
+      "distanceKm": 10.62,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "7b40717e-6c75-504f-8956-e90f015dcabc": {
+      "name": "Praia Foz do Lima",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.682366999062964,
+        "longitude": -8.833809999999971
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 4.48,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "7b6e608d-71d0-5879-90ae-ca7586bbfd37": {
+      "name": "Praia da Carreagem",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.3622831,
+        "longitude": -8.8394751
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.375,
+        "longitude": -8.874985
+      },
+      "distanceKm": 3.44,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "7b86c3a5-e8c2-5d5f-8bbe-360c888c3567": {
+      "name": "Praia Olinda Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.353418,
+        "longitude": -8.754514
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.92,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "7c75b65e-29f0-5c7c-835e-609413b63728": {
+      "name": "Praia do Rebenta Bois",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.451074904577176,
+        "longitude": -9.201239178236492
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 1.02,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "7db1a28b-b028-5ae2-9562-79722cbc0daf": {
+      "name": "Praia Furnas Rio",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.719049999086714,
+        "longitude": -8.783594999999934
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.39,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "7ddaad30-1b16-5f55-9590-54a51bc5b42e": {
+      "name": "Praia do Burrinho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.87823699913768,
+        "longitude": -8.795806000359656
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.875,
+        "longitude": -8.874985
+      },
+      "distanceKm": 6.96,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "7efbb25b-f4e1-5e22-9f28-bc2436f03dce": {
+      "name": "Praia Moreiró Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.285694,
+        "longitude": -8.731784
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.291664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 5.05,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "7f21fd7d-ff34-5343-8549-6b1f1977c22c": {
+      "name": "Praia Moledo (Mergulho e Vapor)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.84997799906236,
+        "longitude": -8.866318999999974
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.875,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.87,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "80b0383a-35ed-55c3-af7c-25f0d1906e94": {
+      "name": "Praia da Figueira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0607267,
+        "longitude": -8.8403331
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.874985
+      },
+      "distanceKm": 3.73,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "80e24ed7-8553-57b1-bcbc-d6f374e3313e": {
+      "name": "Praia do Pinheirinho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.232980420874775,
+        "longitude": -8.774965296499978
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.291664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 6.69,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "8205659e-dcdc-428e-b28a-763615043df4": {
+      "name": "Praia de Santo Amaro de Oeiras",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.685151,
+        "longitude": -9.311088
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 3.08,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "830293c2-9acc-532b-97a8-1e6083b5004c": {
+      "name": "Praia Azul Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.348616,
+        "longitude": -8.753894
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.31,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "83ba698d-d825-5ea1-a762-1f2e1bb8ad69": {
+      "name": "Praia do Lumiar",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.735976,
+        "longitude": -8.873539
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 3.08,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "844d8c22-6eae-5d89-b6d0-4d175f852607": {
+      "name": "Praia de Cambelas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.07886658494204,
+        "longitude": -9.418700587618064
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 5.37,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "855050e7-6146-5ca8-adac-d97a1af258a2": {
+      "name": "Piscinas Naturais da Lagoa",
+      "scope": "azores",
+      "request": {
+        "latitude": 37.74168999908657,
+        "longitude": -25.57407999999998
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -25.541656
+      },
+      "distanceKm": 4.68,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "85b466f5-bae3-5bc0-969a-34cca2690c0f": {
+      "name": "Praia do Canal",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.2668404,
+        "longitude": -8.8608572
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.291664,
+        "longitude": -8.874985
+      },
+      "distanceKm": 3.03,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "85d66d36-452e-476f-9331-50916ed31ef9": {
+      "name": "Praia da Cruz Quebrada",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.699354,
+        "longitude": -9.251568
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 3.62,
+      "barrierKm": 3,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "87043fcd-18f5-56d7-b18c-b96461c8e690": {
+      "name": "Praia Atlântico",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.692202307547504,
+        "longitude": -8.85202856565327
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.62,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "87b2a5da-3577-5cc3-be5e-df6fa3622b5f": {
+      "name": "Praia Verde Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.386545,
+        "longitude": -8.774594
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.92,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "88f5df86-cd17-53e9-92b1-5e22feec4be4": {
+      "name": "Piscina do Cais",
+      "scope": "azores",
+      "request": {
+        "latitude": 38.524549999080456,
+        "longitude": -28.316589999999966
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -28.458328
+      },
+      "distanceKm": 12.47,
+      "barrierKm": 11.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "89b74e64-b81a-5071-9de0-42a3a9834c4e": {
+      "name": "Praia da Ursa",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.79020985668795,
+        "longitude": -9.4924646134478
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.791664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 2.96,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "8d103a35-3cf1-58ca-b319-588194c4db5f": {
+      "name": "Praia Suave Mar (Norte)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.54746499906346,
+        "longitude": -8.791891999999962
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.541664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 0.65,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "8dd72482-b8a4-54a7-a70d-6238826e49f8": {
+      "name": "Praia Ladeira Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.34495,
+        "longitude": -8.75408
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.58,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "9115f0d5-847b-5a91-8717-f960dd1f4aaa": {
+      "name": "Praia Internacional",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.171411,
+        "longitude": -8.688567
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 4.43,
+      "barrierKm": 3.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "92185f5c-87de-5d08-bcc8-5cd5ba84e417": {
+      "name": "Praia Foz do Arelho - Lagoa",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.42854999907427,
+        "longitude": -9.223499999999945
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.458336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 6.72,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "92573b51-a712-41e2-a0cc-8b75b9841d89": {
+      "name": "Praia de Paço de Arcos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.69045,
+        "longitude": -9.29684
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 2.04,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "950a1e7e-b14d-5142-a7b5-3c52e747cea4": {
+      "name": "Praia Suave Mar (Sul)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.54248699906349,
+        "longitude": -8.792599999999936
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.541664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 0.12,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "95468dd3-2d9a-586f-bd3c-e751c46caa81": {
+      "name": "Praia do Bom Sucesso - Lagoa",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.423894352834495,
+        "longitude": -9.230277182802258
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.458336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 6.52,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "95aadb93-c2fa-56a0-b135-2eee9628bcfc": {
+      "name": "Praia do Carreiro da Fazenda",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.72295377122056,
+        "longitude": -8.79208665529342
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.63,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "9605d4dc-d793-5993-8a1d-10d568e30387": {
+      "name": "Praia da Barriga",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.1188581,
+        "longitude": -8.9307047
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.958328
+      },
+      "distanceKm": 2.54,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "96191fd3-eb17-5f1a-b129-02967831a476": {
+      "name": "Praia do Coral",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.68241282367939,
+        "longitude": -8.845040617295407
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 3.81,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "9b46b08c-b9a7-53cb-9e45-09e756cb85f7": {
+      "name": "Praia Monte Branco",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.75388999906695,
+        "longitude": -8.701389999999945
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.791664,
+        "longitude": -8.708328
+      },
+      "distanceKm": 4.24,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "9c95bf41-87eb-5c70-8382-825fbead5cdb": {
+      "name": "Praia das Pedras Negras",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.78198024109972,
+        "longitude": -9.020981356733472
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.875,
+        "longitude": -9.0416565
+      },
+      "distanceKm": 10.49,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "9e6e7ac0-95a2-574a-94f1-46b627972dbb": {
+      "name": "Praia das Areias Brancas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.06806043087494,
+        "longitude": -8.81701472491178
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.041664,
+        "longitude": -8.874985
+      },
+      "distanceKm": 5.86,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "a0f79e8a-4cc1-87c1-8c46-92fde185185e": {
+      "name": "Praia do Bom Sucesso",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.425533,
+        "longitude": -9.23822
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.458336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 5.86,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "a1594208-1ca1-5184-979e-3167085402ab": {
+      "name": "Praia da Prainha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.1182777,
+        "longitude": -8.5782462
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.5416565
+      },
+      "distanceKm": 3.33,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "a1ad7a43-e51e-569b-a6df-fb6dd4b4a590": {
+      "name": "Alagoa",
+      "scope": "madeira",
+      "request": {
+        "latitude": 32.77482999914083,
+        "longitude": -16.82854999999995
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 32.791664,
+        "longitude": -16.708328
+      },
+      "distanceKm": 11.39,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "a23d7c30-5a4d-5af8-922c-654aae6ded42": {
+      "name": "Praia da Boca Velha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.514868357172006,
+        "longitude": -9.182556655866193
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 3.73,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "a352bd10-608e-531c-b9ed-70a30499d26c": {
+      "name": "Praia da Baleeira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0113178,
+        "longitude": -8.9303807
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.958328
+      },
+      "distanceKm": 4.19,
+      "barrierKm": 3.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "a54c9705-9608-5729-b636-91195ab9e98d": {
+      "name": "Praia dos Aivados",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.81175493546253,
+        "longitude": -8.794874497448642
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.791664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.25,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "a608b02e-332f-5763-8ab4-80cd89a055f6": {
+      "name": "Praia Foz do Minho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.86693999906228,
+        "longitude": -8.864169999999943
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.875,
+        "longitude": -8.874985
+      },
+      "distanceKm": 1.27,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "a681a6d2-894d-5b52-8ca6-d26cf407feb3": {
+      "name": "Praia da Foz dos Ouriços",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.657838998638624,
+        "longitude": -8.800484000114759
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.73,
+      "barrierKm": 3,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "a6ff5251-a960-84c7-851b-e5e33c2f2415": {
+      "name": "Praia da Fuseta-Ria",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.05071225,
+        "longitude": -7.742375734727891
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 36.958336,
+        "longitude": -7.7083282
+      },
+      "distanceKm": 10.71,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "a7c92389-46d0-585d-b5a6-1d945274f989": {
+      "name": "Praia da Baleeira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.4161869123866,
+        "longitude": -9.189551568821614
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -9.208328
+      },
+      "distanceKm": 4.86,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "a9938188-457d-5d19-88d6-32aa2f8c2219": {
+      "name": "Praia Matosinhos (Centro)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.17685499906499,
+        "longitude": -8.692024999999944
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.208336,
+        "longitude": -8.708328
+      },
+      "distanceKm": 3.76,
+      "barrierKm": 3.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "aa0c2c22-e886-5ba6-b081-7cd8b6b3885d": {
+      "name": "Praia Quarteira Central",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.06519999909235,
+        "longitude": -8.098599999999976
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.124985
+      },
+      "distanceKm": 3.51,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "ab22d19e-40ba-5bb6-9699-1e07348dbe8e": {
+      "name": "Praia Turismo Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.350814,
+        "longitude": -8.754212
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.12,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "ab836e23-298d-5b82-9f05-e91e22656c82": {
+      "name": "Praia da Mina",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.695617437496175,
+        "longitude": -9.052851223434935
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 6.33,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "abb40063-4bc7-5cb5-ac45-d981c92b4375": {
+      "name": "Praia da Vieira (Norte)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.881440172663694,
+        "longitude": -8.969991889068547
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.875,
+        "longitude": -8.958328
+      },
+      "distanceKm": 1.23,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "ac03f70d-39a4-59a0-bfd7-665529b134a4": {
+      "name": "Praia da Gávea",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.50393605022166,
+        "longitude": -8.927502636490827
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 6.83,
+      "barrierKm": 4.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "ad4dea32-fb02-550c-84eb-5b34853985a9": {
+      "name": "Praia da Adiça",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.5586565,
+        "longitude": -9.1905342
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 2.44,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "ada00058-757c-5023-b72c-88d15307f236": {
+      "name": "Praia da Aguda",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.85112217373081,
+        "longitude": -9.45581001135907
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.875,
+        "longitude": -9.458328
+      },
+      "distanceKm": 2.66,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "aea12a8c-6cf0-5b6c-b688-9a14f267f82d": {
+      "name": "Praia de Mira Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.46023384502074,
+        "longitude": -8.802575935463938
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.458336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 0.95,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "af3e759a-668e-5138-a926-8f861596c9db": {
+      "name": "Praia Pôr do Sol Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.359034,
+        "longitude": -8.756506
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.43,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "b2f128b5-d060-5135-b23b-6a5bdc0bc8c8": {
+      "name": "Praia de Tróia-Golfe",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.4738660298125,
+        "longitude": -8.894369292868367
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.41,
+      "barrierKm": 1.75,
+      "missing": [],
+      "flags": []
+    },
+    "b4b1bcd0-621c-50ef-9e46-52f58241bc1d": {
+      "name": "Praia de Belinho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.584227,
+        "longitude": -8.80444
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.66,
+      "barrierKm": 4,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "b4d188eb-ad81-5e80-a371-0d24ad9baf83": {
+      "name": "Praia Valadares Sul",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.087132,
+        "longitude": -8.657066
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.125,
+        "longitude": -8.624985
+      },
+      "distanceKm": 5,
+      "barrierKm": 4.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "b550fe3d-f916-56ae-8172-ecf53e7a1c35": {
+      "name": "Praia Quarteira Nascente",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.062899999092394,
+        "longitude": -8.092499999999973
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.124985
+      },
+      "distanceKm": 3.73,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "b56a4a89-2960-5ba4-85ee-7b3a279af493": {
+      "name": "Poça Branca",
+      "scope": "azores",
+      "request": {
+        "latitude": 38.477779999080816,
+        "longitude": -28.20527999999996
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -28.208328
+      },
+      "distanceKm": 11.43,
+      "barrierKm": 8,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "b58d5411-2a37-58e3-9794-dd07940804d0": {
+      "name": "Praia da Angrinha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.1215043,
+        "longitude": -8.5227262
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.5416565
+      },
+      "distanceKm": 1.72,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "b604882f-8eb0-51bf-b263-47bc456a7a79": {
+      "name": "Praia do Castelo do Velho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.69860146379954,
+        "longitude": -8.855868837061502
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 1.92,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "b62a7ed6-a8be-58f3-8133-3df73a3baea0": {
+      "name": "Praia da Foz",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.885236711047924,
+        "longitude": -8.795433137645848
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.875,
+        "longitude": -8.874985
+      },
+      "distanceKm": 7.07,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "b6ec70a6-b7eb-5f33-bafa-bf51cba02eb3": {
+      "name": "Praia de Azurara",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.338161,
+        "longitude": -8.742627
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 5.79,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "b73c6b21-f662-4160-8f60-d56383923b87": {
+      "name": "Praia Velha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.693116,
+        "longitude": -9.291449
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 1.69,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "b90f3a4e-c113-5754-810d-72c7fa932a26": {
+      "name": "Praia Azul Centro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.347765,
+        "longitude": -8.753862
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 4.37,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "bcd70d6a-e518-5d3f-ad8b-b91b3f104eb5": {
+      "name": "Praia do Abalo",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.370225652816316,
+        "longitude": -9.385598188743133
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.374985
+      },
+      "distanceKm": 1.06,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "bd8f87a0-3d14-5476-ad82-8ff3ac9e1bf2": {
+      "name": "Praia do Vale Pardo",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.665029784559266,
+        "longitude": -9.064560975864508
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 7.07,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "be8f03d0-5361-5c46-9105-7df647c521dc": {
+      "name": "Praia do Norte (Canto Mosqueiro)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.96906245536212,
+        "longitude": -8.871785713678916
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.958336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 1.23,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "bee9fd10-dc06-55ca-88ef-cd268af52710": {
+      "name": "Praia do Guincho Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.73506741627284,
+        "longitude": -9.472323383153544
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.21,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "bf2095a2-caf9-581f-82ad-b14c3334d2ff": {
+      "name": "Praia de Nossa Senhora",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.529991580978475,
+        "longitude": -8.786507019541903
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.541664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.38,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "c0ada6be-4add-5267-ac9c-777ca67575cd": {
+      "name": "Praia Pequena do Rodízio",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.82035115778174,
+        "longitude": -9.473875401245445
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.791664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.46,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "c2392527-aa89-50f4-bcc3-d26cec1658cc": {
+      "name": "Praia do Urso",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.97262637941228,
+        "longitude": -8.927351152429692
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.958336,
+        "longitude": -8.958328
+      },
+      "distanceKm": 3.08,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "c301f782-3a75-59c5-8c52-f39ec1c3bbb6": {
+      "name": "Praia do Barroco da Adega",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.40621342614326,
+        "longitude": -9.26736007144199
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 4.05,
+      "barrierKm": 3.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "c3c79f8d-94c1-5490-bcc1-827b84aab60d": {
+      "name": "Poças Sul dos Mosteiros",
+      "scope": "azores",
+      "request": {
+        "latitude": 37.8984299990853,
+        "longitude": -25.822619999999976
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.875,
+        "longitude": -25.791656
+      },
+      "distanceKm": 3.76,
+      "barrierKm": 3.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "c3cfab6e-68c4-5407-bcf3-2a859bf6a50a": {
+      "name": "Praia dos Golfinhos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.44592067299026,
+        "longitude": -8.85591379530569
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.16,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "c4efd814-9b0a-5a0f-b6f1-139846dab91d": {
+      "name": "Praia Carcavelos Poente",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.681389,
+        "longitude": -9.340556
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.374985
+      },
+      "distanceKm": 4.23,
+      "barrierKm": 3.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "c51f5354-ee85-5f22-b75c-fc581d89b22f": {
+      "name": "Praia do Ribeiro do Cavalo",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.432826046329595,
+        "longitude": -9.13005292912169
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -9.124985
+      },
+      "distanceKm": 6.45,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "c7b33aeb-5f3d-5aed-a1cc-d400de6049ee": {
+      "name": "Poça dos Frades",
+      "scope": "azores",
+      "request": {
+        "latitude": 38.67793999907934,
+        "longitude": -28.208189999999945
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -28.208328
+      },
+      "distanceKm": 3.38,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "c931211b-8603-5478-bf37-15b11d588584": {
+      "name": "Praia Marina de Portimão",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.115039999091934,
+        "longitude": -8.528069999999955
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.5416565
+      },
+      "distanceKm": 1.64,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "ca0152f2-6942-577d-9333-a191ffb55515": {
+      "name": "Praia Pontes",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.393676999064056,
+        "longitude": -8.777063999999939
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.41,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "ca39b962-d6eb-58b5-9b68-4ab80e00f08b": {
+      "name": "Praia da Costinha",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.26528356251637,
+        "longitude": -8.871343663988094
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.291664,
+        "longitude": -8.874985
+      },
+      "distanceKm": 2.95,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "ca9dd946-3261-59b7-a4b7-635b58ece80c": {
+      "name": "Praia do Paraíso",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0969487,
+        "longitude": -8.4756144
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.458328
+      },
+      "distanceKm": 3.48,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "cc3684f1-fc62-5f7f-b602-be7b26ae28ce": {
+      "name": "Praia Praial",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.775206699390395,
+        "longitude": -8.872152604188887
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.791664,
+        "longitude": -8.874985
+      },
+      "distanceKm": 1.84,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "cca377b0-ae52-5b26-91a5-38f19f96309d": {
+      "name": "Praia dos Beijinhos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.1008279,
+        "longitude": -8.3738871
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.374985
+      },
+      "distanceKm": 2.69,
+      "barrierKm": 2,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "ccb13f23-daa2-5750-ba0f-34d195a01e1f": {
+      "name": "Praia da Carruagem",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.599294,
+        "longitude": -8.806303
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.11,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "ccc6d763-19c0-505a-a442-c61747397773": {
+      "name": "Praia Jardim de Oudinot",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.64048999906749,
+        "longitude": -8.727729999999951
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 5.66,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "cd6450ea-d94a-5b98-a435-71a2f65193bc": {
+      "name": "Praia do Inferno",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.43035443287916,
+        "longitude": -9.153576973508585
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 5.69,
+      "barrierKm": 5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "ce0e3c26-8b7f-5994-8a55-1f0b8d980a4e": {
+      "name": "Praia Coim",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.402953,
+        "longitude": -8.779019
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.375,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.28,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "ce4daeb9-d117-5f3b-bb2a-c9fcd99b10f5": {
+      "name": "Praia Vigia",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.13475278135435,
+        "longitude": -8.792278021855163
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.125,
+        "longitude": -8.874985
+      },
+      "distanceKm": 7.32,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "cea583f1-201a-5947-a4b7-2da9617d41ab": {
+      "name": "Praia dos Rebolinhos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0222213,
+        "longitude": -8.920294
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.958328
+      },
+      "distanceKm": 4.01,
+      "barrierKm": 3.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "cfdf03ef-7a3b-530e-8fdd-4e6e75268651": {
+      "name": "Praia Raúl dos Santos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.78122304766356,
+        "longitude": -8.706855814089828
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.791664,
+        "longitude": -8.708328
+      },
+      "distanceKm": 1.17,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "d018f282-3f4f-577f-86f3-418ae1594d86": {
+      "name": "Praia Foz do Afife",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.778082,
+        "longitude": -8.871153
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.791664,
+        "longitude": -8.874985
+      },
+      "distanceKm": 1.54,
+      "barrierKm": 1,
+      "missing": [],
+      "flags": []
+    },
+    "d0484918-317c-51f7-b078-cfcd87492813": {
+      "name": "Praia Rodanho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.66668999906304,
+        "longitude": -8.826259999999932
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 5.45,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "d055cc1e-4649-5803-819f-30670df202ac": {
+      "name": "Praia Cruzeiro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.640460959073984,
+        "longitude": -8.823640260956743
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.625,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.17,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "d06d0c72-db59-5d5a-a92a-f212d090f2aa": {
+      "name": "Praia da Aberta",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.89118888021722,
+        "longitude": -8.965012661569542
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.875,
+        "longitude": -8.958328
+      },
+      "distanceKm": 1.89,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "d2fd3998-bd6f-5b36-ab16-93a0bfdf71c4": {
+      "name": "Praia das Furninhas",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.71219879793204,
+        "longitude": -8.789036915110662
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 0.49,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "d57db144-3b42-563f-b27c-380f119483a0": {
+      "name": "Praia do Galherão",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.527768952736224,
+        "longitude": -9.182726725084867
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 2.71,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "d7907a30-a70e-5064-a910-dca54a091c76": {
+      "name": "Praia Moledo (Sul)",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.847591999062374,
+        "longitude": -8.866479999999967
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.875,
+        "longitude": -8.874985
+      },
+      "distanceKm": 3.13,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "d847f48b-8bb4-585c-835b-2d0c757974e9": {
+      "name": "Poças de São Roque",
+      "scope": "azores",
+      "request": {
+        "latitude": 38.51934999908049,
+        "longitude": -28.30496999999997
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.375,
+        "longitude": -28.291656
+      },
+      "distanceKm": 16.09,
+      "barrierKm": 11.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "d8d5c34d-e6da-52fc-92e8-9bad42731de0": {
+      "name": "Praia da Horta",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.06891021139396,
+        "longitude": -9.41868583562294
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 4.57,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "dbba2b68-834b-50b1-9252-bdf12266f26e": {
+      "name": "Praia da Grota",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.749897450570145,
+        "longitude": -9.471783844484458
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 4.77,
+      "barrierKm": 4.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "dc1cb129-f731-5959-ad14-01c702509dbc": {
+      "name": "Praia Norte da Lagoa",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.52320289286632,
+        "longitude": -9.182263407124493
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.541664,
+        "longitude": -9.208328
+      },
+      "distanceKm": 3.06,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "dc678288-beaa-5baf-a1f8-0e94937a936b": {
+      "name": "Praia da Mexilhoeira",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.155160833117044,
+        "longitude": -9.368802485498525
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.125,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.4,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "de5f86e3-cfab-51a2-a985-78c2968a34ea": {
+      "name": "Praia de São Marcos",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.318936947188355,
+        "longitude": -9.354892237906947
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.291664,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.49,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "e138a077-7e5c-5c9a-a8f5-abab86e06c3f": {
+      "name": "Praia do Zimbral",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.2198781223178,
+        "longitude": -9.34163800144234
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.208336,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.15,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "e342f7b9-13b3-5571-93c4-361e5756d7f8": {
+      "name": "Poças da Ribeira Grande",
+      "scope": "azores",
+      "request": {
+        "latitude": 37.826872999085836,
+        "longitude": -25.52242099999995
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.708336,
+        "longitude": -25.541656
+      },
+      "distanceKm": 13.29,
+      "barrierKm": 11,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "e391143a-5c9f-51da-ac57-98b3fd8a1495": {
+      "name": "Praia das Areias do Mastro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.43934104634591,
+        "longitude": -9.209507456643403
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 2.11,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "e4450640-5aaa-5f6b-a3da-6b1fb27f0d4f": {
+      "name": "Praia da Ponta Ruiva",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0687722,
+        "longitude": -8.9645734
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.958328
+      },
+      "distanceKm": 3.06,
+      "barrierKm": 2.5,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "e5f7811b-387d-5b99-8085-df64d137544d": {
+      "name": "Praia do Telheiro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0456357,
+        "longitude": -8.9790937
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.041664,
+        "longitude": -8.958328
+      },
+      "distanceKm": 1.9,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "e789b2bb-e77e-5550-8036-b384519d8b93": {
+      "name": "Praia do Louriçal",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.776722399245266,
+        "longitude": -9.496796783239216
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.791664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.73,
+      "barrierKm": 3,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "e808889e-db0a-5b4d-b8cf-81f7f54e501f": {
+      "name": "Praia de Paramos Norte",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.982269,
+        "longitude": -8.648614
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.041664,
+        "longitude": -8.624985
+      },
+      "distanceKm": 6.9,
+      "barrierKm": 6.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "e84c8e9c-9e52-5acf-8aaf-eb75c9bd1152": {
+      "name": "Praia Mira Sul 2",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.435332290228295,
+        "longitude": -8.809786637285926
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.458336,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 2.98,
+      "barrierKm": 2.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "e92490b4-3777-5b4a-b498-817fcdb6b49d": {
+      "name": "Praia Rio da Prata",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.47145203755181,
+        "longitude": -9.189002001322942
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.458336,
+        "longitude": -9.208328
+      },
+      "distanceKm": 2.23,
+      "barrierKm": 1.5,
+      "missing": [],
+      "flags": []
+    },
+    "e9536eea-8d5f-5edb-871e-46c7d65e4038": {
+      "name": "Praia do Carvalho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.0866378,
+        "longitude": -8.4317135
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.458328
+      },
+      "distanceKm": 4.88,
+      "barrierKm": 4.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "e9da57ce-b48b-5c21-9349-2f38939ad5be": {
+      "name": "Praia do Banco do Cavalinho",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.994238423537176,
+        "longitude": -9.424355976823632
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.958336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 4.96,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "ea8d73a8-a4d0-51cb-b842-28237a6988a9": {
+      "name": "Praia D'El Rei",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.3922681056783,
+        "longitude": -9.288935625781733
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 1.93,
+      "barrierKm": 1.25,
+      "missing": [],
+      "flags": []
+    },
+    "ed1a44a1-7c70-545f-bf68-e5a6c2ada886": {
+      "name": "Praia das Amoeiras",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.12626570571623,
+        "longitude": -9.38924696429105
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.125,
+        "longitude": -9.374985
+      },
+      "distanceKm": 1.24,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    },
+    "ed814743-2b9a-5409-9a61-acadbc6677df": {
+      "name": "Praia de Vale Furado",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.684051573381694,
+        "longitude": -9.058859496999924
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.708336,
+        "longitude": -9.124985
+      },
+      "distanceKm": 6.27,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "edcdc235-086d-5a59-8f1e-3ee9b2f9ccee": {
+      "name": "Praia das Peças",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.051994612390445,
+        "longitude": -9.416846771125941
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.041664,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.76,
+      "barrierKm": 0.25,
+      "missing": [],
+      "flags": []
+    },
+    "ef3cd5f4-2a08-5c73-b98d-939464ef556f": {
+      "name": "Praia do Molhe",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.1103377,
+        "longitude": -8.5198586
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.125,
+        "longitude": -8.5416565
+      },
+      "distanceKm": 2.53,
+      "barrierKm": 2,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "f0ea85c1-32b3-5c6a-9d9e-2dab3c582d41": {
+      "name": "Praia de São Bartolomeu do Mar",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.572211,
+        "longitude": -8.79802
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.541664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 3.44,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "f1898760-12c2-457d-b6c3-65a2ae680532": {
+      "name": "Praia do Abano",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.741466,
+        "longitude": -9.472234
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.88,
+      "barrierKm": 3.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "f198cd09-9517-58f9-859f-0de3b9242937": {
+      "name": "Praia do Matadouro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.975517303034714,
+        "longitude": -9.420241602549387
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.958336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.81,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "f34d0c14-dd1f-485f-a19a-e5e1afce568f": {
+      "name": "Praia de Santa Marta",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.691885,
+        "longitude": -9.422182
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.458328
+      },
+      "distanceKm": 3.63,
+      "barrierKm": 0.75,
+      "missing": [],
+      "flags": []
+    },
+    "f39e3fe8-44ff-5675-8117-7c37458cfcc5": {
+      "name": "Praia do Lagide",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.373591714975554,
+        "longitude": -9.329947465652433
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.375,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 3.3,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "f4021811-8a52-41c9-8ee3-d6952eef9630": {
+      "name": "Praia da Laje",
+      "scope": "mainland",
+      "request": {
+        "latitude": 38.68343,
+        "longitude": -9.31415
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 38.708336,
+        "longitude": -9.2916565
+      },
+      "distanceKm": 3.39,
+      "barrierKm": 2.75,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "f5a3dde2-ab5e-5697-81f6-a85a45eed34a": {
+      "name": "Praia Árvore",
+      "scope": "mainland",
+      "request": {
+        "latitude": 41.33030999906434,
+        "longitude": -8.740069999999946
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 41.291664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 6.09,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "f718518a-83fa-51ba-906d-cbd3949ac518": {
+      "name": "Praia do Salgueiro",
+      "scope": "mainland",
+      "request": {
+        "latitude": 39.315546938544145,
+        "longitude": -9.350326188405688
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 39.291664,
+        "longitude": -9.374985
+      },
+      "distanceKm": 3.4,
+      "barrierKm": 0,
+      "missing": [],
+      "flags": []
+    },
+    "feeb5ed7-385e-554c-8b84-9f5b350b45ab": {
+      "name": "Praia da Gaivina",
+      "scope": "mainland",
+      "request": {
+        "latitude": 40.748057429692885,
+        "longitude": -8.718124600907272
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 40.791664,
+        "longitude": -8.708328
+      },
+      "distanceKm": 4.92,
+      "barrierKm": 4.25,
+      "missing": [],
+      "flags": [
+        "land-barrier"
+      ]
+    },
+    "ff3d7e63-40dc-5ffc-ab28-d723a70f6ead": {
+      "name": "Praia da Pedra da Bica",
+      "scope": "mainland",
+      "request": {
+        "latitude": 37.532207143686094,
+        "longitude": -8.785863154188556
+      },
+      "status": "returned",
+      "grid": {
+        "latitude": 37.541664,
+        "longitude": -8.7916565
+      },
+      "distanceKm": 1.17,
+      "barrierKm": 0.5,
+      "missing": [],
+      "flags": []
+    }
+  }
+}

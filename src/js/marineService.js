@@ -116,6 +116,10 @@ async function getCurrentMarineConditions(beach, {signal, offshoreReference = fa
         throw new Error("Unable to retrieve marine conditions.");
 
     const data = await response.json();
+    if (offshoreReference && (!Number.isFinite(data?.latitude) || Math.abs(data.latitude) > 90 ||
+        !Number.isFinite(data?.longitude) || Math.abs(data.longitude) > 180)) {
+        throw new Error("Invalid offshore marine model grid.");
+    }
 
     //--------------------------------------------------
     // Current
