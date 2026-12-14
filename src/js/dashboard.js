@@ -102,6 +102,11 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     updateDashboardTide(tide);
 
     const status = document.getElementById("dashboardMarineStatus");
+    if (marineScope === "unverified") {
+        status.hidden = true;
+        status.textContent = "";
+        return;
+    }
     const offshore = marineScope === "offshore-reference";
     if (offshore && marine) {
         status.hidden = false;
@@ -113,7 +118,7 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     }
     status.hidden = Boolean(marine && marineStatus === "ready");
     status.textContent = status.hidden ? "" : translate(marinePending ? "marineLoading"
-        : marine ? "marineRetained" : marineStatus === "unverified" ? "marineUnverified" : "marineUnavailable");
+        : marine ? "marineRetained" : "marineUnavailable");
 }
 
 
@@ -303,7 +308,7 @@ function updateDashboardRefresh(data) {
         if (data.weatherModelUnchanged === weatherTime) weather += ` (${translate("refreshModelUnchanged")})`;
     }
 
-    let marine = translate(data.marineStatus === "unverified" ? "marineUnverified" : "refreshMarineUnavailable");
+    let marine = data.marineScope === "unverified" ? "" : translate("refreshMarineUnavailable");
     if (data.marinePending) marine = translate("refreshMarineLoading");
     else if (data.marineStatus === "error") {
         marine = data.marine ? withTime("refreshMarineRetained", Date.parse(data.marine.fetchedAt))
@@ -325,7 +330,7 @@ function updateDashboardRefresh(data) {
         stamp.textContent = environmentContext.clock().civilTime.slice(11,16);
     }
     stamp.dataset.wasBusy = String(busy);
-    const text = `${weather} · ${marine} · ${airQuality}`;
+    const text = [weather, marine, airQuality].filter(Boolean).join(" · ");
     if (report.textContent !== text) report.textContent = text;
 }
 

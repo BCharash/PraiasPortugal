@@ -839,6 +839,7 @@ async function checkCatalogue() {
         assert.equal(national.evaluate("beachSelect.value"), id);
         assert.equal(national.evaluate("currentDashboardData.beach.id"), id);
         const eligible = national.evaluate("canShowOffshore(currentDashboardData.beach)");
+        assert.equal(national.nodes.get("dashboardSeaSection").hidden, !eligible);
         assert.equal(national.evaluate("currentDashboardData.marineStatus"), eligible ? "ready" : "unverified");
         assert.equal(national.evaluate("currentDashboardData.marine?.sea.temperature ?? null"), eligible ? 20 : null);
         assert.equal(national.evaluate("currentDashboardData.tide"), null);
@@ -885,6 +886,20 @@ async function checkCatalogue() {
     assert.equal(national.evaluate("beachSelect.value"), previewIds[2]);
     national.evaluate('setBeachCatalogueScope("")');
     assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), 963);
+    assert.deepEqual(JSON.parse(national.evaluate("JSON.stringify(regionSelect.children.map(group => group.label))")), [
+        "beachCatalogueMainlandCoastal", "beachCatalogueMainlandInland", "beachCatalogueAzores", "beachCatalogueMadeira"
+    ]);
+    assert.equal(national.evaluate('getAreas("mainland::Algarve").every(area => area.scope === "mainland")'), true);
+    assert.equal(national.evaluate('getAreas("mainland-inland::Algarve").every(area => area.scope === "mainland-inland")'), true);
+    const allRegionOptions = JSON.parse(national.evaluate("JSON.stringify(getRegions())"));
+    assert.ok(allRegionOptions.includes("mainland::Algarve"));
+    assert.ok(allRegionOptions.includes("mainland-inland::Algarve"));
+    await national.evaluate("selectBeach(previewSites[1].id)");
+    assert.match(national.evaluate("regionSelect.value"), /^mainland-inland::/);
+    assert.equal(national.nodes.get("dashboardSeaSection").hidden, true);
+    await national.evaluate("selectBeach(previewSites[0].id)");
+    assert.match(national.evaluate("regionSelect.value"), /^mainland::/);
+    assert.equal(national.nodes.get("dashboardSeaSection").hidden, false);
     national.evaluate(`
         setBeachCatalogueScope("mainland-inland");
         const nationalFilters = initializeBeachAttributeFilters();

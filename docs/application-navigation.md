@@ -24,7 +24,9 @@ The header provides three primary views: **Dashboard**, **Beaches** and **Settin
 
 Open the root `index.html` through Live Server and append `?catalogue=national`. The **Browse area** selector offers All Portugal, Mainland coastal and estuaries, Mainland inland, Azores and Madeira. It scopes geographic browsing, finder pins, Nearby results and attribute-match counts. Attribute filters are independent. Changing scope keeps the active filter choices. Name search, favourites and recents cover all preview identities, and opening a result outside the current browse area synchronizes the selectors.
 
-Parent and section links appear in the selected beach summary. Preview storage uses existing production saved values as a fallback and saves subsequent changes to separate preview keys. Supported filters read v0.98 resolved evidence. Full historical quality, visitor listings and detailed evidence are in the next delivery slice. [Preview checkpoint and device checklist](Praias_v098_Implementation_Plan.md#breakpoint-3-results)
+In **All Portugal**, the Region picker shows four labelled groups in order: mainland coastal and estuaries, mainland inland, Azores, and Madeira. A region name shared by the two mainland groups opens the areas for the chosen group.
+
+Parent and section links appear in the selected beach summary. Preview storage uses existing production saved values as a fallback and saves subsequent changes to separate preview keys. Supported filters read v0.98 resolved evidence. The preview hides the Sea panel and marine refresh message where marine coverage is unavailable. Offshore forecasts remain visible at eligible sites. Full historical quality, visitor listings and detailed evidence are in the next delivery slice. [Preview checkpoint and device checklist](Praias_v098_Implementation_Plan.md#breakpoint-3-results)
 
 ## Dashboard and Settings
 

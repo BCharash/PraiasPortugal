@@ -1,6 +1,6 @@
 # Praias de Portugal v0.98 implementation plan
 
-Status — Breakpoint 3 was independently reviewed and approved for continued development in national preview mode. The checkpoint is commit `1f62583` on `main`. The user reviewed it in VS Code Live Server. GitHub Pages deployment and physical iPhone Safari acceptance were still pending at the last update on 13 December 2026. The production ZIP remains the integration baseline. [Codex handoff](Praias_Codex_Integration_v098.md)
+Status — Breakpoint 3 was independently reviewed and approved for continued development in national preview mode. The checkpoint is commit `1f62583` on `main`. The user reviewed it in VS Code Live Server. On 14 December 2026 the user reported passing the three short iPhone Safari checks against the Pages preview. Detailed device timings and the complete saved-state fixture remain open. The production ZIP remains the integration baseline. [Codex handoff](Praias_Codex_Integration_v098.md)
 
 ## Resume here
 
@@ -116,7 +116,9 @@ The local server returned the national discovery file and preview page over HTTP
 
 #### Browser and iPhone checks still open
 
-Headless Edge failed at GPU startup in this workspace. The in-process GPU fallback timed out on a minimal page. Local HTTP and Node tests completed. The following checks require interactive browsers.
+On 14 December 2026, the user confirmed that all three quick Safari checks passed: switching browse areas, panning and pinching the All Portugal map, and switching from a coastal forecast to an inland beach. Based on that review, the next preview update hides the Sea section and marine refresh message when marine coverage is unavailable. The All Portugal Region picker groups mainland coastal and estuaries, mainland inland, Azores and Madeira in that order. The catalogue regression covers the ordering, duplicate region names across groups, and Sea visibility when moving between inland and eligible coastal selections. The updated interface still awaits a check on the phone.
+
+Headless Edge failed at GPU startup in this workspace. The in-process GPU fallback timed out on a minimal page. Local HTTP and Node tests completed. Use the following interactive checks for detailed measurements and release acceptance.
 
 1. In desktop Edge or Chrome and on the oldest supported iPhone in Safari, use a test origin reachable from the device. Open the default and national routes in fresh tabs with the same startup preference. Measure five cold and five warm loads from navigation to usable Beach controls, and record the median and slowest run plus actual transferred catalogue bytes from the network inspector. Repeat on the phone's normal connection or a representative slower link.
 2. On iPhone, type a broad query and a full beach name, apply Include and Exclude filters with Nearby and the map open, and switch between all four areas. Record delayed input, scrolling stalls and any long frame around the update. Compare first map paint and pan or pinch responsiveness in All Portugal and a single area. Record device model, iOS version, network, OS memory reloads and visible marker count where possible.

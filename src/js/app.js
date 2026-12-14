@@ -382,7 +382,6 @@ const translations = {
         weatherRefreshFailed: "Weather refresh failed; showing the last valid conditions when available.",
         marineLoading: "Loading sea conditions…",
         marineUnavailable: "Sea conditions unavailable",
-        marineUnverified: "Sea and tide coverage has not been verified",
         marineOffshoreReference: "Offshore model forecast for the surrounding sea. Local bathing conditions and tides are unavailable here.",
         marineOffshoreRetained: "Last available offshore model forecast for the surrounding sea. The latest refresh failed.",
         marineModelGrid: "Model grid near",
@@ -851,7 +850,6 @@ const translations = {
         weatherRefreshFailed: "Falha na atualização; a mostrar as últimas condições válidas quando disponíveis.",
         marineLoading: "A carregar condições do mar…",
         marineUnavailable: "Condições do mar indisponíveis",
-        marineUnverified: "Cobertura de mar e marés por verificar",
         marineOffshoreReference: "Previsão do modelo para o mar ao largo. As condições balneares locais e as marés não estão disponíveis aqui.",
         marineOffshoreRetained: "Última previsão disponível para o mar ao largo. A atualização mais recente falhou.",
         marineModelGrid: "Ponto da grelha do modelo perto de",
@@ -1349,6 +1347,9 @@ function applyLanguage() {
 
     document.querySelectorAll("[data-i18n-aria]").forEach(element =>
         element.setAttribute("aria-label", translate(element.dataset.i18nAria)));
+    document.querySelectorAll("[data-region-group-label]").forEach(group => {
+        group.label = translate(group.dataset.regionGroupLabel);
+    });
     const elements =
         document.querySelectorAll(
             "[data-i18n]"
@@ -1737,46 +1738,7 @@ function populateFavoriteBeachOptions() {
             const favoriteIdString =
                 String(favoriteId);
 
-            let favoriteBeach = null;
-
-
-            //--------------------------------------------------
-            // Search all regions and areas
-            //--------------------------------------------------
-
-            for (const region of getRegions()) {
-
-                const areas =
-                    getAreas(region);
-
-                for (const area of areas) {
-
-                    const beaches =
-                        getBeaches(area.id);
-
-                    const beach =
-                        beaches.find(
-                            item =>
-                                String(item.id) ===
-                                favoriteIdString
-                        );
-
-                    if (beach) {
-
-                        favoriteBeach =
-                            beach;
-
-                        break;
-
-                    }
-
-                }
-
-                if (favoriteBeach)
-                    break;
-
-            }
-
+            const favoriteBeach = findBeach(favoriteIdString);
 
             //--------------------------------------------------
             // Add favorite if found

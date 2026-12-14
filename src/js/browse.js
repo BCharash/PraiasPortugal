@@ -164,37 +164,23 @@ function initializeBeachCatalogueScope() {
 }
 
 function populateRegions() {
-
-    const regions =
-        getRegions();
-
-
-    regionSelect.innerHTML =
-        "";
-
-
-    regions.forEach(region => {
-
-        addOption(
-            regionSelect,
-            region,
-            region
-        );
-
-    });
-
-
-    if (regions.length > 0) {
-
-        regionSelect.value =
-            regions[0];
-
-        populateAreas(
-            regions[0]
-        );
-
+    const groups = getRegionGroups();
+    regionSelect.replaceChildren();
+    for (const {label, regions} of groups) {
+        if (!regions.length) continue;
+        const container = label ? document.createElement("optgroup") : regionSelect;
+        if (label) {
+            container.label = translate(label);
+            container.dataset.regionGroupLabel = label;
+            regionSelect.appendChild(container);
+        }
+        for (const {value, name} of regions) addOption(container, value, name);
     }
-
+    const first = groups.find(group => group.regions.length)?.regions[0];
+    if (first) {
+        regionSelect.value = first.value;
+        populateAreas(first.value);
+    }
 }
 
 

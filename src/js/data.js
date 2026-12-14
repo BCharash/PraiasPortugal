@@ -171,9 +171,10 @@ function findArea(id) {
  *     An array containing the unique region names.
  */
 
-function getRegions() {
-    const northernmost = new Map(areas.filter(matchesBeachCatalogueScope).map(area => [area.region, -Infinity]));
-    for (const {region, latitude} of beaches.filter(matchesBeachCatalogueScope)) {
+function getRegionNames(scope) {
+    const northernmost = new Map(areas.filter(area => !scope || area.scope === scope).map(area => [area.region, -Infinity]));
+    for (const {region, latitude, scope: beachScope} of beaches) {
+        if (scope && beachScope !== scope) continue;
         if (northernmost.has(region) && Number.isFinite(latitude)) {
             northernmost.set(region, Math.max(northernmost.get(region), latitude));
         }
@@ -184,7 +185,24 @@ function getRegions() {
     );
 }
 
+function getRegionGroups() {
+    if (!useNationalCataloguePreview || beachCatalogueScope) {
+        return [{regions: getRegionNames(beachCatalogueScope).map(name => ({name, value: name}))}];
+    }
+    return [
+        ["mainland", "beachCatalogueMainlandCoastal"],
+        ["mainland-inland", "beachCatalogueMainlandInland"],
+        ["azores", "beachCatalogueAzores"],
+        ["madeira", "beachCatalogueMadeira"]
+    ].map(([scope, label]) => ({
+        label,
+        regions: getRegionNames(scope).map(name => ({name, value: `${scope}::${name}`}))
+    }));
+}
 
+function getRegions() {
+    return getRegionGroups().flatMap(group => group.regions.map(region => region.value));
+}
 /*
  * Return the areas in coastal order using their first beach in that direction.
  *
@@ -196,7 +214,8 @@ function getRegions() {
  */
 
 function getAreas(region) {
-    return areas.filter(area => area.region === region && matchesBeachCatalogueScope(area))
+    const [scope, name] = region.includes("::") ? region.split("::") : [beachCatalogueScope, region];
+    return areas.filter(area => area.region === name && (!scope || area.scope === scope))
         .map(area => ({area, firstBeach: getBeaches(area.id)[0]}))
         .sort((first, second) => compareCoast(first.firstBeach, second.firstBeach,
             first.area.coastDirection, second.area.coastDirection) ||

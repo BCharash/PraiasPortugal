@@ -353,6 +353,8 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         marineScope, marineStatus:marineEligible ? "loading" : "unverified",
         marinePending:marineEligible, manualRefreshPending:manualRefresh};
     currentDashboardData = data;
+    const seaSection = document.getElementById("dashboardSeaSection");
+    if (seaSection) seaSection.hidden = marineScope === "unverified";
     setText(document.getElementById("selectedBeachName"), beach.name);
     renderBeachRelationships(beach);
     renderBeachAttributes(beach);
