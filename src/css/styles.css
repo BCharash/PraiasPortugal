@@ -208,6 +208,16 @@
     margin: 0;
 }
 
+#beachSelection :is(select, input[type="search"], input[type="text"], input[type="number"]),
+#beachListingRadius {
+    border-radius: 0.85rem;
+}
+
+:is(#favoriteBeachSelect, #regionSelect, #areaSelect, #beachSelect, #beachListingRadius) {
+    background-color: #30517c;
+    color-scheme: dark;
+}
+
 #beachSearchInput {
     box-sizing: border-box;
     width: 100%;
@@ -1013,7 +1023,7 @@ hr {
     padding: 0.75rem;
     border: 1px solid #405470;
     border-radius: 0.6rem;
-    background: #182942;
+    background: transparent;
 }
 .beach-water-quality h4 { margin: 0; }
 #beachWaterQualityToggle {
