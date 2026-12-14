@@ -226,7 +226,7 @@
     align-items: baseline;
     gap: 2px 6px;
     font-size: .85rem;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
 }
 
 .environment-line > :empty { display: none; }
@@ -256,7 +256,7 @@
 .environment-metrics dd {
     margin: 0;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
 }
 
 .environment-direction-head {
@@ -745,13 +745,13 @@
     gap: .2em .4em;
     min-width: 0;
     font-size: 1.075rem;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     overflow-wrap: anywhere;
 }
 .environment-card-reading > :first-child { color: #c4d5e9; }
 .environment-card-value { font-weight: 700; }
 .environment-card-primary {
-    --primary-value-size: clamp(1.4rem, 1.15rem + .55vw, 1.65rem);
+    --tide-trend-scale: clamp(1.4rem, 1.15rem + .55vw, 1.65rem);
     display: flex;
     align-items: center;
     gap: .65rem;
@@ -783,24 +783,21 @@
 #dashboardAqiCategory::before { content: "· "; }
 .environment-measurement { white-space: nowrap; }
 .environment-value-qualifier {
-    font-size: calc(1em - 4px);
+    font-size: .65em;
     font-weight: 500;
 }
 .shared-environment-unit .environment-value-qualifier { display: none; }
 @media (max-width: 679px) {
     #dashboardAqiCategory::before { content: none; }
-    .environment-value-qualifier { font-size: .65em; }
     #dashboardAqiCategory { font-size: min(.65em, max(calc(.7rem + 2px), 9cqi)); }
 }
 .environment-card-primary > .environment-card-reading > .environment-card-value {
-    font-family: inherit;
-    font-size: var(--primary-value-size);
-    font-weight: 700;
+    font-size: var(--font-primary-metric);
     line-height: 1.12;
     color: var(--reading-color, #f8fbff);
 }
 .configurable-environment-card[data-has-secondary="false"] .environment-card-primary {
-    --primary-value-size: clamp(1.8rem, 1.6rem + .45vw, 2rem);
+    --tide-trend-scale: clamp(1.8rem, 1.6rem + .45vw, 2rem);
 }
 .environment-card-inline-trend { flex: 0 0 auto; }
 .environment-card-inline-trend[hidden] { display: none; }
@@ -819,7 +816,7 @@
 .environment-card-inline-trend .tide-trend-curve:not([hidden]) {
     display: block;
     width: auto;
-    height: calc(var(--primary-value-size) * 1.12);
+    height: calc(var(--tide-trend-scale) * 1.12);
 }
 .tide-trend-curve path {
     fill: none;

@@ -27,6 +27,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--screenshot', help='Save a mobile preview screenshot to this PNG path')
 parser.add_argument('--review-dir', help='Write a fixed-scene acceptance gallery and layout measurements here')
 parser.add_argument('--dashboard-only', action='store_true', help='Run dashboard cleanup fixture and responsive checks')
+parser.add_argument('--typography-dir', help='Capture dashboard typography baselines and computed styles in this directory')
 parser.add_argument('--service-only', action='store_true', help='Run only the deterministic weather-service contract checks')
 parser.add_argument('--requests-only', action='store_true', help='Run deterministic service and weather-request ownership checks only')
 parser.add_argument("--live-only", action="store_true", help="Run service/request contracts and only the live-preview integration checks")
@@ -221,6 +222,10 @@ try:
             return originalFetch(input,options);
         };
     '''.replace('WEATHER_FIXTURE',json.dumps(weather_fixture)).replace('MARINE_FIXTURE',json.dumps(marine_fixture))
+    if args.typography_dir:
+        from typography_capture import capture_typography
+        capture_typography(client, wait_for, origin, bootstrap, pathlib.Path(args.typography_dir))
+        raise SystemExit(0)
     if args.dashboard_only:
         import runpy
         runpy.run_path(str(ROOT/'tests/dashboard-cleanup-check.py'))['check_dashboard'](client, wait_for, origin, bootstrap)

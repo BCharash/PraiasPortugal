@@ -1,0 +1,935 @@
+{
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/159.0.4402.55",
+    "revision": "@981554cd2b984e60274c04ab7a6cbaaa34d644c7",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "jsVersion": "15.9.17.4"
+  },
+  "styles": [
+    {
+      "preset": null,
+      "root": "15px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 1265,
+      "roles": {
+        "beach": {
+          "size": "13px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "10.8px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "24.29px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "29.76px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "20.29px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "19px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "15px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "11.25px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 1280,
+      "slider": 15
+    },
+    {
+      "preset": null,
+      "root": "16px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 1265,
+      "roles": {
+        "beach": {
+          "size": "14px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "11.52px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "25.44px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "31.36px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "21.44px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "21px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "16px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 1280,
+      "slider": 16
+    },
+    {
+      "preset": null,
+      "root": "17px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 1265,
+      "roles": {
+        "beach": {
+          "size": "16px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "12.24px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "26.59px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "32.96px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "22.59px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "17px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "12.75px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 1280,
+      "slider": 17
+    },
+    {
+      "preset": null,
+      "root": "18px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 1265,
+      "roles": {
+        "beach": {
+          "size": "18px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "12.96px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "27.74px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "34.56px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "23.74px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "18px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "13.5px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 1280,
+      "slider": 18
+    },
+    {
+      "preset": null,
+      "root": "19.7px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 1265,
+      "roles": {
+        "beach": {
+          "size": "19.7px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "14.184px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "29.695px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "37.28px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "25.695px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "19.7px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "14.775px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 1280,
+      "slider": 19.7
+    },
+    {
+      "preset": null,
+      "root": "24px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 1265,
+      "roles": {
+        "beach": {
+          "size": "24px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "17.28px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "34.64px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "44.16px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "30.64px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "24px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "18px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 1280,
+      "slider": 24
+    },
+    {
+      "preset": null,
+      "root": "15px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 375,
+      "roles": {
+        "beach": {
+          "size": "13px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "10.8px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "21px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "27px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "13.65px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "19px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "15px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "11.25px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 390,
+      "slider": 15
+    },
+    {
+      "preset": null,
+      "root": "16px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 375,
+      "roles": {
+        "beach": {
+          "size": "14px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "11.52px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "22.4px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "28.8px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "14.56px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "21px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "16px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 390,
+      "slider": 16
+    },
+    {
+      "preset": null,
+      "root": "17px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 375,
+      "roles": {
+        "beach": {
+          "size": "16px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "12.24px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "23.8px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "30.6px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "15.47px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "17px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "12.75px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 390,
+      "slider": 17
+    },
+    {
+      "preset": null,
+      "root": "18px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 375,
+      "roles": {
+        "beach": {
+          "size": "18px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "12.96px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "25.2px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "32.4px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "16.38px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "18px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "13.5px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 390,
+      "slider": 18
+    },
+    {
+      "preset": null,
+      "root": "19.7px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 375,
+      "roles": {
+        "beach": {
+          "size": "19.7px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "14.184px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "27.58px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "35.46px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "17.927px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "19.7px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "14.775px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 390,
+      "slider": 19.7
+    },
+    {
+      "preset": null,
+      "root": "24px",
+      "panelOpacity": "0.25",
+      "graphOpacity": "0.85",
+      "documentWidth": 375,
+      "roles": {
+        "beach": {
+          "size": "24px",
+          "weight": "600",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "label": {
+          "size": "17.28px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "primary": {
+          "size": "33.6px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "marine": {
+          "size": "43.2px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "qualifier": {
+          "size": "21.84px",
+          "weight": "500",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "pressureGauge": {
+          "size": "22px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "tabular-nums"
+        },
+        "uv": {
+          "size": "23px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTitle": {
+          "size": "24px",
+          "weight": "700",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartAxis": {
+          "size": "12px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartTime": {
+          "size": "11px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        },
+        "chartLegend": {
+          "size": "18px",
+          "weight": "400",
+          "family": "Arial, Helvetica, sans-serif",
+          "numerals": "normal"
+        }
+      },
+      "viewport": 390,
+      "slider": 24
+    }
+  ]
+}
