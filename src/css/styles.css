@@ -37,16 +37,22 @@
 
 }
 
-#beachCatalogueScopeControl {
-    margin: 0 0 1rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid rgba(174, 193, 214, 0.48);
-    border-radius: 0.4rem;
+.beach-scope:has(#beachCatalogueScopeControl:not([hidden])) {
+    padding: 0.65rem 0;
+    border-block: 1px solid rgba(174, 193, 214, 0.48);
 }
 
-#beachCatalogueScopeHelp {
-    margin: 0 0 0.25rem;
+.beach-scope:has(#beachCatalogueScopeControl:not([hidden])) + #beachGeographicBrowse {
+    border-top: 0;
 }
+
+#beachCatalogueScopeControl {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
 
 .beach-scope-options {
     display: flex;

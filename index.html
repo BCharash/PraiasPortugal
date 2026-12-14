@@ -677,16 +677,17 @@
             </details>
 
             <h3 id="beachGeographicBrowseHeading" data-i18n="browseForBeaches">Browse for beaches</h3>
-            <fieldset id="beachCatalogueScopeControl" aria-describedby="beachCatalogueScopeHelp" hidden>
-                <legend data-i18n="beachCatalogueScope">Browse scope</legend>
-                <p id="beachCatalogueScopeHelp" data-i18n="beachCatalogueScopeHelp">Applies to regional browsing, Nearby and the map.</p>
-                <div class="beach-scope-options">
-                    <label><input type="radio" name="beachCatalogueScope" value="" checked> <span data-i18n="beachCatalogueAll">All Portugal</span></label>
-                    <label><input type="radio" name="beachCatalogueScope" value="mainland-portugal"> <span data-i18n="beachCatalogueMainland">Mainland Portugal</span></label>
-                    <label><input type="radio" name="beachCatalogueScope" value="azores"> <span data-i18n="beachCatalogueAzores">Azores</span></label>
-                    <label><input type="radio" name="beachCatalogueScope" value="madeira"> <span data-i18n="beachCatalogueMadeira">Madeira</span></label>
-                </div>
-            </fieldset>
+            <div class="beach-scope">
+                <fieldset id="beachCatalogueScopeControl" hidden>
+                    <legend data-i18n="beachCatalogueScope">Browse scope</legend>
+                    <div class="beach-scope-options">
+                        <label><input type="radio" name="beachCatalogueScope" value="" checked> <span data-i18n="beachCatalogueAll">All Portugal</span></label>
+                        <label><input type="radio" name="beachCatalogueScope" value="mainland-portugal"> <span data-i18n="beachCatalogueMainland">Mainland Portugal</span></label>
+                        <label><input type="radio" name="beachCatalogueScope" value="azores"> <span data-i18n="beachCatalogueAzores">Azores</span></label>
+                        <label><input type="radio" name="beachCatalogueScope" value="madeira"> <span data-i18n="beachCatalogueMadeira">Madeira</span></label>
+                    </div>
+                </fieldset>
+            </div>
 
 
             <div id="beachGeographicBrowse" class="beach-selection-method">
