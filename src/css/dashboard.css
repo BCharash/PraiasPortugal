@@ -186,10 +186,13 @@
     gap: var(--dashboard-panel-gap);
 }
 
+:is(.dashboard-data-card, #cloudSunCard) {
+    border: 1px solid #405470;
+}
+
 .dashboard-data-card {
     min-width: 0;
     padding: var(--dashboard-panel-padding);
-    border: 1px solid #405470;
     border-radius: 10px;
     background: #182942;
     color: #f4f8ff;
@@ -832,7 +835,7 @@
     flex: 0 0 auto;
 }
 .reading-disclosure .pane-details .environment-metrics { border-top: 1px solid #405470; }
-#cloudSunCard { padding: 7px 9px; font-size: .85rem; }
+#cloudSunCard { padding: 6px 8px; font-size: .85rem; }
 #cloudSunCard > summary { display: flex; align-items: baseline; gap: .4em; }
 #cloudSunCard #liveSkyDetails { position: static; }
 #cloudSunCard #liveSkyDetails dl { background: transparent; padding: 6px 0 0; border: 0; border-top: 1px solid #405470; display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -907,8 +910,8 @@
 #pressureCard .pressure-bar-row { position: relative; display: flex; align-items: center; width: calc(100% - 3rem); margin-left: 3rem; min-height: 1.5rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 0; }
 .pressure-bar-track { position: relative; display: block; flex: 1; height: 1.5rem; }
 .pressure-bar-track::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid currentColor; opacity: .6; }
-.pressure-bar-fill { position: absolute; top: .05rem; height: 1.4rem; background: currentColor; min-width: 1px; }
-.pressure-forecast .pressure-bar-fill { background: repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px); outline: 1px solid currentColor; outline-offset: -1px; }
+.pressure-bar-fill { position: absolute; top: .05rem; height: 1.4rem; background: currentColor; min-width: 1px; outline: 1px solid #071b33; outline-offset: -1px; }
+.pressure-forecast .pressure-bar-fill { background: repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px); }
 .pressure-bar-fill.pressure-tiny { background: transparent; outline: none; transform: translateX(-50%); line-height: 1.4rem; }
 .pressure-inline { width: 3.5rem; text-align: right; font-size: .8em; }
 .pressure-overflow { position: absolute; top: 0; }

@@ -85,3 +85,21 @@ for (const profile of ["standard", "protanopia"]) {
     close(ratios(middle, middle)[profile], 1);
 }
 console.log("PASS: known and unknown sky backgrounds, interior stops, layered tint and luminance crossings");
+
+const {skyForegroundSegments, selectSkyForeground} = vm.runInNewContext(
+    source + "\n" + liveSky + "\n({skyForegroundSegments, selectSkyForeground})"
+);
+const slate = gradient("#5c6b7a 0%, #a4b3c2 100%");
+const deck = {tier:"low", opacity:.96, color:"#e2e8f0", textureOpacity:.22};
+const daylightGauge = {
+    family:"uv", gaugeValue:true, original:["#2f80ed"], alpha:1, minimum:4.5,
+    segments:skyForegroundSegments(slate, .1, .2, [], {alpha:1, fill:[0,0,0], decks:[deck, deck]})
+};
+assert.equal(selectSkyForeground([daylightGauge]), "#020c1d");
+assert.equal(selectSkyForeground([daylightGauge], "#071b33"), "#071b33");
+const darkGauge = {...daylightGauge, segments:skyForegroundSegments(dark, 0, 1, [])};
+assert.equal(selectSkyForeground([darkGauge]), null);
+assert.equal(selectSkyForeground([darkGauge], "#020c1d"), null);
+const unknownGauge = {...daylightGauge, segments:null};
+assert.equal(selectSkyForeground([unknownGauge], "#071b33"), "#071b33");
+console.log("PASS: persistent deck foreground, retained passing choice, and restoration on dark sky");

@@ -27,6 +27,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--screenshot', help='Save a mobile preview screenshot to this PNG path')
 parser.add_argument('--review-dir', help='Write a fixed-scene acceptance gallery and layout measurements here')
 parser.add_argument('--dashboard-only', action='store_true', help='Run dashboard cleanup fixture and responsive checks')
+parser.add_argument('--foreground-production-dir', help='Verify Live Sky foregrounds through production entry points')
+parser.add_argument('--foreground-contrast-dir', help='Write the isolated foreground contrast laboratory gallery')
 parser.add_argument('--typography-dir', help='Capture dashboard typography baselines and computed styles in this directory')
 parser.add_argument('--service-only', action='store_true', help='Run only the deterministic weather-service contract checks')
 parser.add_argument('--requests-only', action='store_true', help='Run deterministic service and weather-request ownership checks only')
@@ -81,7 +83,12 @@ class CDP:
         body = json.dumps({'id':self.n,'method':method,'params':params or {}}).encode()
         mask = os.urandom(4)
         size = len(body)
-        head = bytes([0x81, 0x80 | size]) if size < 126 else bytes([0x81, 0x80 | 126]) + struct.pack('!H', size)
+        if size < 126:
+            head = bytes([0x81, 0x80 | size])
+        elif size <= 65535:
+            head = bytes([0x81, 0x80 | 126]) + struct.pack('!H', size)
+        else:
+            head = bytes([0x81, 0x80 | 127]) + struct.pack('!Q', size)
         self.sock.sendall(head + mask + bytes(v ^ mask[i%4] for i,v in enumerate(body)))
         while True:
             h = self.read(2); size = h[1] & 127
@@ -222,6 +229,16 @@ try:
             return originalFetch(input,options);
         };
     '''.replace('WEATHER_FIXTURE',json.dumps(weather_fixture)).replace('MARINE_FIXTURE',json.dumps(marine_fixture))
+    if args.foreground_production_dir:
+        import runpy
+        runpy.run_path(str(ROOT/'tests/production-foreground-check.py'))['check_production_foreground'](
+            client, wait_for, origin, bootstrap, pathlib.Path(args.foreground_production_dir))
+        raise SystemExit(0)
+    if args.foreground_contrast_dir:
+        import runpy
+        runpy.run_path(str(ROOT/'tests/foreground-contrast-lab.py'))['run_contrast_lab'](
+            client, wait_for, origin, bootstrap, pathlib.Path(args.foreground_contrast_dir))
+        raise SystemExit(0)
     if args.typography_dir:
         from typography_capture import capture_typography
         capture_typography(client, wait_for, origin, bootstrap, pathlib.Path(args.typography_dir))

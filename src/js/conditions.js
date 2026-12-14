@@ -498,8 +498,7 @@ function initializeConditions() {
     // Initial Values
     //--------------------------------------------------
 
-    airTempElement.textContent =
-        "--";
+    setDashboardGaugeTemperature("--");
 
     coastalConditionElement.textContent =
         "";
@@ -725,9 +724,24 @@ function updateUvGauge(weather, clock) {
     }
 }
 
+function setDashboardGaugeTemperature(reading) {
+    const value = airTempElement.querySelector("#dashboardAirTempValue");
+    const unit = airTempElement.querySelector("#dashboardAirTempUnit");
+    if (!value || !unit) {
+        // The dashboard fixture and an older cached page can omit the spans.
+        airTempElement.textContent = reading;
+        return;
+    }
+    const separator = reading.indexOf(" ");
+    const number = separator < 0 ? reading : reading.slice(0, separator);
+    const suffix = separator < 0 ? "" : reading.slice(separator);
+    if (value.textContent !== number) value.textContent = number;
+    if (unit.textContent !== suffix) unit.textContent = suffix;
+}
+
 function updateDashboardWeatherGauges(weather, clock) {
     const finite = Number.isFinite;
-    airTempElement.textContent = formatAirTemperature(weather);
+    setDashboardGaugeTemperature(formatAirTemperature(weather));
     for (const [id, value] of [["dashboardTempMin", weather?.lowTemperature], ["dashboardTempMax", weather?.highTemperature]]) {
         const label = document.getElementById(id);
         if (label) label.textContent = finite(value) ? `${Math.round(convertTemperature(value))} °` : "--";

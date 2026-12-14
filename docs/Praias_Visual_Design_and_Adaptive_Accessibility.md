@@ -1,5 +1,7 @@
 # Praias de Portugal — Visual Design Refinement and Adaptive Accessibility
 
+> For dashboard tiles and the UV and temperature gauges, follow the [revised foreground-only laboratory strategy](Praias_Adaptive_Foreground_Lab.md). Its transparency requirements supersede the backing treatments below for those surfaces.
+
 ## Codex handoff specification
 
 ### Purpose and scope

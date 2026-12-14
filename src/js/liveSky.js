@@ -1,11 +1,28 @@
 /* Main-app sky consumer. Weather requests and solar ticks remain app-owned. */
-const SKY_TILES = ".dashboard-data-card, #cloudSunCard";
+const SKY_FOREGROUND_TARGETS = [
+    "#dashboardBeachName", "#dashboardAirTempValue", "#dashboardAirTempUnit", "#dashboardUVValue", "#dashboardUVUnit",
+    "#pressureGauge",
+    ".dashboard-data-card .environment-card-value:not(#dashboardAqi)",
+    ".dashboard-data-card :is(#dashboardAqiNumber, #dashboardAqiCategory, .wave-secondary > span)",
+    ".dashboard-data-card .environment-card-reading > span[data-i18n]:not(.environment-card-label-hidden)",
+    ".dashboard-data-card .metric-symbol > svg",
+    ".dashboard-data-card[data-expandable='true'] > summary",
+    "#cloudSunCard :is(.cloud-summary-primary, .cloud-summary-sun, dt, dd)"
+].join(", ");
+const SKY_FOREGROUND_SURFACES = "#dashboardDataCards, #cloudSunCard, #dashboardBeachName, #celestialSky";
+const SKY_SEMANTIC_INKS = {
+    air: ["#ffe29a", "#543900", "#352600"],
+    sea: ["#b6f0f5", "#005362", "#003640"],
+    uv: ["#e8d7ff", "#4b326c", "#302244"],
+    secondary: ["#edf3fc"]
+};
+const SKY_NEUTRAL_INKS = ["#071b33", "#020c1d", "#ffffff", "#000000"];
 const SKY_ADAPTIVE_TEXT = "[data-sky-adaptive-text]";
 const SKY_HALO_TARGETS = [
     "#dashboardPage", "#dashboardStatus", "#alertsWidget", "#dashboardLightning",
     "#dashboardSkyControls", "#dashboardCurrentConditions", "#currentConditionsForecast",
     "#celestialGraphic", "#conditionsOverlay", "#liveSkyPreviewTime",
-    SKY_TILES, "#dashboardAirHeading", "#dashboardSeaHeading", "#dashboardMarineStatus",
+    "#dashboardAirHeading", "#dashboardSeaHeading", "#dashboardMarineStatus",
     "#dashboardChartsHeading", ".forecast-chart-controls > :not(label)", ".forecast-chart-card",
     SKY_ADAPTIVE_TEXT, "#dashboardPage dialog"
 ].join(", ");
@@ -52,49 +69,140 @@ function skyHaloAppearance(stops, positions, tint, opacity) {
 }
 
 function skyTextAppearance(stops, first, last, layers) {
-    const white = [1, 1, 1];
-    const navy = [7 / 255, 27 / 255, 51 / 255];
     const opaqueBacking = {ink: "#ffffff", backing: "#071b33"};
-    if (!stops.length || !layers) return opaqueBacking;
-
-    // Include each stop inside the occupied bounds so no interval crosses a kink.
-    const cuts = [first, ...stops.map(stop => stop.position).filter(position => position > first && position < last), last];
-    const composited = cuts.map(position => layers.reduce(
-        (background, {color, alpha}) => contrastMath.compositeOverOpaque(color, alpha, background),
-        sampleSkyGradient(stops, position)
-    ));
-    const segments = composited.slice(1).map((end, i) => contrastMath.luminanceBounds(composited[i], end));
-    for (const [ink, color] of [["#ffffff", white], ["#071b33", navy]]) {
-        const foreground = contrastMath.luminances(color);
-        const worst = segments.map(segment => {
-            const closest = (value, [low, high]) => Math.max(low, Math.min(high, value));
-            return contrastMath.ratios(foreground, {
-                standard: closest(foreground.standard, segment.standard),
-                protanopia: closest(foreground.protanopia, segment.protanopia)
-            });
-        });
-        if (worst.every(({standard, protanopia}) => standard >= 4.5 && protanopia >= 4.5))
-            return {ink, backing: null};
+    const segments = skyForegroundSegments(stops, first, last, layers);
+    if (!segments) return opaqueBacking;
+    for (const ink of ["#ffffff", "#071b33"]) {
+        const {effective} = skyModeledRatios([ink], segments, 1);
+        if (effective >= 4.5) return {ink, backing: null};
     }
     return opaqueBacking;
 }
 
-// Evaluate ordinary background colors over the viewport sky. Other paint
-// effects require a controlled text surface instead of a gradient estimate.
-function skyTextLayers(target) {
+function skyRgb(value) {
+    const match = /^rgba?\(([^)]+)\)$/.exec(value);
+    if (!match) return null;
+    const [red, green, blue, alpha = 1] = match[1].split(",").map(Number);
+    return [red, green, blue, alpha].every(Number.isFinite)
+        ? {color: [red / 255, green / 255, blue / 255], alpha} : null;
+}
+
+function skyTextLayers(target, {includeTarget = false, styleFor = getComputedStyle} = {}) {
     const layers = [];
     for (let node = target; node && node !== document.body; node = node.parentElement) {
-        const style = getComputedStyle(node);
+        const style = styleFor(node);
         if (style.backgroundImage !== "none" || Number(style.opacity) !== 1 ||
             style.mixBlendMode !== "normal" || style.filter !== "none" ||
             (style.backdropFilter || style.webkitBackdropFilter || "none") !== "none") return null;
-        const match = /^rgba?\(([^)]+)\)$/.exec(style.backgroundColor);
-        if (!match) return null;
-        const [red, green, blue, alpha = 1] = match[1].split(",").map(Number);
-        if (![red, green, blue, alpha].every(Number.isFinite)) return null;
-        if (alpha > 0 && node !== target) layers.unshift({color: [red / 255, green / 255, blue / 255], alpha});
+        const layer = skyRgb(style.backgroundColor);
+        if (!layer) return null;
+        if (layer.alpha > 0 && (includeTarget || node !== target)) layers.unshift(layer);
     }
     return layers;
+}
+
+function skyHexColor(color) {
+    return color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
+}
+
+function skyPersistentDecks(sky) {
+    if (!sky || sky.dataset.clouds === "off") return [];
+    // The target opacity describes the broad deck. Do not read animated
+    // opacity or the current locations of patches and drifting openings.
+    return ["mid", "low"].flatMap(tier => {
+        const deck = sky.querySelector(`svg[data-tier="${tier}"] .sky-cloud-deck`);
+        const opacity = Number(deck?.style.opacity);
+        const color = sky.style.getPropertyValue(`--cloud-${tier}-fill`).trim();
+        if (!(opacity > 0) || !/^#[\da-f]{6}$/i.test(color)) return [];
+        const textureOpacity = Number(deck.lastElementChild.getAttribute("opacity"));
+        return [{tier, opacity, color, textureOpacity}];
+    });
+}
+
+function skyDeckBackdrop(background, decks, sceneAlpha, shaded) {
+    let coverage = 0;
+    let premultiplied = [0, 0, 0];
+    for (const {opacity, color, textureOpacity} of decks) {
+        const fill = skyHexColor(color);
+        const multiplier = shaded ? 1 - textureOpacity : 1;
+        coverage = coverage * (1 - opacity) + opacity;
+        premultiplied = premultiplied.map((channel, i) =>
+            channel * (1 - opacity) + opacity * multiplier * fill[i]);
+    }
+    return background.map((channel, i) => channel * (1 - sceneAlpha * coverage) + sceneAlpha * premultiplied[i]);
+}
+
+function skyForegroundSegments(stops, first, last, layers, scene = null) {
+    if (!stops.length || !layers) return null;
+    const cuts = [first, ...stops.map(stop => stop.position).filter(position => position > first && position < last), last];
+    const backgrounds = cuts.map(position => {
+        const sky = sampleSkyGradient(stops, position);
+        const base = scene ? contrastMath.compositeOverOpaque(sky, scene.alpha, scene.fill) : sky;
+        return layers.reduce((background, layer) =>
+            contrastMath.compositeOverOpaque(layer.color, layer.alpha, background), base);
+    });
+    return backgrounds.slice(1).map((background, i) => {
+        const previous = backgrounds[i];
+        if (!scene?.decks.length || !scene.alpha) return [previous, background];
+        const lower = background.map((value, j) => Math.min(previous[j], value));
+        const upper = background.map((value, j) => Math.max(previous[j], value));
+        return [skyDeckBackdrop(lower, scene.decks, scene.alpha, true), skyDeckBackdrop(upper, scene.decks, scene.alpha, false)];
+    });
+}
+
+function skyModeledRatios(paints, segments, alpha) {
+    if (!segments) return null;
+    let standard = Infinity, protanopia = Infinity;
+    const edgeRatio = ([inkLow, inkHigh], [bgLow, bgHigh]) => {
+        if (inkLow > bgHigh) return (inkLow + .05) / (bgHigh + .05);
+        if (bgLow > inkHigh) return (bgLow + .05) / (inkHigh + .05);
+        return 1;
+    };
+    for (const pair of segments) {
+        const bg = contrastMath.luminanceBounds(...pair);
+        for (const paint of paints) {
+            const ink = skyHexColor(paint);
+            const fg = contrastMath.luminanceBounds(...pair.map(color =>
+                contrastMath.compositeOverOpaque(ink, alpha, color)));
+            standard = Math.min(standard, edgeRatio(fg.standard, bg.standard));
+            protanopia = Math.min(protanopia, edgeRatio(fg.protanopia, bg.protanopia));
+        }
+    }
+    return {standard, protanopia, effective: Math.min(standard, protanopia)};
+}
+
+function selectSkyForeground(group, previous) {
+    const {family, gaugeValue} = group[0];
+    const candidates = [null, ...SKY_SEMANTIC_INKS[family], ...SKY_NEUTRAL_INKS];
+    const margin = .4;
+    const scores = [];
+    function score(index) {
+        if (scores[index] !== undefined) return scores[index];
+        const color = candidates[index];
+        scores[index] = Math.min(...group.map(({original, segments, alpha, minimum}) => {
+            const ratios = skyModeledRatios(color ? [color] : original, segments, alpha);
+            return ratios ? ratios.effective - minimum : -Infinity;
+        }));
+        return scores[index];
+    }
+
+    const prior = candidates.indexOf(previous);
+    if (prior >= 0 && score(prior) >= 0) {
+        const preferred = gaugeValue ? (score(0) >= margin ? 0 : -1)
+            : candidates.findIndex((_, index) => index < prior && score(index) >= margin);
+        return preferred >= 0 && preferred < prior ? candidates[preferred] : previous;
+    }
+    const passing = candidates.findIndex((_, index) => score(index) >= 0);
+    if (passing === 0) return null;
+    if (passing > 0 && !gaugeValue) return candidates[passing];
+    const best = candidates.reduce((selected, _, index) => score(index) > score(selected) ? index : selected, 0);
+    if (passing > 0) {
+        const bestNonBlack = candidates.slice(0, -1).reduce(
+            (selected, _, index) => score(index) > score(selected) ? index : selected, 0);
+        return candidates[score(bestNonBlack) >= 0 ? bestNonBlack : best];
+    }
+    const retained = Math.max(prior, 0);
+    return score(best) > -Infinity && score(best) >= score(retained) + margin ? candidates[best] : candidates[retained];
 }
 
 function skyForecastWeather(weather, clock) {
@@ -250,13 +358,106 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
         scheduleContrast();
     }
+    const celestialSky = document.getElementById("celestialSky");
+    const textRange = document.createRange();
+    let foregroundTargets = new Set(), foregroundDirty = true, foregroundChoices = new WeakMap();
+    let gradient = "", stops = [], contrastFrame = 0;
     const textObserver = new MutationObserver(records => {
+        if (records.some(record => record.target.closest?.(SKY_FOREGROUND_SURFACES))) {
+            foregroundDirty = true;
+            scheduleContrast();
+        }
         if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
             node.nodeType === 1 && (node.matches(SKY_ADAPTIVE_TEXT) || node.querySelector(SKY_ADAPTIVE_TEXT)))))
             updateTextTargets();
     });
-    const celestialSky = document.getElementById("celestialSky");
-    let gradient = "", stops = [], contrastFrame = 0;
+
+    function clearForeground(target) {
+        target.removeAttribute("data-sky-foreground");
+        target.style.removeProperty("--sky-foreground-ink");
+    }
+
+    function foregroundBounds(target, kind, pseudo) {
+        if (kind === "text") {
+            textRange.selectNodeContents(target);
+            return textRange.getBoundingClientRect();
+        }
+        const rect = target.getBoundingClientRect();
+        if (kind !== "chevron") return rect;
+        const top = rect.top + parseFloat(pseudo.insetBlockStart);
+        return {top: top - 2, bottom: top + parseFloat(pseudo.height) + 2};
+    }
+
+    function foregroundRole(target, kind) {
+        if (target.matches("#dashboardUVValue, #dashboardUVUnit")) return "uv";
+        if (target.matches("#dashboardAirTempValue, #dashboardAirTempUnit")) return "air";
+        if (target.id === "dashboardBeachName") return "sea";
+        if (kind === "chevron") return "secondary";
+        const pane = target.closest(".dashboard-data-card")?.dataset.dashboardPane;
+        if (kind === "svg" || target.closest(".environment-card-primary") &&
+            target.matches(".environment-card-value, #dashboardAqiNumber, #dashboardAqiCategory")) {
+            return ["water", "surf", "tide"].includes(pane) ? "sea" : "air";
+        }
+        if (target.id === "dashboardWindDirection") return "air";
+        return "secondary";
+    }
+
+    function measureForeground(target, height, scene, styleFor) {
+        if (target.closest(".pane-details") && !target.closest("details")?.open) return null;
+        const kind = target.localName === "summary" ? "chevron" : target.localName === "svg" ? "svg" : "text";
+        const pseudo = kind === "chevron" ? getComputedStyle(target, "::after") : null;
+        const bounds = foregroundBounds(target, kind, pseudo);
+        if (!(bounds.bottom > bounds.top) || bounds.bottom <= 0 || bounds.top >= height) return null;
+        const style = styleFor(target);
+        if (style.visibility !== "visible") return null;
+        const original = skyRgb(style.color)?.color;
+        if (!original) return null;
+        const gaugeValue = target.matches("#dashboardAirTempValue, #dashboardAirTempUnit, #dashboardUVValue, #dashboardUVUnit");
+        const pane = gaugeValue ? scene : null;
+        if (gaugeValue && (!pane || bounds.top < pane.top || bounds.bottom > pane.top + pane.height)) return null;
+        const origin = pane?.top ?? 0;
+        const span = pane?.height ?? height;
+        const first = contrastMath.clampUnit((bounds.top - origin) / span);
+        const last = contrastMath.clampUnit((bounds.bottom - origin) / span);
+        const layers = pane ? [] : skyTextLayers(target, {includeTarget:true, styleFor});
+        const rgbHex = "#" + original.map(channel => Math.round(channel * 255).toString(16).padStart(2, "0")).join("");
+        const family = foregroundRole(target, kind);
+        const primary = target.closest(".environment-card-primary");
+        const aqi = target.matches("#dashboardAqiNumber, #dashboardAqiCategory");
+        const isPrimary = primary && (kind === "svg" ||
+            target.matches(".environment-card-reading > .environment-card-value"))
+            && !target.closest(".environment-card-inline-trend");
+        const key = gaugeValue || aqi ? target.parentElement : isPrimary ? primary : target;
+        return {target, key, kind, family, gaugeValue, original:[rgbHex], alpha:Number((pseudo || style).opacity),
+            minimum:kind === "text" ? 4.5 : 3, segments:skyForegroundSegments(stops, first, last, layers, pane)};
+    }
+
+    function measureDashboardForegrounds(height, scene, styleFor) {
+        if (!dashboard) return [];
+        const measurements = [];
+        if (foregroundDirty) {
+            const next = new Set(dashboard.querySelectorAll(SKY_FOREGROUND_TARGETS));
+            for (const target of foregroundTargets) {
+                if (!next.has(target)) measurements.push({target});
+            }
+            foregroundTargets = next;
+            foregroundDirty = false;
+        }
+        const groups = new Map();
+        for (const target of foregroundTargets) {
+            const item = measureForeground(target, height, scene, styleFor);
+            if (!item) continue;
+            if (!groups.has(item.key)) groups.set(item.key, []);
+            groups.get(item.key).push(item);
+        }
+        for (const [key, items] of groups) {
+            const ink = selectSkyForeground(items, foregroundChoices.get(key));
+            foregroundChoices.set(key, ink);
+            for (const {target, kind} of items) measurements.push({target, kind, ink});
+        }
+        return measurements;
+    }
+
     function measureHalo(target, viewportHeight, scene) {
         const bounds = target.getBoundingClientRect();
         if (!bounds.height || bounds.bottom <= 0 || bounds.top >= viewportHeight) return null;
@@ -267,45 +468,50 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
         if (!stops.length) return null;
         const isSceneText = scene && celestialSky.contains(target);
-        const fill = (isSceneText ? scene.fill : getComputedStyle(target).backgroundColor).match(/[\d.]+/g)?.map(Number);
+        const fill = (isSceneText ? scene.fillCss : getComputedStyle(target).backgroundColor).match(/[\d.]+/g)?.map(Number);
         if (!fill || fill.length < 3) return null;
         const [red, green, blue, opacity = 1] = fill;
         const tint = [red, green, blue].map(channel => channel / 255);
-        let visibleBounds = [bounds];
-        if (target.matches(SKY_TILES)) {
-            const summary = "summary .environment-card-reading, .cloud-summary-primary, " +
-                ":scope[data-sunshine-fits='true'] .cloud-summary-sun, :scope > .metric-secondary";
-            const readings = target.querySelectorAll(target.open
-                ? summary + ", .pane-details .environment-card-reading, .environment-metrics > div, .pane-details .metric-secondary"
-                : summary);
-            const visibleReadings = [...readings].map(reading => reading.getBoundingClientRect())
-                .filter(({height, top, bottom}) => height && bottom > 0 && top < viewportHeight);
-            if (visibleReadings.length) visibleBounds = visibleReadings;
-        }
-        const positions = visibleBounds.flatMap(({top, bottom}) => {
-            const origin = isSceneText ? scene.top : 0;
-            const span = isSceneText ? scene.height : viewportHeight;
-            const first = Math.max(top, origin, 0), last = Math.min(bottom, origin + span, viewportHeight);
-            if (first > last) return [];
-            return [first, (first + last) / 2, last].map(y => contrastMath.clampUnit((y - origin) / span));
-        });
-        if (!positions.length) return 0;
+        const origin = isSceneText ? scene.top : 0;
+        const span = isSceneText ? scene.height : viewportHeight;
+        const first = Math.max(bounds.top, origin, 0), last = Math.min(bounds.bottom, origin + span, viewportHeight);
+        if (first > last) return 0;
+        const positions = [first, (first + last) / 2, last].map(y => contrastMath.clampUnit((y - origin) / span));
         const surfaceOpacity = isSceneText ? (options.skySceneOpacity ?? 0) / 100 : opacity;
         return skyHaloAppearance(stops, positions, tint, surfaceOpacity);
     }
 
-    function updateDashboardHalo() {
+    function updateDashboardContrast() {
         contrastFrame = 0;
         if (!gradient) return;
         const height = Math.max(1, window.innerHeight);
         let scene = null;
+        const styleCache = new Map();
+        const styleFor = node => {
+            if (!styleCache.has(node)) styleCache.set(node, getComputedStyle(node));
+            return styleCache.get(node);
+        };
         if (celestialSky) {
             const bounds = celestialSky.getBoundingClientRect();
-            const style = getComputedStyle(celestialSky);
+            const style = styleFor(celestialSky);
             const horizon = parseFloat(style.getPropertyValue("--sky-horizon-inset")) || 70;
-            if (bounds.height > horizon) scene = {top: bounds.top, height: bounds.height - horizon, fill: style.backgroundColor};
+            const fill = skyRgb(style.backgroundColor);
+            if (bounds.height > horizon && fill) scene = {top: bounds.top, height: bounds.height - horizon,
+                fill:fill.color, fillCss:style.backgroundColor, alpha:1 - options.skySceneOpacity / 100,
+                decks:skyPersistentDecks(renderer?.root)};
         }
+        const foregrounds = measureDashboardForegrounds(height, scene, styleFor);
         const measurements = Array.from(haloTargets, target => [target, measureHalo(target, height, scene)]);
+        for (const {target, ink, kind} of foregrounds) {
+            if (!kind) {
+                clearForeground(target);
+                continue;
+            }
+            if (target.dataset.skyForeground !== kind) target.dataset.skyForeground = kind;
+            const value = ink || "currentColor";
+            if (target.style.getPropertyValue("--sky-foreground-ink") !== value)
+                target.style.setProperty("--sky-foreground-ink", value);
+        }
         for (const [target, appearance] of measurements) {
             if (appearance === null) continue;
             if (target.matches(SKY_ADAPTIVE_TEXT)) {
@@ -324,7 +530,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
     }
     function scheduleContrast() {
-        if (!contrastFrame && gradient) contrastFrame = requestAnimationFrame(updateDashboardHalo);
+        if (!contrastFrame && gradient) contrastFrame = requestAnimationFrame(updateDashboardContrast);
     }
     function setGradient(value) {
         if (value !== gradient) {
@@ -333,6 +539,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (value) document.body.style.setProperty("--live-sky-gradient", value);
             else {
                 document.body.style.removeProperty("--live-sky-gradient");
+                foregroundTargets.forEach(clearForeground);
+                foregroundTargets.clear();
+                foregroundChoices = new WeakMap();
+                foregroundDirty = true;
                 for (const target of haloTargets) {
                     delete target.dataset.skyHalo;
                     target.style.removeProperty("--sky-dashboard-halo");
@@ -400,7 +610,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 haloTargets.forEach(target => contrastObserver.observe(target));
                 if (dashboard) {
                     updateTextTargets();
-                    textObserver.observe(dashboard, {childList:true, subtree:true});
+                    textObserver.observe(dashboard, {childList:true, subtree:true, attributes:true,
+                        attributeFilter:["hidden", "open", "data-expandable"]});
+                    dashboard.querySelectorAll(SKY_FOREGROUND_SURFACES).forEach(target => contrastObserver.observe(target));
                 }
                 window.addEventListener("scroll", scheduleContrast, {passive:true});
                 window.addEventListener("resize", scheduleContrast);
