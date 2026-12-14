@@ -308,12 +308,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         const measurements = Array.from(haloTargets, target => [target, measureHalo(target, height, scene)]);
         for (const [target, appearance] of measurements) {
             if (appearance === null) continue;
-            target.dataset.skyHalo = "";
             if (target.matches(SKY_ADAPTIVE_TEXT)) {
                 target.style.setProperty("--sky-label-ink", appearance.ink);
                 target.style.setProperty("--sky-label-backing", appearance.backing || "transparent");
                 continue;
             }
+            target.dataset.skyHalo = "";
             const strength = appearance;
             const core = Math.min(.98, strength);
             const edge = strength * .65;
