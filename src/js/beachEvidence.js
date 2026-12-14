@@ -12,7 +12,7 @@ function loadNationalEvidence(scope) {
         const request = fetch("data/v098/details/" + scope + ".json").then(async response => {
             if (!response.ok) throw new Error("Catalogue evidence is unavailable");
             const data = await response.json();
-            if (data.version !== "0.98" || data.scope !== scope || !data.byBeachId || !data.waterHistory)
+            if (data.version !== "0.98" || data.scope !== scope || !data.byBeachId)
                 throw new Error("Invalid catalogue evidence");
             return data;
         }).catch(error => {
@@ -47,33 +47,9 @@ function evidenceList(container, title, rows, empty) {
     container.append(list);
 }
 
-function renderNationalWaterHistory(container, beach, histories) {
-    container.append(evidenceElement("h5", translate("beachAnnualHistory")));
-    if (!beach.bathingWaterCodes.length) {
-        container.append(evidenceElement("p", translate("beachHistoryUnavailable")));
-        return;
-    }
-    for (const code of beach.bathingWaterCodes) {
-        const record = histories[code];
-        if (!record) continue;
-        const water = document.createElement("details");
-        water.append(evidenceElement("summary", [record.name, code].filter(Boolean).join(" · ")));
-        const grades = Object.entries(record.history).sort(([first], [second]) => Number(second) - Number(first));
-        const list = document.createElement("dl");
-        for (const [year, value] of grades) list.append(evidenceElement("dt", year),
-            evidenceElement("dd", value || translate("beachAttributeUnknown")));
-        water.append(list, evidenceElement("p", [record.source?.split("/").at(-1), record.page ?
-            translate("beachEvidencePage") + " " + record.page : null].filter(Boolean).join(" · ")));
-        container.append(water);
-    }
-}
-
 function renderNationalEvidenceContent(container, beach, pack) {
     const evidence = pack.byBeachId[beach.id] ?? {};
     container.replaceChildren();
-    renderNationalWaterHistory(container, beach, pack.waterHistory);
-    evidenceList(container, "beachMappedFood", (evidence.food ?? []).map(item => item.name + " · " + item.metres + " m"), "beachNoMappedListings");
-    evidenceList(container, "beachMappedSurf", (evidence.surf ?? []).map(item => item.name + " · " + item.metres + " m"), "beachNoMappedListings");
 
     const water = beach.waterEnvironment;
     const waterLabels = ["beachPhysicalEnvironment", "beachRegulatoryCategory", "beachTidalInfluence", "beachSalinity"];
@@ -116,14 +92,13 @@ function renderNationalEvidenceContent(container, beach, pack) {
     add(beach.representativePoint?.source, translate("beachPointEvidence") + pointStatus);
     if (REVIEWED_OFFSHORE_SECTIONS.has(beach.id)) add("https://ambiente.cascais.pt/pt/espacos/praias/praia-carcavelos", translate("chartOffshoreReference"));
     for (const url of Object.values(evidence.resolvedSources ?? {})) add(url, translate("beachEvidenceAttributes"));
-    for (const urls of Object.values({...evidence.sources, ...beach.visitorDetails?.sources}))
+    const {quality, ...attributeSources} = evidence.sources ?? {};
+    for (const urls of Object.values({...attributeSources, ...beach.visitorDetails?.sources}))
         for (const url of urls) add(url, translate("beachEvidenceSource"));
     for (const url of evidence.seasonSources ?? []) add(url, translate("beachAttributeSeason"));
     for (const item of evidence.surface?.evidence ?? []) add(item.source, translate("beachSurfaceEvidence"));
     for (const item of naturism?.designationEvidence ?? []) add(item.source, translate("beachAttributeNaturism"));
     for (const url of naturism?.visitorSources ?? []) add(url, translate("beachAttributeNaturism"));
-    if (evidence.food?.length) add(MAPPED_FOOD_SOURCE.url, translate("beachMappedFood"));
-    if (evidence.surf?.length) add(MAPPED_SURF_SOURCE.url, translate("beachMappedSurf"));
     if (references.size) {
         container.append(evidenceElement("h5", translate("beachEvidenceSources")));
         const list = document.createElement("ul");

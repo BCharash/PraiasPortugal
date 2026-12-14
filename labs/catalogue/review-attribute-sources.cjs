@@ -35,12 +35,12 @@ const normalized = value => String(value ?? "").normalize("NFD").replace(/\p{M}/
 const beachName = value => normalized(value).replace(/^praia\s+/, "")
     .replace(/\b(da|das|de|do|dos|d)\b/g, "").replace(/\s+/g, " ").trim();
 
-async function snapshot(name, url, range) {
-    const file = path.join(reviewDir, name);
+async function snapshot(name, url, range, directory = reviewDir, cachedOnly = false) {
+    const file = path.join(directory, name);
     try {
         return await fs.readFile(file);
     } catch (error) {
-        if (error.code !== "ENOENT") throw error;
+        if (error.code !== "ENOENT" || cachedOnly) throw error;
     }
     const response = await fetch(url, {
         headers: range ? {Range: `bytes=${range}`} : {},
@@ -69,8 +69,8 @@ function checkedFeatures(buffer, count, identity = attributes => attributes.OBJE
 }
 
 // ZIP central directory offsets give the byte ranges for the four POI layer files.
-async function foodLayers() {
-    const tail = await snapshot(`geo-tail-${archiveDate}.bin`, archive, "-65536");
+async function foodLayers(directory = reviewDir, cachedOnly = false) {
+    const tail = await snapshot(`geo-tail-${archiveDate}.bin`, archive, "-65536", directory, cachedOnly);
     const end = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));
     if (end < 0) throw new Error("Geofabrik ZIP directory missing");
     const directorySize = tail.readUInt32LE(end + 12);
@@ -92,7 +92,7 @@ async function foodLayers() {
         const start = Math.min(table.offset, geometry.offset);
         const last = table.offset > geometry.offset ? table : geometry;
         const rangeEnd = last.offset + last.compressed + 512;
-        const bytes = await snapshot(`geo-range-${start}.bin`, archive, `${start}-${rangeEnd}`);
+        const bytes = await snapshot(`geo-range-${start}.bin`, archive, `${start}-${rangeEnd}`, directory, cachedOnly);
         function unpack(entry) {
             const offset = entry.offset - start;
             if (bytes.readUInt32LE(offset) !== 0x04034b50 || bytes.readUInt16LE(offset + 8) !== 8) {
@@ -347,7 +347,17 @@ async function main() {
     console.log(JSON.stringify({sourceCounts: output.sourceCounts, total: output.total, byRegion}, null, 2));
 }
 
-main().catch(error => {
-    console.error(error.message);
-    process.exitCode = 1;
-});
+async function loadNamedFoodSnapshot(directory) {
+    const records = (await foodLayers(directory, true)).flatMap(readFood)
+        .filter(item => item.name && !closedFoodListings.has(normalized(item.name)));
+    return {records, source: archive};
+}
+
+module.exports = {loadNamedFoodSnapshot, nearby, normalized};
+
+if (require.main === module) {
+    main().catch(error => {
+        console.error(error.message);
+        process.exitCode = 1;
+    });
+}

@@ -977,3 +977,70 @@ hr {
         );
 
 }
+
+.beach-water-quality {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border: 1px solid #405470;
+    border-radius: 0.6rem;
+    background: #182942;
+}
+.beach-water-quality h4 { margin: 0; }
+#beachWaterQualityToggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+#beachWaterQualityToggle:disabled { opacity: 1; cursor: default; }
+.water-quality-title { display: grid; gap: 0.2rem; }
+#beachWaterQualityHeadline { font-size: 1.15em; }
+.water-quality-chevron {
+    flex: none;
+    margin-inline-end: 0.2rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+#beachWaterQualityToggle[aria-expanded="true"] .water-quality-chevron { transform: rotate(225deg); }
+#beachWaterQualityToggle:disabled .water-quality-chevron { visibility: hidden; }
+.water-quality-strip { display: flex; gap: 2px; margin-top: 0.3rem; }
+.water-quality-strip button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.water-quality-strip button:hover .water-quality-swatch,
+.water-quality-strip button[aria-pressed="true"] .water-quality-swatch { outline: 1px solid currentColor; }
+.water-quality-swatch { display: flex; height: 7px; overflow: hidden; border-radius: 2px; }
+.water-quality-swatch > span { flex: 1; background: #8d98a8; }
+.water-quality-swatch > [data-grade="excellent"] { background: #5daaff; }
+.water-quality-swatch > [data-grade="good"] { background: #62c889; }
+.water-quality-swatch > [data-grade="sufficient"] { background: #f3d16b; }
+.water-quality-swatch > [data-grade="poor"] { background: #f67979; }
+.water-quality-years { display: flex; justify-content: space-between; font-size: 0.8em; }
+.beach-water-quality p { margin: 0.3em 0; font-size: 0.85em; }
+.beach-water-quality .water-quality-tooltip { padding: 0.35em 0.5em; background: #0e1b34; border-radius: 0.25rem; }
+.water-quality-annual { margin-block: 0.75rem; }
+.water-quality-annual > div { display: grid; grid-template-columns: minmax(4ch, max-content) 1fr; gap: 0.75rem; margin-block: 0.2rem; }
+.water-quality-annual dd { margin: 0; }
+#beachWaterQualityExpanded { margin-top: 0.65rem; border-top: 1px solid #405470; }
+.beach-visitor-listings, #nationalBeachEvidence { margin-top: 0.75rem; }
+.beach-visitor-listings details, #nationalBeachEvidence { padding-block: 0.35rem; }
+.beach-visitor-listings details > div { font-size: 0.9em; margin: 0.3rem 0 0.6rem; }
+.beach-listing-radius { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+#beachListingStatus:empty { display: none; }

@@ -14,6 +14,8 @@ node ./tests/catalogue-app-check.js
 node ./tests/catalogue-app-check.js --benchmark
 ```
 
+For the dated 1 km food extension, add `--food-snapshots <cached-Geofabrik-directory>` to the importer command. The directory needs the original 10 December 2026 ZIP directory tail and POI byte ranges from the mainland source review. The importer validates their ZIP checksums, adds only mapped associations beyond 500 m and preserves the original listings. Generated extension packages retain OpenStreetMap attribution and ODbL information. [Original locality match](../../docs/inventory/mainland-attribute-source-match-2026.md)
+
 The working preview reads `data/v098/discovery.json`. Compare that file with the staged discovery payload when reviewing an import change. The Node benchmark measures catalogue, filter and map setup code with test doubles. Use browser and iPhone runs for rendering, network and interaction acceptance. [Device checklist](../../docs/Praias_v098_Implementation_Plan.md#browser-and-iphone-checks-still-open)
 
 The pilot reads the [reviewed pilot registry](pilot-registry.json), [2026 Annex I draft](../../docs/inventory/mainland-annex-i-2026-draft.csv), and [legacy catalogue](../../data/beaches.json). It emits a standalone JSON report. Permanent UUIDs come from the registry. The generator resolves approved pilot links by exact code, expected water name, and municipality. Source omissions and conflicts remain in the review report while the beach identity persists. Cases awaiting an identity decision are kept outside the UUID list.

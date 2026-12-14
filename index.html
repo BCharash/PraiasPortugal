@@ -840,10 +840,19 @@
             📍 View on map
         </a>
 
-            <details id="nationalBeachEvidence" hidden>
-                <summary data-i18n="beachNationalEvidence">Bathing-water history, nearby listings and evidence</summary>
-                <div id="nationalBeachEvidenceContent"></div>
-            </details>
+            <section id="beachWaterQualityPanel" class="beach-water-quality" aria-labelledby="beachWaterQualityHeading" hidden>
+                <h4 id="beachWaterQualityHeading">
+                    <button id="beachWaterQualityToggle" type="button" aria-expanded="false" aria-controls="beachWaterQualityExpanded">
+                        <span class="water-quality-title">
+                            <span data-i18n="beachWaterQuality">Bathing water quality</span>
+                            <strong id="beachWaterQualityHeadline"></strong>
+                        </span>
+                        <span class="water-quality-chevron" aria-hidden="true"></span>
+                    </button>
+                </h4>
+                <div id="beachWaterQualityOverview"></div>
+                <div id="beachWaterQualityExpanded" hidden></div>
+            </section>
 
             <section id="beachAttributes" aria-labelledby="beachAttributesHeading" hidden>
                 <h4 id="beachAttributesHeading" data-i18n="beachAttributes">Attributes</h4>
@@ -867,6 +876,32 @@
                     <div id="beachAttributeSurfSchoolsRow" hidden><dt data-i18n="beachAttributeSurfSchools">Surf schools</dt><dd id="beachAttributeSurfSchools"></dd></div>
                     <div id="beachAttributeNaturismRow" hidden><dt data-i18n="beachAttributeNaturism">Naturism</dt><dd id="beachAttributeNaturism"></dd></div>
                 </dl>
+                <div id="beachVisitorListings" class="beach-visitor-listings" hidden>
+                    <label class="beach-listing-radius">
+                        <span data-i18n="beachListingRadius">Nearby distance</span>
+                        <select id="beachListingRadius" aria-describedby="beachListingStraightLine">
+                            <option value="100">100 m</option>
+                            <option value="250">250 m</option>
+                            <option value="500">500 m</option>
+                            <option value="750">750 m</option>
+                            <option value="1000">1 km</option>
+                        </select>
+                    </label>
+                    <p id="beachListingStraightLine" data-i18n="beachListingStraightLine">Straight-line distances from the beach pin.</p>
+                    <p id="beachListingStatus" role="status"></p>
+                    <details>
+                        <summary><span data-i18n="beachAttributeFood">Food &amp; Drink</span><span id="beachListingCount-food" aria-live="polite"></span></summary>
+                        <div id="beachListingContent-food"></div>
+                    </details>
+                    <details>
+                        <summary><span data-i18n="beachAttributeSurfSchools">Surf Schools</span><span id="beachListingCount-surf" aria-live="polite"></span></summary>
+                        <div id="beachListingContent-surf"></div>
+                    </details>
+                </div>
+                <details id="nationalBeachEvidence" hidden>
+                    <summary data-i18n="beachNationalEvidence">Beach evidence and sources</summary>
+                    <div id="nationalBeachEvidenceContent"></div>
+                </details>
             </section>
             <details id="beachAttributeSources" hidden>
                 <summary data-i18n="beachAttributeSources">Sources</summary>
@@ -1243,6 +1278,8 @@
 
 
     <script src="src/js/beachEvidence.js"></script>
+    <script src="src/js/beachWaterQuality.js"></script>
+    <script src="src/js/beachVisitorListings.js"></script>
     <script src="src/js/display.js"></script>
 
 

@@ -19,7 +19,22 @@ const json = value => Buffer.from(JSON.stringify(value) + "\n");
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 const byKey = (records, key) => records.sort((a, b) => a[key] < b[key] ? -1 : Number(a[key] > b[key]));
 
-function build(input, output) {
+function extendFoodAssociations(beach, original, snapshot) {
+    if (!snapshot) return [];
+    const {nearby, normalized, records} = snapshot;
+    const seen = new Set(original.map(item => normalized(item.name)));
+    const additions = [];
+    for (const candidate of nearby(beach.representativePoint, records, 1000)) {
+        const name = normalized(candidate.name);
+        if (candidate.metres <= 500 || !name || seen.has(name)) continue;
+        seen.add(name);
+        const {name: label, category, metres, latitude, longitude, osm} = candidate;
+        additions.push({name: label, category, metres, latitude, longitude, osm});
+    }
+    return additions;
+}
+
+function build(input, output, foodSnapshot) {
     const sourceManifest = fs.readFileSync(path.join(input, "manifest.json"));
     const assets = new Map();
     for (const [file, expected] of Object.entries(JSON.parse(sourceManifest))) {
@@ -44,6 +59,10 @@ function build(input, output) {
     const protectedPoints = {};
     const coverage = {};
     const detailAssets = new Map();
+    const waterHistory = {};
+    const sourceDocuments = Object.fromEntries(source("maintenance/Data_Source_Registry.json").sources
+        .filter(record => record.id.startsWith("apa-quality-") && record.baselineArtifact && record.url)
+        .map(record => [record.baselineArtifact, record.url]));
     const qualityYear = Math.max(...history.years);
 
     for (const [scope, territory] of Object.entries(scopes)) {
@@ -68,7 +87,9 @@ function build(input, output) {
         }
         const states = {};
         const details = {};
-        const waterHistory = {};
+        const food = records.get("mapped-food-listings.json") ?? {};
+        const surf = records.get("surf-school-listings.json") ?? {};
+        const foodExtension = {};
         let hydrologyCount = 0;
         for (const beach of catalogue.identities) {
             const {beachId: id, areaId, legacyId, representativePoint: incomingPoint, identityRole = "independent"} = beach;
@@ -134,8 +155,6 @@ function build(input, output) {
                 surface: resolved[id].surfaceEvidence ?? categorical?.surface,
                 naturism: resolved[id].naturismEvidence ?? categorical?.naturism,
                 seasonSources: season?.sources,
-                food: from("mapped-food-listings.json"),
-                surf: from("surf-school-listings.json"),
                 hydrologyReferences: water?.evidenceRefs
             };
             if (water) hydrologyCount++;
@@ -158,9 +177,31 @@ function build(input, output) {
                 ...(visitor ? {visitorDetails: visitor} : {})
             });
         }
-        assert.deepEqual(states, validation.counts[scope].states, `Attribute totals: ${scope}`);
+        if (foodSnapshot) {
+            for (const id of ids) {
+                const additions = extendFoodAssociations(beaches.get(id), food[id] ?? [], foodSnapshot);
+                if (additions.length) foodExtension[id] = additions;
+            }
+        }
+        assert.deepEqual(states, validation.counts[scope].states, "Attribute totals: " + scope);
         coverage[scope] = {identities: ids.size, hydrology: hydrologyCount, states};
-        detailAssets.set("details/" + scope + ".json", json({version: validation.version, scope, byBeachId: details, waterHistory}));
+        detailAssets.set("details/" + scope + ".json", json({version: validation.version, scope, byBeachId: details}));
+        const listingSources = Object.fromEntries(Object.entries({food: "mapped-food-listings.json", surf: "surf-school-listings.json"})
+            .filter(([, suffix]) => assets.has(prefix + suffix))
+            .map(([kind, suffix]) => {
+                const {attribution, source: url, license} = source(prefix + suffix);
+                return [kind, {attribution, url, license}];
+            }));
+        detailAssets.set("listings/" + scope + ".json", json({version: validation.version, scope, food, surf, listingSources,
+            coverage: {food: Object.keys(food).length ? 500 : null, surf: Object.keys(surf).length ? 1000 : null},
+            ...(foodSnapshot ? {foodExtensionAvailable: true} : {})}));
+        if (foodSnapshot) detailAssets.set("food-extension/" + scope + ".json", json({version: validation.version, scope,
+            foodExtension, foodExtensionSource: {
+                url: foodSnapshot.source, attribution: "© OpenStreetMap contributors · Geofabrik",
+                license: "https://opendatacommons.org/licenses/odbl/1-0/",
+                distanceMethod: "haversine from catalogue representative pin to OSM point or area bounding-box centre",
+                innerMetresExclusive: 500, outerMetresInclusive: 1000
+            }}));
     }
 
     for (const beach of beaches.values()) {
@@ -204,6 +245,7 @@ function build(input, output) {
     };
     const staged = new Map([
         ["discovery.json", json(discovery)],
+        ["water-quality.json", json({version: validation.version, years: history.years, waterHistory, sourceDocuments})],
         ["validation-report.json", json(report)],
         ["shipped-representative-points.json", json(protectedPoints)],
         ["source/manifest.json", sourceManifest]
@@ -222,6 +264,16 @@ function build(input, output) {
     console.log(JSON.stringify(report, null, 2));
 }
 
-const [, , input, output] = process.argv;
-assert(input && output, "Usage: node build-production-v098.cjs <extracted-production-zip> <new-staging-directory>");
-build(path.resolve(input), path.resolve(output));
+async function main() {
+    const [, , input, output, option, directory] = process.argv;
+    assert(input && output && (!option || option === "--food-snapshots" && directory),
+        "Usage: node build-production-v098.cjs <extracted-production-zip> <new-staging-directory> [--food-snapshots <cached-Geofabrik-directory>]");
+    let foodSnapshot;
+    if (directory) {
+        const {loadNamedFoodSnapshot, nearby, normalized} = require("./review-attribute-sources.cjs");
+        foodSnapshot = {...await loadNamedFoodSnapshot(path.resolve(directory)), nearby, normalized};
+    }
+    build(path.resolve(input), path.resolve(output), foodSnapshot);
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

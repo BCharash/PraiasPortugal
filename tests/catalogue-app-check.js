@@ -27,6 +27,7 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
         dataset: {},
         attributes: {},
         setAttribute(name, value) { this.attributes[name] = value; },
+        getAttribute(name) { return this.attributes[name] ?? null; },
         append(...children) { this.children.push(...children); },
         appendChild(child) { this.append(child); },
         insertBefore(child, reference) {
@@ -98,7 +99,7 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
         read("src/js/beachMap.js"), read("src/js/interfaceTranslations.js"), read("src/js/nearby.js"),
         read("src/js/weatherTime.js"), "const weatherTime = window.weatherTime;", read("src/js/tideService.js"),
         read("src/js/environmentContext.js"), "const environmentContext = window.environmentContext;",
-        read("src/js/beachEvidence.js"), read("src/js/alerts.js"),
+        read("src/js/beachEvidence.js"), read("src/js/beachWaterQuality.js"), read("src/js/beachVisitorListings.js"), read("src/js/alerts.js"),
         beachSelection, startupOptions, restoreSelection].join("\n"), context);
     return {evaluate: expression => vm.runInContext(expression, context), stored, nodes, fetches};
 }
@@ -973,8 +974,54 @@ async function checkCatalogue() {
     const firstDetailFetch = national.fetches.length;
     await national.evaluate('loadNationalEvidence("mainland")');
     assert.equal(national.fetches.length, firstDetailFetch);
-    assert.equal(await national.evaluate('loadNationalEvidence("mainland").then(pack => carcavelos.bathingWaterCodes.every(code => Object.hasOwn(pack.waterHistory[code].history, 2025)))'), true);
-    assert.equal(await national.evaluate('loadNationalEvidence("mainland").then(pack => { const output = document.createElement("div"); renderNationalEvidenceContent(output, carcavelos, pack); return output.children[0].textContent; })'), "beachAnnualHistory");
+    assert.equal(await national.evaluate('loadWaterQualityHistory().then(pack => carcavelos.bathingWaterCodes.every(code => Object.hasOwn(pack.waterHistory[code].history, 2025)))'), true);
+    assert.equal(await national.evaluate('loadNationalEvidence("mainland").then(pack => { const output = document.createElement("div"); renderNationalEvidenceContent(output, carcavelos, pack); return output.children[0].textContent; })'), "beachHydrologyEvidence");
+    const overview = national.nodes.get("beachWaterQualityOverview");
+    assert.equal(national.nodes.get("beachWaterQualityHeadline").textContent, "beachAttributeQualityExcellent · 2025");
+    assert.equal(overview.children[0].children.length, 15);
+    assert.equal(overview.children[0].children[0].getAttribute("aria-label"), "2011 · beachAttributeQualityExcellent");
+    assert.equal(overview.children[2].hidden, true);
+    overview.children[0].children[0].click();
+    assert.equal(overview.children[2].textContent, "2011 · beachAttributeQualityExcellent");
+    assert.equal(overview.children[2].hidden, false);
+    assert.equal(national.nodes.get("beachWaterQualityExpanded").hidden, true);
+    national.nodes.get("beachWaterQualityToggle").onclick();
+    assert.equal(national.nodes.get("beachWaterQualityExpanded").hidden, false);
+    assert.equal(national.nodes.get("beachWaterQualityExpanded").children[0].children[1].open, undefined);
+    const syntheticRatings = national.evaluate('JSON.stringify(waterQualityOverview(["A","B"], {years:[2023,2024,2025], waterHistory:{A:{history:{2023:"Boa",2024:"Excelente (qualifier)"}}, B:{history:{2024:"Boa",2025:"Sem classificação"}}}}))');
+    const synthetic = JSON.parse(syntheticRatings);
+    assert.equal(synthetic.latest.year, 2024);
+    assert.deepEqual(synthetic.latest.grades, ["good", "excellent"]);
+    assert.equal(synthetic.latest.ratings[0].label, "beachAttributeQualityExcellent (qualifier)");
+    assert.equal(synthetic.years[2].incomplete, true);
+    assert.equal(synthetic.streak, 0);
+    const radio = national.nodes.get("beachListingRadius");
+    assert.equal(radio.value, "500");
+    assert.equal(national.fetches.some(url => url.includes("/food-extension/")), false);
+    const activeDiscoveryFilters = national.evaluate("JSON.stringify([...beachFilterModes])");
+    radio.value = "750";
+    radio.onchange();
+    await national.evaluate('loadNearbyListings("mainland")');
+    const extension = await national.evaluate('loadFoodExtension("mainland")');
+    assert.ok(Object.values(extension.foodExtension).flat().length > 0);
+    assert.ok(Object.values(extension.foodExtension).flat().every(item => item.metres > 500 && item.metres <= 1000));
+    assert.equal(national.evaluate("JSON.stringify([...beachFilterModes])"), activeDiscoveryFilters);
+    assert.equal(national.stored.get("praiasDePortugalNationalPreviewBeachListingRadius"), "750");
+    assert.equal(national.evaluate("beachListingRadius()"), 750);
+    assert.notEqual(national.nodes.get("beachListingContent-food").children[0].textContent, "beachListingCoverageLimit");
+    const listingTest = "renderListingGroup('food', {id:'fixture', municipality:'Cascais', visitorDetails:{food:[{name:'Same Name',type:'restaurant',location:'beachside'}]}}, {food:{fixture:[{name:'Same Name',category:'restaurant',metres:250}]},coverage:{food:500}}, ";
+    national.evaluate(listingTest + "750)");
+    const foodContent = national.nodes.get("beachListingContent-food");
+    assert.equal(foodContent.children[0].textContent, "beachListingCoverageLimit");
+    assert.match(foodContent.children[1].children[0].children[0].textContent, /250 m/);
+    assert.equal(foodContent.children[3].textContent, "beachListingDocumentedServices");
+    assert.match(foodContent.children[4].children[0].children[0].textContent, /beachFoodBeachside/);
+    assert.doesNotMatch(foodContent.children[4].children[0].children[0].textContent, /250 m/);
+    national.evaluate(listingTest + "100)");
+    assert.equal(foodContent.children[0].textContent, "beachNoMappedListings");
+    assert.notEqual(national.nodes.get("beachListingContent-surf").children[0]?.textContent, "beachListingCoverageLimit");
+    assert.equal(national.evaluate('JSON.stringify(filterNearbyListings([{metres:250},{metres:251},{metres:100},{}],250).map(item=>item.metres))'), "[100,250]");
+    assert.equal(await national.evaluate('loadNearbyListings("azores").then(pack => pack.coverage.surf)'), null);
     assert.equal(national.evaluate("matchesNationalWaterQuality([null], 'excellent', QUALITY_FILTER_IDS.excellent)"), undefined);
     assert.equal(national.evaluate("matchesNationalWaterQuality(['excellent', null], 'excellent', QUALITY_FILTER_IDS.excellent)"), true);
     national.evaluate('nationalFilters.applyProfile({}); renderBeachFilterSummary();');

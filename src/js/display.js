@@ -198,6 +198,10 @@ function renderBeachAttributeSources(sources = {}, listingSources = []) {
 
 function renderSelectedBeachSources(beach) {
     const listingSources = nearbyRouteSources();
+    if (useNationalCataloguePreview) {
+        renderBeachAttributeSources({}, listingSources);
+        return;
+    }
     if (beach?.mappedFoodListings?.length) listingSources.push(MAPPED_FOOD_SOURCE);
     if (beach?.mappedSurfSchools?.length) listingSources.push(MAPPED_SURF_SOURCE);
     renderBeachAttributeSources({...beach?.attributes?.sources, ...beach?.visitorDetails?.sources}, listingSources);
@@ -205,6 +209,8 @@ function renderSelectedBeachSources(beach) {
 
 function renderBeachAttributes(beach) {
     if (typeof renderNationalBeachEvidence === "function") renderNationalBeachEvidence(beach);
+    if (typeof renderBeachWaterQuality === "function") renderBeachWaterQuality(beach);
+    if (typeof renderBeachVisitorListings === "function") renderBeachVisitorListings(beach);
     const panel = document.getElementById("beachAttributes");
     panel.hidden = !beach;
     if (!beach) {
@@ -257,11 +263,6 @@ function renderBeachAttributes(beach) {
     const quality = BEACH_WATER_QUALITY_LABELS[facts.annualWaterQuality];
     rows.beachAttributeAnnualWaterQuality = quality
         ? [translate(quality), beach.attributeYear].filter(Boolean).join(" · ") : "";
-    if (beach.waterQuality) {
-        const {year: classificationYear, grades} = beach.waterQuality;
-        const labels = [...new Set(grades.map(grade => translate(BEACH_WATER_QUALITY_LABELS[grade] ?? "beachAttributeUnknown")))];
-        rows.beachAttributeAnnualWaterQuality = [classificationYear, labels.join(" / ")].join(" · ");
-    }
     const year = document.getElementById("beachAttributesYear");
     year.hidden = !beach.attributeYear || !Object.values(rows).some(Boolean);
     year.textContent = year.hidden ? "" : `${translate("beachAttributesPublished")} · ${beach.attributeYear}`;
@@ -281,8 +282,8 @@ function renderBeachAttributes(beach) {
         [name, translate(MAPPED_FOOD_LABELS[category]), `${metres} m`].join(" · "));
     const mappedSchools = (beach.mappedSurfSchools ?? []).map(({name, metres}) =>
         [name, translate("beachListingSchoolLocation"), `${metres} m`].join(" · "));
-    const showFood = renderBeachListingAttribute("beachAttributeFood", food, mappedFood);
-    const showSchools = renderBeachListingAttribute("beachAttributeSurfSchools", surfSchools, mappedSchools);
+    const showFood = renderBeachListingAttribute("beachAttributeFood", useNationalCataloguePreview ? [] : food, mappedFood);
+    const showSchools = renderBeachListingAttribute("beachAttributeSurfSchools", useNationalCataloguePreview ? [] : surfSchools, mappedSchools);
     const naturism = visitorDetails.naturism;
     const naturismLabel = BEACH_NATURISM_LABELS[naturism?.status];
     const naturismSection = BEACH_SECTION_LABELS[naturism?.section];
@@ -290,7 +291,7 @@ function renderBeachAttributes(beach) {
         ? [translate(naturismLabel), naturism.site, naturismSection && translate(naturismSection)]
             .filter(Boolean).join(" · ") : "";
     for (const [id, value] of Object.entries(rows)) renderVerifiedBeachAttribute(id, value);
-    panel.hidden = !showFood && !showSchools && !Object.values(rows).some(Boolean);
+    panel.hidden = !useNationalCataloguePreview && !showFood && !showSchools && !Object.values(rows).some(Boolean);
     renderSelectedBeachSources(beach);
 }
 
