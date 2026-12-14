@@ -752,7 +752,7 @@ const translations = {
         "beachResolved-localWeir": "Local weir",
         beachCatalogueScope: "Browse scope",
         beachCatalogueAll: "All Portugal",
-        beachCatalogueMainlandCoastal: "Mainland coast",
+        beachCatalogueMainlandCoastal: "Mainland coastal",
         beachCatalogueMainlandInland: "Mainland inland",
         beachCatalogueAzores: "Azores",
         beachCatalogueMadeira: "Madeira",
