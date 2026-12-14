@@ -1083,4 +1083,13 @@ hr {
 .beach-visitor-listings details, #nationalBeachEvidence { padding-block: 0.35rem; }
 .beach-visitor-listings details > div { font-size: 0.9em; margin: 0.3rem 0 0.6rem; }
 .beach-listing-radius { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.beach-listing-map-pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+    margin-inline-start: 0.25rem;
+    text-decoration: none;
+}
 #beachListingStatus:empty { display: none; }

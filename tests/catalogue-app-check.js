@@ -1064,9 +1064,24 @@ async function checkCatalogue() {
     const foodContent = national.nodes.get("beachListingContent-food");
     assert.equal(foodContent.children[0].textContent, "beachListingCoverageLimit");
     assert.match(foodContent.children[1].children[0].children[0].textContent, /250 m/);
-    assert.equal(foodContent.children[3].textContent, "beachListingDocumentedServices");
-    assert.match(foodContent.children[4].children[0].children[0].textContent, /beachFoodBeachside/);
-    assert.doesNotMatch(foodContent.children[4].children[0].children[0].textContent, /250 m/);
+    assert.equal(foodContent.children[2].textContent, "beachListingDocumentedServices");
+    assert.match(foodContent.children[3].children[0].children[0].textContent, /beachFoodBeachside/);
+    assert.doesNotMatch(foodContent.children[3].children[0].children[0].textContent, /250 m/);
+    const mapPin = foodContent.children[1].children[0].children[1];
+    assert.equal(mapPin.textContent, "📍");
+    assert.match(mapPin.href, /maps\/search/);
+    assert.equal(mapPin.getAttribute("aria-label"), "beachListingSearchMap · Same Name");
+    assert.equal(foodContent.children.length, 4);
+    const evidenceLinks = JSON.parse(await national.evaluate(`(async () => {
+        const output = document.createElement("div");
+        const pack = await loadNationalEvidence(carcavelos.scope);
+        const sources = await loadVisitorListingSources(carcavelos);
+        renderNationalEvidenceContent(output, carcavelos, pack, sources);
+        return JSON.stringify(output.children.at(-1).children.map(item => item.children[0].href));
+    })()`));
+    assert.ok(evidenceLinks.includes("https://osmfoundation.org/wiki/Licence"));
+    assert.ok(evidenceLinks.some(url => url.includes("SIGTUR_TurismoNautico")));
+    assert.equal(new Set(evidenceLinks).size, evidenceLinks.length);
     national.evaluate(listingTest + "100)");
     assert.equal(foodContent.children[0].textContent, "beachNoMappedListings");
     assert.notEqual(national.nodes.get("beachListingContent-surf").children[0]?.textContent, "beachListingCoverageLimit");

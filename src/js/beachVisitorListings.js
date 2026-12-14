@@ -47,19 +47,47 @@ function filterNearbyListings(records, radius) {
 function visitorListingAction(item, beach) {
     const {latitude, longitude} = item;
     if (Number.isFinite(latitude) && Math.abs(latitude) <= 90 && Number.isFinite(longitude) && Math.abs(longitude) <= 180) {
-        return evidenceLink(beachMapUrl(item), translate("nearbyOpenInMaps"));
+        return {url: beachMapUrl(item), label: translate("nearbyOpenInMaps")};
     }
     if (!item.name || !beach.municipality) return null;
     const query = [item.name, beach.municipality, "Portugal"].join(", ");
-    return evidenceLink("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query), translate("beachListingSearchMap"));
+    return {
+        url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query),
+        label: translate("beachListingSearchMap")
+    };
 }
 
 function appendVisitorListing(list, item, labels, beach) {
     const row = evidenceElement("li", "");
     row.append(evidenceElement("span", [item.name, ...labels].filter(Boolean).join(" · ")));
     const action = visitorListingAction(item, beach);
-    if (action) row.append(" · ", action);
+    if (action) {
+        const pin = evidenceLink(action.url, "📍");
+        pin.className = "beach-listing-map-pin";
+        pin.setAttribute("aria-label", action.label + " · " + item.name);
+        pin.title = action.label;
+        row.append(pin);
+    }
     list.append(row);
+}
+
+async function loadVisitorListingSources(beach) {
+    const pack = await loadNearbyListings(beach.scope);
+    const sources = [];
+    for (const [kind, fallback] of [["food", MAPPED_FOOD_SOURCE], ["surf", MAPPED_SURF_SOURCE]]) {
+        if (!pack[kind][beach.id]?.length) continue;
+        const source = pack.listingSources?.[kind];
+        const label = source?.attribution ?? fallback.label;
+        sources.push([source?.url, label], [source?.license, label], [fallback.url, fallback.label]);
+    }
+    if (pack.foodExtensionAvailable) {
+        const extension = await loadFoodExtension(beach.scope).catch(() => null);
+        if (extension?.foodExtension[beach.id]?.length) {
+            const source = extension.foodExtensionSource;
+            sources.push([source.url, source.attribution], [source.license, "ODbL"]);
+        }
+    }
+    return sources;
 }
 
 function documentedListingLabels(item, kind) {
@@ -90,17 +118,6 @@ function renderListingGroup(kind, beach, pack, radius) {
             appendVisitorListing(list, item, [key ? translate(key) : item.category, item.metres + " m"], beach);
         }
         container.append(list);
-        const fallback = kind === "food" ? MAPPED_FOOD_SOURCE : MAPPED_SURF_SOURCE;
-        const source = pack.listingSources?.[kind];
-        const sources = [...new Set([source?.url, source?.license, fallback.url].filter(Boolean))];
-        const attribution = evidenceElement("p", source?.attribution ?? fallback.label);
-        for (const url of sources) attribution.append(" · ", evidenceLink(url, new URL(url).hostname));
-        const extendedSource = kind === "food" && radius > 500 ? pack.foodExtensionSource : null;
-        if (extendedSource && extension.some(item => item.metres <= radius)) {
-            attribution.append(" · ", evidenceLink(extendedSource.url, extendedSource.attribution));
-            if (!sources.includes(extendedSource.license)) attribution.append(" · ", evidenceLink(extendedSource.license, "ODbL"));
-        }
-        container.append(attribution);
     }
     const documented = ((kind === "food" ? beach.visitorDetails?.food : beach.visitorDetails?.surfSchools) ?? [])
         .map(item => typeof item === "string" ? {name: item} : item).filter(item => item.name);

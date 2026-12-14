@@ -47,7 +47,7 @@ function evidenceList(container, title, rows, empty) {
     container.append(list);
 }
 
-function renderNationalEvidenceContent(container, beach, pack) {
+function renderNationalEvidenceContent(container, beach, pack, listingSources = []) {
     const evidence = pack.byBeachId[beach.id] ?? {};
     container.replaceChildren();
 
@@ -99,6 +99,7 @@ function renderNationalEvidenceContent(container, beach, pack) {
     for (const item of evidence.surface?.evidence ?? []) add(item.source, translate("beachSurfaceEvidence"));
     for (const item of naturism?.designationEvidence ?? []) add(item.source, translate("beachAttributeNaturism"));
     for (const url of naturism?.visitorSources ?? []) add(url, translate("beachAttributeNaturism"));
+    for (const [url, label] of listingSources) add(url, label);
     if (references.size) {
         container.append(evidenceElement("h5", translate("beachEvidenceSources")));
         const list = document.createElement("ul");
@@ -124,8 +125,13 @@ function renderNationalBeachEvidence(beach) {
         container.dataset.beach = selection;
         container.textContent = translate("beachEvidenceLoading");
     }
-    loadNationalEvidence(beach.scope).then(pack => {
-        if (appState.selectedBeachId === selection && disclosure.open) renderNationalEvidenceContent(container, beach, pack);
+    Promise.all([
+        loadNationalEvidence(beach.scope),
+        loadVisitorListingSources(beach).catch(() => [])
+    ]).then(([pack, listingSources]) => {
+        if (appState.selectedBeachId === selection && disclosure.open) {
+            renderNationalEvidenceContent(container, beach, pack, listingSources);
+        }
     }).catch(() => {
         if (appState.selectedBeachId === selection) container.textContent = translate("beachEvidenceUnavailable");
     });
