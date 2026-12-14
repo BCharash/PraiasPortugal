@@ -4,7 +4,7 @@ Status — Breakpoint 3 was independently reviewed and approved for continued de
 
 ## Resume here
 
-Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. Use **Browse scope** above the discovery tiles on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
+Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. Use **Browse scope** directly below **Browse for beaches** on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
 
 The approved preview workstreams and their current results are recorded in [National preview evidence and environmental coverage](#national-preview-evidence-and-environmental-coverage).
 
@@ -247,7 +247,7 @@ In a separate warm run, the first marker icons appeared after 123 ms in the defa
 
 #### Browse scope and compact IPMA warnings
 
-After the user reported that the preview map looked good, the national preview moved its geographic control above the discovery tiles. Browse scope offers All Portugal, Mainland Portugal, Azores and Madeira. Mainland Portugal includes both the coastal and inland groups in the Region selector. The scope also applies to the finder map, Nearby results and attribute match counts. A scope chosen with the radios is saved in preview storage and reapplied at startup. Name search, favourites and recents retain their national reach, and selecting a beach outside the current scope still synchronizes the selectors. The production Beaches tile order is preserved.
+After the user reported that the preview map looked good, the national preview places its geographic control directly below the Browse for beaches heading, after Attribute filters. Browse scope offers All Portugal, Mainland Portugal, Azores and Madeira. Mainland Portugal includes both the coastal and inland groups in the Region selector. The scope also applies to the finder map, Nearby results and attribute match counts. A scope chosen with the radios is saved in preview storage and reapplied at startup. Name search, favourites and recents retain their national reach, and selecting a beach outside the current scope still synchronizes the selectors. The production Beaches tile order is preserved.
 
 The Dashboard banner shows one compact IPMA summary per hazard and severity for the selected warning area. The dialog retains every current or upcoming published interval, its description and local times. A different severity or hazard gets a separate summary. The warning presentation is shared across catalogue routes.
 
