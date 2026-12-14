@@ -44,7 +44,7 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
         addEventListener(event, handler) { this[event] = handler; }
     });
     const scopeControl = makeNode();
-    scopeControl.elements = ["", "mainland-portugal", "azores", "madeira"].map(value => ({value, checked: value === ""}));
+    scopeControl.elements = ["", "mainland", "mainland-inland", "azores", "madeira"].map(value => ({value, checked: value === ""}));
     nodes.set("beachCatalogueScopeControl", scopeControl);
     const context = vm.createContext({
         URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, location: {search},
@@ -903,22 +903,24 @@ async function checkCatalogue() {
     assert.equal(national.evaluate("currentDashboardData.marine.sea.temperature"), 20);
     assert.equal(national.evaluate("currentDashboardData.marine.waves.height"), 0.8);
     assert.equal(national.evaluate("currentDashboardData.tide.heights[0]"), 0.1);
-    for (const [scope, count] of Object.entries({"mainland-portugal": 815, mainland: 649, "mainland-inland": 166, azores: 88, madeira: 60})) {
+    for (const [scope, count] of Object.entries({mainland: 649, "mainland-inland": 166, azores: 88, madeira: 60})) {
         national.evaluate(`setBeachCatalogueScope(${JSON.stringify(scope)})`);
         assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), count);
         assert.ok(national.evaluate("getRegions().length"));
         assert.equal(national.evaluate("getRegions().flatMap(getAreas).every(matchesBeachCatalogueScope)"), true);
-        const physicalCount = scope.startsWith("mainland") && scope !== "mainland-inland" ? count - 5 : count;
+        const physicalCount = scope === "mainland" ? count - 5 : count;
         assert.match(national.nodes.get("beachFilterCount").textContent, new RegExp(`\\(${physicalCount}/${physicalCount}\\)`));
     }
     await national.evaluate(`selectBeach(${JSON.stringify(previewIds[2])})`);
     assert.equal(national.nodes.get("beachCatalogueScopeControl").elements.find(option => option.checked).value, "azores");
     const scopeControl = national.nodes.get("beachCatalogueScopeControl");
     assert.equal(national.evaluate("initializeBeachCatalogueScope()"), undefined);
-    scopeControl.change({target: scopeControl.elements[1]});
-    assert.equal(national.evaluate("initializeBeachCatalogueScope()"), "mainland-portugal");
-    assert.deepEqual(JSON.parse(national.evaluate("JSON.stringify(regionSelect.children.map(group => group.label))")),
-        ["beachCatalogueMainlandCoastal", "beachCatalogueMainlandInland"]);
+    for (const scope of ["mainland", "mainland-inland"]) {
+        scopeControl.change({target: scopeControl.elements.find(option => option.value === scope)});
+        assert.equal(national.evaluate("initializeBeachCatalogueScope()"), scope);
+        assert.equal(scopeControl.elements.find(option => option.checked).value, scope);
+        assert.equal(national.evaluate("getRegions().flatMap(getAreas).every(matchesBeachCatalogueScope)"), true);
+    }
     assert.equal(national.evaluate("beachSelect.value"), previewIds[2]);
     national.evaluate('setBeachCatalogueScope("")');
     assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), 963);

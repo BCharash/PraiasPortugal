@@ -157,7 +157,7 @@ function setBeachCatalogueScope(scope) {
 function syncBeachCatalogueScope(beachId) {
     const beach = findBeach(beachId);
     if (beach && !matchesBeachCatalogueScope(beach)) {
-        setBeachCatalogueScope(beach.territory === "mainland" ? "mainland-portugal" : beach.scope);
+        setBeachCatalogueScope(beach.scope);
     }
 }
 

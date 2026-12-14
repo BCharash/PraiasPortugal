@@ -310,7 +310,6 @@ ipmaSummaryYellow|IPMA gelb|IPMA amarillo|IPMA jaune|IPMA giallo|IPMA geel|IPMA 
 ipmaSummaryOrange|IPMA orange|IPMA naranja|IPMA orange|IPMA arancione|IPMA oranje|IPMA pomarańczowy
 ipmaSummaryRed|IPMA rot|IPMA rojo|IPMA rouge|IPMA rosso|IPMA rood|IPMA czerwony
 beachCatalogueScope|Suchgebiet|Ámbito de búsqueda|Zone de recherche|Area di ricerca|Zoekgebied|Obszar przeglądania
-beachCatalogueMainland|Portugiesisches Festland|Portugal continental|Portugal continental|Portogallo continentale|Continentaal Portugal|Portugalia kontynentalna
 ipmaUpcoming|Bevorstehend|Próximo|À venir|In arrivo|Aanstaand|Nadchodzące
 ipmaActive|Aktiv|Activo|En cours|In corso|Actief|Aktywne
 mapTilesUnavailable|Einige Kartenkacheln konnten nicht geladen werden. Strandmarkierungen sind weiterhin verfügbar.|No se pudieron cargar partes del mapa. Los marcadores de playas siguen disponibles.|Certaines tuiles n’ont pas pu être chargées. Les repères des plages restent disponibles.|Impossibile caricare alcune parti della mappa. I segnaposto delle spiagge restano disponibili.|Sommige kaarttegels konden niet worden geladen. Strandmarkeringen zijn nog beschikbaar.|Nie udało się wczytać części mapy. Znaczniki plaż nadal są dostępne.

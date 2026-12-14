@@ -12,8 +12,7 @@ const legacyBeachIds = new Map();
 let beachCatalogueScope = "";
 
 function matchesBeachCatalogueScope(record) {
-    return !beachCatalogueScope || record.scope === beachCatalogueScope ||
-        (beachCatalogueScope === "mainland-portugal" && record.territory === "mainland");
+    return !beachCatalogueScope || record.scope === beachCatalogueScope;
 }
 
 function nationalPreviewStorageKey(key) {
@@ -241,7 +240,7 @@ function getRegionNames(scope) {
 }
 
 function getRegionGroups() {
-    if (!useNationalCataloguePreview || (beachCatalogueScope && beachCatalogueScope !== "mainland-portugal")) {
+    if (!useNationalCataloguePreview || beachCatalogueScope) {
         return [{regions: getRegionNames(beachCatalogueScope).map(name => ({name, value: name}))}];
     }
     return [
@@ -249,11 +248,10 @@ function getRegionGroups() {
         ["mainland-inland", "beachCatalogueMainlandInland"],
         ["azores", "beachCatalogueAzores"],
         ["madeira", "beachCatalogueMadeira"]
-    ].filter(([scope]) => beachCatalogueScope !== "mainland-portugal" || scope.startsWith("mainland"))
-        .map(([scope, label]) => ({
-            label,
-            regions: getRegionNames(scope).map(name => ({name, value: `${scope}::${name}`}))
-        }));
+    ].map(([scope, label]) => ({
+        label,
+        regions: getRegionNames(scope).map(name => ({name, value: `${scope}::${name}`}))
+    }));
 }
 
 function getRegions() {
