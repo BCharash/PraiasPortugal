@@ -4,9 +4,7 @@ let waterQualityRequest;
 
 function loadWaterQualityHistory() {
     if (!waterQualityRequest) {
-        waterQualityRequest = fetch("data/v098/water-quality.json").then(async response => {
-            if (!response.ok) throw new Error("Bathing-water history unavailable");
-            const data = await response.json();
+        waterQualityRequest = fetchNationalCatalogueAsset("water-quality.json").then(data => {
             if (data.version !== "0.98" || !Array.isArray(data.years) || !data.waterHistory)
                 throw new Error("Invalid bathing-water history");
             return data;

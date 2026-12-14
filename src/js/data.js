@@ -6,8 +6,14 @@ let areas = [];
 let beaches = [];
 let beachesById = new Map();
 let areasById = new Map();
-const useCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "preview";
-const useNationalCataloguePreview = new URLSearchParams(location.search).get("catalogue") === "national";
+const catalogueRoute = new URLSearchParams(location.search).get("catalogue");
+const catalogueConfig = document.documentElement.dataset;
+const useCataloguePreview = catalogueRoute === "preview";
+const useIsolatedNationalPreview = catalogueRoute === "national";
+const useNationalCataloguePreview = useIsolatedNationalPreview ||
+    (catalogueRoute === null && catalogueConfig.catalogueDefault === "national");
+const nationalRelease = catalogueConfig.catalogueRelease;
+let nationalReleaseManifest;
 const legacyBeachIds = new Map();
 let beachCatalogueScope = "";
 
@@ -16,13 +22,47 @@ function matchesBeachCatalogueScope(record) {
 }
 
 function nationalPreviewStorageKey(key) {
-    return useNationalCataloguePreview ? key.replace("praiasDePortugal", "praiasDePortugalNationalPreview") : key;
+    return useIsolatedNationalPreview ? key.replace("praiasDePortugal", "praiasDePortugalNationalPreview") : key;
 }
 
 function readCatalogueStorage(key) {
     const stored = localStorage.getItem(key);
-    if (stored !== null || !useNationalCataloguePreview) return stored;
+    if (stored !== null || !useIsolatedNationalPreview) return stored;
     return localStorage.getItem(key.replace("praiasDePortugalNationalPreview", "praiasDePortugal"));
+}
+
+async function readVerifiedCatalogueAsset(url, expectedHash) {
+    for (const cache of ["default", "reload"]) {
+        const response = await fetch(url, {cache});
+        if (!response.ok) throw new Error("Catalogue asset unavailable: " + url);
+        const bytes = await response.arrayBuffer();
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const sha256 = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+        if (sha256 === expectedHash) return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    throw new Error("Catalogue asset failed release verification: " + url);
+}
+
+async function fetchNationalCatalogueAsset(file) {
+    if (!nationalRelease) {
+        const response = await fetch("data/v098/" + file);
+        if (!response.ok) throw new Error("Catalogue asset unavailable: " + file);
+        return response.json();
+    }
+
+    if (!/^[a-f0-9]{64}$/.test(nationalRelease)) throw new Error("Invalid catalogue release");
+    const base = "data/releases/" + nationalRelease + "/";
+    nationalReleaseManifest ??= readVerifiedCatalogueAsset(base + "manifest.json", nationalRelease)
+        .catch(error => {
+            nationalReleaseManifest = undefined;
+            throw error;
+        });
+    const manifest = await nationalReleaseManifest;
+    const hash = Object.hasOwn(manifest.assets ?? {}, file) ? manifest.assets[file] : null;
+    if (manifest.schemaVersion !== 1 || typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash)) {
+        throw new Error("Missing catalogue asset in release: " + file);
+    }
+    return readVerifiedCatalogueAsset(base + file, hash);
 }
 
 //--------------------------------------------------
@@ -32,9 +72,7 @@ function readCatalogueStorage(key) {
 async function initializeData() {
     if (document.documentElement.dataset.catalogue !== "legacy") {
         if (useNationalCataloguePreview) {
-            const response = await fetch("data/v098/discovery.json");
-            if (!response.ok) throw new Error("Unable to load the v0.98 national catalogue preview.");
-            const catalogue = await response.json();
+            const catalogue = await fetchNationalCatalogueAsset("discovery.json");
             if (catalogue.schemaVersion !== 1 || catalogue.version !== "0.98") {
                 throw new Error("Unsupported national catalogue preview.");
             }

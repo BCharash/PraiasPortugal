@@ -288,12 +288,35 @@ The importer rebuilds these three UUIDs' mapped associations from a [bounded est
 
 Live Open-Meteo requests used each corrected point with sea-cell selection. Poente and the parent returned model grid 38.708336, −9.374985. Nascente returned 38.708336, −9.2916565. All three returned usable temperature, wave height and model sea level. The inland control issued no marine request. The regression suite checks the protected coordinates, source provenance, unchanged water links, picker order, 1 km distances and marine request ownership. These model grids are observed provider results and are not pinned as application coordinates.
 
-#### Cutover candidate and rollback drill
+#### Isolated production cutover candidate and rollback rehearsal — 14 December 2026
 
-1. Prepare an isolated candidate from the reviewed checkpoint. Record the last-known-good deployment revision and the full set of catalogue assets. Keep the 173-beach route accessible through an explicit fallback during the candidate and deployment review. Route and data selection must change together. Validate the candidate asset set, including delayed evidence packs, and exercise bad schema, missing assets and mixed versions.
-2. Use the existing production storage keys for returning users. Preserve legacy mappings, UUIDs, favourites, ordered recents, startup settings and filter profiles. Preserve data independently of whether a UUID resolves in the active release. Preview-key state remains isolated by default. Any decision to import it should be deliberate because preview and production preferences may differ. Test legacy and UUID fixtures again with both candidate routes and retry the migration.
-3. Rehearse switching the candidate to its fallback and back using seeded state. Include a national-only favourite and recent entry, and verify that both resolve again after restoring national. Check repeat loads, failed startup, data-version consistency and offline behavior. The current route-separation check is not a deployment rollback drill.
-4. Present the candidate and drill results for approval before changing the deployed default. If approved, verify the deployed bare URL and explicit fallback against the checked asset versions. Roll back to the recorded release if catalogue initialization, saved-state integrity or marine eligibility fails. After rollback, verify the old route and UUID resolution. Periodic maintenance publication has its own approval gate.
+The candidate was built outside the repository from the application at `2ecd5e0` plus the cutover preparation changes. The tracked root still defaults to the 173-beach catalogue. The rehearsed national asset release ID is `027a6eacbe1a8f6ce62c7cade7d0baaa0a355b2158a629f717da9a8dc70e1b0f`.
+
+- A fresh import from the original ZIP and cached food snapshot reproduced the complete staged manifest, including all three protected Carcavelos points and recalculated associations. The importer keeps their original coordinate records, UUIDs, APA identifiers and PTCQ8X links. Existing catalogue checks passed, including section-aware counts.
+- Edge verified all 14 release payloads. These are discovery, water history, and four scope packs each for attribute evidence, nearby listings and the food extension. All 14 were reused warm from the HTTP cache. The candidate shell pins the manifest by hash. Each payload is accepted only when its byte hash matches. The browser test injected same-version wrong bytes for each lazy payload type and verified rejection followed by recovery once the valid bytes were served.
+- A missing discovery asset and a wrong manifest both showed a retry and mainland recovery route. Neither changed any seeded production key or started a marine request. A successful retry loaded the configured national-only startup beach.
+- The same-origin drill switched the bare URL through national → 173-beach mainland → national. Legacy slugs resolved, and the national-only favourite, recent entry and startup choice survived, including when a mainland beach was selected during rollback. Filter profiles survived. The explicit national preview retained its isolated keys.
+- Controlled browser marine responses verified that national inland selections send no marine request and hide the Sea panel, eligible national locations use the sea-cell request, and the mainland fallback retains its coastal provider behavior. Both routes cancel superseded marine requests and discard late responses. A separate live Carcavelos provider check is recorded above.
+- Carcavelos retains reciprocal parent and section relationships, corrected picker order and individual identity selection. The shortcut pills are absent.
+
+This rehearsal used loopback Edge with controlled provider responses and HTTP caching. The app has no service worker, and a cold offline launch is unsupported. Verified assets may be reused from the browser cache, but an offline reload of the complete app is not guaranteed. The signed-off scope layout and map do not need a repeat pass. The essential iPhone smoke test on an approved HTTPS deployment is to open the bare URL, confirm a saved beach or favourite resolves, then switch from an inland beach to an eligible coast and confirm Sea reappears. Open water history or Beach evidence once to exercise a signed lazy payload in Safari.
+
+#### Exact release and rollback procedure
+
+Reproduce the candidate from reviewed source and the original v0.98 ZIP. Use a new directory outside the repository for each generated output.
+
+```powershell
+Expand-Archive -LiteralPath $zip -DestinationPath $extracted
+node ./labs/catalogue/build-production-v098.cjs $extracted $stage --food-snapshots $cachedSources
+node ./labs/catalogue/build-cutover-candidate.cjs $stage $candidate
+node ./tests/catalogue-app-check.js
+node ./tests/catalogue-cutover-browser.cjs $candidate $edgeExecutable
+```
+
+1. After explicit publication approval, record the then-current working Pages revision and preserve its root HTML and mainland data. Stage the reviewed application support files and the generated `data/releases/<release-id>/` directory as an additive deployment, keeping the tracked root HTML on the existing default. Confirm the full immutable directory is available over HTTPS and its manifest and payload hashes match the candidate. Keep the generated mainland-default `rollback.html` in the release record.
+2. After the additive deployment succeeds, replace the published root `index.html` with the generated candidate `index.html` in a dedicated default-switch commit. Confirm the bare URL loads the 963 identities and `?catalogue=mainland` loads 173. Confirm `?catalogue=national` still isolates preview writes. Verify related payload integrity, Carcavelos and inland marine behavior, then run the short iPhone smoke test.
+3. If startup, asset integrity, saved state or marine applicability fails, publish the tested candidate `rollback.html` as root `index.html`. Keep the compatible application scripts, data releases and browser storage intact. Verify the bare URL serves 173 identities and that a mainland selection works. Once cleared for restoration, republish the same tested national-default shell or a newly rehearsed one. National-only UUIDs resolve again without a storage reset.
+4. Keep automated maintenance publication disabled under its separate approval gate.
 
 ### 6. Periodic maintenance
 

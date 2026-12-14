@@ -374,10 +374,10 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
         renderCurrentDashboard();
     });
     const marineWork = marineEligible && (async () => {
-        const request = offshoreReference ? new AbortController() : null;
+        const request = new AbortController();
         previewMarineRequest = request;
-        const timer = request ? setTimeout(() => request.abort(), 10000) : null;
-        const signal = request?.signal ?? (manualRefresh ? AbortSignal.timeout(10000) : undefined);
+        const timer = setTimeout(() => request.abort(), 10000);
+        const signal = request.signal;
         try {
             const marine = await getCurrentMarineConditions(offshoreLocation ?? beach, {signal, offshoreReference});
             if (!current()) return;
@@ -390,8 +390,8 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
             if (!current()) return;
             data.marineStatus = "error";
         } finally {
-            if (timer !== null) clearTimeout(timer);
-            if (request && previewMarineRequest === request) previewMarineRequest = null;
+            clearTimeout(timer);
+            if (previewMarineRequest === request) previewMarineRequest = null;
         }
         if (!current()) return;
         data.marinePending = false;

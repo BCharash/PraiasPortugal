@@ -751,6 +751,10 @@ const translations = {
         "beachResolved-tables": "Tables",
         "beachResolved-localWeir": "Local weir",
         beachCatalogueScope: "Browse scope",
+        catalogueStartupFailed: "The beach catalogue could not load.",
+        catalogueRetryLabel: "Retry",
+        catalogueMainlandFallback: "Open the mainland catalogue",
+        startupBeachUnavailable: "Saved beach unavailable in this catalogue",
         beachCatalogueAll: "All Portugal",
         beachCatalogueMainlandCoastal: "Mainland coastal",
         beachCatalogueMainlandInland: "Mainland inland",
@@ -1284,6 +1288,10 @@ const translations = {
         "beachResolved-tables": "Mesas",
         "beachResolved-localWeir": "Açude local",
         beachCatalogueScope: "Âmbito da pesquisa",
+        catalogueStartupFailed: "Não foi possível carregar o catálogo de praias.",
+        catalogueRetryLabel: "Tentar novamente",
+        catalogueMainlandFallback: "Abrir o catálogo do continente",
+        startupBeachUnavailable: "Praia guardada indisponível neste catálogo",
         beachCatalogueAll: "Todo o Portugal",
         beachCatalogueMainlandCoastal: "Continente litoral",
         beachCatalogueMainlandInland: "Continente interior",
@@ -1753,13 +1761,12 @@ function saveFavorites() {
 
 }
 
-function loadRecentBeachIds() {
+function loadRecentBeachIds({includeUnresolved = false} = {}) {
     try {
         const stored = JSON.parse(readCatalogueStorage(RECENT_BEACHES_STORAGE_KEY));
         if (Array.isArray(stored)) {
-            const ids = useNationalCataloguePreview ? stored.map(id => legacyBeachIds.get(id) ?? id) : stored;
-            return [...new Set(ids.filter(id => typeof id === "string" && findBeach(id)))]
-                .slice(0, RECENT_BEACH_LIMIT);
+            const ids = [...new Set(stored.filter(id => typeof id === "string").map(id => legacyBeachIds.get(id) ?? id))];
+            return includeUnresolved ? ids : ids.filter(id => findBeach(id)).slice(0, RECENT_BEACH_LIMIT);
         }
     } catch (error) {
         // A missing or unreadable history starts empty.
@@ -1768,17 +1775,18 @@ function loadRecentBeachIds() {
 }
 
 function recordRecentBeach(beachId) {
-    saveRecentBeachIds([beachId, ...loadRecentBeachIds().filter(id => id !== beachId)]
-        .slice(0, RECENT_BEACH_LIMIT));
+    saveRecentBeachIds([beachId, ...loadRecentBeachIds({includeUnresolved: true}).filter(id => id !== beachId)]);
 }
 
 function saveRecentBeachIds(recent) {
+    let visibleCount = 0;
+    const retained = recent.filter(id => !findBeach(id) || visibleCount++ < RECENT_BEACH_LIMIT);
     try {
-        localStorage.setItem(RECENT_BEACHES_STORAGE_KEY, JSON.stringify(recent));
+        localStorage.setItem(RECENT_BEACHES_STORAGE_KEY, JSON.stringify(retained));
     } catch (error) {
         // The finder remains usable if history cannot be saved.
     }
-    renderRecentBeaches(recent);
+    renderRecentBeaches(retained.filter(id => findBeach(id)));
     populateStartupBeachOptions();
 }
 
@@ -2305,7 +2313,8 @@ async function restoreSavedBeach() {
             // Display Saved Beach
             //--------------------------------------------------
 
-            saveSelectedBeach(beach.id);
+            appState.selectedBeachId = beach.id;
+            updateNearbySelectedBeachOption();
             await displayBeach(
                 beach.id
             );
@@ -2361,7 +2370,10 @@ function populateStartupBeachOptions() {
         addOption(startupBeachSelect, id, label);
     }
 
-    startupBeachSelect.value = findBeach(currentValue) ? currentValue : "last";
+    if (currentValue && currentValue !== "last" && !findBeach(currentValue)) {
+        addOption(startupBeachSelect, currentValue, translate("startupBeachUnavailable"));
+    }
+    startupBeachSelect.value = currentValue || "last";
 }
 
 
@@ -2627,7 +2639,17 @@ async function initializeApplication() {
     // Initialize Data
     //--------------------------------------------------
 
-    await initializeData();
+    try {
+        await initializeData();
+    } catch (error) {
+        console.error(error);
+        document.getElementById("applicationHeader").hidden = true;
+        document.getElementById("dashboardPage").hidden = true;
+        document.getElementById("catalogueStartupError").hidden = false;
+        document.getElementById("catalogueRetry").onclick = () => location.reload();
+        applyLanguage();
+        return;
+    }
     migrateSavedBeachIds();
 
 
@@ -2874,7 +2896,7 @@ favoriteBeachSelect.addEventListener(
 // preference.
 //
 
-if (!appState.selectedBeachId) {
+if (!currentDashboardData) {
 
     showBeaches();
 

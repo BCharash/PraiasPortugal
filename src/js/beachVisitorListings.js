@@ -16,9 +16,7 @@ function beachListingRadius() {
 function loadScopedListings(scope, path, cache, isValid) {
     if (!EVIDENCE_SCOPES.has(scope)) return Promise.reject(new Error("Unsupported catalogue scope"));
     if (!cache.has(scope)) {
-        const request = fetch("data/v098/" + path + "/" + scope + ".json").then(async response => {
-            if (!response.ok) throw new Error("Nearby listings are unavailable");
-            const data = await response.json();
+        const request = fetchNationalCatalogueAsset(path + "/" + scope + ".json").then(data => {
             if (data.version !== "0.98" || data.scope !== scope || !isValid(data))
                 throw new Error("Invalid nearby listings");
             return data;

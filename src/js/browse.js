@@ -93,7 +93,7 @@ function initializeBeachSearch() {
 }
 
 function initializeRecentBeaches() {
-    document.getElementById("clearRecentBeaches").addEventListener("click", () => saveRecentBeachIds([]));
+    document.getElementById("clearRecentBeaches").addEventListener("click", () => saveRecentBeachIds(loadRecentBeachIds({includeUnresolved: true}).filter(id => !findBeach(id))));
     renderRecentBeaches(loadRecentBeachIds());
 }
 
@@ -109,7 +109,7 @@ function renderRecentBeaches(beachIds) {
         remove.className = "remove-recent-beach";
         remove.textContent = "×";
         remove.setAttribute("aria-label", `${translate("removeRecentBeach")}: ${beach.name}`);
-        remove.addEventListener("click", () => saveRecentBeachIds(loadRecentBeachIds().filter(recent => recent !== id)));
+        remove.addEventListener("click", () => saveRecentBeachIds(loadRecentBeachIds({includeUnresolved: true}).filter(recent => recent !== id)));
         item.appendChild(remove);
         return item;
     }));
@@ -139,7 +139,7 @@ function createBeachResult(beach, onOpen, detail = beach.areaName) {
  * Populate the Region drop-down list.
  */
 
-const PREVIEW_BROWSE_SCOPE_KEY = "praiasBrowseScopeNationalPreview";
+const BROWSE_SCOPE_KEY = useIsolatedNationalPreview ? "praiasBrowseScopeNationalPreview" : "praiasBrowseScope";
 
 function setBeachCatalogueScope(scope) {
     beachCatalogueScope = scope;
@@ -167,10 +167,10 @@ function initializeBeachCatalogueScope() {
     control.hidden = false;
     control.addEventListener("change", event => {
         setBeachCatalogueScope(event.target.value);
-        localStorage.setItem(PREVIEW_BROWSE_SCOPE_KEY, event.target.value);
+        localStorage.setItem(BROWSE_SCOPE_KEY, event.target.value);
     });
 
-    const savedScope = localStorage.getItem(PREVIEW_BROWSE_SCOPE_KEY);
+    const savedScope = localStorage.getItem(BROWSE_SCOPE_KEY);
     if ([...control.elements].some(option => option.value === savedScope)) return savedScope;
 }
 

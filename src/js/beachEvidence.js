@@ -9,9 +9,7 @@ const evidenceTypes = {
 function loadNationalEvidence(scope) {
     if (!EVIDENCE_SCOPES.has(scope)) return Promise.reject(new Error("Unsupported catalogue scope"));
     if (!nationalEvidencePacks.has(scope)) {
-        const request = fetch("data/v098/details/" + scope + ".json").then(async response => {
-            if (!response.ok) throw new Error("Catalogue evidence is unavailable");
-            const data = await response.json();
+        const request = fetchNationalCatalogueAsset("details/" + scope + ".json").then(data => {
             if (data.version !== "0.98" || data.scope !== scope || !data.byBeachId)
                 throw new Error("Invalid catalogue evidence");
             return data;
