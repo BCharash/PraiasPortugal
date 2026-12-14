@@ -1,7 +1,7 @@
 /* Main-app sky consumer. Weather requests and solar ticks remain app-owned. */
 const SKY_FOREGROUND_TARGETS = [
     "#dashboardBeachName", "#dashboardAirTempValue", "#dashboardAirTempUnit", "#dashboardUVValue", "#dashboardUVUnit",
-    "#pressureGauge",
+    "#pressureGauge", "#dashboardTideTrendCurve",
     ".dashboard-data-card .environment-card-value:not(#dashboardAqi)",
     ".dashboard-data-card :is(#dashboardAqiNumber, #dashboardAqiCategory, .wave-secondary > span)",
     ".dashboard-data-card .environment-card-reading > span[data-i18n]:not(.environment-card-label-hidden)",
@@ -477,7 +477,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         for (const [key, items] of groups) {
             const mode = items[0].gaugeValue ? "foreground" : options.dashboardTextMode || "foreground";
             if (mode === "foreground") {
-                if (items[0].target.matches("#cloudSunCard > summary")) {
+                if (items[0].target.matches("#cloudSunCard > summary, #dashboardTideTrendCurve")) {
                     measurements.push({target:items[0].target});
                     continue;
                 }

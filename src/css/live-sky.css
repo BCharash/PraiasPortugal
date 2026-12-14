@@ -167,6 +167,8 @@ body[data-live-sky="enabled"] [data-sky-foreground="text"] .environment-directio
 }
 body[data-live-sky="enabled"] :is(.metric-symbol > svg, #pressureGauge)[data-sky-foreground="svg"] {
     stroke: var(--sky-foreground-ink, currentColor);
+}
+body[data-live-sky="enabled"] [data-sky-foreground="svg"] {
     filter: var(--sky-symbol-halo, none);
 }
 body[data-live-sky="enabled"] #pressureGauge[data-sky-foreground="svg"] :is(circle, text) {

@@ -174,12 +174,22 @@ def check_production_foreground(client, wait_for, origin, bootstrap, directory):
             node.dispatchEvent(new Event({json.dumps(event)}));
         }})()""")
 
+    client.evaluate("""(()=>{
+        updateDashboardTide({currentHeight:1.5, isRising:true,
+            previous:{instantMs:Date.now()-3600000, height:1, kind:'low'},
+            next:{instantMs:Date.now()+3600000, height:2, kind:'high'}});
+        syncReadingDisclosures();
+        document.getElementById('tideCard').open=true;
+    })()""")
     appearance_control("dashboardTextMode", "fixed-halo")
     wait_for(client, """document.querySelector('#dashboardAirReading').style.getPropertyValue('--sky-reading-halo') ===
         '0 0 4px rgba(5, 20, 45, 0.75), 0 0 4px rgba(5, 20, 45, 0.75)'""")
+    wait_for(client, """getComputedStyle(dashboardTideTrendCurve).filter.includes('drop-shadow')""")
     assert client.evaluate("""!dashboardHaloControls.hidden &&
         getComputedStyle(dashboardAirReading).webkitTextFillColor === getComputedStyle(dashboardAirReading).color &&
-        getComputedStyle(pressureGauge).filter.includes('drop-shadow')""")
+        getComputedStyle(pressureGauge).filter.includes('drop-shadow') &&
+        getComputedStyle(dashboardTideTrendCurve).filter.includes('drop-shadow') &&
+        !dashboardTideTrendCurve.hidden && !dashboardTideTrendCurve.querySelector('circle').hidden""")
     assert all(snapshot()["paints"][id] == color for id, color in gauge_colors.items())
     appearance_control("dashboardHaloRadius", "2.25", "input")
     appearance_control("dashboardHaloIntensity", "55", "input")
