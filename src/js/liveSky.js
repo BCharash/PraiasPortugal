@@ -10,28 +10,11 @@ const SKY_HALO_TARGETS = [
     "#dashboardPage .app-build", "#dashboardPage dialog"
 ].join(", ");
 
-function clampSkyChannel(value) {
-    return Math.max(0, Math.min(1, value));
-}
-
 function skyGradientStops(gradient) {
     return Array.from(gradient.matchAll(/#([\da-f]{6})\s+([\d.]+)%/gi), ([, hex, percent]) => ({
         position: Number(percent) / 100,
         rgb: hex.match(/../g).map(channel => parseInt(channel, 16) / 255)
     }));
-}
-
-function skyLuminances(rgb) {
-    const toLinear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
-    const luminance = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;
-    const [r, g, b] = rgb.map(toLinear);
-    // Machado et al. full protanopia simulation in linear RGB.
-    const protan = [
-        .152286 * r + 1.052583 * g - .204868 * b,
-        .114503 * r + .786281 * g + .099216 * b,
-        -.003882 * r - .048116 * g + 1.051998 * b
-    ].map(clampSkyChannel);
-    return [luminance([r, g, b]), luminance(protan)];
 }
 
 function sampleSkyGradient(stops, position) {
@@ -43,22 +26,24 @@ function sampleSkyGradient(stops, position) {
 }
 
 function skyMinimumContrast(backgrounds, color) {
-    const ink = skyLuminances(color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255));
-    return Math.min(...backgrounds.flatMap(background => background.map((value, i) =>
-        (Math.max(ink[i], value) + .05) / (Math.min(ink[i], value) + .05))));
+    const ink = contrastMath.luminances(color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255));
+    return Math.min(...backgrounds.map(background => {
+        const {standard, protanopia} = contrastMath.ratios(ink, background);
+        return Math.min(standard, protanopia);
+    }));
 }
 
 function skyHaloAppearance(stops, positions, tint, opacity, canSwitchInk = false) {
     const backgrounds = positions.map(position => {
         const sky = sampleSkyGradient(stops, position);
-        return skyLuminances(sky.map((channel, i) => channel * (1 - opacity) + tint[i] * opacity));
+        return contrastMath.luminances(contrastMath.compositeOverOpaque(tint, opacity, sky));
     });
     if (canSwitchInk && skyMinimumContrast(backgrounds, "#ffffff") < 4.5) {
         const navyContrast = skyMinimumContrast(backgrounds, "#071b33");
         if (navyContrast >= 4.5)
-            return {darkInk: true, strength: .32 + .3 * clampSkyChannel((7 - navyContrast) / 2.5)};
+            return {darkInk: true, strength: .32 + .3 * contrastMath.clampUnit((7 - navyContrast) / 2.5)};
     }
-    return {darkInk: false, strength: clampSkyChannel((5 - skyMinimumContrast(backgrounds, "#c4d5e9")) / 3.5) * .78};
+    return {darkInk: false, strength: contrastMath.clampUnit((5 - skyMinimumContrast(backgrounds, "#c4d5e9")) / 3.5) * .78};
 }
 
 function skyForecastWeather(weather, clock) {
@@ -225,7 +210,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const span = isSceneText ? scene.height : viewportHeight;
             const first = Math.max(top, origin, 0), last = Math.min(bottom, origin + span, viewportHeight);
             if (first > last) return [];
-            return [first, (first + last) / 2, last].map(y => clampSkyChannel((y - origin) / span));
+            return [first, (first + last) / 2, last].map(y => contrastMath.clampUnit((y - origin) / span));
         });
         if (!positions.length) return {darkInk: false, strength: 0};
         const surfaceOpacity = isSceneText ? (options.skySceneOpacity ?? 0) / 100 : opacity;
