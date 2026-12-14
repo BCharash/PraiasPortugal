@@ -957,8 +957,7 @@
     background: #10233b;
 }
 .solar-energy-gauge > span { display: block; width: var(--solar-fill, 0%); height: 100%; background: #ffc96c; }
-.solar-energy-gauge.has-reference::before,
-.solar-energy-gauge.has-reference::after {
+.solar-energy-gauge.has-reference::before {
     content: "";
     position: absolute;
     top: -.17rem;
@@ -966,9 +965,7 @@
     border-inline-start: 2px solid #fff;
 }
 .solar-energy-gauge.has-reference::before { left: min(calc(100% - 2px), var(--solar-clear)); box-shadow: -1px 0 #10233b; }
-.solar-energy-gauge.has-reference::after { right: 0; }
-.solar-energy-references, .solar-chart-legend { display: flex; flex-wrap: wrap; gap: .15em .7em; }
-.solar-energy-references { justify-content: space-between; }
+.solar-chart-legend { display: flex; flex-wrap: wrap; gap: .15em .7em; }
 #solarChart { display: block; width: 100%; height: auto; overflow: hidden; }
 #solarChart text { fill: currentColor; font: 10px sans-serif; }
 #solarChart .solar-y-labels text { font-size: 8px; }

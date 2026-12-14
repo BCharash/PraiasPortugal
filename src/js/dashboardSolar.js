@@ -92,8 +92,6 @@ function updateDashboardSolarGraphics(weather, previewClock) {
     put("dashboardSolarEnergy", forecastRatio === null ? "--"
         : `${formatEnergy.format(forecastEnergy)} kWh/m² · ${percent.format(forecastRatio)}`);
     put("solarEnergyClearMax", clearRatio === null ? "--" : percent.format(clearRatio));
-    put("solarEnergyYearMax", valid ? percent.format(1) : "--");
-    node("solarEnergyYearMax").title = valid ? `${formatEnergy.format(annual.energy)} kWh/m²` : "";
 
     const peak = 1000;
     const noon = day.getTime() + 12 * 3600000;

@@ -213,7 +213,6 @@ cloudMid|Mittelhohe Wolken|Nubes medias|Nuages moyens|Nuvole medie|Middelbare be
 cloudHigh|Hohe Wolken|Nubes altas|Nuages élevés|Nuvole alte|Hoge bewolking|Chmury wysokie
 solarDailyEnergy|Tägliche Solarenergie|Energía solar diaria|Énergie solaire du jour|Energia solare giornaliera|Dagelijkse zonne-energie|Dzienna energia słoneczna
 solarClearSky|Klarer Himmel|Cielo despejado|Ciel dégagé|Cielo sereno|Heldere hemel|Bezchmurnie
-solarYearMax|Jahresmax.|Máx. anual|Max. annuel|Max annuo|Jaarmax.|Maks. roczne
 solarForecast|Prognose|Previsión|Prévision|Previsione|Verwachting|Prognoza
 solarIrradiance|Sonneneinstrahlung|Irradiancia solar|Irradiance solaire|Irradianza solare|Zonnestraling|Natężenie promieniowania słonecznego
 daylightDuration|Tageslicht|Luz diurna|Lumière du jour|Luce diurna|Daglicht|Światło dzienne
