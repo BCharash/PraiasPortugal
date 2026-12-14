@@ -4,7 +4,7 @@ Status — Breakpoint 3 was independently reviewed and approved for continued de
 
 ## Resume here
 
-Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. Use **Browse area** above Region, Area and Beach on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
+Open the [national preview on GitHub Pages](https://bcharash.github.io/PraiasPortugal/index.html?catalogue=national) after the [Pages deployment for the checkpoint](https://github.com/BCharash/PraiasPortugal/actions) succeeds. Locally, open the repository-root `index.html` in Live Server and append `?catalogue=national`. Use **Browse scope** above the discovery tiles on the **Beaches** page. Record the deployment result and any iPhone observations against commit `1f62583`. Later preview changes should use subsequent commits.
 
 The approved preview workstreams and their current results are recorded in [National preview evidence and environmental coverage](#national-preview-evidence-and-environmental-coverage).
 
@@ -244,6 +244,14 @@ Headless Edge 159 on Windows (Core i9-9900K) loaded both routes from the same lo
 The filter test used ten toggles per route with the Leaflet map open. Both maps initialized. The marker count describes rendered icons at the sampled viewport. It differs from the total catalogue size. The local server served uncompressed responses. The separate gzip estimate for catalogue bodies is 60,758 bytes for default and 95,868 bytes for national. The browser storage estimate covers localStorage text. The check did not measure disk or HTTP cache overhead.
 
 In a separate warm run, the first marker icons appeared after 123 ms in the default route and 124 ms in national preview. Three scripted mouse drags per route gave animation frame intervals with a 95th percentile of about 17 ms in both routes. The longest observed interval was 17 ms for default and 350 ms for national. National also took substantially longer to acknowledge scripted input. Headless input pacing and the unequal number of animation frames limit this comparison. Repeat the drag in visible desktop Edge or Chrome and check pan and pinch on iPhone before deciding whether map optimization is warranted. Basemap paint, deployed transfer and physical-device performance remain open.
+
+#### Browse scope and compact IPMA warnings
+
+After the user reported that the preview map looked good, the national preview moved its geographic control above the discovery tiles. Browse scope offers All Portugal, Mainland Portugal, Azores and Madeira. Mainland Portugal includes both the coastal and inland groups in the Region selector. The scope also applies to the finder map, Nearby results and attribute match counts. A scope chosen with the radios is saved in preview storage and reapplied at startup. Name search, favourites and recents retain their national reach, and selecting a beach outside the current scope still synchronizes the selectors. The production Beaches tile order is preserved.
+
+The Dashboard banner shows one compact IPMA summary per hazard and severity for the selected warning area. The dialog retains every current or upcoming published interval, its description and local times. A different severity or hazard gets a separate summary. The warning presentation is shared across catalogue routes.
+
+The catalogue regression covers mainland grouping, scope synchronization and warning fixtures for three precipitation intervals, a different hazard, a different severity, another area and an expired warning. Headless Edge confirmed the default route hides Browse scope, all four national choices are present, Mainland Portugal preserves both groups, Azores survives reload, and the compact warning opens a dialog with all three fixture periods. The live feed may change between checks. The current review still needs an iPhone layout check of Browse scope and the compact warning when a warning is available. Production catalogue cutover remains subject to explicit approval.
 
 ### 5. Preview, cutover, and rollback
 

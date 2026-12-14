@@ -668,6 +668,9 @@ const translations = {
         ipmaWarningsUnmapped: "IPMA warning area unavailable for this beach",
         ipmaYellow: "Yellow warning",
         ipmaOrange: "Orange warning",
+        ipmaSummaryYellow: "IPMA yellow",
+        ipmaSummaryOrange: "IPMA orange",
+        ipmaSummaryRed: "IPMA red",
         ipmaRed: "Red warning",
         ipmaUpcoming: "Upcoming",
         ipmaActive: "Active",
@@ -747,7 +750,9 @@ const translations = {
         "beachResolved-outdoorSportsArea": "Outdoor sports area",
         "beachResolved-tables": "Tables",
         "beachResolved-localWeir": "Local weir",
-        beachCatalogueScope: "Browse area",
+        beachCatalogueScope: "Browse scope",
+        beachCatalogueScopeHelp: "Applies to regional browsing, Nearby and the map.",
+        beachCatalogueMainland: "Mainland Portugal",
         beachCatalogueAll: "All Portugal",
         beachCatalogueMainlandCoastal: "Mainland coastal and estuaries",
         beachCatalogueMainlandInland: "Mainland inland",
@@ -1196,6 +1201,9 @@ const translations = {
         ipmaWarningsUnmapped: "Área de avisos do IPMA indisponível para esta praia",
         ipmaYellow: "Aviso amarelo",
         ipmaOrange: "Aviso laranja",
+        ipmaSummaryYellow: "IPMA amarelo",
+        ipmaSummaryOrange: "IPMA laranja",
+        ipmaSummaryRed: "IPMA vermelho",
         ipmaRed: "Aviso vermelho",
         ipmaUpcoming: "Previsto",
         ipmaActive: "Ativo",
@@ -1277,7 +1285,9 @@ const translations = {
         "beachResolved-outdoorSportsArea": "Área desportiva exterior",
         "beachResolved-tables": "Mesas",
         "beachResolved-localWeir": "Açude local",
-        beachCatalogueScope: "Zona de pesquisa",
+        beachCatalogueScope: "Âmbito da pesquisa",
+        beachCatalogueScopeHelp: "Aplica-se à pesquisa por região, à opção Perto e ao mapa.",
+        beachCatalogueMainland: "Portugal continental",
         beachCatalogueAll: "Todo o Portugal",
         beachCatalogueMainlandCoastal: "Continente litoral e estuários",
         beachCatalogueMainlandInland: "Continente interior",
@@ -2661,7 +2671,7 @@ async function initializeApplication() {
     // Populate Beaches
     //--------------------------------------------------
 
-    initializeBeachCatalogueScope();
+    const savedBrowseScope = initializeBeachCatalogueScope();
     populateRegions();
     initializeBeachSearch();
     initializeBeachProfiles(initializeBeachAttributeFilters());
@@ -2688,6 +2698,7 @@ async function initializeApplication() {
 
     if (document.hidden) pauseDataUpdates();
     const savedBeachRestoration = restoreSavedBeach();
+    if (savedBrowseScope !== undefined && savedBrowseScope !== beachCatalogueScope) setBeachCatalogueScope(savedBrowseScope);
 
 
     //--------------------------------------------------

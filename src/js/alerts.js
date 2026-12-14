@@ -97,7 +97,10 @@ function renderIpmaWarnings(beach) {
     const banner = document.getElementById("ipmaWarningBanner");
     const dialog = document.getElementById("ipmaWarningDialog");
     banner.onclick = () => { if (!dialog.open) dialog.showModal(); };
-    banner.textContent = warnings.map(warning => `⚠ ${translate("ipmaWarnings")} · ${warning.hazard} (${translate({yellow:"ipmaYellow", orange:"ipmaOrange", red:"ipmaRed"}[warning.level])})`).join(" · ");
+    const summaries = new Set(warnings.map(({level, hazard}) =>
+        [translate({yellow:"ipmaSummaryYellow", orange:"ipmaSummaryOrange", red:"ipmaSummaryRed"}[level]), hazard.trim()]
+            .filter(Boolean).join(" · ")));
+    banner.textContent = [...summaries].join(" | ");
     const widget = document.getElementById("alertsWidget");
     widget.hidden = warnings.length === 0;
     document.getElementById("ipmaWarningArea").textContent = areaName ?? "";

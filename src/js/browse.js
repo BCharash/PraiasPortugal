@@ -139,9 +139,14 @@ function createBeachResult(beach, onOpen, detail = beach.areaName) {
  * Populate the Region drop-down list.
  */
 
+const PREVIEW_BROWSE_SCOPE_KEY = "praiasBrowseScopeNationalPreview";
+
 function setBeachCatalogueScope(scope) {
     beachCatalogueScope = scope;
-    document.getElementById("beachCatalogueScope").value = scope;
+    const control = document.getElementById("beachCatalogueScopeControl");
+    for (const option of control.elements) {
+        option.checked = option.value === scope;
+    }
     populateRegions();
     renderBeachFilterSummary();
     renderNearbyResults();
@@ -151,14 +156,22 @@ function setBeachCatalogueScope(scope) {
 
 function syncBeachCatalogueScope(beachId) {
     const beach = findBeach(beachId);
-    if (beach && !matchesBeachCatalogueScope(beach)) setBeachCatalogueScope(beach.scope);
+    if (beach && !matchesBeachCatalogueScope(beach)) {
+        setBeachCatalogueScope(beach.territory === "mainland" ? "mainland-portugal" : beach.scope);
+    }
 }
 
 function initializeBeachCatalogueScope() {
     if (!useNationalCataloguePreview) return;
-    const control = document.getElementById("beachCatalogueScope");
-    document.getElementById("beachCatalogueScopeControl").hidden = false;
-    control.addEventListener("change", () => setBeachCatalogueScope(control.value));
+    const control = document.getElementById("beachCatalogueScopeControl");
+    control.hidden = false;
+    control.addEventListener("change", event => {
+        setBeachCatalogueScope(event.target.value);
+        localStorage.setItem(PREVIEW_BROWSE_SCOPE_KEY, event.target.value);
+    });
+
+    const savedScope = localStorage.getItem(PREVIEW_BROWSE_SCOPE_KEY);
+    if ([...control.elements].some(option => option.value === savedScope)) return savedScope;
 }
 
 function populateRegions() {

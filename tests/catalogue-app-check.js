@@ -43,6 +43,9 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
         close() { this.open = false; },
         addEventListener(event, handler) { this[event] = handler; }
     });
+    const scopeControl = makeNode();
+    scopeControl.elements = ["", "mainland-portugal", "azores", "madeira"].map(value => ({value, checked: value === ""}));
+    nodes.set("beachCatalogueScopeControl", scopeControl);
     const context = vm.createContext({
         URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, location: {search},
         window: {},
@@ -900,16 +903,22 @@ async function checkCatalogue() {
     assert.equal(national.evaluate("currentDashboardData.marine.sea.temperature"), 20);
     assert.equal(national.evaluate("currentDashboardData.marine.waves.height"), 0.8);
     assert.equal(national.evaluate("currentDashboardData.tide.heights[0]"), 0.1);
-    for (const [scope, count] of Object.entries({mainland: 649, "mainland-inland": 166, azores: 88, madeira: 60})) {
+    for (const [scope, count] of Object.entries({"mainland-portugal": 815, mainland: 649, "mainland-inland": 166, azores: 88, madeira: 60})) {
         national.evaluate(`setBeachCatalogueScope(${JSON.stringify(scope)})`);
         assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), count);
         assert.ok(national.evaluate("getRegions().length"));
         assert.equal(national.evaluate("getRegions().flatMap(getAreas).every(matchesBeachCatalogueScope)"), true);
-        const physicalCount = scope === "mainland" ? count - 5 : count;
+        const physicalCount = scope.startsWith("mainland") && scope !== "mainland-inland" ? count - 5 : count;
         assert.match(national.nodes.get("beachFilterCount").textContent, new RegExp(`\\(${physicalCount}/${physicalCount}\\)`));
     }
     await national.evaluate(`selectBeach(${JSON.stringify(previewIds[2])})`);
-    assert.equal(national.nodes.get("beachCatalogueScope").value, "azores");
+    assert.equal(national.nodes.get("beachCatalogueScopeControl").elements.find(option => option.checked).value, "azores");
+    const scopeControl = national.nodes.get("beachCatalogueScopeControl");
+    assert.equal(national.evaluate("initializeBeachCatalogueScope()"), undefined);
+    scopeControl.change({target: scopeControl.elements[1]});
+    assert.equal(national.evaluate("initializeBeachCatalogueScope()"), "mainland-portugal");
+    assert.deepEqual(JSON.parse(national.evaluate("JSON.stringify(regionSelect.children.map(group => group.label))")),
+        ["beachCatalogueMainlandCoastal", "beachCatalogueMainlandInland"]);
     assert.equal(national.evaluate("beachSelect.value"), previewIds[2]);
     national.evaluate('setBeachCatalogueScope("")');
     assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), 963);
@@ -968,6 +977,33 @@ async function checkCatalogue() {
     national.evaluate("        setBeachCatalogueScope(\"\");\n        const carcavelos = beaches.find(beach => beach.name === \"Praia de Carcavelos\");\n        const east = beaches.find(beach => beach.name === \"Praia Carcavelos Nascente\");\n        const west = beaches.find(beach => beach.name === \"Praia Carcavelos Poente\");\n        const island = beaches.find(beach => beach.region === \"São Miguel\");\n        const validatedRelations = west.longitude < carcavelos.longitude && carcavelos.longitude < east.longitude && offshoreForecastLocation(west) === carcavelos && offshoreForecastLocation(east) === east;\n        const childrenKeepEvidence = [east, west].every(section => section.waterEnvironment === null &&\n            section.resolvedAttributes.blueFlag === undefined);");
     assert.equal(national.evaluate("validatedRelations && childrenKeepEvidence"), true);
     assert.equal(national.evaluate("new Set([...Object.values(RESOLVED_FILTER_FIELDS), ...NATIONAL_EXTRA_CONDITIONS.map(condition => condition.field)]).size"), 28);
+    national.evaluate(`
+        appState.settings.language = "en";
+        const warningNow = Date.now();
+        ipmaWarningsState.warnings = normalizeIpmaWarnings([
+            ["AOR", "orange", "Precipitação", -1, 1],
+            ["AOR", "orange", "Precipitação", 1, 2],
+            ["AOR", "orange", "Precipitação", 2, 3],
+            ["AOR", "yellow", "Precipitação", -1, 2],
+            ["AOR", "orange", "Vento", -1, 2],
+            ["ACE", "red", "Precipitação", -1, 2],
+            ["AOR", "red", "Precipitação", -2, -1]
+        ].map(([area, level, hazard, start, end], index) => ({
+            idAreaAviso: area, awarenessLevelID: level, awarenessTypeName: hazard, text: "Details " + index,
+            startTime: new Date(warningNow + start * 3600000).toISOString(),
+            endTime: new Date(warningNow + end * 3600000).toISOString()
+        })));
+        renderIpmaWarnings(island);
+    `);
+    const warningBanner = national.nodes.get("ipmaWarningBanner");
+    assert.equal(warningBanner.textContent,
+        "ipmaSummaryOrange · Precipitação | ipmaSummaryOrange · Vento | ipmaSummaryYellow · Precipitação");
+    warningBanner.onclick();
+    assert.equal(national.nodes.get("ipmaWarningDialog").open, true);
+    const warningItems = national.nodes.get("ipmaWarningList").children;
+    assert.equal(warningItems.length, 5);
+    assert.deepEqual(warningItems.map(item => item.children[2].textContent).sort(),
+        ["Details 0", "Details 1", "Details 2", "Details 3", "Details 4"]);
     assert.equal(national.evaluate('JSON.stringify(ipmaWarningArea(island))'), JSON.stringify(["AOR", "Açores · Grupo Oriental"]));
     assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.region === "Porto Santo"))[0]'), "MPS");
     assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.name === "Maiata"))[0]'), "MCN");
