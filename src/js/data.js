@@ -98,6 +98,23 @@ function catalogueAttributeSummary(beach) {
         apaFacilities: Object.fromEntries(facilityKeys.map(key => [key, fact(key)]))};
 }
 
+// Reviewed browse directions only. Representative points remain the data used by maps and providers.
+const VILA_DO_BISPO_EASTWARD = new Set([
+    "a352bd10-608e-531c-b9ed-70a30499d26c", // Baleeira
+    "cea583f1-201a-5947-a4b7-2da9617d41ab", // Rebolinhos
+    "56c58663-322e-5c25-8aae-12214ce99456", // Furnas
+    "80b0383a-35ed-55c3-af7c-25f0d1906e94", // Figueira
+    "ede5bceb-e420-5085-b8a5-4320ca41ddf2", // Salema
+    "d5434181-1854-5ab7-b8b9-d35524bfd29f", // Boca do Rio
+    "221f2ca0-616a-5948-9b19-0d0bc0cba03f", // Cabanas Velhas
+    "23bb9d1f-5fd9-56fe-b3e6-26951f980a03" // Burgau
+]);
+const CARCAVELOS_BROWSE_GROUP = [
+    "c4efd814-9b0a-5a0f-b6f1-139846dab91d", // Poente
+    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad", // Nascente
+    "1258e47a-f334-4599-970e-a13a88a6e5a3" // Whole beach
+];
+
 function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFood, surfListings} = {}) {
     const aliases = new Map();
     const areaById = new Map(catalogue.areas.map(area => [area.areaId, {
@@ -111,9 +128,13 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
         coastDirection: area.coastDirection,
         beaches: []
     }]));
+    const identities = new Map(catalogue.identities.map(beach => [beach.beachId, beach]));
     const catalogueBeaches = catalogue.identities.map(beach => {
         const area = areaById.get(beach.areaId);
         const point = beach.representativePoint;
+        const parent = identities.get(beach.parentBeachId);
+        const parentDirection = parent?.areaId === beach.areaId ? parent.coastDirection : undefined;
+        const reviewedDirection = beach.areaId === "vila-do-bispo" && VILA_DO_BISPO_EASTWARD.has(beach.beachId) ? "east" : undefined;
         if (!area?.region || !Number.isFinite(point?.latitude) || !Number.isFinite(point?.longitude)) {
             throw new Error(`Invalid mainland beach catalogue record: ${beach.beachId}`);
         }
@@ -143,7 +164,7 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
             region: area.region,
             municipality: area.municipality,
             district: area.district,
-            coastDirection: beach.coastDirection ?? area.coastDirection,
+            coastDirection: beach.coastDirection ?? parentDirection ?? reviewedDirection ?? area.coastDirection,
             latitude: point.latitude,
             longitude: point.longitude
         };
@@ -279,7 +300,7 @@ function getBeaches(areaId) {
     if (!area)
         return [];
 
-    return area.beaches
+    const ordered = area.beaches
         .map(
             beachId =>
                 findBeach(beachId)
@@ -293,4 +314,10 @@ function getBeaches(areaId) {
             first.name.localeCompare(second.name, "pt")
         );
 
+    if (areaId !== "cascais" || !useNationalCataloguePreview) return ordered;
+    const group = CARCAVELOS_BROWSE_GROUP.map(id => ordered.find(beach => beach.id === id));
+    if (group.some(beach => !beach)) return ordered;
+    const [poente, nascente, wholeBeach] = group;
+    // The provisional source pins run opposite to the named sections. Use the reviewed order for browsing.
+    return ordered.flatMap(beach => beach === wholeBeach ? group : beach === poente || beach === nascente ? [] : [beach]);
 }

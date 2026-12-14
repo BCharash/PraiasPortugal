@@ -53,11 +53,11 @@ function buildForecastChartSeries(data) {
             {...series("chartRainfall", "mm", 1, "#b8a5ff", "", weather, rainfall, value => value), bars:true}
         ],
         [
-            series(offshore ? "offshoreSurfaceTemperature" : "waterTemperature",
+            series("waterTemperature",
                 temperature, 0, "#ffda83", "", marine, marine?.hourly?.seaTemperature, convertTemperature),
-            series(offshore ? "offshoreWaveHeight" : "surfHeight",
+            series("surfHeight",
                 height, 1, "#82ddf4", "", marine, marine?.hourly?.waves?.height, convertWaveHeight),
-            series(offshore ? "offshoreModelSeaLevel" : "tideLabel",
+            series("tideLabel",
                 height, 1, "#d5b9ff", "5 4", marine, marine?.hourly?.tide?.seaLevel,
                 value => offshore ? convertWaveHeight(value) : convertTideHeight(value + HYDROGRAPHIC_ZERO_OFFSET))
         ]
@@ -248,7 +248,6 @@ function renderDashboardCharts() {
     if (!controls.days) return;
     const seaHeading = document.getElementById("seaChartHeading");
     const marineScope = dashboardChartData?.marineScope;
-    if (marineScope === "offshore-reference") controls.sea.title = "chartOffshoreReference";
     if (seaHeading) {
         seaHeading.textContent = translate(controls.sea.title);
         const card = seaHeading.closest("details");

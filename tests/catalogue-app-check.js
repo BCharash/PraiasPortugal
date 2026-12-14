@@ -806,6 +806,18 @@ async function checkCatalogue() {
     national.evaluate("loadSettings(); loadSelectedBeach(); loadFavorites(); migrateSavedBeachIds(); migrateSavedBeachIds();");
     assert.deepEqual(national.fetches, ["data/v098/discovery.json"]);
     assert.equal(national.evaluate("beaches.length"), 963);
+    const cascaisOrder = JSON.parse(national.evaluate('JSON.stringify(getBeaches("cascais").map(beach => beach.name))'));
+    assert.deepEqual(cascaisOrder.slice(-4), [
+        "Praia da Parede", "Praia Carcavelos Poente", "Praia Carcavelos Nascente", "Praia de Carcavelos"
+    ]);
+    const vilaOrder = JSON.parse(national.evaluate('JSON.stringify(getBeaches("vila-do-bispo").map(beach => beach.name))'));
+    assert.deepEqual(vilaOrder.slice(0, 7), [
+        "Praia da Murração", "Praia da Barriga", "Praia da Cordoama", "Praia Castelejo",
+        "Praia da Ponta Ruiva", "Praia do Telheiro", "Praia do Beliche"
+    ]);
+    assert.deepEqual(vilaOrder.slice(-5), [
+        "Praia da Figueira", "Praia Salema", "Praia Boca do Rio", "Praia Almádena - Cabanas Velhas", "Praia Burgau"
+    ]);
     const nationalPoints = JSON.parse(national.evaluate("JSON.stringify(Object.fromEntries(beaches.map(beach => [beach.id, beach.representativePoint])))"));
     for (const beach of loadJson("data/mainland-catalogue.json").identities) {
         assert.deepEqual(nationalPoints[beach.beachId], beach.representativePoint);
@@ -1179,7 +1191,7 @@ async function checkOffshoreModel() {
     const seriesIds = scope => vm.runInContext(`JSON.stringify(buildForecastChartSeries({
         marineScope: ${JSON.stringify(scope)}, marine: {hourly: {tide: {seaLevel: [1, 2]}}}
     })[2].map(series => series.id))`, context);
-    assert.deepEqual(JSON.parse(seriesIds("offshore-reference")), ["offshoreSurfaceTemperature", "offshoreWaveHeight", "offshoreModelSeaLevel"]);
+    assert.deepEqual(JSON.parse(seriesIds("offshore-reference")), ["waterTemperature", "surfHeight", "tideLabel"]);
     assert.ok(JSON.parse(seriesIds(null)).includes("tideLabel"));
     await vm.runInContext("getCurrentMarineConditions({latitude: 38.7, longitude: -9.4})", context);
     assert.equal(request.searchParams.get("cell_selection"), null);
