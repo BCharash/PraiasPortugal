@@ -157,8 +157,6 @@ function syncBeachCatalogueScope(beachId) {
 function initializeBeachCatalogueScope() {
     if (!useNationalCataloguePreview) return;
     const control = document.getElementById("beachCatalogueScope");
-    const lookup = document.getElementById("beachLookup");
-    lookup.before(document.getElementById("beachGeographicBrowseHeading"), document.getElementById("beachGeographicBrowse"));
     document.getElementById("beachCatalogueScopeControl").hidden = false;
     control.addEventListener("change", () => setBeachCatalogueScope(control.value));
 }

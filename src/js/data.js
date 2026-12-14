@@ -109,10 +109,14 @@ const VILA_DO_BISPO_EASTWARD = new Set([
     "221f2ca0-616a-5948-9b19-0d0bc0cba03f", // Cabanas Velhas
     "23bb9d1f-5fd9-56fe-b3e6-26951f980a03" // Burgau
 ]);
+const CARCAVELOS_PREVIEW_NAMES = new Map([
+    ["5490dad6-20e3-5811-afe7-4d10fa1ea0ad", "Praia Carcavelos Poente"],
+    ["c4efd814-9b0a-5a0f-b6f1-139846dab91d", "Praia Carcavelos Nascente"]
+]);
 const CARCAVELOS_BROWSE_GROUP = [
-    "c4efd814-9b0a-5a0f-b6f1-139846dab91d", // Poente
-    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad", // Nascente
-    "1258e47a-f334-4599-970e-a13a88a6e5a3" // Whole beach
+    "5490dad6-20e3-5811-afe7-4d10fa1ea0ad", // West pin
+    "1258e47a-f334-4599-970e-a13a88a6e5a3", // Whole beach
+    "c4efd814-9b0a-5a0f-b6f1-139846dab91d" // East pin
 ];
 
 function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFood, surfListings} = {}) {
@@ -142,7 +146,7 @@ function installBeachCatalogue(catalogue, {attributes, visitorDetails, mappedFoo
         if (beach.legacyId) aliases.set(beach.legacyId, beach.beachId);
         return {
             id: beach.beachId,
-            name: beach.preferredName,
+            name: (useNationalCataloguePreview ? CARCAVELOS_PREVIEW_NAMES.get(beach.beachId) : undefined) ?? beach.preferredName,
             aliases: beach.aliases ?? [],
             territory: beach.territory,
             scope: beach.scope,
@@ -317,7 +321,7 @@ function getBeaches(areaId) {
     if (areaId !== "cascais" || !useNationalCataloguePreview) return ordered;
     const group = CARCAVELOS_BROWSE_GROUP.map(id => ordered.find(beach => beach.id === id));
     if (group.some(beach => !beach)) return ordered;
-    const [poente, nascente, wholeBeach] = group;
-    // The provisional source pins run opposite to the named sections. Use the reviewed order for browsing.
+    const [poente, wholeBeach, nascente] = group;
+    // Keep the sections beside the whole-beach entry in west-to-east pin order.
     return ordered.flatMap(beach => beach === wholeBeach ? group : beach === poente || beach === nascente ? [] : [beach]);
 }
