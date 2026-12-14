@@ -306,9 +306,6 @@ ipmaWarningsUnmapped|Für diesen Strand ist kein IPMA-Warngebiet verfügbar|No h
 ipmaYellow|Gelbe Warnung|Aviso amarillo|Vigilance jaune|Allerta gialla|Gele waarschuwing|Żółte ostrzeżenie
 ipmaOrange|Orange Warnung|Aviso naranja|Vigilance orange|Allerta arancione|Oranje waarschuwing|Pomarańczowe ostrzeżenie
 ipmaRed|Rote Warnung|Aviso rojo|Vigilance rouge|Allerta rossa|Rode waarschuwing|Czerwone ostrzeżenie
-ipmaSummaryYellow|IPMA gelb|IPMA amarillo|IPMA jaune|IPMA giallo|IPMA geel|IPMA żółty
-ipmaSummaryOrange|IPMA orange|IPMA naranja|IPMA orange|IPMA arancione|IPMA oranje|IPMA pomarańczowy
-ipmaSummaryRed|IPMA rot|IPMA rojo|IPMA rouge|IPMA rosso|IPMA rood|IPMA czerwony
 beachCatalogueScope|Suchgebiet|Ámbito de búsqueda|Zone de recherche|Area di ricerca|Zoekgebied|Obszar przeglądania
 ipmaUpcoming|Bevorstehend|Próximo|À venir|In arrivo|Aanstaand|Nadchodzące
 ipmaActive|Aktiv|Activo|En cours|In corso|Actief|Aktywne

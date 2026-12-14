@@ -606,6 +606,12 @@
 #cloudSunCard #liveSkyDetails summary { color: inherit; text-shadow: none; }
 #cloudSunCard #liveSkyDetails dl { font-size: inherit; }
 #ipmaWarningBanner { width: 100%; text-align: left; padding: 8px; border: 1px solid #ffd34d; border-radius: 6px; background: #182942; color: #fff3bd; font: inherit; cursor: pointer; }
+#ipmaWarningBanner [data-level="yellow"] { color: #ffe28a; }
+#ipmaWarningBanner [data-level="orange"] { color: #ffc18a; }
+#ipmaWarningBanner [data-level="red"] {
+    color: #ff9aab;
+    text-shadow: 0 0 1px rgb(255 255 255 / 90%);
+}
 #ipmaWarningDialog { max-width: min(36rem, 90vw); max-height: 80vh; overflow: auto; background: #182942; color: #f4f8ff; border: 1px solid #7186a4; border-radius: 8px; }
 #ipmaWarningDialog::backdrop { background: #071321bb; }
 .metric-symbol { display: inline-flex; width: 1.15em; height: 1.15em; flex: 0 0 1.15em; vertical-align: middle; }

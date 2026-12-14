@@ -26,6 +26,7 @@ function ipmaWarningArea(beach) {
     return Object.hasOwn(IPMA_DISTRICTS, district) ? [IPMA_DISTRICTS[district], district] : [];
 }
 const IPMA_WARNING_LEVELS = new Map([["yellow", 1], ["orange", 2], ["red", 3]]);
+const IPMA_LEVEL_LABELS = {yellow: "ipmaYellow", orange: "ipmaOrange", red: "ipmaRed"};
 const ipmaWarningsState = {warnings:null, pending:false, failed:false, nextCheck:0, renderKey:""};
 
 function normalizeIpmaWarnings(payload) {
@@ -97,10 +98,20 @@ function renderIpmaWarnings(beach) {
     const banner = document.getElementById("ipmaWarningBanner");
     const dialog = document.getElementById("ipmaWarningDialog");
     banner.onclick = () => { if (!dialog.open) dialog.showModal(); };
-    const summaries = new Set(warnings.map(({level, hazard}) =>
-        [translate({yellow:"ipmaSummaryYellow", orange:"ipmaSummaryOrange", red:"ipmaSummaryRed"}[level]), hazard.trim()]
-            .filter(Boolean).join(" · ")));
-    banner.textContent = [...summaries].join(" | ");
+    const summaries = new Map();
+    for (const {level, hazard} of warnings) {
+        const name = hazard.trim();
+        summaries.set(JSON.stringify([level, name]), {level, name});
+    }
+    const items = [...summaries.values()];
+    banner.replaceChildren(...items.flatMap(({level, name}, index) => {
+        const text = document.createElement("span");
+        text.dataset.level = level;
+        text.textContent = name ? "IPMA · " + name : "IPMA";
+        return index ? [" | ", text] : [text];
+    }));
+    banner.setAttribute("aria-label", items.map(({level, name}) =>
+        ["IPMA", name, translate(IPMA_LEVEL_LABELS[level])].filter(Boolean).join(" · ")).join(" | "));
     const widget = document.getElementById("alertsWidget");
     widget.hidden = warnings.length === 0;
     document.getElementById("ipmaWarningArea").textContent = areaName ?? "";
@@ -112,7 +123,7 @@ function renderIpmaWarnings(beach) {
         const item = document.createElement("li");
         const title = document.createElement("strong");
         const dates = document.createElement("p");
-        const level = translate({yellow:"ipmaYellow", orange:"ipmaOrange", red:"ipmaRed"}[warning.level]);
+        const level = translate(IPMA_LEVEL_LABELS[warning.level]);
         title.textContent = warning.hazard ? level + " · " + warning.hazard : level;
         dates.textContent = translate(warning.start > now ? "ipmaUpcoming" : "ipmaActive") +
             " · " + format.formatRange(warning.start, warning.end);

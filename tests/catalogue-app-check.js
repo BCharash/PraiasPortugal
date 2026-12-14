@@ -1016,7 +1016,8 @@ async function checkCatalogue() {
             ["AOR", "yellow", "Precipitação", -1, 2],
             ["AOR", "orange", "Vento", -1, 2],
             ["ACE", "red", "Precipitação", -1, 2],
-            ["AOR", "red", "Precipitação", -2, -1]
+            ["AOR", "red", "Precipitação", -2, -1],
+            ["AOR", "red", "Agitação marítima", -1, 1]
         ].map(([area, level, hazard, start, end], index) => ({
             idAreaAviso: area, awarenessLevelID: level, awarenessTypeName: hazard, text: "Details " + index,
             startTime: new Date(warningNow + start * 3600000).toISOString(),
@@ -1025,14 +1026,18 @@ async function checkCatalogue() {
         renderIpmaWarnings(island);
     `);
     const warningBanner = national.nodes.get("ipmaWarningBanner");
-    assert.equal(warningBanner.textContent,
-        "ipmaSummaryOrange · Precipitação | ipmaSummaryOrange · Vento | ipmaSummaryYellow · Precipitação");
+    const warningLabels = warningBanner.children.filter(item => typeof item !== "string");
+    assert.deepEqual(warningLabels.map(item => [item.dataset.level, item.textContent]), [
+        ["red", "IPMA · Agitação marítima"], ["orange", "IPMA · Precipitação"],
+        ["orange", "IPMA · Vento"], ["yellow", "IPMA · Precipitação"]
+    ]);
+    assert.match(warningBanner.getAttribute("aria-label"), /Agitação marítima · ipmaRed/);
     warningBanner.onclick();
     assert.equal(national.nodes.get("ipmaWarningDialog").open, true);
     const warningItems = national.nodes.get("ipmaWarningList").children;
-    assert.equal(warningItems.length, 5);
+    assert.equal(warningItems.length, 6);
     assert.deepEqual(warningItems.map(item => item.children[2].textContent).sort(),
-        ["Details 0", "Details 1", "Details 2", "Details 3", "Details 4"]);
+        ["Details 0", "Details 1", "Details 2", "Details 3", "Details 4", "Details 7"]);
     assert.equal(national.evaluate('JSON.stringify(ipmaWarningArea(island))'), JSON.stringify(["AOR", "Açores · Grupo Oriental"]));
     assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.region === "Porto Santo"))[0]'), "MPS");
     assert.equal(national.evaluate('ipmaWarningArea(beaches.find(beach => beach.name === "Maiata"))[0]'), "MCN");
