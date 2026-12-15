@@ -48,7 +48,7 @@
       href="src/css/conditions.css?release=be5d171688f945e86516e1d3d3487f022861ffe58670feecf9146c3ee9514c96">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=778c3a94c8a6209acd6b3e2778898ff7ea7f6e3afe317c03d199a4565f18225a">
+      href="src/css/dashboard.css?release=53d82ddeece8203003e52f72a6bb497b25f38dbebc34385d90dd6c017f084fd4">
 
 
     <link rel="stylesheet"
@@ -435,7 +435,7 @@
                                     <path id="pressureNeedle" d="M50 50V18"/><circle cx="50" cy="50" r="3"/>
                                     <text id="pressureGaugeMissing" x="50" y="39" text-anchor="middle" style="display:none">?</text>
                                 </svg>
-                                <span class="pressure-summary-values"><strong id="dashboardPressure" data-dashboard-reading="pressure">--</strong><span id="dashboardPressureTrend" data-dashboard-reading="pressureTrend" role="img"></span></span>
+                                <span class="pressure-summary-values"><strong id="dashboardPressure" data-dashboard-reading="pressure">--</strong><span id="dashboardPressureTrend" class="environment-symbol-slot" data-dashboard-reading="pressureTrend" role="img"></span></span>
                             </summary>
                             <div class="pane-details pressure-details" data-dashboard-reading="pressureTrend">
                                 <div class="pressure-chart-signs" aria-hidden="true">− <span>│</span> +</div>
@@ -453,7 +453,15 @@
                         <details id="seaCard" class="dashboard-data-card reading-disclosure" aria-label="waterTemperature" data-i18n-aria="waterTemperature" data-dashboard-pane="water">
                             <summary>
                             <div class="environment-line"><span class="metric-symbol" role="img" data-i18n-aria="waterTemperature" aria-label="waterTemperature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z M12 7v11"/></svg></span><strong id="dashboardSeaTemp" data-dashboard-reading="waterTemperature">--</strong>
-                                </div><div class="environment-line"><span id="dashboardWaterCurrent" data-dashboard-reading="currentSpeed">--</span>
+                                </div><div class="environment-line"><span class="metric-symbol" data-reading-symbol="currentSpeed" aria-hidden="true">
+                                    <svg viewBox="0 0 64 48">
+                                        <g stroke-width="3.5">
+                                            <path d="M5 10Q12 3 19 10T33 10T47 10T59 10"/>
+                                            <path d="M5 25H58M47 15L58 25L47 35"/>
+                                            <path d="M5 40Q12 33 19 40T33 40T47 40T59 40"/>
+                                        </g>
+                                    </svg>
+                                </span><span id="dashboardWaterCurrent" data-dashboard-reading="currentSpeed">--</span>
                                 <span data-dashboard-reading="currentDirection"><b id="dashboardCurrentDirection">--</b></span></div>
                             </summary>
                         </details>
@@ -1384,11 +1392,11 @@
     <script src="src/js/conditions.js?release=a5778d7feeabfdffd0213628b26fb4427514c78019c9ffae201b2ea5c915151e"></script>
 
     <script src="src/js/dashboardCharts.js?release=0deb3c50b10ab3a814056a9b3345a71d6fed379edcddd20342c3df776fa046bc"></script>
-    <script src="src/js/dashboardPreferences.js?release=2b52b17ca45e2563d4f7a38bf13efbf1655ff046066e64f369c36f086709db9f"></script>
+    <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
     <script src="src/js/lightning.js?release=9a94d269ed2feeca7c656b9e21bdba7bd280fef4ffb524c1990aa269f44c28ad"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
     <script src="src/js/dashboardSolar.js?release=8eb82a245c11bd9b1c48b8862e7df813accc6276a2ca5e457d1c15facd59cd60"></script>
-    <script src="src/js/dashboard.js?release=5f0355a93ecfc4b42f6a1ef3fa1400c9fcb45d1e4cab2fd0b60e288ca5c51429"></script>
+    <script src="src/js/dashboard.js?release=41d00c4002f23d0eb8fb27e5b47d981d01af3aadbc571dc32497cd4553e004aa"></script>
 
 
     <!-- Application -->

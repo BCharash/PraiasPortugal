@@ -715,33 +715,27 @@
     --tile-symbol-column: clamp(30px, 2rem, 38px);
     --tile-symbol-gap: clamp(8px, .5625rem, 10px);
     --tile-summary-gap: 8px;
+    --tile-summary-block-gap: 11px;
     --tile-detail-gap: 4px;
     --tile-direction-size: clamp(19px, 1.3125rem, 26px);
     --tile-chevron-size: 11px;
+    min-block-size: max(44px, 3.75rem);
     padding: 0;
 }
-.configurable-environment-card:not([hidden], [open]) { display: grid; }
-@supports (grid-template-rows: subgrid) {
-    .environment-panels:has(> .configurable-environment-card) {
-        row-gap: 0;
-        margin-block-end: calc(-1 * var(--dashboard-panel-gap));
-    }
-    .configurable-environment-card:not([hidden]) {
-        display: grid;
-        grid-row: span 2;
-        grid-template-rows: subgrid;
-        row-gap: 0;
-        margin-block-end: var(--dashboard-panel-gap);
-    }
-}
+.configurable-environment-card:not([hidden]) { display: flex; flex-direction: column; }
 .configurable-environment-card > summary {
     container-type: inline-size;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: var(--tile-summary-gap);
-    min-height: max(44px, 3.75rem);
     padding: var(--tile-padding-block) var(--tile-padding-inline);
+    padding-block-start: calc(var(--tile-padding-block) + var(--summary-leading-space, 0px));
+}
+.configurable-environment-card:not([open]) > summary { flex: 1 0 auto; }
+.environment-card-summary {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: var(--tile-summary-block-gap);
 }
 .configurable-environment-card[data-expandable="true"] > summary {
     padding-inline-end: calc(var(--tile-padding-inline) + var(--tile-chevron-size) + 4px);
@@ -762,6 +756,7 @@
         --tile-symbol-column: calc(var(--tile-symbol-size) + 2px);
         --tile-symbol-gap: 6px;
         --tile-summary-gap: 6px;
+        --tile-summary-block-gap: 8px;
     }
 }
 .environment-card-secondary:not([hidden]),
@@ -771,9 +766,18 @@
     flex-wrap: wrap;
     gap: var(--tile-detail-gap) var(--tile-summary-gap);
 }
+.environment-card-secondary:not([hidden]) { row-gap: 6px; }
+.configurable-environment-card:has(.environment-card-primary > [data-dashboard-reading="airTemperature"])
+    :is(.environment-card-secondary, .environment-card-detail-group) > [data-dashboard-reading="airRange"] {
+    padding-inline-start: calc(var(--tile-symbol-column) + var(--tile-symbol-gap));
+}
 .environment-card-detail-group:not(.environment-card-detail-group-primary) {
     border-top: 1px solid #405470;
     padding-block-start: .45rem;
+}
+.environment-card-details > :nth-child(1 of .environment-card-detail-group:not([hidden])) {
+    border-block-start: 0;
+    padding-block-start: 0;
 }
 .environment-card-detail-group:not([hidden]) ~ .environment-card-detail-group:not([hidden]) {
     margin-block-start: .45rem;
@@ -802,16 +806,27 @@
     font-weight: 600;
     line-height: 1.3;
 }
-.configurable-environment-card .environment-direction-reading:not(:empty) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--tile-symbol-gap);
-    white-space: nowrap;
-}
-.configurable-environment-card .environment-direction-reading > :is(.environment-direction-head, .environment-flow-arrow) {
+.environment-symbol-slot {
     display: inline-grid;
     place-items: center;
     flex: none;
+    inline-size: var(--tile-symbol-column);
+    block-size: var(--tile-symbol-column);
+}
+.configurable-environment-card .environment-direction-reading:not(:empty) {
+    display: inline-grid;
+    grid-template-columns: var(--tile-symbol-column) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--tile-symbol-gap);
+    max-width: 100%;
+}
+.environment-direction-reading > :last-child {
+    white-space: normal;
+    overflow-wrap: normal;
+}
+.environment-symbol-slot > :is(.environment-direction-head, .environment-flow-arrow) {
+    display: inline-grid;
+    place-items: center;
     width: var(--direction-marker-size, var(--tile-direction-size));
     height: var(--direction-marker-size, var(--tile-direction-size));
     margin: 0;
@@ -819,40 +834,34 @@
     line-height: 1;
 }
 .environment-card-primary { min-width: 0; }
-.environment-card-primary:has(> .metric-symbol) {
+.environment-card-primary:has(> .environment-symbol-slot),
+.environment-card-reading:has(> .environment-symbol-slot > .metric-symbol) {
     display: grid;
     grid-template-columns: var(--tile-symbol-column) minmax(0, 1fr);
     align-items: center;
     gap: var(--tile-symbol-gap);
 }
-.environment-card-primary > .metric-symbol {
+.environment-symbol-slot > .metric-symbol {
     display: grid;
     place-items: center;
-    justify-self: end;
     width: var(--tile-symbol-size);
     height: var(--tile-symbol-size);
     font-size: var(--tile-symbol-size);
     color: var(--reading-color, var(--dashboard-secondary-reading));
 }
-.environment-card-primary > .metric-symbol > svg { width: 115%; height: 115%; overflow: visible; }
+.environment-symbol-slot > .metric-symbol > svg {
+    width: min(115%, var(--tile-symbol-column));
+    height: min(115%, var(--tile-symbol-column));
+    overflow: visible;
+}
 .environment-card-primary:has(> .environment-card-reading > .environment-direction-reading) {
     display: block;
 }
-.environment-card-primary:has(> .environment-card-reading > .environment-direction-reading) > .metric-symbol {
+.environment-card-primary:has(> .environment-card-reading > .environment-direction-reading) > .environment-symbol-slot {
     display: none;
 }
 .environment-card-primary > .environment-card-reading > .environment-direction-reading {
     --direction-marker-size: var(--tile-symbol-size);
-    display: inline-grid;
-    grid-template-columns: var(--tile-symbol-column) minmax(0, 1fr);
-    max-width: 100%;
-}
-.environment-card-primary > .environment-card-reading > .environment-direction-reading > :last-child {
-    white-space: normal;
-    overflow-wrap: normal;
-}
-.environment-card-primary > .environment-card-reading > .environment-direction-reading > :first-child {
-    justify-self: end;
 }
 .environment-card-primary .environment-card-reading { font-size: .9em; }
 .environment-card-primary .environment-card-reading > span[data-i18n]:first-child { flex-basis: 100%; }
@@ -972,6 +981,7 @@
 }
 .configurable-environment-card #dashboardPressureTrend {
     font-size: var(--tile-direction-size);
+    inline-size: max(var(--tile-symbol-column), 1.5em);
     line-height: 1;
 }
 .reading-disclosure .pane-details .environment-metrics { border-top: 1px solid #405470; }
@@ -1038,7 +1048,6 @@
 .pressure-gauge { width: 3.9rem; height: 2.34rem; flex: 0 1 3.9rem; min-width: 1.75rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; }
 .pressure-gauge circle { fill: currentColor; }
 .pressure-gauge text { fill: currentColor; stroke: none; font-size: 22px; }
-.pressure-details { margin-top: .6rem; }
 .pressure-chart-signs { display: flex; justify-content: space-between; margin-left: 3rem; margin-right: 3.5rem; }
 .pressure-boundary { position: relative; font-size: .75em; height: .22rem; }
 .pressure-boundary:first-of-type { margin-top: .45rem; }

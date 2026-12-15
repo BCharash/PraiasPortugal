@@ -240,13 +240,16 @@ function updateDashboardDirection(id, degrees) {
     arrow.className = current ? "environment-flow-arrow" : "environment-direction-head";
     node.setAttribute("aria-label", `${translate(id === "dashboardCurrentDirection" ? "directionToward" : "directionFrom")} ${getCompassDirection(bearing)} ${Math.round(bearing)}°`);
     arrow.setAttribute("aria-hidden", "true");
-    arrow.style.setProperty("--bearing", `${bearing}deg`);
+    const slot = document.createElement("span");
+    slot.className = "environment-symbol-slot";
+    slot.style.setProperty("--bearing", `${bearing}deg`);
+    slot.append(arrow);
     if (current) arrow.textContent = "↑";
     else arrow.innerHTML = '<svg viewBox="0 0 12 12" focusable="false"><path d="M6 1 10.25 11 6 7.2 1.75 11Z"/></svg>';
     node.title = `${Math.round(bearing) % 360}°`;
     const bearingText = document.createElement("span");
     bearingText.append(dashboardMeasurementContent(`${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`, "°"));
-    node.replaceChildren(arrow, bearingText);
+    node.replaceChildren(slot, bearingText);
 }
 
 function updateDashboardTide(tide) {

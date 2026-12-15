@@ -72,7 +72,14 @@ function initializeEnvironmentCard(pane, title, readings, values) {
 
     const status = card.querySelector("#dashboardAirQualityStatus");
     const pressureChart = card.querySelector(".pressure-details");
-    const icon = card.querySelector(".metric-symbol");
+    const symbolSlot = icon => {
+        if (!icon) return null;
+        const slot = document.createElement("span");
+        slot.className = "environment-symbol-slot";
+        slot.append(icon);
+        return slot;
+    };
+    const iconSlot = symbolSlot(card.querySelector(".metric-symbol:not([data-reading-symbol])"));
     const readingsByField = new Map(readings.map(([field, key], index) => {
         let value = card.querySelector(`#${values[index]}`);
         if (value.tagName === "DD") {
@@ -96,7 +103,10 @@ function initializeEnvironmentCard(pane, title, readings, values) {
             }
             if (ENVIRONMENT_HIDDEN_LABELS.has(field))
                 label.classList.add("environment-card-label-hidden");
-            row.append(label, " ", value);
+            const ownSymbol = symbolSlot(card.querySelector(`[data-reading-symbol="${field}"]`));
+            row.append(label);
+            if (ownSymbol) row.append(ownSymbol);
+            row.append(" ", value);
         } else {
             row.classList.remove("environment-line");
             row.firstElementChild.dataset.i18n = key;
@@ -118,7 +128,10 @@ function initializeEnvironmentCard(pane, title, readings, values) {
     primary.className = "environment-card-primary";
     secondary.className = "environment-card-secondary";
     details.className = "pane-details environment-card-details";
-    summary.append(primary, secondary);
+    const summaryContent = document.createElement("div");
+    summaryContent.className = "environment-card-summary";
+    summaryContent.append(primary, secondary);
+    summary.append(summaryContent);
     const detailGroups = (ENVIRONMENT_DETAIL_GROUPS[pane] ?? [readings.map(([field]) => field)]).map(fields => {
         const element = document.createElement("div");
         element.className = "environment-card-detail-group";
@@ -134,8 +147,10 @@ function initializeEnvironmentCard(pane, title, readings, values) {
     card.replaceChildren(summary, details);
 
     return (selected, placement) => {
-        primary.replaceChildren(...(selected ? [readingsByField.get(selected)] : []));
-        if (selected && icon) primary.prepend(icon);
+        const selectedRow = readingsByField.get(selected);
+        primary.replaceChildren(...(selectedRow ? [selectedRow] : []));
+        if (selectedRow && iconSlot && !selectedRow.querySelector(":scope > .environment-symbol-slot"))
+            primary.prepend(iconSlot);
         const primaryGroup = detailGroupByField.get(selected);
         for (const {element} of detailGroups)
             element.classList.toggle("environment-card-detail-group-primary", element === primaryGroup);
@@ -398,12 +413,50 @@ function syncReadingDisclosures() {
     });
 }
 
+function initializeEnvironmentSummaryLayout() {
+    const panels = [...document.querySelectorAll(".environment-panels")];
+    const observer = new ResizeObserver(() => {
+        const offsets = [];
+        for (const panel of panels) {
+            const rows = new Map();
+            for (const card of panel.querySelectorAll(":scope > .configurable-environment-card:not([hidden])")) {
+                const bounds = card.getBoundingClientRect();
+                if (!bounds.width) continue;
+                const summary = card.querySelector(":scope > summary");
+                const content = summary.firstElementChild.getBoundingClientRect().height;
+                const padding = parseFloat(getComputedStyle(summary).paddingBlockEnd);
+                const style = getComputedStyle(card);
+                const borders = parseFloat(style.borderBlockStartWidth) + parseFloat(style.borderBlockEndWidth);
+                // Measure the collapsed summary independently of the current row height.
+                const intrinsic = content + 2 * padding + borders;
+                const height = Math.max(parseFloat(style.minBlockSize), intrinsic);
+                if (!rows.has(bounds.top)) rows.set(bounds.top, []);
+                rows.get(bounds.top).push({summary, height, intrinsic});
+            }
+            for (const row of rows.values()) {
+                const height = Math.max(...row.map(tile => tile.height));
+                for (const {summary, intrinsic} of row) offsets.push([summary, (height - intrinsic) / 2]);
+            }
+        }
+        for (const [summary, offset] of offsets) {
+            const value = `${offset}px`;
+            if (summary.style.getPropertyValue("--summary-leading-space") !== value)
+                summary.style.setProperty("--summary-leading-space", value);
+        }
+    });
+    for (const panel of panels) {
+        observer.observe(panel);
+        panel.querySelectorAll(".environment-card-summary").forEach(content => observer.observe(content));
+    }
+}
+
 function initializeReadingDisclosures() {
+    initializeEnvironmentSummaryLayout();
     document.querySelectorAll(".reading-disclosure").forEach(pane => {
         pane.addEventListener("click", event => {
             if (pane.dataset.expandable !== "true") { event.preventDefault(); return; }
-            // The summary toggles natively; touching the expanded readings collapses it too.
-            if (pane.id !== "pressureCard" && !event.target.closest("summary, a, button, input, select")) pane.open = !pane.open;
+            if (!pane.classList.contains("configurable-environment-card") &&
+                !event.target.closest("summary, a, button, input, select")) pane.open = !pane.open;
         });
         pane.addEventListener("toggle", () => {
             pane.querySelector(":scope > summary").setAttribute("aria-expanded", String(pane.open));
