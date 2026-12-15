@@ -227,6 +227,7 @@ function updateDashboardWaveComponent(name, waves, periodDecimals) {
 
 function updateDashboardDirection(id, degrees) {
     const node = document.getElementById(id);
+    node.classList.toggle("environment-direction-reading", Number.isFinite(degrees));
     if (!Number.isFinite(degrees)) {
         node.textContent = "--";
         node.removeAttribute("aria-label");
@@ -243,7 +244,9 @@ function updateDashboardDirection(id, degrees) {
     if (current) arrow.textContent = "↑";
     else arrow.innerHTML = '<svg viewBox="0 0 12 12" focusable="false"><path d="M6 1 10.25 11 6 7.2 1.75 11Z"/></svg>';
     node.title = `${Math.round(bearing) % 360}°`;
-    node.replaceChildren(arrow, dashboardMeasurementContent(`${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`, "°"));
+    const bearingText = document.createElement("span");
+    bearingText.append(dashboardMeasurementContent(`${getCompassDirection(bearing)} ${Math.round(bearing) % 360}°`, "°"));
+    node.replaceChildren(arrow, bearingText);
 }
 
 function updateDashboardTide(tide) {

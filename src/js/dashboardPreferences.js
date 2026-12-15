@@ -101,12 +101,18 @@ function initializeEnvironmentCard(pane, title, readings, values) {
             row.classList.remove("environment-line");
             row.firstElementChild.dataset.i18n = key;
         }
-        if (field === "pressure") row.insertBefore(card.querySelector("#pressureGauge"), value);
+        if (field === "pressure") {
+            const pressureValues = document.createElement("div");
+            pressureValues.className = "pressure-reading-values";
+            pressureValues.append(value);
+            row.append(card.querySelector("#pressureGauge"), pressureValues);
+        }
         return [field, row];
     }));
 
     const summary = document.createElement("summary");
     const primary = document.createElement("div");
+    const pressureValues = readingsByField.get("pressure")?.querySelector(".pressure-reading-values");
     const secondary = document.createElement("div");
     const details = document.createElement("div");
     primary.className = "environment-card-primary";
@@ -126,7 +132,6 @@ function initializeEnvironmentCard(pane, title, readings, values) {
     card.dataset.i18nAria = title;
     card.classList.add("configurable-environment-card");
     card.replaceChildren(summary, details);
-    if (status) card.append(status);
 
     return (selected, placement) => {
         primary.replaceChildren(...(selected ? [readingsByField.get(selected)] : []));
@@ -136,6 +141,7 @@ function initializeEnvironmentCard(pane, title, readings, values) {
             element.classList.toggle("environment-card-detail-group-primary", element === primaryGroup);
         const otherGroups = detailGroups.map(({element}) => element).filter(element => element !== primaryGroup);
         details.replaceChildren(...(primaryGroup ? [primaryGroup, ...otherGroups] : otherGroups));
+        if (status) details.append(status);
         for (const [field, row] of readingsByField) {
             const trendPrimary = ENVIRONMENT_INLINE_TRENDS[field];
             const inline = Boolean(trendPrimary && selected === trendPrimary && placement(field) === "summary");
@@ -146,7 +152,7 @@ function initializeEnvironmentCard(pane, title, readings, values) {
             if (field !== selected) {
                 let slot = secondary;
                 if (placement(field) === "expanded") slot = detailGroupByField.get(field);
-                else if (inline) slot = readingsByField.get(selected);
+                else if (inline) slot = (selected === "pressure" && pressureValues) || readingsByField.get(selected);
                 slot.insertBefore(row, slot === chartGroup ? pressureChart : null);
             }
         }

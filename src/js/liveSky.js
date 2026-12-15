@@ -458,7 +458,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         const primary = target.closest(".environment-card-primary");
         const aqi = target.matches("#dashboardAqiNumber, #dashboardAqiCategory");
         const isPrimary = primary && (kind === "svg" ||
-            target.matches(".environment-card-reading > .environment-card-value"))
+            target.matches(":is(.environment-card-reading, .pressure-reading-values) > .environment-card-value"))
             && !target.closest(".environment-card-inline-trend");
         const key = gaugeValue || aqi ? target.parentElement : isPrimary ? primary : target;
         return {target, key, kind, family, gaugeValue, original:[rgbHex], alpha:Number((pseudo || style).opacity),
