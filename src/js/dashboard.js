@@ -138,9 +138,9 @@ function dashboardMeasurementContent(formatted, unit) {
         const measurement = document.createElement("span");
         measurement.className = "environment-measurement";
         const unitLabel = document.createElement("span");
-        unitLabel.className = "environment-value-qualifier";
+        unitLabel.className = symbol === "°" ? "environment-bearing-degree" : "environment-value-qualifier";
         unitLabel.textContent = symbol;
-        measurement.append(`${value} `, unitLabel);
+        measurement.append(symbol === "°" ? value : `${value} `, unitLabel);
         content.append(formatted.slice(end, match.index), measurement);
         end = match.index + text.length;
     }

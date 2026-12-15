@@ -57,6 +57,10 @@
     --font-condition-value:
         17px;
 
+    --font-dashboard-primary-reading: 1.5rem;
+    --font-dashboard-secondary-reading: 1rem;
+    --font-dashboard-secondary-label: .875rem;
+
     --font-primary-metric:
         21px;
 
