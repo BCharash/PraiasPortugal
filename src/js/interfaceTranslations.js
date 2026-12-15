@@ -332,7 +332,7 @@ airLabel|🌡 Luft|🌡 Aire|🌡 Air|🌡 Aria|🌡 Lucht|🌡 Powietrze
 seaLabel|🌊 Meer|🌊 Mar|🌊 Mer|🌊 Mare|🌊 Zee|🌊 Morze
 uvLabel|☀ UV|☀ UV|☀ UV|☀ UV|☀ UV|☀ UV
 beachAttributes|Merkmale|Características|Caractéristiques|Caratteristiche|Kenmerken|Cechy
-beachAttributesPublished|Veröffentlichte Angaben|Datos publicados|Données publiées|Dati pubblicati|Gepubliceerde gegevens|Opublikowane dane
+beachAttributesValidFor|Gültig für|Válido para|Valable pour|Valido per|Geldig voor|Obowiązuje w roku
 beachAttributeWater|Gewässertyp|Tipo de agua|Type d’eau|Tipo di acqua|Watertype|Typ wody
 beachAttributeSeason|Badesaison|Temporada de baño|Saison de baignade|Stagione balneare|Badseizoen|Sezon kąpielowy
 beachAttributeSupervision|Badeaufsicht|Vigilancia|Surveillance|Sorveglianza|Toezicht|Nadzór
@@ -389,7 +389,7 @@ beachAttributeSeasonal|Während der veröffentlichten Badesaison|Durante la temp
 beachAttributeSupervisedInSeason|Ja, während der Badesaison|Sí, durante la temporada de baño|Oui, pendant la saison de baignade|Sì, durante la stagione balneare|Ja, tijdens het badseizoen|Tak, w sezonie kąpielowym
 beachAttributeSharedWater|Gemeinsames Badegewässer|Agua de baño compartida|Eau de baignade partagée|Acqua di balneazione condivisa|Gedeeld zwemwater|Wspólne kąpielisko
 beachAttributeAwarded|Ausgezeichnet|Concedida|Décerné|Assegnata|Toegekend|Przyznana
-beachAttributeNoAward|Keine Auszeichnung in der veröffentlichten Liste|Sin distintivo en la lista publicada|Aucune distinction dans la liste publiée|Nessun riconoscimento nell’elenco pubblicato|Geen onderscheiding in de gepubliceerde lijst|Brak wyróżnienia w opublikowanym wykazie
+beachQualityNoData|Keine Daten verfügbar|No hay datos disponibles|Aucune donnée disponible|Nessun dato disponibile|Geen gegevens beschikbaar|Brak dostępnych danych
 beachAttributeReported|Verzeichnet in|Registrado en|Signalé dans|Segnalato in|Vermeld in|Odnotowano w
 beachAttributeSources|Quellen|Fuentes|Sources|Fonti|Bronnen|Źródła
 beachAttributeWaterSource|APA-Strandprofil|Ficha de la playa de la APA|Fiche de plage de l’APA|Scheda spiaggia dell’APA|Strandprofiel van APA|Profil plaży APA

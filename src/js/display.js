@@ -241,7 +241,7 @@ function renderBeachAttributes(beach) {
         : yesNo(facts.seasonalSupervision);
     const award = facts.blueFlag
         ? translate("beachAttributeAwarded") + (facts.awardAreas ? ` · ${facts.awardAreas.join(", ")}` : "")
-        : facts.blueFlag === false ? translate("beachAttributeNoAward") : "";
+        : (facts.blueFlag === false || beach.attributeYear ? translate("beachAttributeNo") : "");
     const parking = facts.parking
         ? yes + (facts.parkingYear ? ` · ${translate("beachAttributeReported")} ${facts.parkingYear}` : "")
         : facts.apaFacilities?.parking ? listed : yesNo(facts.parking ?? facts.apaFacilities?.parking);
@@ -287,7 +287,7 @@ function renderBeachAttributes(beach) {
         ? [translate(quality), beach.attributeYear].filter(Boolean).join(" · ") : "";
     const year = document.getElementById("beachAttributesYear");
     year.hidden = !beach.attributeYear || !Object.values(rows).some(Boolean);
-    year.textContent = year.hidden ? "" : `${translate("beachAttributesPublished")} · ${beach.attributeYear}`;
+    year.textContent = year.hidden ? "" : `${translate("beachAttributesValidFor")} ${beach.attributeYear}`;
 
     const food = (visitorDetails.food ?? []).map(({name, type, location, season}) => {
         const labels = [type, location, season]

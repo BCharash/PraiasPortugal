@@ -154,7 +154,7 @@ function renderBeachWaterQuality(beach) {
     }
     if (!beach.bathingWaterCodes.length) {
         button.disabled = true;
-        headline.textContent = translate("beachHistoryUnavailable");
+        headline.textContent = translate("beachQualityNoData");
         return;
     }
     if (!panel.dataset.ready) {
@@ -166,7 +166,7 @@ function renderBeachWaterQuality(beach) {
         const overview = waterQualityOverview(beach.bathingWaterCodes, archive);
         panel.dataset.ready = "true";
         const {latest, streak, years, waters} = overview;
-        headline.textContent = latest ? waterGradeLabel(latest.grades) + " · " + latest.year : translate("beachQualityUnavailable");
+        headline.textContent = latest ? waterGradeLabel(latest.grades) + " · " + latest.year : translate("beachQualityNoData");
         overviewNode.replaceChildren();
         if (!waters.length || !years.length) { button.disabled = true; return; }
         button.disabled = false;

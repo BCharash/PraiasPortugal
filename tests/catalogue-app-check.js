@@ -760,7 +760,7 @@ async function checkCatalogue() {
         assert.equal(app.nodes.get(`beachAttribute${field}`).textContent, "");
     }
     assert.equal(app.nodes.get("beachAttributeBlueFlagRow").hidden, false);
-    assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeNoAward");
+    assert.equal(app.nodes.get("beachAttributeBlueFlag").textContent, "beachAttributeNo");
     for (const [id, field, expected] of [
         ["1a431bfc-c153-8277-8a18-61931ad0f39b", "Naturism", "beachNaturismOfficial · beachAttributeSouthSection"],
         ["1df5cdd4-1c62-4ccb-9eed-27d05946b04f", "AmphibiousChair", "beachAttributeYes · beachAttributeSouthSection"],
