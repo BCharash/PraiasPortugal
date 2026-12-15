@@ -276,7 +276,13 @@ function createCloudDeck(svg,tier,id,width) {
     const ns = "http://www.w3.org/2000/svg";
     const defs = svg.querySelector("defs");
     defs.insertAdjacentHTML("beforeend", `
-        <filter id="${id}-${tier}-edge"><feGaussianBlur stdDeviation="9 3.5"/></filter>
+        <filter id="${id}-${tier}-edge">
+            <feTurbulence class="sky-desktop-deck-edge" type="fractalNoise" baseFrequency=".018 .045"
+                numOctaves="2" seed="${tier === "low" ? 29 : 53}" result="edgeNoise"/>
+            <feDisplacementMap class="sky-desktop-deck-edge" in="SourceGraphic" in2="edgeNoise"
+                scale="22" xChannelSelector="R" yChannelSelector="G"/>
+            <feGaussianBlur stdDeviation="9 3.5"/>
+        </filter>
         <filter id="${id}-${tier}-texture" x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency=".004 .007" numOctaves="2" seed="${tier === "low" ? 37 : 71}"/>
             <feColorMatrix type="saturate" values="0"/>
@@ -334,6 +340,7 @@ function cloudTile(svg,fill,mode) {
     tile.setAttribute("preserveAspectRatio","xMidYMid meet");
     tile.removeAttribute("class");
     tile.querySelectorAll(mode === "revised" ? ".sky-shape-baseline" : ".sky-shape-revised,.sky-cloud-deck").forEach(node=>node.remove());
+    tile.querySelectorAll(".sky-desktop-deck-edge").forEach(node=>node.remove());
     tile.querySelectorAll(".sky-cloud-motion").forEach(node=>node.removeAttribute("style"));
     for (const node of tile.querySelectorAll(".sky-cloud-patch,.sky-deck-hole,.sky-cloud-deck")) {
         if (node.style.opacity) node.setAttribute("opacity",node.style.opacity);
