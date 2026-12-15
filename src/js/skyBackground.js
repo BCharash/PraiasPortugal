@@ -269,14 +269,14 @@ function renderSkyClouds(group,tier,cover,opacity,id,inPane){
 
 
 // Dense low/mid cloud becomes a continuous, softly textured sheet with
-// independent irregular openings. It is a composition heuristic, not a claim
+// elongated, tapered openings. It is a composition heuristic, not a claim
 // that model coverage equals a measured percentage of this particular view.
 function createCloudDeck(svg,tier,id,width) {
     if (tier === "high") return null; // High cloud keeps the accepted thin veils.
     const ns = "http://www.w3.org/2000/svg";
     const defs = svg.querySelector("defs");
     defs.insertAdjacentHTML("beforeend", `
-        <filter id="${id}-${tier}-edge"><feGaussianBlur stdDeviation="12"/></filter>
+        <filter id="${id}-${tier}-edge"><feGaussianBlur stdDeviation="9 3.5"/></filter>
         <filter id="${id}-${tier}-texture" x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency=".004 .007" numOctaves="2" seed="${tier === "low" ? 37 : 71}"/>
             <feColorMatrix type="saturate" values="0"/>
@@ -291,14 +291,24 @@ function createCloudDeck(svg,tier,id,width) {
         </mask>`);
     const openings = defs.querySelector(".sky-deck-openings");
     const seed = tier === "low" ? 17 : 43;
-    for (let i=0;i<24;i++) {
+    for (let i=0;i<18;i++) {
         const outer = document.createElementNS(ns,"g"), hole = document.createElementNS(ns,"path");
-        const points = Array.from({length:12},(_,j)=>{
-            const angle=j*Math.PI/6, radius=.72+((i*17+j*23+seed)%31)/70;
-            return [Math.cos(angle)*150*radius,Math.sin(angle)*100*radius];
+        const length = 320 + (i*37+seed)%220;
+        const thickness = 28 + (i*19+seed)%42;
+        const sections = Array.from({length:11}, (_, j) => {
+            const fraction = j/10;
+            const x = (fraction-.5)*length;
+            const center = 14*Math.sin(fraction*6 + i) + .08*x*Math.sin(i+seed);
+            const taper = Math.sin(Math.PI*fraction)*thickness;
+            return {
+                top: [x, center-taper*(.3+((i*17+j*31+seed)%23)/34)],
+                bottom: [x, center+taper*(.3+((i*19+j*23+seed)%29)/40)]
+            };
         });
-        const midpoint=(a,b)=>`${(a[0]+b[0])/2} ${(a[1]+b[1])/2}`;
-        hole.setAttribute("d",`M ${midpoint(points[11],points[0])} `+points.map((p,j)=>`Q ${p.join(" ")} ${midpoint(p,points[(j+1)%12])}`).join(" ")+" Z");
+        const points = [...sections.map(section => section.top), ...sections.reverse().slice(1,-1).map(section => section.bottom)];
+        const midpoint = (a,b) => `${((a[0]+b[0])/2).toFixed(1)} ${((a[1]+b[1])/2).toFixed(1)}`;
+        hole.setAttribute("d", `M${midpoint(points.at(-1),points[0])}` + points.map(([x,y],j) =>
+            `Q${x.toFixed(1)} ${y.toFixed(1)} ${midpoint(points[j],points[(j+1)%points.length])}`).join("") + "Z");
         hole.classList.add("sky-deck-hole");
         const x=-100+((i*.754877666+seed*.137)%1)*(width+200);
         outer.setAttribute("transform",`translate(${x} ${-80+((i*.569840296+seed*.193)%1)*1060})`);
@@ -515,10 +525,16 @@ function cloudTile(svg,fill,mode) {
                     if (decks[tier]) {
                         decks[tier].deck.style.opacity=String(blend*.96);
                         decks[tier].texture.setAttribute("filter",`url(#${id}-${tier}-${raining ? "rain-texture" : "texture"})`);
-                        for (const hole of decks[tier].openings.querySelectorAll(".sky-deck-hole")) {
-                            const gap = 1.25*Math.sqrt(1-cover/100);
-                            hole.style.transform=raining ? `scale(${gap*1.35},${gap*.55})` : `scale(${gap})`;
-                        }
+                        const gap = 1.25*Math.sqrt(1-cover/100);
+                        const shallow = Math.min(.95, .38 + (100-cover)*.014);
+                        decks[tier].openings.querySelectorAll(".sky-deck-hole").forEach((hole, index) => {
+                            // A few narrow gaps reveal the sky. The rest thin the cloud sheet.
+                            const deep = index%5 === 0;
+                            hole.style.opacity = String(deep ? 1 : shallow);
+                            const width = gap*(raining ? 1.15 : 1);
+                            const height = gap*(raining ? .65 : 1)*(deep ? .55 : 1);
+                            hole.style.transform = `scale(${width},${height})`;
+                        });
                     }
                 }
                 stars?.toggleAttribute("hidden", !(elevation < -4 && normalized.total !== null && normalized.total < 85));
