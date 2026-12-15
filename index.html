@@ -52,7 +52,7 @@
 
 
     <link rel="stylesheet"
-          href="src/css/styles.css?release=52663928e6010b26849445a8458cdb9e01081a6f21e758ca2206993620a0d1c7">
+          href="src/css/styles.css?release=68b438beca50f4254cf5f4c0731f01a7bb84840abc25db70f6d2d2aeae91b3bc">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=3ef3140686aac7493773858c06b50484e2e13393f71f96542b9971c93f712982">
     <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=bcdc82807a21a4a8cee888eb48b30fecceec1a1a032511aa2120dbaeb664980c">
@@ -767,13 +767,15 @@
                     </div>
                     <p id="nearbyOriginStatus" role="status" hidden></p>
                     <p id="nearbyOriginCoordinates" role="status" hidden><span id="nearbyOriginSource"></span> · <code id="nearbyCoordinatePair"></code></p>
-                    <label for="nearbyMeasure" data-i18n="nearbyMeasure">Measure</label>
-                    <select id="nearbyMeasure">
-                        <option value="time" data-i18n="nearbyDrivingTime">Driving time</option>
-                        <option value="distance" data-i18n="nearbyDrivingDistance">Driving distance</option>
-                    </select>
-                    <label id="nearbyLimitLabel" for="nearbyRadius" data-i18n="nearbyTimeLimit">Maximum driving time (min)</label>
-                    <input id="nearbyRadius" type="number" min="0.1" step="any" value="30" inputmode="decimal">
+                    <div class="nearby-limit-controls">
+                        <label class="nearby-control-label" id="nearbyLimitLabel" for="nearbyRadius">Maximum driving time (min)</label>
+                        <input id="nearbyRadius" type="number" min="0.1" step="any" value="30" inputmode="decimal">
+                        <label class="nearby-control-label" for="nearbyMeasure" data-i18n="nearbyMeasure">Measure</label>
+                        <select id="nearbyMeasure">
+                            <option value="time">min</option>
+                            <option id="nearbyDistanceOption" value="distance">km</option>
+                        </select>
+                    </div>
                     <p data-i18n="nearbyRoutingPrivacy">Searching sends your starting point to the routing service. Times are estimates without live traffic.</p>
                     <button id="nearbySearch" type="button" data-i18n="nearbySearch" disabled>Search</button>
                     <p id="nearbyResultStatus" role="status" hidden></p>
@@ -1167,7 +1169,7 @@
 
                     <option value="knots"
                             data-i18n="knots">
-                        knots
+                        Knots
                     </option>
 
                     <option value="mph"
@@ -1191,16 +1193,24 @@
 
                     <option value="meters"
                             data-i18n="meters">
-                        metres (m)
+                        Meters (m)
                     </option>
 
                     <option value="feet"
                             data-i18n="feet">
-                        feet (ft)
+                        Feet (ft)
                     </option>
 
                 </select>
 
+            </div>
+
+            <div>
+                <label for="distanceUnitSelect" data-i18n="distanceUnits">Distance</label>
+                <select id="distanceUnitSelect">
+                    <option value="km" data-i18n="distanceKilometres">Kilometres</option>
+                    <option value="mi" data-i18n="distanceMiles">Miles</option>
+                </select>
             </div>
 
             <div>
@@ -1351,18 +1361,18 @@
 
     <script src="src/js/dataManager.js?release=584a3fcaa05966d9b59871face02b40d186db8e7dd00611d55ca0cce574a0026"></script>
 
-    <script src="src/js/browse.js?release=f6966535421f8a11f8fef04f11550d5fce4b64368558b3cc2b075fc0c6f6dc94"></script>
+    <script src="src/js/browse.js?release=4e3f0788a897e8655e84e23b399589ea797a422a71651c475381ade04c8798f4"></script>
     <script src="src/js/beachFilters.js?release=c0d35f69a7d49b5576dceb8b4090e5407278cb7189e2104a9cf05454c5ffebb0"></script>
     <script src="src/js/beachProfiles.js?release=36a16f662238e5e26ffd3534b5138413e80c502ec28d3c59b8b6efe726e3e9d6"></script>
     <script src="src/js/beachMap.js?release=9615115029bf820eed9bd44c5db63dab19df361166d5e6046df25e3662138676"></script>
-    <script src="src/js/nearby.js?v=2026-12-11.2&amp;release=4aaf4fdb017f50ee2243bed549248684e7a75d41bd6d73aabc5b00bada737d55"></script>
+    <script src="src/js/nearby.js?v=2026-12-11.2&amp;release=8a4ffbedb21513be9119500c0cb321b4f3b0ebd9e2ed7dd81135a804b71334c9"></script>
 
 
 
     <script src="src/js/beachEvidence.js?release=c8ea902a2b9738ffc6e8a3a738b0ef9fbd08b7d4e3b89f6c459f8841aec23bac"></script>
     <script src="src/js/beachWaterQuality.js?release=f42d7c5baf5901133186e485f725e06b56ae309d00ab4ca911ee861b0bf812a7"></script>
     <script src="src/js/beachVisitorListings.js?release=93ffd76fa6c52f2f7872d32ea851d5e4a63150642d24ea71c9403400c653aa7d"></script>
-    <script src="src/js/display.js?release=4bff4e0f62a516ea181c0d21713df4f8c5d22c777f9c32662811453186accaa3"></script>
+    <script src="src/js/display.js?release=9cc15d07f8556cb445b87811a5fe8e42b5fecc05e4498a43f49fce5ed8b51642"></script>
 
 
     <!-- Dashboard -->
@@ -1388,8 +1398,8 @@
     <script src="src/js/skyBackground.js?release=e9b0a63e6d5067cd84665be30b0174c6ba7c3e5ba9769a1fa8207c399bd05251"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=8602b6a91c7f60c2a927127872752fa7f8d9adc0bc9afe6c67b64b77c601bdcc"></script>
-    <script src="src/js/interfaceTranslations.js?release=27ef45b37e4c41ed3ad96df15ee6b34843fa5f3ba5af737f56a0b95c1640a589"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=bcbe4c316a43eb316e1569aa2ef8b709a8a2adea445e48e1f5d1fa2e542d2150"></script>
+    <script src="src/js/interfaceTranslations.js?release=02e1516499d5f944f441efa98cf5287dd3085b69f805b25220163e4a438a61b1"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=502e49583fffdae65dec276398ba3b66140ed3ef8586a4c2024e407a02a5bb3e"></script>
 
 
 </body>

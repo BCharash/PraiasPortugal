@@ -33,9 +33,9 @@ unitPreferences|Einheiten|Preferencias de unidades|Préférences d’unités|Pre
 temperature|Temperatur:|Temperatura:|Température :|Temperatura:|Temperatuur:|Temperatura:
 windSpeed|Windgeschwindigkeit:|Velocidad del viento:|Vitesse du vent :|Velocità del vento:|Windsnelheid:|Prędkość wiatru:
 height|Höhe:|Altura:|Hauteur :|Altezza:|Hoogte:|Wysokość:
-knots|Knoten|nudos|nœuds|nodi|knopen|węzły
-meters|Meter (m)|metros (m)|mètres (m)|metri (m)|meter (m)|metry (m)
-feet|Fuß (ft)|pies (ft)|pieds (ft)|piedi (ft)|voet (ft)|stopy (ft)
+knots|Knoten|Nudos|Nœuds|Nodi|Knopen|Węzły
+meters|Meter (m)|Metros (m)|Mètres (m)|Metri (m)|Meter (m)|Metry (m)
+feet|Fuß (ft)|Pies (ft)|Pieds (ft)|Piedi (ft)|Voet (ft)|Stopy (ft)
 startup|Start|Inicio|Démarrage|Avvio|Opstarten|Uruchamianie
 startupPage|Startseite:|Página de inicio:|Page de démarrage :|Pagina iniziale:|Startpagina:|Strona startowa:
 startupBeach|Strand beim Start:|Playa al iniciar:|Plage au démarrage :|Spiaggia all’avvio:|Strand bij opstarten:|Plaża po uruchomieniu:
@@ -254,10 +254,11 @@ nearbyLocating|Standort wird ermittelt…|Buscando tu ubicación…|Recherche de
 nearbyDeviceLocation|Gerätestandort|Ubicación del dispositivo|Position de l’appareil|Posizione del dispositivo|Apparaatlocatie|Lokalizacja urządzenia
 nearbyMapLocation|Kartenpunkt|Punto del mapa|Point sur la carte|Punto sulla mappa|Kaartpunt|Punkt na mapie
 nearbyMeasure|Messmethode|Medida|Mesure|Misura|Meting|Pomiar
-nearbyDrivingTime|Fahrzeit|Tiempo en coche|Temps en voiture|Tempo di guida|Rijtijd|Czas jazdy
-nearbyDrivingDistance|Fahrstrecke|Distancia en coche|Distance en voiture|Distanza in auto|Rijafstand|Odległość jazdy
+distanceUnits|Entfernung|Distancia|Distance|Distanza|Afstand|Odległość
+distanceKilometres|Kilometer|Kilómetros|Kilomètres|Chilometri|Kilometers|Kilometry
+distanceMiles|Meilen|Millas|Miles|Miglia|Mijlen|Mile
 nearbyTimeLimit|Maximale Fahrzeit (Min.)|Tiempo máximo en coche (min)|Temps maximal en voiture (min)|Tempo massimo di guida (min)|Maximale rijtijd (min)|Maksymalny czas jazdy (min)
-nearbyDistanceLimit|Maximale Fahrstrecke (km)|Distancia máxima en coche (km)|Distance maximale en voiture (km)|Distanza massima in auto (km)|Maximale rijafstand (km)|Maksymalna odległość jazdy (km)
+nearbyDistanceLimit|Maximale Fahrstrecke ({unit})|Distancia máxima en coche ({unit})|Distance maximale en voiture ({unit})|Distanza massima in auto ({unit})|Maximale rijafstand ({unit})|Maksymalna odległość jazdy ({unit})
 nearbySearch|Suchen|Buscar|Rechercher|Cerca|Zoeken|Szukaj
 nearbyOpenInMaps|In Karten öffnen|Abrir en Mapas|Ouvrir dans Plans|Apri in Mappe|Openen in Kaarten|Otwórz w Mapach
 nearbyReportMapIssue|Kartenproblem melden|Notificar un problema del mapa|Signaler un problème de carte|Segnala un problema della mappa|Kaartprobleem melden|Zgłoś problem z mapą
@@ -311,6 +312,9 @@ ipmaWarningsUnmapped|Für diesen Strand ist kein IPMA-Warngebiet verfügbar|No h
 ipmaYellow|Gelbe Warnung|Aviso amarillo|Vigilance jaune|Allerta gialla|Gele waarschuwing|Żółte ostrzeżenie
 ipmaOrange|Orange Warnung|Aviso naranja|Vigilance orange|Allerta arancione|Oranje waarschuwing|Pomarańczowe ostrzeżenie
 ipmaRed|Rote Warnung|Aviso rojo|Vigilance rouge|Allerta rossa|Rode waarschuwing|Czerwone ostrzeżenie
+browseSelectRegion|Region auswählen|Selecciona una región|Sélectionner une région|Seleziona una regione|Kies een regio|Wybierz region
+browseSelectArea|Gebiet auswählen|Selecciona una zona|Sélectionner une zone|Seleziona una zona|Kies een gebied|Wybierz obszar
+browseSelectBeach|Strand auswählen|Selecciona una playa|Sélectionner une plage|Seleziona una spiaggia|Kies een strand|Wybierz plażę
 beachCatalogueScope|Suchgebiet|Ámbito de búsqueda|Zone de recherche|Area di ricerca|Zoekgebied|Obszar przeglądania
 ipmaUpcoming|Bevorstehend|Próximo|À venir|In arrivo|Aanstaand|Nadchodzące
 ipmaActive|Aktiv|Activo|En cours|In corso|Actief|Aktywne
@@ -321,7 +325,7 @@ nearbyLocationUnavailable|Standort nicht verfügbar. Einen Kartenpunkt oder den 
 nearbyLocationTimedOut|Standortbestimmung dauerte zu lange. Erneut versuchen oder einen anderen Startpunkt wählen.|Se agotó el tiempo para obtener tu ubicación. Inténtalo de nuevo o elige otro punto de partida.|La localisation a pris trop de temps. Réessayez ou choisissez un autre point de départ.|La localizzazione ha richiesto troppo tempo. Riprova o scegli un altro punto di partenza.|Het bepalen van de locatie duurde te lang. Probeer opnieuw of kies een ander vertrekpunt.|Ustalanie lokalizacji trwało zbyt długo. Spróbuj ponownie lub wybierz inny punkt początkowy.
 nearbyRoutingPrivacy|Die Suche sendet den Startpunkt an den Routendienst. Zeiten sind Schätzungen ohne Live-Verkehrsdaten.|La búsqueda envía el punto de partida al servicio de rutas. Los tiempos se estiman sin tráfico en directo.|La recherche transmet le point de départ au service d’itinéraires. Les durées sont estimées sans trafic en temps réel.|La ricerca invia il punto di partenza al servizio di routing. I tempi sono stimati senza traffico in tempo reale.|De zoekopdracht stuurt het vertrekpunt naar de routeservice. De tijden zijn schattingen zonder actuele verkeersinformatie.|Wyszukiwanie przesyła punkt początkowy do usługi wyznaczania tras. Czasy są szacowane bez danych o ruchu na żywo.
 nearbyRoutingCredit|Routenplanung von FOSSGIS|Rutas de FOSSGIS|Itinéraires par FOSSGIS|Percorsi di FOSSGIS|Routeplanning door FOSSGIS|Trasy od FOSSGIS
-nearbyInvalidLimit|Eine Fahrgrenze von mindestens 0,1 eingeben.|Introduce un límite de al menos 0,1.|Saisissez une limite d’au moins 0,1.|Inserisci un limite di almeno 0,1.|Voer een limiet van minimaal 0,1 in.|Wprowadź limit wynoszący co najmniej 0,1.
+nearbyInvalidLimit|Geben Sie eine gültige Fahrtgrenze ein.|Introduce un límite de viaje válido.|Saisissez une limite de trajet valide.|Inserisci un limite di viaggio valido.|Voer een geldige ritlimiet in.|Podaj prawidłowy limit przejazdu.
 nearbyRoutingUnavailable|Fahrtschätzungen nicht verfügbar. Erneut versuchen.|Estimaciones de conducción no disponibles. Inténtalo de nuevo.|Estimations de trajet indisponibles. Réessayez.|Stime di guida non disponibili. Riprova.|Rijschattingen niet beschikbaar. Probeer opnieuw.|Szacunki dojazdu niedostępne. Spróbuj ponownie.
 nearbyNoRoutes|Keine Fahrtrouten zu diesen Stränden gefunden.|No se encontraron rutas en coche a estas playas.|Aucun itinéraire routier trouvé vers ces plages.|Nessun percorso in auto trovato per queste spiagge.|Geen autoroutes naar deze stranden gevonden.|Nie znaleziono tras dojazdu do tych plaż.
 nearbySomeRoutesMissing|Zu einigen Stränden ist keine Fahrtroute verfügbar.|No hay rutas en coche para algunas playas.|Certaines plages n’ont pas d’itinéraire routier.|Per alcune spiagge non è disponibile un percorso in auto.|Voor sommige stranden is geen autoroute beschikbaar.|Dla niektórych plaż nie ma tras dojazdu.

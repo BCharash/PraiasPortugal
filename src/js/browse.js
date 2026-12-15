@@ -157,7 +157,7 @@ function setBeachCatalogueScope(scope) {
 function syncBeachCatalogueScope(beachId) {
     const beach = findBeach(beachId);
     if (beach && !matchesBeachCatalogueScope(beach)) {
-        setBeachCatalogueScope(beach.scope);
+        setBeachCatalogueScope("");
     }
 }
 
@@ -174,9 +174,19 @@ function initializeBeachCatalogueScope() {
     if ([...control.elements].some(option => option.value === savedScope)) return savedScope;
 }
 
+function resetBrowseSelect(select, label) {
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.dataset.i18n = label;
+    placeholder.textContent = translate(label);
+    placeholder.disabled = true;
+    select.replaceChildren(placeholder);
+    select.value = "";
+}
+
 function populateRegions() {
     const groups = getRegionGroups();
-    regionSelect.replaceChildren();
+    resetBrowseSelect(regionSelect, "browseSelectRegion");
     for (const {label, regions} of groups) {
         if (!regions.length) continue;
         const container = label ? document.createElement("optgroup") : regionSelect;
@@ -187,11 +197,7 @@ function populateRegions() {
         }
         for (const {value, name} of regions) addOption(container, value, name);
     }
-    const first = groups.find(group => group.regions.length)?.regions[0];
-    if (first) {
-        regionSelect.value = first.value;
-        populateAreas(first.value);
-    }
+    populateAreas("");
 }
 
 
@@ -209,37 +215,11 @@ function populateRegions() {
  */
 
 function populateAreas(region) {
-
-    areaSelect.innerHTML =
-        "";
-
-
-    const areas =
-        getAreas(region);
-
-
-    areas.forEach(area => {
-
-        addOption(
-            areaSelect,
-            area.id,
-            area.name
-        );
-
-    });
-
-
-    if (areas.length > 0) {
-
-        areaSelect.value =
-            areas[0].id;
-
-        populateBeaches(
-            areas[0].id
-        );
-
+    resetBrowseSelect(areaSelect, "browseSelectArea");
+    if (region) {
+        for (const area of getAreas(region)) addOption(areaSelect, area.id, area.name);
     }
-
+    populateBeaches("");
 }
 
 
@@ -257,58 +237,8 @@ function populateAreas(region) {
  */
 
 function populateBeaches(areaId) {
-
-    beachSelect.innerHTML =
-        "";
-
-
-    const beaches =
-        getBeaches(areaId);
-
-
-    //--------------------------------------------------
-    // Placeholder
-    //--------------------------------------------------
-
-    const placeholder =
-        document.createElement("option");
-
-    placeholder.value =
-        "";
-
-    placeholder.textContent =
-        "Select a beach";
-
-    placeholder.disabled =
-        true;
-
-    placeholder.selected =
-        true;
-
-    beachSelect.appendChild(
-        placeholder
-    );
-
-
-    //--------------------------------------------------
-    // Beaches
-    //--------------------------------------------------
-
-    beaches.forEach(beach => {
-
-        addOption(
-            beachSelect,
-            beach.id,
-            beach.name
-        );
-
-    });
-
-
-    //--------------------------------------------------
-    // No beach is selected automatically.
-    //
-    // The user must explicitly select a beach.
-    //--------------------------------------------------
-
+    resetBrowseSelect(beachSelect, "browseSelectBeach");
+    if (areaId) {
+        for (const beach of getBeaches(areaId)) addOption(beachSelect, beach.id, beach.name);
+    }
 }

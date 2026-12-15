@@ -282,6 +282,20 @@
     font: inherit;
 }
 
+.nearby-limit-controls {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .35rem;
+}
+
+.nearby-control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
 #nearbyRadius {
     box-sizing: border-box;
     width: 6rem;

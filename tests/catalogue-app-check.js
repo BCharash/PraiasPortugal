@@ -308,7 +308,7 @@ async function checkCatalogue() {
     assert.equal(nearbyList.hidden, true);
     assert.equal(mapApp.fetches.some(url => url.includes("/table/v1/driving/")), false);
     await mapApp.nodes.get("nearbySearch").click();
-    assert.equal(nearbyList.children[0].children[0].children[1].textContent, "0 min · 0 km · Ericeira");
+    assert.equal(nearbyList.children[0].children[0].children[1].textContent, "0\u00a0min · 0\u00a0km · Ericeira");
     const nearbyMapLink = nearbyList.children[0].children[1];
     assert.equal(nearbyMapLink.textContent, "nearbyOpenInMaps");
     assert.equal(nearbyMapLink.target, "_blank");
@@ -936,7 +936,7 @@ async function checkCatalogue() {
         assert.match(national.nodes.get("beachFilterCount").textContent, new RegExp(`\\(${physicalCount}/${physicalCount}\\)`));
     }
     await national.evaluate(`selectBeach(${JSON.stringify(previewIds[2])})`);
-    assert.equal(national.nodes.get("beachCatalogueScopeControl").elements.find(option => option.checked).value, "azores");
+    assert.equal(national.nodes.get("beachCatalogueScopeControl").elements.find(option => option.checked).value, "");
     const scopeControl = national.nodes.get("beachCatalogueScopeControl");
     assert.equal(national.evaluate("initializeBeachCatalogueScope()"), undefined);
     for (const scope of ["mainland", "mainland-inland"]) {
@@ -945,10 +945,16 @@ async function checkCatalogue() {
         assert.equal(scopeControl.elements.find(option => option.checked).value, scope);
         assert.equal(national.evaluate("getRegions().flatMap(getAreas).every(matchesBeachCatalogueScope)"), true);
     }
-    assert.equal(national.evaluate("beachSelect.value"), previewIds[2]);
+    assert.equal(national.evaluate("appState.selectedBeachId"), previewIds[2]);
+    assert.deepEqual(JSON.parse(national.evaluate("JSON.stringify([regionSelect.value, areaSelect.value, beachSelect.value])")), ["", "", ""]);
+    national.evaluate("populateAreas(getRegions()[0])");
+    assert.equal(national.evaluate("areaSelect.value"), "");
+    assert.equal(national.evaluate("beachSelect.value"), "");
+    national.evaluate("populateBeaches(getAreas(getRegions()[0])[0].id)");
+    assert.equal(national.evaluate("beachSelect.value"), "");
     national.evaluate('setBeachCatalogueScope("")');
     assert.equal(national.evaluate("beaches.filter(matchesBeachCatalogueScope).length"), 963);
-    assert.deepEqual(JSON.parse(national.evaluate("JSON.stringify(regionSelect.children.map(group => group.label))")), [
+    assert.deepEqual(JSON.parse(national.evaluate("JSON.stringify(regionSelect.children.slice(1).map(group => group.label))")), [
         "beachCatalogueMainlandCoastal", "beachCatalogueMainlandInland", "beachCatalogueAzores", "beachCatalogueMadeira"
     ]);
     assert.equal(national.evaluate('getAreas("mainland::Algarve").every(area => area.scope === "mainland")'), true);
@@ -996,7 +1002,7 @@ async function checkCatalogue() {
     `);
     national.nodes.get("beachSearchResults").children[0].children[0].click();
     assert.equal(national.evaluate("appState.selectedBeachId"), previewIds[2]);
-    assert.equal(national.evaluate("beachCatalogueScope"), "azores");
+    assert.equal(national.evaluate("beachCatalogueScope"), "");
     assert.equal(national.nodes.get("beachSearchInput").value, "");
     assert.equal(national.evaluate('beachFilterModes.get("beachFilterToilets")'), "include");
 
@@ -1190,7 +1196,7 @@ async function checkCatalogue() {
     const routingSearch = routingApp.nodes.get("nearbySearch");
     routingLimit.valueAsNumber = 20;
     await routingSearch.click();
-    assert.equal(routingResults.children[0].children[0].children[1].textContent.split(" · ")[0], "19 min");
+    assert.equal(routingResults.children[0].children[0].children[1].textContent.split(" · ")[0], "19\u00a0min");
     assert.equal(routingStatus.textContent, "nearbySomeRoutesMissing");
     const measure = routingApp.nodes.get("nearbyMeasure");
     measure.value = "distance";
@@ -1198,7 +1204,14 @@ async function checkCatalogue() {
     assert.equal(routingResults.hidden, true);
     routingLimit.valueAsNumber = 20;
     await routingSearch.click();
-    assert.equal(routingResults.children[0].children[0].children[1].textContent.split(" · ")[0], "18 km");
+    assert.equal(routingResults.children[0].children[0].children[1].textContent.split(" · ")[0], "18\u00a0km");
+    routingLimit.value = "20";
+    routingApp.evaluate('appState.settings.distanceUnit = "mi"; renderNearbyResults();');
+    assert.equal(routingApp.nodes.get("nearbyDistanceOption").textContent, "mi");
+    assert.ok(Math.abs(Number(routingLimit.value) - 20 / 1.609344) < 1e-6);
+    routingLimit.valueAsNumber = Number(routingLimit.value);
+    await routingSearch.click();
+    assert.equal(routingResults.children[0].children[0].children[1].textContent.split(" · ")[0], "11.2\u00a0mi");
     routingApp.evaluate("loadNearbyRouteBatch = async () => [{beach: disconnected}]");
     await routingSearch.click();
     assert.equal(routingStatus.textContent, "nearbyNoRoutes");

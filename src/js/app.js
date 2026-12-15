@@ -19,6 +19,7 @@ const appState = {
         temperatureUnit: "celsius",
         windSpeedUnit: "kmh",
         waveHeightUnit: "meters",
+        distanceUnit: "km",
         pressureUnit: "hPa",
         lightningRadiusKm: 20,
         lightningWindowMinutes: 30,
@@ -315,6 +316,7 @@ const waveHeightUnitSelect =
         "waveHeightUnitSelect"
     );
 
+const distanceUnitSelect = document.getElementById("distanceUnitSelect");
 const pressureUnitSelect = document.getElementById("pressureUnitSelect");
 
 const startupPageSelect =
@@ -591,16 +593,15 @@ const translations = {
         nearbyLocationUnavailable: "Current location is unavailable. Pick a point on the map or use the selected beach.",
         nearbyLocationTimedOut: "Your location took too long to resolve. Try again or choose another starting point.",
         nearbyMeasure: "Measure",
-        nearbyDrivingTime: "Driving time",
-        nearbyDrivingDistance: "Driving distance",
+        distanceUnits: "Distance", distanceKilometres: "Kilometres", distanceMiles: "Miles",
         nearbyTimeLimit: "Maximum driving time (min)",
-        nearbyDistanceLimit: "Maximum driving distance (km)",
+        nearbyDistanceLimit: "Maximum driving distance ({unit})",
         nearbyRoutingPrivacy: "Searching sends your starting point to the routing service. Times are estimates without live traffic.",
         nearbySearch: "Search",
         nearbyRoutingCredit: "Routing by FOSSGIS",
         nearbyReportMapIssue: "Report a map issue",
         nearbyOpenInMaps: "Open in Maps",
-        nearbyInvalidLimit: "Enter a driving limit of at least 0.1.",
+        nearbyInvalidLimit: "Enter a valid driving limit.",
         nearbyNoResults: "No beaches found within this driving limit.",
         nearbyRouting: "Calculating driving routes…",
         nearbyRoutingUnavailable: "Driving estimates are unavailable. Try again.",
@@ -823,6 +824,7 @@ const translations = {
         "beachResolved-outdoorSportsArea": "Outdoor sports area",
         "beachResolved-tables": "Tables",
         "beachResolved-localWeir": "Local weir",
+        browseSelectRegion: "Select a region", browseSelectArea: "Select an area", browseSelectBeach: "Select a beach",
         beachCatalogueScope: "Browse scope",
         catalogueStartupFailed: "The beach catalogue could not load.",
         catalogueRetryLabel: "Retry",
@@ -875,11 +877,11 @@ const translations = {
         fahrenheit: "Fahrenheit (°F)",
 
         kmh: "km/h",
-        knots: "knots",
+        knots: "Knots",
         mph: "mph",
 
-        meters: "metres (m)",
-        feet: "feet (ft)",
+        meters: "Meters (m)",
+        feet: "Feet (ft)",
 
         // Startup options
 
@@ -1147,16 +1149,15 @@ const translations = {
         nearbyLocationUnavailable: "A localização atual está indisponível. Escolha um ponto no mapa ou use a praia selecionada.",
         nearbyLocationTimedOut: "Não foi possível obter a sua localização a tempo. Tente novamente ou escolha outro ponto de partida.",
         nearbyMeasure: "Medida",
-        nearbyDrivingTime: "Tempo de viagem",
-        nearbyDrivingDistance: "Distância de viagem",
+        distanceUnits: "Distância", distanceKilometres: "Quilómetros", distanceMiles: "Milhas",
         nearbyTimeLimit: "Tempo máximo de viagem de carro (min)",
-        nearbyDistanceLimit: "Distância máxima de viagem de carro (km)",
+        nearbyDistanceLimit: "Distância máxima de viagem de carro ({unit})",
         nearbyRoutingPrivacy: "A pesquisa envia o ponto de partida ao serviço de cálculo de rotas. Os tempos são estimados sem dados de trânsito em tempo real.",
         nearbySearch: "Pesquisar",
         nearbyRoutingCredit: "Rotas por FOSSGIS",
         nearbyReportMapIssue: "Comunicar um problema no mapa",
         nearbyOpenInMaps: "Abrir no mapa",
-        nearbyInvalidLimit: "Introduza um limite de viagem de pelo menos 0,1.",
+        nearbyInvalidLimit: "Introduza um limite de viagem válido.",
         nearbyNoResults: "Não foram encontradas praias dentro deste limite de viagem.",
         nearbyRouting: "A calcular rotas de carro…",
         nearbyRoutingUnavailable: "As estimativas de viagem estão indisponíveis. Tente novamente.",
@@ -1382,6 +1383,7 @@ const translations = {
         "beachResolved-outdoorSportsArea": "Área desportiva exterior",
         "beachResolved-tables": "Mesas",
         "beachResolved-localWeir": "Açude local",
+        browseSelectRegion: "Selecione uma região", browseSelectArea: "Selecione uma área", browseSelectBeach: "Selecione uma praia",
         beachCatalogueScope: "Âmbito da pesquisa",
         catalogueStartupFailed: "Não foi possível carregar o catálogo de praias.",
         catalogueRetryLabel: "Tentar novamente",
@@ -1439,11 +1441,11 @@ const translations = {
         fahrenheit: "Fahrenheit (°F)",
 
         kmh: "km/h",
-        knots: "nós",
+        knots: "Nós",
         mph: "mph",
 
-        meters: "metros (m)",
-        feet: "pés (ft)",
+        meters: "Metros (m)",
+        feet: "Pés (ft)",
 
         // Opções de arranque
 
@@ -2491,6 +2493,7 @@ function updateSettingsControls() {
     waveHeightUnitSelect.value =
         appState.settings.waveHeightUnit;
 
+    distanceUnitSelect.value = getDistanceUnit();
     pressureUnitSelect.value = getBarometricPressureUnit(appState.settings.pressureUnit);
 
     startupPageSelect.value =
@@ -2533,6 +2536,7 @@ async function handleSettingsChange() {
     appState.settings.waveHeightUnit =
         waveHeightUnitSelect.value;
 
+    appState.settings.distanceUnit = distanceUnitSelect.value === "mi" ? "mi" : "km";
     appState.settings.pressureUnit = getBarometricPressureUnit(pressureUnitSelect.value);
 
     appState.settings.startupPage =
@@ -2900,6 +2904,7 @@ favoriteBeachSelect.addEventListener(
         handleSettingsChange
     );
 
+    distanceUnitSelect.addEventListener("change", handleSettingsChange);
     pressureUnitSelect.addEventListener("change", handleSettingsChange);
 
 

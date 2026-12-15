@@ -6,6 +6,9 @@ let nearbyRoutes = null;
 let nextRoutingRequestAt = 0;
 const MAX_ROAD_SNAP_METRES = 500;
 const ROUTING_BATCH_SIZE = 50;
+const KM_PER_MILE = 1.609344;
+const nearbySavedLimits = {time: "30", distance: "25"};
+let nearbyLimitUnit = "km";
 const NEARBY_ORIGIN_BUTTONS = ["nearbyUseLocation", "nearbyUseBeach", "nearbyPickPoint"];
 
 function straightLineDistanceKm(first, second) {
@@ -20,6 +23,39 @@ function straightLineDistanceKm(first, second) {
 
 function nearbyMeasure() {
     return document.getElementById("nearbyMeasure").value === "distance" ? "distance" : "time";
+}
+
+function getDistanceUnit() {
+    return appState.settings.distanceUnit === "mi" ? "mi" : "km";
+}
+
+function kilometresPerUnit(unit) {
+    return unit === "mi" ? KM_PER_MILE : 1;
+}
+
+function syncNearbyUnits(measure) {
+    const unit = getDistanceUnit();
+    const input = document.getElementById("nearbyRadius");
+    const factor = kilometresPerUnit(unit);
+    if (unit !== nearbyLimitUnit) {
+        const convert = value => value === "" ? "" :
+            String(Number((Number(value) * kilometresPerUnit(nearbyLimitUnit) / factor).toFixed(6)));
+        nearbySavedLimits.distance = convert(nearbySavedLimits.distance);
+        if (measure === "distance") input.value = convert(input.value);
+        nearbyLimitUnit = unit;
+    }
+    const label = document.getElementById("nearbyLimitLabel");
+    const labelKey = measure === "distance" ? "nearbyDistanceLimit" : "nearbyTimeLimit";
+    label.textContent = translate(labelKey).replace("{unit}", unit);
+    document.getElementById("nearbyDistanceOption").textContent = unit;
+    input.min = measure === "distance" ? String(Number((.1 / factor).toFixed(6))) : "0.1";
+}
+
+function nearbyLimit(measure) {
+    const input = document.getElementById("nearbyRadius");
+    return input.valueAsNumber >= Number(input.min)
+        ? input.valueAsNumber * (measure === "distance" ? kilometresPerUnit(getDistanceUnit()) : 1)
+        : NaN;
 }
 
 function nearbyCandidates(origin, measure, limit) {
@@ -85,8 +121,9 @@ function updateNearbySelectedBeachOption() {
 function renderNearbyResults() {
     const results = document.getElementById("nearbyResults");
     const measure = nearbyMeasure();
-    const limit = document.getElementById("nearbyRadius").valueAsNumber;
-    const valid = Number.isFinite(limit) && limit >= 0.1;
+    syncNearbyUnits(measure);
+    const limit = nearbyLimit(measure);
+    const valid = Number.isFinite(limit);
     document.getElementById("nearbySearch").disabled = !nearbyOrigin || !!nearbyRouting || !valid;
     const matches = valid && nearbyRoutes?.routes ? findNearbyBeaches(nearbyRoutes.routes, measure, limit) : [];
     let status = null;
@@ -104,9 +141,10 @@ function renderNearbyResults() {
     const distanceFormat = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
     results.hidden = !matches.length;
     results.replaceChildren(...matches.map(({beach, distance, time}) => {
-        const km = `${distanceFormat.format(distance)} km`;
-        const minutes = `${distanceFormat.format(time)} min`;
-        const values = measure === "distance" ? [km, minutes] : [minutes, km];
+        const unit = getDistanceUnit();
+        const length = `${distanceFormat.format(distance / kilometresPerUnit(unit))}\u00a0${unit}`;
+        const minutes = `${distanceFormat.format(time)}\u00a0min`;
+        const values = measure === "distance" ? [length, minutes] : [minutes, length];
         const item = createBeachResult(beach, undefined, [...values, beach.areaName].join(" · "));
         const link = document.createElement("a");
         link.href = beachMapUrl(beach);
@@ -140,8 +178,8 @@ function refreshNearbyBeachSources() {
 async function searchNearbyRoutes() {
     const origin = nearbyOrigin;
     const measure = nearbyMeasure();
-    const limit = document.getElementById("nearbyRadius").valueAsNumber;
-    if (!origin || nearbyRouting || !Number.isFinite(limit) || limit < 0.1) return;
+    const limit = nearbyLimit(measure);
+    if (!origin || nearbyRouting || !Number.isFinite(limit)) return;
     const request = {stale: false};
     nearbyRouting = request;
     nearbyRoutes = null;
@@ -183,13 +221,12 @@ function setNearbyOrigin(point, originButton) {
 function initializeNearbyFinder() {
     updateNearbySelectedBeachOption();
     const limit = document.getElementById("nearbyRadius");
-    const savedLimits = {time: "30", distance: "25"};
     let measure = nearbyMeasure();
+    syncNearbyUnits(measure);
     document.getElementById("nearbyMeasure").addEventListener("change", () => {
-        savedLimits[measure] = limit.value;
+        nearbySavedLimits[measure] = limit.value;
         measure = nearbyMeasure();
-        limit.value = savedLimits[measure];
-        setNearbyMessage("nearbyLimitLabel", measure === "distance" ? "nearbyDistanceLimit" : "nearbyTimeLimit");
+        limit.value = nearbySavedLimits[measure];
         resetNearbySearch();
     });
     limit.addEventListener("input", resetNearbySearch);

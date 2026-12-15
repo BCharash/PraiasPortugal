@@ -374,8 +374,8 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     setText(regionSpan, beach.region);
     setText(municipalitySpan, beach.municipality);
     setText(districtSpan, beach.district);
-    setText(latitudeSpan, beach.latitude);
-    setText(longitudeSpan, beach.longitude);
+    setText(latitudeSpan, beach.latitude.toFixed(6));
+    setText(longitudeSpan, beach.longitude.toFixed(6));
     const link = document.getElementById("viewOnMapLink");
     if (link) link.href = beachMapUrl(beach);
     updateFavoriteButton();
