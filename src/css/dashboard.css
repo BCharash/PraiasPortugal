@@ -3,6 +3,14 @@
    Dashboard
    ========================================================== */
 
+:root {
+    --dashboard-air-reading: #fff29a;
+    --dashboard-sea-reading: #b5f8ff;
+    --dashboard-secondary-reading: #ffffff;
+    --dashboard-secondary-label: #edf5ff;
+    --dashboard-surf-component: #f0f8ff;
+}
+
 .app-build {
     color: #c4d0e3;
     font-size: 12px;
@@ -175,7 +183,7 @@
 
 .environment-section > h2 {
     margin: 0 0 5px;
-    color: #f8fbff;
+    color: var(--dashboard-secondary-reading);
     font-size: 1rem;
 }
 
@@ -195,15 +203,15 @@
     padding: var(--dashboard-panel-padding);
     border-radius: 10px;
     background: #182942;
-    color: #f4f8ff;
+    color: var(--dashboard-secondary-reading);
 }
 
 #dashboardAirHeading + .environment-panels .dashboard-data-card {
-    --reading-color: #ffda83;
+    --reading-color: var(--dashboard-air-reading);
 }
 
 #dashboardSeaHeading ~ .environment-panels .dashboard-data-card {
-    --reading-color: #94e5f1;
+    --reading-color: var(--dashboard-sea-reading);
 }
 
 .dashboard-data-card h3 {
@@ -214,7 +222,7 @@
 
 .environment-reading,
 .environment-line strong {
-    color: var(--reading-color, #f8fbff);
+    color: var(--reading-color, var(--dashboard-secondary-reading));
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.15;
@@ -231,7 +239,7 @@
 
 .environment-line > :empty { display: none; }
 .surf-component:not([hidden]) {
-    color: #d7e6f4;
+    color: var(--dashboard-surf-component);
 }
 .surf-component[hidden] { display: none; }
 
@@ -252,7 +260,7 @@
     gap: 2px 8px;
 }
 
-.environment-metrics dt { color: #c4d5e9; }
+.environment-metrics dt { color: var(--dashboard-secondary-label); }
 .environment-metrics dd {
     margin: 0;
     font-weight: 600;
@@ -268,7 +276,7 @@
     border: 1px solid currentColor;
     border-radius: 50%;
     margin-inline-end: .3em;
-    color: var(--reading-color, #f8fbff);
+    color: var(--reading-color, var(--dashboard-secondary-reading));
     line-height: 1;
     vertical-align: middle;
     transform: rotate(var(--bearing));
@@ -349,6 +357,7 @@
 
 #dashboardForecastCharts h2,
 .forecast-chart-card h3 {
+    color: var(--dashboard-secondary-reading);
     margin: 0 0 6px;
     font-size: 1rem;
 }
@@ -746,7 +755,7 @@
     font-variant-numeric: lining-nums tabular-nums;
     overflow-wrap: anywhere;
 }
-.environment-card-reading > :first-child { color: #c4d5e9; }
+.environment-card-reading > :first-child { color: var(--dashboard-secondary-label); }
 .environment-card-value { font-weight: 700; }
 .environment-card-primary {
     --tide-trend-scale: clamp(1.4rem, 1.15rem + .55vw, 1.65rem);
@@ -758,7 +767,7 @@
     font-size: clamp(1.25rem, 8cqi, 1.6rem);
     align-items: center;
     justify-content: center;
-    color: var(--reading-color, #f8fbff);
+    color: var(--reading-color, var(--dashboard-secondary-reading));
 }
 .environment-card-primary .environment-card-reading { font-size: .9em; }
 .environment-card-primary .environment-card-reading > :first-child { flex-basis: 100%; }
@@ -792,7 +801,7 @@
 .environment-card-primary > .environment-card-reading > .environment-card-value {
     font-size: var(--font-primary-metric);
     line-height: 1.12;
-    color: var(--reading-color, #f8fbff);
+    color: var(--reading-color, var(--dashboard-secondary-reading));
 }
 .configurable-environment-card[data-has-secondary="false"] .environment-card-primary {
     --tide-trend-scale: clamp(1.8rem, 1.6rem + .45vw, 2rem);
@@ -834,6 +843,7 @@
     column-gap: .65rem;
 }
 .environment-card-reading .pressure-gauge {
+    color: var(--reading-color, var(--dashboard-secondary-reading));
     width: clamp(3rem, 23cqi, 3.9rem);
     height: auto;
     flex: 0 0 auto;
