@@ -253,9 +253,18 @@ function skyForecastWeather(weather, clock) {
     };
 }
 
+function skyStarVisibility(weather, cloudsEnabled) {
+    if (!cloudsEnabled || !weather) return 1;
+    const cover = Math.max(0, ...[weather.cloudCover, weather.cloudCoverLow,
+        weather.cloudCoverMid, weather.cloudCoverHigh].filter(Number.isFinite));
+    // An overcast deck can still have transparent texture or scene opacity.
+    return contrastMath.clampUnit((95 - cover) / 10);
+}
+
 function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {}}) {
     let renderer = null, unsubscribe = null, state = null, options = {};
     const scene = document.getElementById("liveSkyScene");
+    const starLayer = document.getElementById("celestialStarLayer");
     const scrubber = document.getElementById("liveSkyScrubber");
     const previewTime = document.getElementById("liveSkyPreviewTime");
     const tooltip = document.getElementById("celestialPopover");
@@ -622,6 +631,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         document.body.dataset.liveSky = visible ? "enabled" : "disabled";
         if (visible) {
             next = updatePreview(next);
+            if (starLayer) starLayer.style.opacity = String(skyStarVisibility(next.weather, options.skyClouds !== false));
             renderer.update(next.beach,next.weather,{
                 time:next.clock.civilTime,utcOffsetSeconds:next.clock.utcOffsetSeconds,
                 atmosphere:options.skyAtmosphere !== false});

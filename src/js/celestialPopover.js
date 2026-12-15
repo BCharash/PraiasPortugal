@@ -287,9 +287,8 @@ function initializeCelestialPopovers() {
     for (const [body, item] of Object.entries(bodies)) {
         item.trigger = document.getElementById(`${body}PopoverTrigger`);
         item.settings = document.getElementById(`${body}PopoverReadings`);
-        item.heading = document.getElementById(`${body}PopoverSettingsHeading`);
         item.choice = picker.querySelector(`[data-body="${body}"]`);
-        if (!item.trigger || !item.settings || !item.heading || !item.choice) return;
+        if (!item.trigger || !item.settings || !item.choice) return;
         item.fields = celestialReadingFields(body);
         item.controls = new Map();
         for (const [field] of item.readings) {
@@ -515,14 +514,11 @@ function initializeCelestialPopovers() {
             schedule();
         },
         translate() {
-            document.getElementById("planetPopoverSettingsHeading").textContent = text("Planet tooltips", "Detalhes dos planetas");
             for (const [field, en, pt] of PLANET_READINGS) {
                 const {input, caption} = planetControls.get(field);
                 input.checked = planetReadingFields().has(field); caption.textContent = text(en, pt);
             }
             close.setAttribute("aria-label", text("Close celestial details", "Fechar detalhes celestes"));
-            bodies.sun.heading.textContent = text("Sun tooltips", "Detalhes do Sol");
-            bodies.moon.heading.textContent = text("Moon tooltips", "Detalhes da Lua");
             bodies.sun.trigger.setAttribute("aria-label", text("Sun details", "Detalhes do Sol"));
             bodies.moon.trigger.setAttribute("aria-label", text("Moon details", "Detalhes da Lua"));
             for (const item of Object.values(bodies)) {

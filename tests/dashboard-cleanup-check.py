@@ -414,9 +414,30 @@ def check_sky_settings(client, wait_for):
     assert client.evaluate("document.getElementById('liveSkySettings').open && document.getElementById('dashboardReadingsSettings').open")
     assert client.evaluate("skySunToggle.checked && skyMoonToggle.checked && skyCloudsToggle.checked && skyAtmosphereToggle.checked && skyPlanetsToggle.checked && skyStarsToggle.checked && !skyConstellationsToggle.checked")
     assert client.evaluate("['sunRiseSet','moonRiseSet','solarMeridian','lunarMeridian'].every(id=>document.querySelector('#celestialReadingSettings input[data-reading='+id+']').checked)")
-    assert client.evaluate("!!document.getElementById('dashboardReadingsSettings').nextElementSibling.querySelector('#sunPopoverReadings') && !!document.getElementById('sunPopoverReadings').closest('section').nextElementSibling.querySelector('#moonPopoverReadings') && !!document.getElementById('moonPopoverReadings').closest('section').nextElementSibling.querySelector('#planetPopoverReadings')")
+    assert client.evaluate("""(() => {
+        let panel = document.getElementById('dashboardReadingsSettings');
+        for (const [body, heading] of [['sun', 'Sun details'], ['moon', 'Moon details'], ['planet', 'Planet details']]) {
+            panel = panel.nextElementSibling;
+            if (!panel.matches('details.settings-disclosure') || panel.open ||
+                panel.querySelector('summary').textContent.trim() !== heading ||
+                !panel.querySelector('#' + body + 'PopoverReadings input')) return false;
+            panel.querySelector('summary').click();
+            if (!panel.open) return false;
+            panel.querySelector('summary').click();
+        }
+        return true;
+    })()""")
     client.evaluate("skyAtmosphereToggle.click();showDashboard();renderConditionsCelestial(currentDashboardData,{instantMs:Date.parse('2026-11-08T12:00Z')})")
-    assert client.evaluate("document.querySelectorAll('.bright-star-field circle').length>0 && document.body.style.getPropertyValue('--live-sky-gradient').includes('#10192d')")
+    assert client.evaluate("document.querySelectorAll('#celestialStarLayer .bright-star-field circle').length>0 && document.body.style.getPropertyValue('--live-sky-gradient').includes('#10192d')")
+    assert client.evaluate("""(() => {
+        const stars = document.getElementById('celestialStarLayer');
+        const clouds = document.getElementById('liveSkyScene');
+        return getComputedStyle(stars).zIndex === getComputedStyle(clouds).zIndex &&
+            stars.compareDocumentPosition(clouds) & Node.DOCUMENT_POSITION_FOLLOWING &&
+            Number(getComputedStyle(document.getElementById('celestialGraphic')).zIndex) > Number(getComputedStyle(clouds).zIndex) &&
+            skyStarVisibility({cloudCover:100}, true) === 0 &&
+            skyStarVisibility({cloudCover:100}, false) === 1;
+    })()""")
     client.evaluate("""window.celestialReadingsChecked = (fields, checked) => fields.every(field =>
         document.querySelector('#celestialReadingSettings input[data-reading=' + field + ']').checked === checked);
         window.sunReadings = ['sunPath', 'sunRiseSet', 'solarMeridian'];

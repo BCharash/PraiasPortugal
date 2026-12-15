@@ -134,7 +134,7 @@ function getSkyPalette(elevation, weather, revised) {
       gradient = "linear-gradient(180deg, #030712 0%, #0b1329 55%, #111d3d 100%)";
       label = "Night";
     }
-    cloudHighFill = "#1e293b";
+    cloudHighFill = "#40506a";
     isDark = true;
   }
 

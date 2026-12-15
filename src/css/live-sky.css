@@ -20,6 +20,11 @@ body[data-live-sky="enabled"] #celestialSky::before {
     background: var(--live-sky-gradient) top / 100% calc(100% - var(--sky-horizon-inset, 70px)) no-repeat;
     opacity: var(--live-sky-scene-opacity, 1);
 }
+#celestialStarLayer {
+    z-index: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 var(--sky-horizon-inset, 70px) 0);
+}
 #liveSkyScene {
     position: absolute;
     inset: 0;
@@ -186,7 +191,7 @@ body[data-live-sky="enabled"] .forecast-chart-card {
 /* Object switches supplement the existing individual trajectory/readout choices. */
 body[data-sky-sun="false"] :is([data-dashboard-reading="sunPath"], [data-dashboard-reading="sunRiseSet"], [data-dashboard-reading="solarMeridian"], #sunPopoverTrigger),
 body[data-sky-moon="false"] :is([data-dashboard-reading="moonPath"], [data-dashboard-reading="moonRiseSet"], [data-dashboard-reading="lunarMeridian"], #moonPopoverTrigger) { display: none !important; }
-body[data-sky-enabled="false"] :is(#celestialGraphic, .celestial-popover-trigger) { display: none !important; }
+body[data-sky-enabled="false"] :is(#celestialGraphic, #celestialStarLayer, .celestial-popover-trigger) { display: none !important; }
 body[data-sky-enabled="false"] #celestialSky { height: 100px; background: #10192d; }
 .preview-sky[data-clouds="off"] :is(.preview-sky-clouds, .sky-mobile-clouds, .preview-sky-rain, .preview-sky-snow) { display: none !important; }
 #celestialReadingSettings { display: grid; gap: .35rem; }

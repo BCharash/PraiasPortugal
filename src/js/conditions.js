@@ -601,7 +601,9 @@ function renderConditionsCelestial(data, simulationClock = null) {
     const clock = usePreview ? preview.clock : simulationClock;
     const context = environmentContext.create(data?.beach, data?.weather, clock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
+    const starLayer = document.getElementById("celestialStarLayer")?.firstElementChild;
     if (!context) {
+        starLayer?.replaceChildren();
         planetPlaybackExtraHeight = 0;
         const sky = document.getElementById("celestialSky");
         sky?.style.removeProperty("--sky-extra-height");
@@ -658,6 +660,13 @@ function renderConditionsCelestial(data, simulationClock = null) {
         sky.style.setProperty("--sky-horizon-inset", `${SKY_HORIZON_INSET}px`);
         graphic.innerHTML = celestial ? renderCelestialGraphic(celestial, weather,
             graphic.clientWidth, graphic.clientHeight, extraHeight) : "";
+        if (starLayer) {
+            starLayer.setAttribute("viewBox", `0 0 ${graphic.clientWidth} ${graphic.clientHeight}`);
+            const stars = graphic.querySelectorAll(".bright-star-field, .sky-constellation-lines");
+            // The background SVG clips at the horizon in CSS.
+            for (const layer of stars) layer.removeAttribute("clip-path");
+            starLayer.replaceChildren(...stars);
+        }
     }
     celestialPopoverController?.update(celestial, context.beach);
     return celestial;

@@ -45,7 +45,7 @@
       href="src/css/components.css?release=8470da615647b6b6608b9959380a71804604051a3a075e45027f71edf04f0ea8">
 
     <link rel="stylesheet"
-      href="src/css/conditions.css?release=525648d33496bfd74aa9c5df00e8313d91afc099ae705d639f4a296ef99b49a4">
+      href="src/css/conditions.css?release=be5d171688f945e86516e1d3d3487f022861ffe58670feecf9146c3ee9514c96">
 
     <link rel="stylesheet"
       href="src/css/dashboard.css?release=c694fce6e51f268294ef2e0de10e0561bb4c9339a159a899967eb1a7d472cd51">
@@ -55,7 +55,7 @@
           href="src/css/styles.css?release=52663928e6010b26849445a8458cdb9e01081a6f21e758ca2206993620a0d1c7">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=cdfc504feeeba27bf57024c337f3b8c4666cb57c2141997e74cce970885967f4">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=63af0d8d994e34bfbf4f01dc85dc8897c2f4e966d5367f92ae356d6466d033ec">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=bcdc82807a21a4a8cee888eb48b30fecceec1a1a032511aa2120dbaeb664980c">
 </head>
 
 
@@ -235,6 +235,9 @@
 
                 <div id="celestialSky">
 
+                    <div id="celestialStarLayer" aria-hidden="true">
+                        <svg width="100%" height="100%" preserveAspectRatio="none"></svg>
+                    </div>
                     <div id="celestialGraphic"></div>
                     <button id="moonPopoverTrigger" class="celestial-popover-trigger" type="button"
                             aria-label="Moon details" aria-controls="celestialPopover" aria-expanded="false" hidden><span aria-hidden="true">☾</span></button>
@@ -1092,18 +1095,18 @@
             <div id="dashboardReadingGroups"></div>
         </details>
 
-        <section class="settings-section" aria-labelledby="sunPopoverSettingsHeading">
-            <h3 id="sunPopoverSettingsHeading" data-i18n="sunPopoverSettings">Sun details</h3>
+        <details class="settings-section settings-disclosure" aria-labelledby="sunPopoverSettingsHeading">
+            <summary><h3 id="sunPopoverSettingsHeading" data-i18n="sunPopoverSettings">Sun details</h3></summary>
             <div id="sunPopoverReadings" class="celestial-popover-settings"></div>
-        </section>
-        <section class="settings-section" aria-labelledby="moonPopoverSettingsHeading">
-            <h3 id="moonPopoverSettingsHeading" data-i18n="moonPopoverSettings">Moon details</h3>
+        </details>
+        <details class="settings-section settings-disclosure" aria-labelledby="moonPopoverSettingsHeading">
+            <summary><h3 id="moonPopoverSettingsHeading" data-i18n="moonPopoverSettings">Moon details</h3></summary>
             <div id="moonPopoverReadings" class="celestial-popover-settings"></div>
-        </section>
-        <section class="settings-section" aria-labelledby="planetPopoverSettingsHeading">
-            <h3 id="planetPopoverSettingsHeading" data-i18n="planetPopoverSettings">Planet details</h3>
+        </details>
+        <details class="settings-section settings-disclosure" aria-labelledby="planetPopoverSettingsHeading">
+            <summary><h3 id="planetPopoverSettingsHeading" data-i18n="planetPopoverSettings">Planet details</h3></summary>
             <div id="planetPopoverReadings" class="celestial-popover-settings"></div>
-        </section>
+        </details>
         <section class="settings-section" aria-labelledby="lightningSettingsHeading">
             <h3 id="lightningSettingsHeading" data-i18n="lightning">Lightning</h3>
             <div>
@@ -1333,7 +1336,7 @@
     <!-- Formatters -->
 
     <script src="src/js/celestialFormatter.js?release=e725dcc92a504fef791d058434311f74204d412094a80f08f007a58ba51003a5"></script>
-    <script src="src/js/celestialPopover.js?v=2026-12-11.1&amp;release=9b0a27314e557d6f4c60684b5de6ad7d837eb3f694041d8a8cfd3438552e673e"></script>
+    <script src="src/js/celestialPopover.js?v=2026-12-11.1&amp;release=7b0c1d3d5896431082a042c5c553e3433472f36c5c08baa17b74bbab0afa3f86"></script>
 
     <script src="src/js/weatherFormatter.js?release=f88a9bd85b5274b1c6b0a53b22b001def64bedabf07663a0168d6be71fa4372c"></script>
 
@@ -1368,7 +1371,7 @@
 
     <script src="src/js/alerts.js?release=b3d2ef2d602c481461d5e31cbbd143316c15a3530710e8f08c45e7be2f99b33c"></script>
 
-    <script src="src/js/conditions.js?release=b44cb8ea5c487829d3112d632c5a82fecd16610ed767cace5bd5469515afb30e"></script>
+    <script src="src/js/conditions.js?release=a5778d7feeabfdffd0213628b26fb4427514c78019c9ffae201b2ea5c915151e"></script>
 
     <script src="src/js/dashboardCharts.js?release=0deb3c50b10ab3a814056a9b3345a71d6fed379edcddd20342c3df776fa046bc"></script>
     <script src="src/js/dashboardPreferences.js?release=3032a639af85e74fa0ce3a09bc201e3e2eb4d5daf9d54a80080feb480ca8dcc7"></script>
@@ -1382,9 +1385,9 @@
 
     <script src="src/js/background.js?release=96c38f4ca431e69476729f11356e32292ac9d279107d86532df10312553a33cb"></script>
 
-    <script src="src/js/skyBackground.js?release=eebbc4def5172998daff19021b33f7de2bcf53b83b76fd7b8c1735221b7388bf"></script>
+    <script src="src/js/skyBackground.js?release=47d4bc3d91e3a32e531641b6cbf99dc6fd6a99dc8e7476cc9b11f4d4038ac7fe"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=7a8c51c83260b6288e3868be822a83a55e5b9d8cc17e469fb0b1a5ca437036d8"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=8602b6a91c7f60c2a927127872752fa7f8d9adc0bc9afe6c67b64b77c601bdcc"></script>
     <script src="src/js/interfaceTranslations.js?release=51f83a53acd092b7fa218796736520feab4bdb039c4736dc2bb0d4a7159d4918"></script>
     <script src="src/js/app.js?v=2026-12-13.2&amp;release=d76be549e94f455af6a500f8bb9f3117acd476151b80f9024a0983503d166a8d"></script>
 
