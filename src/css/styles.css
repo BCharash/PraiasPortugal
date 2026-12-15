@@ -732,6 +732,28 @@ select:focus {
 }
 
 
+.settings-disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    cursor: pointer;
+}
+.settings-disclosure > summary::-webkit-details-marker { display: none; }
+.settings-disclosure > summary h3 { margin: 0; }
+.settings-disclosure > summary::after {
+    content: "";
+    width: .5em;
+    height: .5em;
+    flex: none;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-inline-end: .25em;
+}
+.settings-disclosure[open] > summary { margin-bottom: .9rem; }
+.settings-disclosure[open] > summary::after { transform: rotate(225deg); }
+
 .settings-section > div {
 
     margin-bottom:

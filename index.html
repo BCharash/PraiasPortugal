@@ -48,11 +48,11 @@
       href="src/css/conditions.css?release=525648d33496bfd74aa9c5df00e8313d91afc099ae705d639f4a296ef99b49a4">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=a60739971d5a78e1d03d0657b4fb7ba457f6920523efd28ae0c5dfb18c8fe2fb">
+      href="src/css/dashboard.css?release=b93c95e2ba5bb6cd07f79008c91b4f14a92dc080a2915cdaa934045bc1c02540">
 
 
     <link rel="stylesheet"
-          href="src/css/styles.css?release=92c5dec79de5f3231f28080b129cc839ff4f3e3ef31778d8dad98a2268757474">
+          href="src/css/styles.css?release=52663928e6010b26849445a8458cdb9e01081a6f21e758ca2206993620a0d1c7">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=cdfc504feeeba27bf57024c337f3b8c4666cb57c2141997e74cce970885967f4">
     <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=63af0d8d994e34bfbf4f01dc85dc8897c2f4e966d5367f92ae356d6466d033ec">
@@ -163,11 +163,15 @@
                  hidden>
 
                 <button id="ipmaWarningBanner" type="button" aria-haspopup="dialog" aria-controls="ipmaWarningDialog"></button>
-                <dialog id="ipmaWarningDialog" aria-labelledby="ipmaWarningHeading">
-                <h3 id="ipmaWarningHeading"><span data-i18n="ipmaWarnings">IPMA warnings</span> · <span id="ipmaWarningArea"></span></h3>
-                <ul id="ipmaWarningList"></ul>
-                <a href="https://www.ipma.pt/pt/otempo/prev-sam/" target="_blank" rel="noopener"
-                   data-i18n="ipmaOfficialWarnings">Official IPMA warnings</a><form method="dialog"><button data-i18n="closeForecast">Close</button></form></dialog>
+                <dialog id="ipmaWarningDialog" aria-labelledby="ipmaWarningHeading" closedby="any">
+                    <header class="ipma-warning-header">
+                        <h3 id="ipmaWarningHeading"><span data-i18n="ipmaWarnings">IPMA warnings</span> · <span id="ipmaWarningArea"></span></h3>
+                        <form method="dialog"><button data-i18n="closeForecast">Close</button></form>
+                    </header>
+                    <ul id="ipmaWarningList"></ul>
+                    <a href="https://www.ipma.pt/pt/otempo/prev-sam/" target="_blank" rel="noopener"
+                       data-i18n="ipmaOfficialWarnings">Official IPMA warnings</a>
+                </dialog>
 
             </div>
 
@@ -360,8 +364,8 @@
                                 <svg id="solarChart" viewBox="0 0 172 108" role="img" aria-labelledby="solarChartLabel solarChartDescription">
                                     <desc id="solarChartDescription"></desc>
                                     <path class="solar-grid" d="M23 17H157M23 34.75H157M23 52.5H157M23 70.25H157"/>
-                                    <path class="solar-axis" d="M23 88H157"/>
                                     <path id="solarClearArea" class="solar-clear-area"/>
+                                    <path id="solarClearOutline" class="solar-clear-outline"/>
                                     <path id="solarForecastArea" class="solar-forecast-area"/>
                                     <line id="solarNowLine" class="solar-now-line" y1="17" y2="88" visibility="hidden"/>
                                     <g class="solar-y-labels">
@@ -1023,7 +1027,7 @@
                     <option value="adaptive-halo" data-i18n="dashboardAdaptiveHalo">Adaptive halo</option>
                     <option value="fixed-halo" data-i18n="dashboardFixedHalo">Fixed halo</option>
                     <option value="foreground" data-i18n="dashboardAdaptiveForeground" selected>Adaptive foreground color</option>
-                    <option value="original" data-i18n="dashboardOriginalColors">Original colors</option>
+                    <option value="original" data-i18n="dashboardOriginalColors">Fixed colors</option>
                 </select>
             </div>
             <div id="dashboardHaloControls" hidden>
@@ -1043,6 +1047,75 @@
                 <button id="dashboardHaloDefaults" type="button" data-i18n="dashboardRestoreHaloDefaults">Restore halo defaults</button>
             </div>
         </section>
+
+        <details id="liveSkySettings" class="settings-section settings-disclosure">
+            <summary><h3 data-i18n="liveSky">Live sky — celestial and atmospheric</h3></summary>
+            <label class="sky-toggle-row"><span data-i18n="liveSkyEnable">Enable</span><input id="liveSkyToggle" type="checkbox"></label>
+            <h4 data-i18n="celestial">Celestial</h4>
+            <label class="sky-toggle-row"><span data-i18n="showSun">Show Sun</span><input id="skySunToggle" type="checkbox"></label>
+            <label class="sky-toggle-row"><span data-i18n="showMoon">Show Moon</span><input id="skyMoonToggle" type="checkbox"></label>
+            <div id="celestialReadingSettings"></div>
+            <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
+                <input id="skyPlanetsToggle" type="checkbox"></label>
+            <hr>
+            <label class="sky-toggle-row"><span data-i18n="showStars">Show stars</span>
+                <input id="skyStarsToggle" type="checkbox"></label>
+            <label class="sky-toggle-row"><span data-i18n="starDensity">Star density</span>
+                <select id="skyStarDensitySelect">
+                    <option value="2.5" data-i18n="starDensitySparse">Sparse</option>
+                    <option value="3.5" data-i18n="starDensityNormal">Normal</option>
+                    <option value="4.5" data-i18n="starDensityDense">Dense</option>
+                    <option value="5" data-i18n="starDensityVeryDense">Very dense</option>
+                </select>
+            </label>
+            <label class="sky-toggle-row"><span data-i18n="showConstellations">Show constellation lines</span>
+                <input id="skyConstellationsToggle" type="checkbox"></label>
+            <hr>
+            <h4 data-i18n="atmospheric">Atmospheric</h4>
+            <label class="sky-toggle-row"><span data-i18n="atmosphericBackground">Daylight and twilight background</span><input id="skyAtmosphereToggle" type="checkbox"></label>
+            <h4 data-i18n="clouds">Clouds</h4>
+            <label class="sky-toggle-row"><span data-i18n="showClouds">Show clouds</span><input id="skyCloudsToggle" type="checkbox"></label>
+            <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
+                <input id="skyAnimationToggle" type="checkbox" checked></div>
+            <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–2)</label>
+                <input id="skySpeedSlider" type="range" min="0" max="2" step="0.05" value="0.2">
+                <output id="skySpeedValue" for="skySpeedSlider">0.2</output></div>
+            <div><label for="skyRenderingSelect" data-i18n="skyStyle">Cloud style</label>
+                <select id="skyRenderingSelect">
+                    <option value="revised" data-i18n="skyComposite">Composite</option>
+                    <option value="baseline" data-i18n="skyPatches">Individual patches</option>
+                </select></div>
+        </details>
+
+        <details id="dashboardReadingsSettings" class="settings-section settings-disclosure">
+            <summary><h3 data-i18n="dashboardReadings">Dashboard data</h3></summary>
+            <div id="dashboardReadingGroups"></div>
+        </details>
+
+        <section class="settings-section" aria-labelledby="sunPopoverSettingsHeading">
+            <h3 id="sunPopoverSettingsHeading" data-i18n="sunPopoverSettings">Sun details</h3>
+            <div id="sunPopoverReadings" class="celestial-popover-settings"></div>
+        </section>
+        <section class="settings-section" aria-labelledby="moonPopoverSettingsHeading">
+            <h3 id="moonPopoverSettingsHeading" data-i18n="moonPopoverSettings">Moon details</h3>
+            <div id="moonPopoverReadings" class="celestial-popover-settings"></div>
+        </section>
+        <section class="settings-section" aria-labelledby="planetPopoverSettingsHeading">
+            <h3 id="planetPopoverSettingsHeading" data-i18n="planetPopoverSettings">Planet details</h3>
+            <div id="planetPopoverReadings" class="celestial-popover-settings"></div>
+        </section>
+        <section class="settings-section" aria-labelledby="lightningSettingsHeading">
+            <h3 id="lightningSettingsHeading" data-i18n="lightning">Lightning</h3>
+            <div>
+                <label for="lightningRadius" data-i18n="lightningRadius">Radius from selected beach</label>
+                <select id="lightningRadius"></select>
+            </div>
+            <div>
+                <label for="lightningWindow" data-i18n="lightningWindow">Lookback period</label>
+                <select id="lightningWindow"></select>
+            </div>
+        </section>
+
 
         <section id="unitSettings"
                  class="settings-section">
@@ -1139,74 +1212,6 @@
             </div>
 
         </section>
-
-        <section id="dashboardReadingsSettings" class="settings-section">
-            <h3 data-i18n="dashboardReadings">Dashboard readings</h3>
-            <div id="dashboardReadingGroups"></div>
-        </section>
-
-        <section id="liveSkySettings" class="settings-section" aria-labelledby="liveSkySettingsHeading">
-            <div class="sky-toggle-row"><h3 id="liveSkySettingsHeading" data-i18n="liveSky">Live sky — celestial and atmospheric</h3>
-                <input id="liveSkyToggle" type="checkbox" aria-labelledby="liveSkySettingsHeading"></div>
-            <h4 data-i18n="celestial">Celestial</h4>
-            <label class="sky-toggle-row"><span data-i18n="showSun">Show Sun</span><input id="skySunToggle" type="checkbox"></label>
-            <label class="sky-toggle-row"><span data-i18n="showMoon">Show Moon</span><input id="skyMoonToggle" type="checkbox"></label>
-            <div id="celestialReadingSettings"></div>
-            <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
-                <input id="skyPlanetsToggle" type="checkbox"></label>
-            <hr>
-            <label class="sky-toggle-row"><span data-i18n="showStars">Show stars</span>
-                <input id="skyStarsToggle" type="checkbox"></label>
-            <label class="sky-toggle-row"><span data-i18n="starDensity">Star density</span>
-                <select id="skyStarDensitySelect">
-                    <option value="2.5" data-i18n="starDensitySparse">Sparse</option>
-                    <option value="3.5" data-i18n="starDensityNormal">Normal</option>
-                    <option value="4.5" data-i18n="starDensityDense">Dense</option>
-                    <option value="5" data-i18n="starDensityVeryDense">Very dense</option>
-                </select>
-            </label>
-            <label class="sky-toggle-row"><span data-i18n="showConstellations">Show constellation lines</span>
-                <input id="skyConstellationsToggle" type="checkbox"></label>
-            <hr>
-            <h4 data-i18n="atmospheric">Atmospheric</h4>
-            <label class="sky-toggle-row"><span data-i18n="atmosphericBackground">Daylight and twilight background</span><input id="skyAtmosphereToggle" type="checkbox"></label>
-            <h4 data-i18n="clouds">Clouds</h4>
-            <label class="sky-toggle-row"><span data-i18n="showClouds">Show clouds</span><input id="skyCloudsToggle" type="checkbox"></label>
-            <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
-                <input id="skyAnimationToggle" type="checkbox" checked></div>
-            <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–2)</label>
-                <input id="skySpeedSlider" type="range" min="0" max="2" step="0.05" value="0.2">
-                <output id="skySpeedValue" for="skySpeedSlider">0.2</output></div>
-            <div><label for="skyRenderingSelect" data-i18n="skyStyle">Cloud style</label>
-                <select id="skyRenderingSelect">
-                    <option value="revised" data-i18n="skyComposite">Composite</option>
-                    <option value="baseline" data-i18n="skyPatches">Individual patches</option>
-                </select></div>
-        </section>
-        <section class="settings-section" aria-labelledby="sunPopoverSettingsHeading">
-            <h3 id="sunPopoverSettingsHeading" data-i18n="sunPopoverSettings">Sun popover</h3>
-            <div id="sunPopoverReadings" class="celestial-popover-settings"></div>
-        </section>
-        <section class="settings-section" aria-labelledby="moonPopoverSettingsHeading">
-            <h3 id="moonPopoverSettingsHeading" data-i18n="moonPopoverSettings">Moon popover</h3>
-            <div id="moonPopoverReadings" class="celestial-popover-settings"></div>
-        </section>
-        <section class="settings-section" aria-labelledby="planetPopoverSettingsHeading">
-            <h3 id="planetPopoverSettingsHeading" data-i18n="planetPopoverSettings">Planet tooltips</h3>
-            <div id="planetPopoverReadings" class="celestial-popover-settings"></div>
-        </section>
-        <section class="settings-section" aria-labelledby="lightningSettingsHeading">
-            <h3 id="lightningSettingsHeading" data-i18n="lightning">Lightning</h3>
-            <div>
-                <label for="lightningRadius" data-i18n="lightningRadius">Radius from selected beach</label>
-                <select id="lightningRadius"></select>
-            </div>
-            <div>
-                <label for="lightningWindow" data-i18n="lightningWindow">Lookback period</label>
-                <select id="lightningWindow"></select>
-            </div>
-        </section>
-
 
         <!-- ======================================================
              Startup Preferences
@@ -1361,7 +1366,7 @@
 
     <script src="src/js/beachHeader.js?release=5f941a64662b718a956dcf0d48c3fa2958c89be54c4317683a7adcdaa5469b7b"></script>
 
-    <script src="src/js/alerts.js?release=e19855b957feb4a5893499f57ba7513b83f7dda67e46069ba3cdf6b05912080e"></script>
+    <script src="src/js/alerts.js?release=b3d2ef2d602c481461d5e31cbbd143316c15a3530710e8f08c45e7be2f99b33c"></script>
 
     <script src="src/js/conditions.js?release=b44cb8ea5c487829d3112d632c5a82fecd16610ed767cace5bd5469515afb30e"></script>
 
@@ -1369,7 +1374,7 @@
     <script src="src/js/dashboardPreferences.js?release=3032a639af85e74fa0ce3a09bc201e3e2eb4d5daf9d54a80080feb480ca8dcc7"></script>
     <script src="src/js/lightning.js?release=9a94d269ed2feeca7c656b9e21bdba7bd280fef4ffb524c1990aa269f44c28ad"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
-    <script src="src/js/dashboardSolar.js?release=0d9baa5e5869d855fb159b13856dc45419bee63d7fa1e496deea4664ec6fb616"></script>
+    <script src="src/js/dashboardSolar.js?release=8eb82a245c11bd9b1c48b8862e7df813accc6276a2ca5e457d1c15facd59cd60"></script>
     <script src="src/js/dashboard.js?release=1820a5a05b244039b46f9cde996e57f03e218ed564ac9040fa1e1b57359e7ebd"></script>
 
 
@@ -1380,7 +1385,7 @@
     <script src="src/js/skyBackground.js?release=eebbc4def5172998daff19021b33f7de2bcf53b83b76fd7b8c1735221b7388bf"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=7a8c51c83260b6288e3868be822a83a55e5b9d8cc17e469fb0b1a5ca437036d8"></script>
-    <script src="src/js/interfaceTranslations.js?release=281fbd2a79ac24c4e98612c9045968d484104dd0329874e7a849236a454495ca"></script>
+    <script src="src/js/interfaceTranslations.js?release=51f83a53acd092b7fa218796736520feab4bdb039c4736dc2bb0d4a7159d4918"></script>
     <script src="src/js/app.js?v=2026-12-13.2&amp;release=d76be549e94f455af6a500f8bb9f3117acd476151b80f9024a0983503d166a8d"></script>
 
 

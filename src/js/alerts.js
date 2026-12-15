@@ -98,6 +98,20 @@ function renderIpmaWarnings(beach) {
     const banner = document.getElementById("ipmaWarningBanner");
     const dialog = document.getElementById("ipmaWarningDialog");
     banner.onclick = () => { if (!dialog.open) dialog.showModal(); };
+    if (!("closedBy" in dialog)) {
+        const isBackdrop = event => {
+            if (event.target !== dialog) return false;
+            const bounds = dialog.getBoundingClientRect();
+            return event.clientX < bounds.left || event.clientX > bounds.right ||
+                event.clientY < bounds.top || event.clientY > bounds.bottom;
+        };
+        let startedOutside = false;
+        dialog.onpointerdown = event => { startedOutside = isBackdrop(event); };
+        dialog.onclick = event => {
+            if (startedOutside && isBackdrop(event)) dialog.close();
+            startedOutside = false;
+        };
+    }
     const summaries = new Map();
     for (const {level, hazard} of warnings) {
         const name = hazard.trim();

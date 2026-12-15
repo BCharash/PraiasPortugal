@@ -373,6 +373,7 @@ const translations = {
 
     en: {
         liveSky: "Live sky — celestial and atmospheric",
+        liveSkyEnable: "Enable",
         celestial: "Celestial", celestialReadings: "Paths and times", showSun: "Show Sun", showMoon: "Show Moon",
         atmospheric: "Atmospheric", atmosphericBackground: "Daylight and twilight background",
         clouds: "Clouds", showClouds: "Show clouds",
@@ -405,7 +406,7 @@ const translations = {
         dashboardAdaptiveHalo: "Adaptive halo",
         dashboardFixedHalo: "Fixed halo",
         dashboardAdaptiveForeground: "Adaptive foreground color",
-        dashboardOriginalColors: "Original colors",
+        dashboardOriginalColors: "Fixed colors",
         dashboardHaloRadiusLabel: "Halo radius",
         dashboardHaloIntensityLabel: "Halo intensity",
         dashboardHaloLayersLabel: "Overlapping halos",
@@ -480,7 +481,7 @@ const translations = {
         skyPreviewTime: "Sky preview time",
         skyPreviewNow: "Now",
         skyPreviewForecast: "Forecast",
-        dashboardReadings: "Dashboard readings",
+        dashboardReadings: "Dashboard data",
         dashboardReadingsAll: "All",
         dashboardPrimaryReading: "Primary reading",
         dashboardReadingAlways: "Always visible",
@@ -929,6 +930,7 @@ const translations = {
 
     pt: {
         liveSky: "Céu em tempo real — celeste e atmosférico",
+        liveSkyEnable: "Ativar",
         celestial: "Celeste", celestialReadings: "Trajetórias e horas", showSun: "Mostrar Sol", showMoon: "Mostrar Lua",
         atmospheric: "Atmosférico", atmosphericBackground: "Fundo diurno e crepuscular",
         clouds: "Nuvens", showClouds: "Mostrar nuvens",
@@ -961,7 +963,7 @@ const translations = {
         dashboardAdaptiveHalo: "Halo adapt?vel",
         dashboardFixedHalo: "Halo fixo",
         dashboardAdaptiveForeground: "Cor do texto adapt?vel",
-        dashboardOriginalColors: "Cores originais",
+        dashboardOriginalColors: "Cores fixas",
         dashboardHaloRadiusLabel: "Raio do halo",
         dashboardHaloIntensityLabel: "Intensidade do halo",
         dashboardHaloLayersLabel: "Halos sobrepostos",

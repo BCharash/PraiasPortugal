@@ -7,7 +7,7 @@ const interfaceTranslations = (() => {
             pressureUnavailable: "Unavailable", pressureVeryLow: "Very low", pressureLow: "Low", pressureNormal: "Normal",
             pressureHigh: "High", pressureVeryHigh: "Very high",
             pressureForecast: "Forecast", pressurePastModel: "Past model",
-            sunPopoverSettings: "Sun popover", moonPopoverSettings: "Moon popover", planetPopoverSettings: "Planet tooltips"
+            sunPopoverSettings: "Sun details", moonPopoverSettings: "Moon details", planetPopoverSettings: "Planet details"
         },
         pt: {
             showMoreLanguages: "Mostrar mais idiomas…", showFewerLanguages: "Mostrar menos idiomas…", humidityCardLabel: "Humidade",
@@ -43,7 +43,8 @@ updateDataOnStartup|Daten beim Start aktualisieren|Actualizar los datos al inici
 dashboardOption|Übersicht|Panel|Tableau de bord|Panoramica|Dashboard|Panel
 beachesOption|Strände|Playas|Plages|Spiagge|Stranden|Plaże
 lastSelectedBeach|Zuletzt gewählter Strand|Última playa seleccionada|Dernière plage sélectionnée|Ultima spiaggia selezionata|Laatst gekozen strand|Ostatnio wybrana plaża
-dashboardReadings|Messwerte im Dashboard|Datos del panel|Mesures du tableau de bord|Dati della panoramica|Dashboardmetingen|Odczyty w panelu
+dashboardReadings|Dashboard-Daten|Datos del panel|Données du tableau de bord|Dati della panoramica|Dashboardgegevens|Dane w panelu
+dashboardOriginalColors|Feste Farben|Colores fijos|Couleurs fixes|Colori fissi|Vaste kleuren|Stałe kolory
 dashboardReadingsAll|Alle|Todos|Tout|Tutti|Alles|Wszystkie
 dashboardPrimaryReading|Hauptwert|Dato principal|Mesure principale|Dato principale|Primaire meting|Odczyt główny
 dashboardReadingAlways|Immer sichtbar|Siempre visible|Toujours visible|Sempre visibile|Altijd zichtbaar|Zawsze widoczny
@@ -178,6 +179,7 @@ beach|Strand:|Playa:|Plage :|Spiaggia:|Strand:|Plaża:
 liveSky|Live-Himmel – Himmelskörper und Atmosphäre|Cielo en directo: astros y atmósfera|Ciel en direct — astres et atmosphère|Cielo in diretta — astri e atmosfera|Livehemel — hemellichamen en atmosfeer|Niebo na żywo — astronomia i atmosfera
 celestial|Himmelskörper|Celeste|Céleste|Celeste|Hemellichamen|Ciała niebieskie
 celestialReadings|Bahnen und Zeiten|Trayectorias y horas|Trajectoires et horaires|Traiettorie e orari|Banen en tijden|Trajektorie i czasy
+liveSkyEnable|Aktivieren|Activar|Activer|Attiva|Inschakelen|Włącz
 showSun|Sonne anzeigen|Mostrar el Sol|Afficher le Soleil|Mostra il Sole|Zon tonen|Pokaż Słońce
 showMoon|Mond anzeigen|Mostrar la Luna|Afficher la Lune|Mostra la Luna|Maan tonen|Pokaż Księżyc
 showPlanets|Planeten anzeigen|Mostrar planetas|Afficher les planètes|Mostra i pianeti|Planeten tonen|Pokaż planety

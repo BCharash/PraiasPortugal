@@ -32,7 +32,18 @@ def check_dashboard(client, wait_for, origin, bootstrap):
     client.evaluate('''ipmaWarningsState.warnings=[{area:'LSB', level:'yellow', start:Date.now()-1000,end:Date.now()+3600000,hazard:'Vento',description:'Test warning details'}];
         renderIpmaWarnings(findBeach(appState.selectedBeachId)); document.getElementById('ipmaWarningBanner').click();''')
     assert client.evaluate("document.getElementById('ipmaWarningDialog').open && document.getElementById('ipmaWarningList').textContent.includes('Test warning details')")
-    client.evaluate("document.getElementById('ipmaWarningDialog').close(); ipmaWarningsState.warnings=[]; renderIpmaWarnings(findBeach(appState.selectedBeachId))")
+    assert client.evaluate("""(() => {
+        const dialog = document.getElementById('ipmaWarningDialog');
+        const button = dialog.querySelector('header button');
+        return button.getBoundingClientRect().bottom < dialog.querySelector('a').getBoundingClientRect().top;
+    })()""")
+    client.evaluate("document.querySelector('#ipmaWarningDialog header button').click()")
+    assert client.evaluate("!document.getElementById('ipmaWarningDialog').open")
+    client.evaluate("document.getElementById('ipmaWarningBanner').click()")
+    for event_type in ['mousePressed', 'mouseReleased']:
+        client.call('Input.dispatchMouseEvent', {'type':event_type,'x':2,'y':2,'button':'left','clickCount':1})
+    assert client.evaluate("!document.getElementById('ipmaWarningDialog').open")
+    client.evaluate("ipmaWarningsState.warnings=[]; renderIpmaWarnings(findBeach(appState.selectedBeachId))")
     assert client.evaluate("document.getElementById('alertsWidget').hidden")
     # Selected window determines dry collapse; missing probabilities must remain visible.
     client.evaluate('''const w=cleanupFixture.weather;
@@ -392,9 +403,18 @@ def check_settings_refinements(client, wait_for):
 
 def check_sky_settings(client, wait_for):
     client.evaluate("showSettings();appState.settings.hiddenDashboardReadings=[];saveSettings()")
+    assert client.evaluate("""(() => {
+        const sky = document.getElementById('liveSkySettings');
+        const data = document.getElementById('dashboardReadingsSettings');
+        const units = document.getElementById('unitSettings');
+        return sky.nextElementSibling === data && units.nextElementSibling.id === 'startupSettings' &&
+            !sky.open && !data.open && sky.querySelector('label:has(#liveSkyToggle)').textContent.trim() === 'Enable';
+    })()""")
+    client.evaluate("document.querySelector('#liveSkySettings > summary').click(); document.querySelector('#dashboardReadingsSettings > summary').click()")
+    assert client.evaluate("document.getElementById('liveSkySettings').open && document.getElementById('dashboardReadingsSettings').open")
     assert client.evaluate("skySunToggle.checked && skyMoonToggle.checked && skyCloudsToggle.checked && skyAtmosphereToggle.checked && skyPlanetsToggle.checked && skyStarsToggle.checked && !skyConstellationsToggle.checked")
     assert client.evaluate("['sunRiseSet','moonRiseSet','solarMeridian','lunarMeridian'].every(id=>document.querySelector('#celestialReadingSettings input[data-reading='+id+']').checked)")
-    assert client.evaluate("!!document.getElementById('liveSkySettings').nextElementSibling.querySelector('#sunPopoverReadings') && !!document.getElementById('sunPopoverReadings').closest('section').nextElementSibling.querySelector('#moonPopoverReadings') && !!document.getElementById('moonPopoverReadings').closest('section').nextElementSibling.querySelector('#planetPopoverReadings')")
+    assert client.evaluate("!!document.getElementById('dashboardReadingsSettings').nextElementSibling.querySelector('#sunPopoverReadings') && !!document.getElementById('sunPopoverReadings').closest('section').nextElementSibling.querySelector('#moonPopoverReadings') && !!document.getElementById('moonPopoverReadings').closest('section').nextElementSibling.querySelector('#planetPopoverReadings')")
     client.evaluate("skyAtmosphereToggle.click();showDashboard();renderConditionsCelestial(currentDashboardData,{instantMs:Date.parse('2026-11-08T12:00Z')})")
     assert client.evaluate("document.querySelectorAll('.bright-star-field circle').length>0 && document.body.style.getPropertyValue('--live-sky-gradient').includes('#10192d')")
     client.evaluate("""window.celestialReadingsChecked = (fields, checked) => fields.every(field =>

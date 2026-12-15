@@ -41,7 +41,7 @@ function dashboardSolarForecastAt(weather, samples, displayOffset) {
     });
 }
 
-function dashboardSolarArea(samples, x, peak) {
+function dashboardSolarArea(samples, x, y) {
     let path = "", lastX = null;
     for (const {time, irradiance} of samples) {
         if (irradiance === null) {
@@ -51,7 +51,7 @@ function dashboardSolarArea(samples, x, peak) {
         }
         const position = x(time).toFixed(2);
         if (lastX === null) path += `M${position},88`;
-        path += `L${position},${(88 - 71 * Math.min(1, irradiance / peak)).toFixed(2)}`;
+        path += `L${position},${y(irradiance).toFixed(2)}`;
         lastX = position;
     }
     return lastX === null ? path : path + `L${lastX},88Z`;
@@ -94,6 +94,7 @@ function updateDashboardSolarGraphics(weather, previewClock) {
     put("solarEnergyClearMax", clearRatio === null ? "--" : percent.format(clearRatio));
 
     const peak = 1000;
+    const y = irradiance => 88 - 71 * Math.min(1, irradiance / peak);
     const noon = day.getTime() + 12 * 3600000;
     const twoHours = 2 * 3600000;
     // Round outwards to even hours and keep local noon at the center.
@@ -103,8 +104,12 @@ function updateDashboardSolarGraphics(weather, previewClock) {
     const x = time => 23 + 134 * (time - plotStart) / (plotEnd - plotStart);
     const forecast = valid ? dashboardSolarForecastAt(weather, today.samples, offset) : [];
     const hasForecast = forecast.some(point => point.irradiance !== null);
-    node("solarClearArea").setAttribute("d", valid ? dashboardSolarArea(today.samples, x, peak) : "");
-    node("solarForecastArea").setAttribute("d", hasForecast ? dashboardSolarArea(forecast, x, peak) : "");
+    node("solarClearArea").setAttribute("d", valid ? dashboardSolarArea(today.samples, x, y) : "");
+    const outline = valid ? today.samples.filter(point => point.irradiance > 0)
+        .map(({time, irradiance}, index) => `${index === 0 ? "M" : "L"}${x(time).toFixed(2)},${y(irradiance).toFixed(2)}`)
+        .join("") : "";
+    node("solarClearOutline").setAttribute("d", outline);
+    node("solarForecastArea").setAttribute("d", hasForecast ? dashboardSolarArea(forecast, x, y) : "");
     const timeLabel = time => new Date(Math.round(time / 60000) * 60000).toISOString().slice(11, 16);
     put("solarChartStart", valid ? timeLabel(plotStart) : "--");
     put("solarChartEnd", valid ? timeLabel(plotEnd) : "--");

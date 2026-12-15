@@ -635,6 +635,10 @@
 }
 #ipmaWarningDialog { max-width: min(36rem, 90vw); max-height: 80vh; overflow: auto; background: #182942; color: #f4f8ff; border: 1px solid #7186a4; border-radius: 8px; }
 #ipmaWarningDialog::backdrop { background: #071321bb; }
+.ipma-warning-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.ipma-warning-header h3 { margin: 0; }
+.ipma-warning-header form { margin: 0; flex: none; }
+.ipma-warning-header button { min-height: 44px; padding-inline: .75rem; }
 .metric-symbol { display: inline-flex; width: 1.15em; height: 1.15em; flex: 0 0 1.15em; vertical-align: middle; }
 .metric-symbol svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .environment-flow-arrow { display: inline-block; transform: rotate(var(--bearing)); margin-right: .4em; font-weight: bold; }
@@ -970,9 +974,9 @@
 #solarChart text { fill: currentColor; font: 10px sans-serif; }
 #solarChart .solar-y-labels text { font-size: 8px; }
 #solarChart .solar-y-labels .solar-chart-unit { font-size: 6.5px; }
-.solar-axis { fill: none; stroke: currentColor; stroke-opacity: .4; }
 .solar-grid { fill: none; stroke: currentColor; stroke-opacity: .16; stroke-width: .8; }
-.solar-clear-area { fill: #857658; stroke: #f1d9a7; stroke-width: 1; }
+.solar-clear-area { fill: #857658; }
+.solar-clear-outline { fill: none; stroke: #857658; stroke-width: 1.4; stroke-linejoin: round; }
 .solar-forecast-area { fill: #ffc96c; }
 .solar-now-line { stroke: #fff; stroke-width: 1.2; filter: drop-shadow(0 0 1px #10233b); }
 .solar-chart-legend > span::before {
@@ -983,6 +987,6 @@
     margin-inline-end: .25em;
     vertical-align: .04em;
 }
-.solar-clear-key::before { background: #857658; outline: 1px solid #f1d9a7; }
+.solar-clear-key::before { background: #857658; }
 .solar-forecast-key::before { background: #ffc96c; }
 .solar-now-key::before { background: linear-gradient(90deg, transparent 40%, currentColor 40% 60%, transparent 60%); }
