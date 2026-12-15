@@ -516,6 +516,18 @@ const translations = {
         pressureUnits: "Barometric pressure",
         lightning: "Lightning",
         lightningUnavailable: "Lightning data unavailable",
+        lightningCurrent: "Current lightning data · Luso Meteo",
+        lightningDelayed: "Delayed lightning data · Luso Meteo",
+        lightningStale: "Stale lightning data · Luso Meteo",
+        lightningTimestamps: "Source published {source} · Provider fetched {provider} · App retrieved {app}",
+        lightningLatestInSnapshot: "Latest detection in feed {time}",
+        lightningEmptySnapshot: "Snapshot contains no detections",
+        lightningLastFailure: "Attempt at {time} failed ({error})",
+        lightningFetchFailed: "request failed",
+        lightningHttpFailed: "HTTP {status}",
+        lightningTimeout: "timed out",
+        lightningInvalidData: "invalid or older snapshot",
+        lightningChecking: "Checking lightning data…",
         lightningLocalWaiting: "Lightning · waiting for the local IPMA collector",
         lightningLocalUpdated: "IPMA lightning · data updated {time}",
         lightningLocalStale: "IPMA lightning · stale data from {time}",
@@ -1072,6 +1084,18 @@ const translations = {
         pressureUnits: "Pressão atmosférica",
         lightning: "Descargas elétricas",
         lightningUnavailable: "Dados de descargas elétricas indisponíveis",
+        lightningCurrent: "Dados de descargas atualizados · Luso Meteo",
+        lightningDelayed: "Dados de descargas atrasados · Luso Meteo",
+        lightningStale: "Dados de descargas desatualizados · Luso Meteo",
+        lightningTimestamps: "Publicação {source} · Recolha pelo fornecedor {provider} · Receção na aplicação {app}",
+        lightningLatestInSnapshot: "Última deteção no feed {time}",
+        lightningEmptySnapshot: "O registo recebido não contém deteções",
+        lightningLastFailure: "Tentativa às {time} falhou ({error})",
+        lightningFetchFailed: "pedido falhou",
+        lightningHttpFailed: "HTTP {status}",
+        lightningTimeout: "tempo limite excedido",
+        lightningInvalidData: "registo inválido ou mais antigo",
+        lightningChecking: "A consultar dados de descargas…",
         lightningLocalWaiting: "Descargas elétricas · a aguardar o coletor local do IPMA",
         lightningLocalUpdated: "Descargas elétricas IPMA · dados atualizados às {time}",
         lightningLocalStale: "Descargas elétricas IPMA · dados desatualizados das {time}",
@@ -2648,7 +2672,6 @@ function showDashboard() {
     //--------------------------------------------------
 
     renderCurrentDashboard();
-    void refreshLightning();
 
 }
 

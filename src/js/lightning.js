@@ -2,24 +2,37 @@ const LIGHTNING_RADIUS_OPTIONS = [10, 20, 30, 50, 100];
 const LIGHTNING_WINDOW_OPTIONS = [15, 30, 60];
 const LIGHTNING_EARTH_RADIUS_KM = 6371;
 const LIGHTNING_MINUTE_MS = 60000;
-const LIGHTNING_MAX_AGE_MS = 6 * LIGHTNING_MINUTE_MS;
+const LIGHTNING_LOCAL_MAX_AGE_MS = 6 * LIGHTNING_MINUTE_MS;
+const LIGHTNING_CURRENT_MS = 8 * LIGHTNING_MINUTE_MS;
+const LIGHTNING_DELAYED_MS = 12 * LIGHTNING_MINUTE_MS;
 const LUSO_LIGHTNING_URL = "https://lusometeo.com/wp-json/luso-meteo/v1/descargas";
 let lightningSampleEvents = null;
 let lightningExpiryTimer;
 let lightningLocalEnabled = false;
-let lightningPollInterval = 2 * LIGHTNING_MINUTE_MS;
+let lightningPollInterval = LIGHTNING_MINUTE_MS;
+let lightningPollTimer;
 let lightningPending = false;
 let lightningSnapshot = null;
 let lightningLastAttempt = -Infinity;
+let lightningRetryAt = -Infinity;
+let lightningFailures = 0;
+let lightningError = null;
 
-function parseLightningSnapshot(raw, local) {
+function lusoLightningUrl(origin, now) {
+    const url = new URL(LUSO_LIGHTNING_URL);
+    url.searchParams.set("client", origin);
+    url.searchParams.set("slot", String(Math.floor(now / LIGHTNING_MINUTE_MS)));
+    return url.href;
+}
+
+function parseLightningSnapshot(raw, local, received) {
     if (!Array.isArray(raw?.events) || (local ? raw.status !== "snapshot" :
         raw.schema !== "lm-descargas-ipma-v1" || raw.source !== "IPMA" || raw.collector?.ok !== true)) {
         throw new Error("Lightning source did not return a usable snapshot.");
     }
     const updated = Date.parse(local ? raw.sourceUpdatedAtUtc : raw.source_updated_utc);
     const checked = Date.parse(local ? raw.checkedAtUtc : raw.fetched_utc);
-    if (!Number.isFinite(updated) || !Number.isFinite(checked))
+    if (![updated, checked].every(time => Number.isFinite(time) && time <= received + LIGHTNING_MINUTE_MS))
         throw new Error("Lightning snapshot timestamps are missing.");
     const events = [];
     const seen = new Set();
@@ -28,7 +41,8 @@ function parseLightningSnapshot(raw, local) {
             latitude:point?.lat, longitude:point?.lon, instantMs:point?.t * 1000
         };
         if (!event || !Number.isFinite(event.latitude) || !Number.isFinite(event.longitude) ||
-            !Number.isFinite(event.instantMs) || Math.abs(event.latitude) > 90 || Math.abs(event.longitude) > 180 ||
+            !Number.isFinite(event.instantMs) || event.instantMs <= 0 || event.instantMs > received + LIGHTNING_MINUTE_MS ||
+            Math.abs(event.latitude) > 90 || Math.abs(event.longitude) > 180 ||
             (!local && (typeof point.id !== "string" || !point.id || !Number.isFinite(point.t)))) {
             throw new Error("Invalid lightning detection.");
         }
@@ -36,30 +50,68 @@ function parseLightningSnapshot(raw, local) {
         if (!local) seen.add(point.id);
         events.push(event);
     }
-    return {updated, checked, events};
+    const latest = events.reduce((max, event) => Math.max(max, event.instantMs), -Infinity);
+    return {updated, checked, received, latest, events};
 }
 
-async function refreshLightning(force = false) {
-    if (lightningPending || document.hidden || appState.currentPage !== "dashboard" ||
-        (!force && Date.now() - lightningLastAttempt < lightningPollInterval - 250)) return;
+function lightningRetryAfter(value, now) {
+    if (!value) return -Infinity;
+    if (/^\d+$/.test(value)) return now + Number(value) * 1000;
+    const date = Date.parse(value);
+    return Number.isFinite(date) ? date : -Infinity;
+}
+
+function scheduleLightningRefresh() {
+    clearTimeout(lightningPollTimer);
+    if (document.hidden || lightningPending) return;
+    const due = Math.max(lightningLastAttempt + lightningPollInterval, lightningRetryAt);
+    lightningPollTimer = setTimeout(() => void refreshLightning(),
+        Math.min(2147483647, Math.max(0, due - Date.now())));
+}
+
+async function refreshLightning() {
+    if (document.hidden || lightningPending) return;
+    const now = Date.now();
+    if (now < Math.max(lightningLastAttempt + lightningPollInterval, lightningRetryAt)) {
+        scheduleLightningRefresh();
+        return;
+    }
+    clearTimeout(lightningPollTimer);
     lightningPending = true;
-    lightningLastAttempt = Date.now();
+    lightningLastAttempt = now;
+    let retryAfter = -Infinity;
+    let error = {key:"lightningFetchFailed"};
     try {
-        const url = lightningLocalEnabled ? "./labs/lightning-local-current.json" : LUSO_LIGHTNING_URL;
+        updateDashboardLightning(currentDashboardData?.beach);
+        const url = lightningLocalEnabled ? "./labs/lightning-local-current.json"
+            : lusoLightningUrl(window.location.origin, Date.now());
         const response = await fetch(url, {
-            cache:lightningLocalEnabled ? "no-store" : "default",
-            credentials:"omit", signal:AbortSignal.timeout(5000)
+            cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(5000)
         });
-        if (lightningLocalEnabled && response.status === 404) {
-            lightningSnapshot = null;
-        } else {
-            if (!response.ok) throw new Error("Lightning snapshot could not be read.");
-            lightningSnapshot = parseLightningSnapshot(await response.json(), lightningLocalEnabled);
+        if (!(lightningLocalEnabled && response.status === 404 && !lightningSnapshot)) {
+            if (!response.ok) {
+                retryAfter = lightningRetryAfter(response.headers.get("Retry-After"), Date.now());
+                error = {key:"lightningHttpFailed", status:response.status};
+                throw new Error("Lightning snapshot could not be read.");
+            }
+            error = {key:"lightningInvalidData"};
+            const raw = await response.json();
+            const snapshot = parseLightningSnapshot(raw, lightningLocalEnabled, Date.now());
+            if (lightningSnapshot && snapshot.updated < lightningSnapshot.updated)
+                throw new Error("Older lightning source snapshot.");
+            lightningSnapshot = snapshot;
         }
-    } catch {
-        lightningSnapshot = {error:true};
+        lightningError = null;
+        lightningFailures = 0;
+        lightningRetryAt = -Infinity;
+    } catch (failure) {
+        const timedOut = failure.name === "TimeoutError" || failure.name === "AbortError";
+        lightningError = {...(timedOut ? {key:"lightningTimeout"} : error), attempt:now};
+        const backoff = lightningPollInterval * 2 ** Math.min(++lightningFailures, 3);
+        lightningRetryAt = Math.max(Date.now() + backoff, retryAfter);
     } finally {
         lightningPending = false;
+        scheduleLightningRefresh();
         updateDashboardLightning(currentDashboardData?.beach);
     }
 }
@@ -118,8 +170,10 @@ function initializeLightning() {
     lightningLocalEnabled = dev && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) &&
         ["http:", "https:"].includes(location.protocol);
     if (lightningLocalEnabled) lightningPollInterval = 30000;
-    setInterval(() => void refreshLightning(), lightningPollInterval);
-    document.addEventListener("visibilitychange", () => void refreshLightning());
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearTimeout(lightningPollTimer);
+        else void refreshLightning();
+    });
     void refreshLightning();
     if (!dev) return;
     document.getElementById("lightningSampleControls").hidden = false;
@@ -150,18 +204,34 @@ function updateDashboardLightning(beach) {
     const now = Date.now();
     const {lightningRadiusKm:radius, lightningWindowMinutes:minutes, language} = appState.settings;
     const snapshot = lightningSnapshot;
-    const freshUntil = snapshot?.events && Math.min(snapshot.updated, snapshot.checked) + LIGHTNING_MAX_AGE_MS;
-    const liveEvents = freshUntil > now ? snapshot.events : null;
-    let status = translate("lightningUnavailable");
-    if (lightningLocalEnabled && !snapshot) status = translate("lightningLocalWaiting");
-    if (snapshot?.events) {
-        const time = new Intl.DateTimeFormat(language, {
-            timeZone:environmentContext.timeZone(), hour:"2-digit", minute:"2-digit", second:"2-digit"
-        }).format(snapshot.updated);
-        status = translate(liveEvents ? "lightningLocalUpdated" : "lightningLocalStale").replace("{time}", time);
+    const published = snapshot && (lightningLocalEnabled ? Math.min(snapshot.updated, snapshot.checked) : snapshot.updated);
+    const currentUntil = snapshot ? published + (lightningLocalEnabled ? LIGHTNING_LOCAL_MAX_AGE_MS : LIGHTNING_CURRENT_MS) : Infinity;
+    const freshUntil = snapshot ? published + (lightningLocalEnabled ? LIGHTNING_LOCAL_MAX_AGE_MS : LIGHTNING_DELAYED_MS) : Infinity;
+    const current = Boolean(snapshot) && now <= currentUntil;
+    const liveEvents = snapshot && now <= freshUntil ? snapshot.events : null;
+    const format = new Intl.DateTimeFormat(language, {
+        timeZone:environmentContext.timeZone(), month:"short", day:"numeric",
+        hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+    });
+    const status = [];
+    if (!snapshot) status.push(translate(lightningLocalEnabled && !lightningError ? "lightningLocalWaiting" : "lightningUnavailable"));
+    else if (lightningLocalEnabled) status.push(translate(current ? "lightningLocalUpdated" : "lightningLocalStale")
+        .replace("{time}", format.format(snapshot.updated)));
+    else {
+        status.push(translate(current ? "lightningCurrent" : liveEvents ? "lightningDelayed" : "lightningStale"));
+        status.push(translate("lightningTimestamps")
+            .replace("{source}", format.format(snapshot.updated))
+            .replace("{provider}", format.format(snapshot.checked))
+            .replace("{app}", format.format(snapshot.received)));
+        if (Number.isFinite(snapshot.latest)) status.push(translate("lightningLatestInSnapshot").replace("{time}", format.format(snapshot.latest)));
+        else if (liveEvents) status.push(translate("lightningEmptySnapshot"));
     }
-    if (!lightningLocalEnabled) status += " · Luso Meteo";
-    document.getElementById("lightningRefreshStatus").textContent = status;
+    if (lightningError) status.push(translate("lightningLastFailure")
+        .replace("{time}", format.format(lightningError.attempt))
+        .replace("{error}", translate(lightningError.key).replace("{status}", lightningError.status)));
+    if (lightningPending) status.push(translate("lightningChecking"));
+    document.getElementById("lightningRefreshStatus").textContent = status.join(" · ");
+    const nextFreshness = current ? currentUntil + 1 : liveEvents ? freshUntil + 1 : Infinity;
     const events = lightningSampleEvents ?? liveEvents;
     document.getElementById("lightningSampleLabel").hidden = !lightningSampleEvents;
     document.getElementById("lightningSource").hidden = Boolean(lightningSampleEvents) || !liveEvents;
@@ -170,6 +240,8 @@ function updateDashboardLightning(beach) {
     panel.hidden = !summary?.count;
     if (panel.hidden) {
         panel.open = false;
+        if (Number.isFinite(nextFreshness)) lightningExpiryTimer = setTimeout(
+            () => updateDashboardLightning(currentDashboardData?.beach), Math.max(0, nextFreshness - Date.now()));
         return;
     }
     const count = summary.count === 1 ? translate("lightningOneDetection")
@@ -184,7 +256,6 @@ function updateDashboardLightning(beach) {
             `${translate(id)} · ${number.format(event.distanceKm)} km · ${relative.format(-age, "minute")}`;
     }
     const nextMinute = now + LIGHTNING_MINUTE_MS - (now - summary.latest.instantMs) % LIGHTNING_MINUTE_MS;
-    const sourceExpiry = lightningSampleEvents ? Infinity : freshUntil;
     lightningExpiryTimer = setTimeout(() => updateDashboardLightning(currentDashboardData?.beach),
-        Math.max(0, Math.min(summary.nextExpiry, nextMinute, sourceExpiry) - Date.now()));
+        Math.max(0, Math.min(summary.nextExpiry, nextMinute, nextFreshness) - Date.now()));
 }
