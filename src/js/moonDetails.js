@@ -13,6 +13,32 @@ function getMoonDisplayPhase(instantMs, fallback) {
     return moonPhaseSample.phase;
 }
 
+// Clockwise SVG rotation of the phase artwork relative to the local vertical.
+// Use the resolved Sky View instant, including simulator and scrubber playback.
+function getMoonDisplayRotation(instantMs, {latitude, longitude}, phase) {
+    if (!globalThis.Astronomy || ![instantMs, latitude, longitude, phase].every(Number.isFinite)) return 0;
+    const time = new Date(instantMs);
+    const observer = new Astronomy.Observer(latitude, longitude, 0);
+    const moon = Astronomy.Equator("Moon", time, observer, true, true);
+    const sun = Astronomy.Equator("Sun", time, observer, true, true);
+    const radians = Math.PI / 180;
+    const dec = moon.dec * radians, sunDec = sun.dec * radians;
+    const deltaRA = (sun.ra - moon.ra) * 15 * radians;
+    const limbEast = Math.cos(sunDec) * Math.sin(deltaRA);
+    const limbNorth = Math.sin(sunDec) * Math.cos(dec) -
+        Math.cos(sunDec) * Math.sin(dec) * Math.cos(deltaRA);
+    // At exact conjunction/opposition there is no defined bright-limb direction.
+    if (Math.hypot(limbEast, limbNorth) < 1e-12) return 0;
+    const brightLimb = Math.atan2(limbEast, limbNorth);
+    const hourAngle = (Astronomy.SiderealTime(time) * 15 + longitude - moon.ra * 15) * radians;
+    const parallactic = Math.atan2(Math.sin(hourAngle),
+        Math.tan(latitude * radians) * Math.cos(dec) - Math.sin(dec) * Math.cos(hourAngle));
+    // PNGs are lit on the right while waxing and on the left while waning.
+    const normalizedPhase = ((phase % 1) + 1) % 1;
+    const rotation = (parallactic - brightLimb) / radians + (normalizedPhase < .5 ? -90 : 90);
+    return ((rotation + 180) % 360 + 360) % 360 - 180;
+}
+
 function getMoonPhaseEvents(instantMs) {
     if (moonPhaseEvents && instantMs >= moonPhaseEvents.lastNew &&
         instantMs < Math.min(moonPhaseEvents.nextNew, moonPhaseEvents.nextFull)) return moonPhaseEvents;

@@ -130,4 +130,40 @@ assert.equal(signValue.children[0], "Sagittarius");
 assert.equal(signValue.children[1].textContent, "♐︎");
 `, context);
 
+// Compare the bright-limb orientation against independent horizontal geometry.
+vm.runInContext(`{
+
+const observer = new Astronomy.Observer(39.17,-9.35,0), r=Math.PI/180;
+let above=0, below=0;
+for(let day=1;day<=30;day++) for(let hour=0;hour<24;hour+=3) {
+ const ms=Date.UTC(2026,11,day,hour), t=new Date(ms), phase=getMoonDisplayPhase(ms);
+ const horizontal = body => {const e=Astronomy.Equator(body,t,observer,true,true);return Astronomy.Horizon(t,observer,e.ra,e.dec);};
+ const m=horizontal('Moon'), s=horizontal('Sun');
+ const da=(s.azimuth-m.azimuth)*r, ma=m.altitude*r, sa=s.altitude*r;
+ const right=Math.cos(sa)*Math.sin(da), up=Math.sin(sa)*Math.cos(ma)-Math.cos(sa)*Math.sin(ma)*Math.cos(da);
+ const expected=Math.atan2(-up,right)/r;
+ const actual=getMoonDisplayRotation(ms,{latitude:39.17,longitude:-9.35},phase)+(phase<.5?0:180);
+ const error=((actual-expected+180)%360+360)%360-180;
+ assert.ok(Math.abs(error)<1e-7,'rotation direction: '+error);
+ m.altitude>=0?above++:below++;
+}
+assert.equal(getMoonDisplayRotation(NaN,{latitude:39,longitude:-9},.25),0);
+console.log('240 independent orientation comparisons passed, above='+above+', below='+below);
+
+}`, context);
+
+// Return-track artwork must face the displayed Sun for both phase halves.
+vm.runInContext(`{
+    for (const phase of [.25, .75]) {
+        for (const [dx, dy] of [[100, 0], [-100, 0], [0, -100], [0, 100], [60, -80]]) {
+            const rotation = getMoonReturnRotation(150, 200, {x:150 + dx, y:200 + dy}, phase, 37);
+            const limb = (rotation + (phase < .5 ? 0 : 180)) * Math.PI / 180;
+            assert.ok(Math.abs(Math.cos(limb) - dx / Math.hypot(dx, dy)) < 1e-12);
+            assert.ok(Math.abs(Math.sin(limb) - dy / Math.hypot(dx, dy)) < 1e-12);
+        }
+    }
+    assert.equal(getMoonReturnRotation(150, 200, {x:150, y:200}, .25, 37), 37);
+    assert.equal(getMoonReturnRotation(150, 200, null, .25, 37), 37);
+}`, context);
+
 console.log("Sun and Moon detail checks passed");

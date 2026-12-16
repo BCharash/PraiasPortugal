@@ -214,7 +214,16 @@ function getHorizonTimeLabel(civil, roundedCivil, currentDate) {
     };
 }
 
-function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree, usePlanetProjection = false) {
+function getMoonReturnRotation(moonX, moonY, sunPosition, phase, fallback) {
+    if (!sunPosition || ![moonX, moonY, sunPosition.x, sunPosition.y, phase].every(Number.isFinite)) return fallback;
+    const dx = sunPosition.x - moonX, dy = sunPosition.y - moonY;
+    // Overlapping centres have no defined screen direction.
+    if (Math.hypot(dx, dy) < .001) return fallback;
+    const normalizedPhase = ((phase % 1) + 1) % 1;
+    return normalizeSignedAngle(Math.atan2(dy, dx) * 180 / Math.PI - (normalizedPhase < .5 ? 0 : 180));
+}
+
+function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree, usePlanetProjection = false, sunPosition = null) {
     if (!moon?.position) return {markup:"", riseSetMarkup:"", parkedDisc:null};
 
     const radius = Math.min(MOON_GRAPHIC_RADIUS, width / 2);
@@ -236,6 +245,8 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree, u
     const {azimuth, upperLimbAltitude, angularRadius} = moon.position;
     const phase = typeof getMoonDisplayPhase === "function"
         ? getMoonDisplayPhase(moon.instantMs, moon.position.phase) : moon.position.phase;
+    const astronomicalRotation = typeof getMoonDisplayRotation === "function"
+        ? getMoonDisplayRotation(moon.instantMs, weather, phase) : 0;
     const showOutline = !moon.isVisible && Number.isFinite(phase) && calculateMoonIllumination(phase) < .2;
     const hasTrack = rise?.altitude === 0 && set?.altitude === 0;
     const displayedSet = moon.isVisible ? set : hasTrack
@@ -249,6 +260,10 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree, u
     const cropped = aligned && !isSkyAzimuthInFrame(azimuth);
     const x = aligned ? projectedX : Math.max(radius, Math.min(width - radius, projectedX));
     const y = moon.isVisible ? projectY(upperLimbAltitude, angularRadius) : trackY;
+    // The return track folds the hidden sky into a diagram. Its illumination
+    // follows the displayed Sun, while the visible sky keeps its observed tilt.
+    const rotation = moon.isVisible ? astronomicalRotation
+        : getMoonReturnRotation(x, y, sunPosition, phase, astronomicalRotation);
     const currentDate = environmentContext.clock(moon.instantMs).civilTime.slice(0, 10);
     const moonTime = (id, point, label, event = point) => {
         if (!event || !Number.isFinite(event.instantMs)) return "";
@@ -266,7 +281,7 @@ function renderMoonTrajectory(moon, weather, width, horizonY, pixelsPerDegree, u
                   stroke-dasharray="3 5" opacity=".4"/>` : ""}
         ${cropped ? "" : `<g class="moon-position" opacity="${moon.isVisible ? 1 : .6}"${moon.isVisible
             ? ' clip-path="url(#celestialAboveHorizonClip)"' : ''}>
-            <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}">
+            <image href="${getMoonPhaseImageUrl(phase)}" x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}" transform="rotate(${rotation} ${x} ${y})">
                 <title>${getMoonPhaseName(phase)}</title>
             </image>
         </g>`}
@@ -363,7 +378,7 @@ function renderCelestialGraphic(
         // using the visual horizon-transition state around sunrise/sunset.
         const {y, night, showRays} = getSunGraphicState(sun, horizonY, pixelsPerDegree);
         const moonGraphic = renderMoonTrajectory(celestialState.moon, weather, width, horizonY, pixelsPerDegree,
-            Boolean(celestialState.planets));
+            Boolean(celestialState.planets), {x, y});
         const parkedDiscs = [night ? {x, y, radius:SUN_DISC_RADIUS} : null, moonGraphic.parkedDisc];
         const trackCutouts = parkedDiscs.filter(Boolean).map(disc =>
             `<circle cx="${disc.x}" cy="${disc.y}" r="${disc.radius}" fill="black"/>`).join("");
