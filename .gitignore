@@ -6,6 +6,9 @@ Thumbs.db
 .vscode/
 
 # Logs
+# Private maintenance inputs, evidence and local candidates. Never force-add here.
+/catalogue/
+
 *.log
 /labs/lightning-local-current.json
 /labs/.lightning-local-*.json
