@@ -1,135 +1,141 @@
-// Unknown evidence leaves that condition indifferent for the beach.
+let confirmedOnly = false;
 const beachFilterModes = new Map();
-const WATER_FILTER_IDS = {coastal: "beachFilterCoastal", transitional: "beachFilterTransitional"};
 const QUALITY_FILTER_IDS = {
     excellent: "beachFilterQualityExcellent",
     good: "beachFilterQualityGood",
     sufficient: "beachFilterQualitySufficient",
     poor: "beachFilterQualityPoor"
 };
-const EXTRA_RESOLVED_FIELDS = {
-    goldQuality: "Gold Quality award", zeroPollution: "Zero Pollution award", accessibleBeachAward: "Accessible Beach award",
-    accessibleAccess: "Accessible route", accessibleRamp: "Accessible ramp", accessibleToilets: "Accessible toilets",
-    bar: "Bar", barbecue: "Barbecue", changingRooms: "Changing rooms", grassArea: "Grass area", picnicArea: "Picnic area",
-    playground: "Playground", waterSports: "Water sports", outdoorSportsArea: "Outdoor sports area", tables: "Tables", localWeir: "Local weir"
+
+// Group keys are translation keys. Each entry defines its UI and evidence sources.
+// A national field takes precedence over the fallback reader, even when unknown.
+function nationalField(field) {
+    const id = "beachResolved-" + field;
+    return {id, label: id, field, nationalOnly: true};
+}
+
+function isEstuary(type) {
+    if (type === "transitional") return true;
+    if (type === "coastal" || type === "inland") return false;
+    return undefined;
+}
+
+function qualityFilter(grade) {
+    const id = QUALITY_FILTER_IDS[grade];
+    return {
+        id, label: id,
+        read: facts => matchesAnnualQuality(facts.annualWaterQuality, grade),
+        readNational: beach => beach.waterQuality
+            ? matchesNationalWaterQuality(beach.waterQuality.grades, grade, id)
+            : matchesAnnualQuality(beach.attributes?.annualWaterQuality, grade)
+    };
+}
+
+const BEACH_FILTER_GROUPS = {
+    beachFilterBathingSeason: [
+        {id: "beachFilterPublishedSeason", label: "beachFilterPublishedSeason",
+            read: facts => facts.season?.length ? true : undefined},
+        {id: "beachFilterSupervision", label: "beachFilterSupervisionCondition", field: "seasonalSupervision",
+            read: facts => facts.supervisionArea ? undefined : facts.seasonalSupervision}
+    ],
+    beachFilterAwards: [
+        {id: "beachFilterBlueFlag", label: "beachAttributeBlueFlag", field: "blueFlag", showYear: true,
+            read: facts => facts.blueFlag},
+        nationalField("goldQuality"),
+        nationalField("zeroPollution"),
+        nationalField("accessibleBeachAward")
+    ],
+    beachFilterWaterQuality: [
+        {id: "beachFilterTransitional", label: "beachFilterTransitional", unknownLabel: "beachAttributeWater",
+            read: facts => isEstuary(facts.waterType),
+            readNational: beach => isEstuary(beach.waterEnvironment?.officialCategory)},
+        ...Object.keys(QUALITY_FILTER_IDS).map(qualityFilter)
+    ],
+    beachFilterFacilities: [
+        {id: "beachFilterToilets", label: "beachAttributeToilets", field: "toilets",
+            read: facts => facts.apaFacilities?.toilets},
+        {id: "beachFilterShowers", label: "beachAttributeShowers", field: "showers",
+            read: facts => facts.apaFacilities?.showers},
+        {id: "beachFilterParking", label: "beachAttributeBeachParking", field: "parking",
+            read: facts => facts.parking || facts.apaFacilities?.parking},
+        {id: "beachFilterAccessibleParking", label: "beachAttributeAccessibleParking", field: "accessibleParking",
+            read: facts => facts.accessibleParking},
+        {id: "beachFilterFirstAid", label: "beachAttributeFirstAid", field: "firstAid",
+            read: facts => facts.apaFacilities?.firstAid},
+        {id: "beachFilterBeachSupport", label: "beachAttributeBeachSupport", field: "beachSupport",
+            read: facts => facts.apaFacilities?.beachSupport},
+        {id: "beachFilterBathingSupport", label: "beachAttributeBathingSupport", field: "bathingSupport",
+            read: facts => facts.apaFacilities?.bathingSupport},
+        {id: "beachFilterAccessibleBeach", label: "beachAttributeBeachAccessibility", field: "beachAccessibility",
+            read: (facts, visitor) => visitor.accessibility?.beachAccessibility || facts.apaFacilities?.beachAccessibility},
+        {id: "beachFilterAmphibiousChair", label: "beachAttributeAmphibiousChair", field: "amphibiousChair",
+            read: (facts, visitor) => visitor.accessibility?.amphibiousChair || facts.apaFacilities?.amphibiousChair},
+        nationalField("accessibleAccess"),
+        nationalField("accessibleRamp"),
+        nationalField("accessibleToilets"),
+        nationalField("changingRooms")
+    ],
+    beachAttributeFood: [
+        {id: "beachFilterRestaurant", label: "beachFoodRestaurant", field: "restaurant",
+            read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant")},
+        {id: "beachFilterYearRoundRestaurant", label: "beachFilterYearRoundRestaurant",
+            read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant" && venue.season === "yearRound")},
+        {id: "beachFilterCafe", label: "beachFoodCafe",
+            read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "cafe")},
+        {id: "beachFilterSnackBar", label: "beachFoodSnackBar",
+            read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "snackBar")},
+        {id: "beachFilterKiosk", label: "beachFoodKiosk",
+            read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "kiosk")},
+        {id: "beachFilterBeachsideFood", label: "beachFilterBeachsideFood",
+            read: (_facts, visitor) => hasFood(visitor, venue => venue.location === "beachside")},
+        {id: "beachFilterNearbyFood", label: "beachFilterNearbyFood",
+            read: (_facts, visitor) => hasFood(visitor, venue => venue.location === "nearby")},
+        nationalField("bar"),
+        nationalField("barbecue")
+    ],
+    beachFilterActivitiesAndNaturism: [
+        {id: "beachFilterSurfSchool", label: "beachAttributeSurfSchools",
+            read: (_facts, visitor) => visitor.surfSchools?.length ? true : undefined},
+        nationalField("grassArea"),
+        nationalField("picnicArea"),
+        nationalField("playground"),
+        nationalField("waterSports"),
+        nationalField("outdoorSportsArea"),
+        nationalField("tables")
+    ],
+    beachFilterNaturismGroup: [
+        {id: "beachFilterNaturism", label: "beachFilterNaturism",
+            read: (_facts, visitor) => ["official", "customary", "officialNearby"].includes(visitor.naturism?.status) ? true : undefined},
+        {id: "beachNaturismOfficial", label: "beachNaturismOfficial", nationalOnly: true,
+            read: (_facts, visitor) => visitor.naturism?.status === "official" ? true : undefined},
+        {id: "beachNaturismCustomary", label: "beachNaturismCustomary", nationalOnly: true,
+            read: (_facts, visitor) => visitor.naturism?.status === "customary" ? true : undefined}
+    ]
 };
-const NATIONAL_EXTRA_CONDITIONS = Object.keys(EXTRA_RESOLVED_FIELDS).map(field => ({
-    id: "beachResolved-" + field, label: "beachResolved-" + field, field
-}));
-const NATIONAL_NATURISM_CONDITIONS = [
-    {id: "beachNaturismOfficial", label: "beachNaturismOfficial", nationalOnly: true,
-        read: (_facts, visitor) => visitor.naturism?.status === "official" ? true : undefined},
-    {id: "beachNaturismCustomary", label: "beachNaturismCustomary", nationalOnly: true,
-        read: (_facts, visitor) => visitor.naturism?.status === "customary" ? true : undefined}
-];
-const BEACH_FILTER_CONDITIONS = [
-    {id: "beachFilterToilets", label: "beachAttributeToilets",
-        read: facts => facts.apaFacilities?.toilets},
-    {id: "beachFilterShowers", label: "beachAttributeShowers",
-        read: facts => facts.apaFacilities?.showers},
-    {id: "beachFilterParking", label: "beachAttributeBeachParking",
-        read: facts => facts.parking || facts.apaFacilities?.parking},
-    {id: "beachFilterAccessibleParking", label: "beachAttributeAccessibleParking",
-        read: facts => facts.accessibleParking},
-    {id: "beachFilterFirstAid", label: "beachAttributeFirstAid",
-        read: facts => facts.apaFacilities?.firstAid},
-    {id: "beachFilterBeachSupport", label: "beachAttributeBeachSupport",
-        read: facts => facts.apaFacilities?.beachSupport},
-    {id: "beachFilterBathingSupport", label: "beachAttributeBathingSupport",
-        read: facts => facts.apaFacilities?.bathingSupport},
-    {id: "beachFilterAccessibleBeach", label: "beachAttributeBeachAccessibility",
-        read: (facts, visitor) => visitor.accessibility?.beachAccessibility || facts.apaFacilities?.beachAccessibility},
-    {id: "beachFilterAmphibiousChair", label: "beachAttributeAmphibiousChair",
-        read: (facts, visitor) => visitor.accessibility?.amphibiousChair || facts.apaFacilities?.amphibiousChair},
-    {id: "beachFilterPublishedSeason", label: "beachFilterPublishedSeason",
-        read: facts => facts.season?.length ? true : undefined},
-    {id: "beachFilterSupervision", label: "beachFilterSupervisionCondition",
-        read: facts => facts.supervisionArea ? undefined : facts.seasonalSupervision},
-    {id: WATER_FILTER_IDS.coastal, label: "beachAttributeWater",
-        read: facts => matchesWaterType(facts.waterType, "coastal")},
-    {id: WATER_FILTER_IDS.transitional, label: "beachAttributeWater",
-        read: facts => matchesWaterType(facts.waterType, "transitional")},
-    {id: "beachFilterBlueFlag", label: "beachAttributeBlueFlag",
-        read: facts => facts.blueFlag},
-    {id: QUALITY_FILTER_IDS.excellent, label: "beachFilterQualityExcellent",
-        read: facts => matchesAnnualQuality(facts.annualWaterQuality, "excellent")},
-    {id: QUALITY_FILTER_IDS.good, label: "beachFilterQualityGood",
-        read: facts => matchesAnnualQuality(facts.annualWaterQuality, "good")},
-    {id: QUALITY_FILTER_IDS.sufficient, label: "beachFilterQualitySufficient",
-        read: facts => matchesAnnualQuality(facts.annualWaterQuality, "sufficient")},
-    {id: QUALITY_FILTER_IDS.poor, label: "beachFilterQualityPoor",
-        read: facts => matchesAnnualQuality(facts.annualWaterQuality, "poor")},
-    {id: "beachFilterRestaurant", label: "beachFoodRestaurant",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant")},
-    {id: "beachFilterYearRoundRestaurant", label: "beachFilterYearRoundRestaurant",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "restaurant" && venue.season === "yearRound")},
-    {id: "beachFilterCafe", label: "beachFoodCafe",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "cafe")},
-    {id: "beachFilterSnackBar", label: "beachFoodSnackBar",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "snackBar")},
-    {id: "beachFilterKiosk", label: "beachFoodKiosk",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.type === "kiosk")},
-    {id: "beachFilterBeachsideFood", label: "beachFilterBeachsideFood",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.location === "beachside")},
-    {id: "beachFilterNearbyFood", label: "beachFilterNearbyFood",
-        read: (_facts, visitor) => hasFood(visitor, venue => venue.location === "nearby")},
-    {id: "beachFilterSurfSchool", label: "beachAttributeSurfSchools",
-        read: (_facts, visitor) => visitor.surfSchools?.length ? true : undefined},
-    {id: "beachFilterNaturism", label: "beachFilterNaturism",
-        read: (_facts, visitor) => ["official", "customary", "officialNearby"].includes(visitor.naturism?.status) ? true : undefined}
-];
+const BEACH_FILTER_CONDITIONS = Object.values(BEACH_FILTER_GROUPS).flat();
+const BEACH_FILTER_BY_ID = new Map(BEACH_FILTER_CONDITIONS.map(condition => [condition.id, condition]));
+const RESOLVED_BEACH_FILTERS = BEACH_FILTER_CONDITIONS.filter(condition => condition.field);
 const BEACH_FILTER_CHOICES = [
     ["include", "beachFilterInclude"],
     ["indifferent", "beachFilterIndifferent"],
     ["exclude", "beachFilterExclude"]
 ];
-const BEACH_FILTER_BY_ID = new Map([...BEACH_FILTER_CONDITIONS, ...NATIONAL_EXTRA_CONDITIONS, ...NATIONAL_NATURISM_CONDITIONS].map(condition => [condition.id, condition]));
-const RESOLVED_FILTER_FIELDS = {
-    beachFilterToilets: "toilets", beachFilterShowers: "showers", beachFilterParking: "parking",
-    beachFilterAccessibleParking: "accessibleParking", beachFilterFirstAid: "firstAid",
-    beachFilterBeachSupport: "beachSupport", beachFilterBathingSupport: "bathingSupport",
-    beachFilterAccessibleBeach: "beachAccessibility", beachFilterAmphibiousChair: "amphibiousChair",
-    beachFilterSupervision: "seasonalSupervision", beachFilterBlueFlag: "blueFlag",
-    beachFilterRestaurant: "restaurant"
-};
 const RESOLVED_FILTER_VALUES = {present: true, absent: false, notApplicable: false};
 
-function beachFilterLabel(condition) {
-    const label = translate(condition.label);
-    return label === condition.label && condition.field ? EXTRA_RESOLVED_FIELDS[condition.field] : label;
-}
-
-function readBeachFilterCondition({id, read, field: additionalField}, beach) {
+function readBeachFilterCondition({read, readNational, field}, beach) {
     if (beach.resolvedAttributes) {
-        const field = additionalField ?? RESOLVED_FILTER_FIELDS[id];
         if (field) {
             const value = beach.resolvedAttributes[field];
             if (value?.awardYears && !value.awardYears.includes(beach.attributeYear)) return undefined;
             return RESOLVED_FILTER_VALUES[value?.state];
         }
-        if (beach.waterQuality && Object.values(QUALITY_FILTER_IDS).includes(id)) {
-            const grade = Object.keys(QUALITY_FILTER_IDS).find(key => QUALITY_FILTER_IDS[key] === id);
-            return matchesNationalWaterQuality(beach.waterQuality.grades, grade, id);
-        }
-        if (id === WATER_FILTER_IDS.coastal || id === WATER_FILTER_IDS.transitional) {
-            const category = beach.waterEnvironment?.officialCategory;
-            return category === "inland" ? false : read({waterType: category});
-        }
+        if (readNational) return readNational(beach);
     }
     return read?.(beach.attributes ?? {}, beach.visitorDetails ?? {});
 }
 
-function matchesWaterType(type, expected) {
-    // Including both categories allows either water type.
-    const either = beachFilterModes.get(WATER_FILTER_IDS.coastal) === "include" &&
-        beachFilterModes.get(WATER_FILTER_IDS.transitional) === "include";
-    if (type === "coastal" || type === "transitional") return either || type === expected;
-    if (either && type === "coastal-or-transitional") return true;
-    return undefined;
-}
-
 function matchesBeachCondition(value, mode) {
-    return mode === "indifferent" || value === undefined || value === (mode === "include");
+    return mode === "indifferent" || (value === undefined && !confirmedOnly) || value === (mode === "include");
 }
 
 function matchesNationalWaterQuality(grades, grade, id) {
@@ -169,7 +175,7 @@ function unknownBeachFilterConditions(beach) {
 }
 
 function beachFilterUnknownText(beach) {
-    const labels = [...new Set(unknownBeachFilterConditions(beach).map(beachFilterLabel))];
+    const labels = [...new Set(unknownBeachFilterConditions(beach).map(({unknownLabel, label}) => translate(unknownLabel ?? label)))];
     return labels.length ? `${translate("beachAttributeUnknown")} · ${labels.join(", ")}` : "";
 }
 
@@ -201,11 +207,14 @@ function renderBeachFilterSummary() {
         : total;
     if (parentOnly) document.getElementById("beachFilterCount").textContent += " · " + parentOnly + " " + translate("beachFilterParentOnly");
     const year = beaches.find(beach => beach.attributeYear)?.attributeYear;
-    document.getElementById("beachFilterAwardYear").textContent = year ? ` (${year})` : "";
+    const awardYear = document.getElementById("beachFilterAwardYear");
+    if (awardYear) awardYear.textContent = year ? ` (${year})` : "";
+    document.getElementById("beachFilterNumber").textContent = active ? `(${beachFilterModes.size})` : "";
     document.getElementById("beachFiltersActive").hidden = !active;
 }
 
 function initializeBeachAttributeFilters() {
+    const resetListeners = new Set();
     const changeListeners = new Set();
 
     function applyFilters() {
@@ -216,28 +225,41 @@ function initializeBeachAttributeFilters() {
     }
 
     const radios = new Map();
-    const conditions = useNationalCataloguePreview
-        ? [...BEACH_FILTER_CONDITIONS, ...NATIONAL_EXTRA_CONDITIONS, ...NATIONAL_NATURISM_CONDITIONS] : BEACH_FILTER_CONDITIONS;
-    const disclosure = document.getElementById("beachExtraResolvedFilters");
-    if (disclosure) disclosure.hidden = !useNationalCataloguePreview;
-    const extra = document.getElementById("beachExtraResolvedFields");
-    for (const condition of conditions) {
-        const {id, field, nationalOnly} = condition;
-        let fieldset = document.getElementById(id);
-        if ((field || nationalOnly) && extra) {
-            fieldset = document.createElement("fieldset");
-            fieldset.id = id;
-            const legend = document.createElement("legend");
-            legend.dataset.i18n = condition.label;
-            legend.textContent = beachFilterLabel(condition);
-            fieldset.appendChild(legend);
-            extra.appendChild(fieldset);
+    const container = document.getElementById("beachFilterGroups");
+    container.replaceChildren();
+    for (const [heading, conditions] of Object.entries(BEACH_FILTER_GROUPS)) {
+        const grid = document.createElement("div");
+        grid.className = "beach-filter-controls";
+        for (const condition of conditions) {
+            if (condition.nationalOnly && !useNationalCataloguePreview) continue;
+            if (!(useNationalCataloguePreview && condition.field) &&
+                !beaches.some(beach => readBeachFilterCondition(condition, beach) === true)) continue;
+            grid.appendChild(createFilter(condition));
         }
-        const hasConfirmedBeach = (useNationalCataloguePreview && (field || RESOLVED_FILTER_FIELDS[id])) ||
-            beaches.some(beach => readBeachFilterCondition(condition, beach) === true);
-        fieldset.hidden = !hasConfirmedBeach;
-        if (!hasConfirmedBeach) continue;
+        if (!grid.children.length) continue;
+        const category = document.createElement("details");
+        category.className = "beach-category";
+        const summary = document.createElement("summary");
+        summary.dataset.i18n = heading;
+        summary.textContent = translate(heading);
+        category.append(summary, grid);
+        container.appendChild(category);
+    }
 
+    function createFilter({id, label, showYear}) {
+        const fieldset = document.createElement("fieldset");
+        fieldset.id = id;
+        const legend = document.createElement("legend");
+        const title = document.createElement("span");
+        title.dataset.i18n = label;
+        title.textContent = translate(label);
+        legend.appendChild(title);
+        if (showYear) {
+            const year = document.createElement("span");
+            year.id = "beachFilterAwardYear";
+            legend.appendChild(year);
+        }
+        fieldset.appendChild(legend);
         const group = new Map();
         radios.set(id, group);
         const choices = document.createElement("div");
@@ -262,17 +284,38 @@ function initializeBeachAttributeFilters() {
             label.append(radio, text);
             choices.appendChild(label);
         }
-        fieldset.insertBefore(choices, fieldset.children[1] ?? null);
+        fieldset.appendChild(choices);
+        return fieldset;
     }
-    function applyProfile({waterType: savedWaterType, modes = {}}) {
-        const oldWaterFilter = WATER_FILTER_IDS[savedWaterType === "transitional" ? "transitional" : "coastal"];
-        const oldNaturismModes = new Set([modes.beachFilterOfficialNaturism, modes.beachFilterCustomaryNaturism,
-            modes.beachFilterNearbyNaturism].filter(mode => mode === "include" || mode === "exclude"));
-        const legacyModes = {[oldWaterFilter]: modes.beachFilterWater};
-        if (oldNaturismModes.size === 1) legacyModes.beachFilterNaturism = oldNaturismModes.values().next().value;
+
+    const certaintyControls = ["Top", "Bottom"].map(position => ({
+        include: document.getElementById("includeUnknown" + position),
+        confirmed: document.getElementById("confirmedOnly" + position)
+    }));
+
+    function setCertainty(strict) {
+        confirmedOnly = strict;
+        for (const {include, confirmed} of certaintyControls) {
+            include.checked = !strict;
+            confirmed.checked = strict;
+        }
+    }
+
+    for (const {include, confirmed} of certaintyControls) {
+        for (const input of [include, confirmed]) {
+            input.addEventListener("change", () => {
+                if (!input.checked) return;
+                setCertainty(input === confirmed);
+                applyFilters();
+            });
+        }
+    }
+
+    function applyProfile({modes = {}, confirmedOnly: strict}) {
+        setCertainty(strict === true);
         beachFilterModes.clear();
         for (const [id, group] of radios) {
-            const savedMode = modes[id] ?? legacyModes[id];
+            const savedMode = modes[id];
             const mode = group.has(savedMode) ? savedMode : "indifferent";
             for (const [choice, radio] of group) radio.checked = choice === mode;
             if (mode !== "indifferent") beachFilterModes.set(id, mode);
@@ -280,13 +323,28 @@ function initializeBeachAttributeFilters() {
         applyFilters();
     }
 
-    document.getElementById("resetBeachFilters").addEventListener("click", () => applyProfile({}));
+    for (const id of ["resetBeachFilters", "resetBeachFiltersTop"]) {
+        document.getElementById(id).addEventListener("click", () => {
+            applyProfile({});
+            for (const listener of resetListeners) listener();
+        });
+    }
+    document.getElementById("collapseBeachFilters").addEventListener("click", () => {
+        const panel = document.getElementById("beachFilters");
+        for (const category of panel.querySelectorAll(".beach-category")) category.open = false;
+        panel.open = false;
+        panel.querySelector("summary").focus({preventScroll: true});
+        panel.scrollIntoView({block: "nearest"});
+    });
+    setCertainty(false);
     renderBeachFilterSummary();
     return {
         applyProfile,
+        onReset: listener => resetListeners.add(listener),
         onChange: listener => changeListeners.add(listener),
         readProfile: () => ({
-            modes: Object.fromEntries(conditions
+            ...(confirmedOnly ? {confirmedOnly} : {}),
+            modes: Object.fromEntries(BEACH_FILTER_CONDITIONS
                 .filter(({id}) => beachFilterModes.has(id))
                 .map(({id}) => [id, beachFilterModes.get(id)]))
         })

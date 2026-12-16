@@ -417,7 +417,7 @@ beachAttributeQualitySource|Jährliche Wasserqualität laut APA|Calidad anual de
 beachFilters|Merkmalsfilter|Filtros de características|Filtres par caractéristiques|Filtri per caratteristiche|Kenmerkenfilters|Filtry cech
 beachFiltersActive|· Aktiv|· Activos|· Actifs|· Attivi|· Actief|· Aktywne
 beachFilterFacilities|Einrichtungen und Zugang|Instalaciones y acceso|Équipements et accès|Servizi e accesso|Voorzieningen en toegang|Udogodnienia i dostęp
-beachFilterBathingSeason|Badesaison und Aufsicht|Temporada de baño y vigilancia|Saison de baignade et surveillance|Stagione balneare e sorveglianza|Badseizoen en toezicht|Sezon kąpielowy i nadzór
+beachFilterBathingSeason|Badesaison|Temporada de baño|Saison de baignade|Stagione balneare|Badseizoen|Sezon kąpielowy
 beachFilterPublishedSeason|Veröffentlichte Badesaison|Temporada de baño publicada|Saison de baignade publiée|Stagione balneare pubblicata|Gepubliceerd badseizoen|Opublikowany sezon kąpielowy
 beachFilterQualityExcellent|Ausgezeichnete jährliche Wasserqualität|Calidad anual del agua excelente|Excellente qualité annuelle de l’eau|Qualità annuale dell’acqua eccellente|Uitstekende jaarlijkse waterkwaliteit|Doskonała roczna jakość wody
 beachFilterQualityGood|Gute jährliche Wasserqualität|Calidad anual del agua buena|Bonne qualité annuelle de l’eau|Buona qualità annuale dell’acqua|Goede jaarlijkse waterkwaliteit|Dobra roczna jakość wody
@@ -426,21 +426,26 @@ beachFilterQualityPoor|Mangelhafte jährliche Wasserqualität|Calidad anual del 
 beachFilterYearRoundRestaurant|Ganzjährig geöffnetes Restaurant|Restaurante abierto todo el año|Restaurant ouvert toute l’année|Ristorante aperto tutto l’anno|Restaurant het hele jaar open|Restauracja całoroczna
 beachFilterBeachsideFood|Essen am Strand|Comida en la playa|Restauration à la plage|Ristorazione in spiaggia|Eten aan het strand|Jedzenie przy plaży
 beachFilterNearbyFood|Essen in der Nähe|Comida cerca|Restauration à proximité|Ristorazione nelle vicinanze|Eten in de buurt|Jedzenie w pobliżu
-beachFilterActivitiesAndNaturism|Aktivitäten und Naturismus|Actividades y naturismo|Activités et naturisme|Attività e naturismo|Activiteiten en naturisme|Aktywności i naturyzm
 beachFilterNaturism|Naturismus am Strand oder in der Nähe|Naturismo en la playa o cerca|Naturisme sur la plage ou à proximité|Naturismo in spiaggia o nelle vicinanze|Naturisme op of bij het strand|Naturyzm na plaży lub w pobliżu
 beachFilterSupervisionCondition|Aufsicht während der Saison|Vigilada en temporada|Surveillée en saison|Sorvegliata in stagione|Toezicht tijdens het seizoen|Nadzór w sezonie
-beachFilterWaterAndAwards|Wasser und Auszeichnungen|Agua y distintivos|Eau et distinctions|Acqua e riconoscimenti|Water en onderscheidingen|Woda i wyróżnienia
+beachFilterAwards|Auszeichnungen|Distintivos|Distinctions|Riconoscimenti|Onderscheidingen|Wyróżnienia
+beachFilterWaterQuality|Gewässertyp und Wasserqualität|Tipo y calidad del agua|Type et qualité de l’eau|Tipo e qualità dell’acqua|Watertype en waterkwaliteit|Rodzaj i jakość wody
 beachFilterTransitional|Ästuar / Flussmündung|Estuario / desembocadura|Estuaire / embouchure|Estuario / foce del fiume|Estuarium / riviermonding|Estuarium / ujście rzeki
 beachFilterIndifferent|Beliebig|Indiferente|Indifférent|Indifferente|Maakt niet uit|Bez znaczenia
 beachFilterInclude|Einschließen|Incluir|Inclure|Includi|Opnemen|Uwzględnij
 beachFilterExclude|Ausschließen|Excluir|Exclure|Escludi|Uitsluiten|Wyklucz
-beachFilterHelp|Strände mit unbekannten Werten bleiben enthalten.|Se incluyen las playas con datos desconocidos.|Les plages dont les données sont inconnues sont incluses.|Le spiagge con dati sconosciuti sono incluse.|Stranden met onbekende waarden worden opgenomen.|Plaże z nieznanymi danymi są uwzględniane.
 beachFilterMatching|Angezeigte Strände|Playas mostradas|Plages affichées|Spiagge visualizzate|Getoonde stranden|Wyświetlone plaże
 beachFilterConfirmed|bestätigte Treffer|coincidencias confirmadas|correspondances confirmées|risultati confermati|bevestigde overeenkomsten|potwierdzone dopasowania
 beachFilterUncertain|mit unbekannten Werten|incluidas con datos desconocidos|conservées faute de données|mantenute con dati sconosciuti|behouden met onbekende waarden|zachowane z nieznanymi danymi
 beachFilterRemoved|ausgefiltert|excluidas|exclues|escluse|uitgefilterd|odfiltrowane
 beachFilterReset|Filter zurücksetzen|Restablecer filtros|Réinitialiser les filtres|Azzera filtri|Filters herstellen|Zresetuj filtry
-beachProfiles|Suchprofil|Perfil de búsqueda|Profil de recherche|Profilo di ricerca|Zoekprofiel|Profil wyszukiwania
+beachProfiles|Profile|Perfiles|Profils|Profili|Profielen|Profile
+beachCertainty|Attributsicherheit|Certeza de los atributos|Certitude des attributs|Certezza degli attributi|Zekerheid van kenmerken|Pewność cech
+includeUnknown|Unbekannte einschließen|Incluir desconocidos|Inclure les inconnus|Includi sconosciuti|Onbekende meenemen|Uwzględnij nieznane
+confirmedOnly|Nur bestätigte|Solo confirmados|Confirmés uniquement|Solo confermati|Alleen bevestigde|Tylko potwierdzone
+collapseBeachFilters|Alle einklappen|Contraer todo|Tout replier|Comprimi tutto|Alles inklappen|Zwiń wszystko
+beachFilterNaturismGroup|Naturismus|Naturismo|Naturisme|Naturismo|Naturisme|Naturyzm
+beachFilterActivitiesAndNaturism|Freizeit und Ausstattung|Ocio y equipamiento|Loisirs et équipements|Svago e servizi|Recreatie en voorzieningen|Rekreacja i udogodnienia
 beachProfileChoose|Profil auswählen|Elegir un perfil|Choisir un profil|Scegli un profilo|Kies een profiel|Wybierz profil
 beachProfileApply|Anwenden|Aplicar|Appliquer|Applica|Toepassen|Zastosuj
 beachProfileName|Name|Nombre|Nom|Nome|Naam|Nazwa

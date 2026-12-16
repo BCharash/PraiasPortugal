@@ -55,7 +55,14 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
         document: {
             documentElement: {dataset},
             head: makeNode(),
-            createElement: makeNode,
+            createElement(tag) {
+                const node = makeNode();
+                if (tag === "fieldset") Object.defineProperty(node, "id", {
+                    get() { return this.attributes.id; },
+                    set(id) { this.attributes.id = id; nodes.set(id, this); }
+                });
+                return node;
+            },
             getElementById(id) {
                 if (!nodes.has(id)) nodes.set(id, makeNode());
                 return nodes.get(id);
@@ -385,7 +392,7 @@ async function checkCatalogue() {
         initializeBeachProfiles(initializeBeachAttributeFilters());
     `);
     const filterCount = mapApp.nodes.get("beachFilterCount");
-    const filterRadios = id => mapApp.nodes.get(id).children[0].children.map(label => label.children[0]);
+    const filterRadios = id => mapApp.nodes.get(id).children[1].children.map(label => label.children[0]);
     function chooseFilter(id, mode) {
         const radios = filterRadios(id);
         const selected = radios.find(radio => radio.value === mode);
@@ -395,21 +402,38 @@ async function checkCatalogue() {
     assert.deepEqual(filterRadios("beachFilterToilets").map(radio => [radio.type, radio.value, radio.checked]),
         [["radio", "include", false], ["radio", "indifferent", true], ["radio", "exclude", false]]);
     assert.equal(filterCount.textContent, "beachFilterMatching (173/173)");
-    const filterMarkup = read("index.html").split('<details id="beachFilters">')[1].split("</details>")[0];
-    assert.deepEqual(
-        [...filterMarkup.matchAll(/<fieldset id="([^"]+)"/g)].map(([, id]) => id),
-        JSON.parse(mapApp.evaluate("JSON.stringify(BEACH_FILTER_CONDITIONS.map(({id}) => id))"))
-    );
-    assert.deepEqual(
-        [...filterMarkup.matchAll(/<fieldset id="([^"]+)"/g)].map(([, id]) => id)
-            .filter(id => mapApp.nodes.get(id).hidden),
-        []
-    );
+    const groups = mapApp.nodes.get("beachFilterGroups").children;
+    const renderedIds = groups.flatMap(group => group.children[1].children.map(field => field.id));
+    assert.equal(groups.length, 7);
+    assert.ok(groups.every(group => !group.open));
+    groups[0].open = true;
+    assert.ok(groups.slice(1).every(group => !group.open));
+    assert.equal(renderedIds.length, 26);
+    assert.equal(mapApp.evaluate("BEACH_FILTER_BY_ID.size"), 43);
+    assert.deepEqual(groups.slice(0, 3).map(group => group.children[0].dataset.i18n),
+        ["beachFilterBathingSeason", "beachFilterAwards", "beachFilterWaterQuality"]);
+    assert.deepEqual(JSON.parse(mapApp.evaluate("JSON.stringify(BEACH_FILTER_GROUPS.beachFilterAwards.map(item => item.field))")),
+        ["blueFlag", "goldQuality", "zeroPollution", "accessibleBeachAward"]);
+    assert.deepEqual(renderedIds.slice(3, 8), ["beachFilterTransitional", "beachFilterQualityExcellent",
+        "beachFilterQualityGood", "beachFilterQualitySufficient", "beachFilterQualityPoor"]);
+    assert.equal(mapApp.evaluate('BEACH_FILTER_BY_ID.has("beachResolved-localWeir")'), false);
+    assert.deepEqual(renderedIds, JSON.parse(mapApp.evaluate(
+        "JSON.stringify(BEACH_FILTER_CONDITIONS.filter(item => !item.nationalOnly).map(item => item.id))"
+    )));
     chooseFilter("beachFilterNaturism", "include");
     assert.match(filterCount.textContent, /7 beachFilterConfirmed.*166 beachFilterUncertain/);
     mapApp.nodes.get("resetBeachFilters").click();
     chooseFilter("beachFilterYearRoundRestaurant", "include");
     assert.match(filterCount.textContent, /173\/173.*18 beachFilterConfirmed.*155 beachFilterUncertain/);
+    const strict = mapApp.nodes.get("confirmedOnlyTop");
+    strict.checked = true;
+    strict.change();
+    assert.equal(mapApp.nodes.get("confirmedOnlyBottom").checked, true);
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 18);
+    chooseFilter("beachFilterYearRoundRestaurant", "exclude");
+    assert.equal(mapApp.evaluate("mapView.layers.size"), 0);
+    mapApp.nodes.get("resetBeachFiltersTop").click();
+    assert.equal(mapApp.nodes.get("includeUnknownBottom").checked, true);
     chooseFilter("beachFilterYearRoundRestaurant", "exclude");
     assert.equal(mapApp.evaluate("mapView.layers.size"), 155);
     mapApp.nodes.get("resetBeachFilters").click();
@@ -447,14 +471,6 @@ async function checkCatalogue() {
     assert.equal(mapApp.evaluate("beachSelect.value"), secondNearbyId);
     assert.equal(mapApp.nodes.get("beachFiltersActive").hidden, false);
     chooseFilter("beachFilterBlueFlag", "indifferent");
-    chooseFilter("beachFilterCoastal", "include");
-    assert.equal(filterCount.textContent,
-        "beachFilterMatching (164/173) · 151 beachFilterConfirmed · 13 beachFilterUncertain · 9 beachFilterRemoved");
-    assert.equal(mapApp.evaluate("mapView.layers.size"), 164);
-    chooseFilter("beachFilterCoastal", "exclude");
-    assert.equal(filterCount.textContent,
-        "beachFilterMatching (22/173) · 9 beachFilterConfirmed · 13 beachFilterUncertain · 151 beachFilterRemoved");
-    chooseFilter("beachFilterCoastal", "indifferent");
     chooseFilter("beachFilterTransitional", "exclude");
     assert.equal(filterCount.textContent,
         "beachFilterMatching (164/173) · 151 beachFilterConfirmed · 13 beachFilterUncertain · 9 beachFilterRemoved");
@@ -465,11 +481,8 @@ async function checkCatalogue() {
     chooseFilter("beachFilterTransitional", "include");
     assert.equal(filterCount.textContent,
         "beachFilterMatching (22/173) · 9 beachFilterConfirmed · 13 beachFilterUncertain · 151 beachFilterRemoved");
-    chooseFilter("beachFilterCoastal", "include");
-    assert.equal(filterCount.textContent,
-        "beachFilterMatching (173/173) · 162 beachFilterConfirmed · 11 beachFilterUncertain · 0 beachFilterRemoved");
     assert.equal(mapApp.evaluate('matchesBeachAttributeFilters({attributes:{waterType:"transitional"}})'), true);
-    assert.equal(mapApp.evaluate('matchesBeachAttributeFilters({attributes:{waterType:"coastal"}})'), true);
+    assert.equal(mapApp.evaluate('matchesBeachAttributeFilters({attributes:{waterType:"coastal"}})'), false);
     mapApp.nodes.get("resetBeachFilters").click();
     assert.equal(filterCount.textContent, "beachFilterMatching (173/173)");
     assert.equal(mapApp.nodes.get("beachFiltersActive").hidden, true);
@@ -554,10 +567,10 @@ async function checkCatalogue() {
     const profilesReloaded = makeApp("");
     const storedProfiles = JSON.parse(mapApp.stored.get(profileStorage));
     storedProfiles[1].radiusKm = 25;
-    storedProfiles[1].filters.modes.beachFilterSeason = "include";
+    storedProfiles[1].filters.modes.beachFilterWater = "include";
+    storedProfiles[1].filters.modes.beachFilterOfficialNaturism = "include";
     storedProfiles[1].filters.modes.beachFilterSeasonalRestaurant = "include";
-    storedProfiles[1].filters.waterType = "transitional";
-    storedProfiles[1].filters.modes.beachFilterWater = "exclude";
+    storedProfiles[1].filters.modes.beachFilterTransitional = "exclude";
     profilesReloaded.stored.set(profileStorage, JSON.stringify(storedProfiles));
     await profilesReloaded.evaluate("initializeData()");
     profilesReloaded.evaluate("initializeBeachProfiles(initializeBeachAttributeFilters())");
@@ -571,16 +584,17 @@ async function checkCatalogue() {
     const restoredRadius = profilesReloaded.nodes.get("nearbyRadius");
     profilesReloaded.nodes.get("applyBeachProfile").click();
     assert.equal(profilesReloaded.evaluate('beachFilterModes.has("beachFilterSeasonalRestaurant")'), false);
+    assert.equal(profilesReloaded.evaluate('beachFilterModes.has("beachFilterCoastal") || beachFilterModes.has("beachFilterNaturism")'), false);
     assert.equal(restoredRadius.valueAsNumber, 12);
     assert.equal(profilesReloaded.nodes.get("beachProfileRecallStatus").textContent, "beachProfileApplied");
     assert.equal(profilesReloaded.nodes.get("beachFilterCount").textContent,
         "beachFilterMatching (54/173) · 7 beachFilterConfirmed · 47 beachFilterUncertain · 119 beachFilterRemoved");
-    const restoredWaterRadios = profilesReloaded.nodes.get("beachFilterTransitional").children[0].children;
+    const restoredWaterRadios = profilesReloaded.nodes.get("beachFilterTransitional").children[1].children;
     assert.equal(restoredWaterRadios[2].children[0].checked, true);
     assert.equal(restoredSelect.value, "Explore awards");
     assert.equal(updateProfile.hidden, true);
     const [includeShowers, indifferentShowers] =
-        profilesReloaded.nodes.get("beachFilterShowers").children[0].children.map(label => label.children[0]);
+        profilesReloaded.nodes.get("beachFilterShowers").children[1].children.map(label => label.children[0]);
     includeShowers.checked = true;
     includeShowers.change();
     assert.equal(updateProfile.hidden, false);
@@ -789,7 +803,16 @@ async function checkCatalogue() {
     await preview.evaluate("initializeData()");
     preview.evaluate("initializeBeachProfiles(initializeBeachAttributeFilters())");
     preview.nodes.get("beachProfileName").value = "Preview profile";
+    const confirmedBottom = preview.nodes.get("confirmedOnlyBottom");
+    confirmedBottom.checked = true;
+    confirmedBottom.change();
     preview.nodes.get("saveBeachProfile").click();
+    preview.nodes.get("resetBeachFilters").click();
+    assert.equal(preview.nodes.get("beachProfileSelect").value, "");
+    assert.equal(preview.nodes.get("includeUnknownTop").checked, true);
+    preview.nodes.get("beachProfileSelect").value = "Preview profile";
+    preview.nodes.get("applyBeachProfile").click();
+    assert.equal(preview.nodes.get("confirmedOnlyTop").checked, true);
     assert.equal(preview.stored.has("praiasDePortugalCataloguePreviewBeachProfiles"), true);
     assert.equal(preview.stored.has(profileStorage), false);
     await preview.evaluate(`selectBeach(${JSON.stringify(sulId)}, {fromBrowse: true})`);
@@ -1033,7 +1056,7 @@ async function checkCatalogue() {
         }
         assert.equal(national.evaluate(`offshoreForecastLocation(findBeach(${JSON.stringify(id)})).id`), id);
     }
-    assert.equal(national.evaluate("new Set([...Object.values(RESOLVED_FILTER_FIELDS), ...NATIONAL_EXTRA_CONDITIONS.map(condition => condition.field)]).size"), 28);
+    assert.equal(national.evaluate("new Set(RESOLVED_BEACH_FILTERS.map(condition => condition.field)).size"), 27);
     national.evaluate(`
         appState.settings.language = "en";
         const warningNow = Date.now();

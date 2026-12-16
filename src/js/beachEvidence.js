@@ -61,14 +61,12 @@ function renderNationalEvidenceContent(container, beach, pack, listingSources = 
         (i === 0 && value && value !== "unknown" && water?.evidenceState !== "confirmed" ? " · " + translate("beachProvisionalEvidence") : ""));
     evidenceList(container, "beachHydrologyEvidence", environment);
 
-    const fields = [...BEACH_FILTER_CONDITIONS, ...NATIONAL_EXTRA_CONDITIONS].filter(condition =>
-        condition.field || RESOLVED_FILTER_FIELDS[condition.id]);
-    const attributeRows = fields.flatMap(condition => {
-        const field = condition.field ?? RESOLVED_FILTER_FIELDS[condition.id];
+    const fields = [...RESOLVED_BEACH_FILTERS, {field: "localWeir", label: "beachResolved-localWeir"}];
+    const attributeRows = fields.flatMap(({field, label}) => {
         const resolved = beach.resolvedAttributes[field];
         const rawEvidence = evidence.attributes?.[field];
         if (!resolved && !rawEvidence?.conflict) return [];
-        const details = [beachFilterLabel(condition), translate(evidenceTypes[resolved?.state ?? "unknown"])];
+        const details = [translate(label), translate(evidenceTypes[resolved?.state ?? "unknown"])];
         if (resolved?.awardYears?.length) details.push(resolved.awardYears.join(", "));
         if (rawEvidence?.conflict) details.push(translate("beachConflictingEvidence"));
         for (const item of rawEvidence?.evidence ?? []) {

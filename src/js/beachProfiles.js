@@ -152,6 +152,13 @@ function initializeBeachProfiles(filters) {
         renderUpdate();
         showStatus("beachProfileApplied", recallStatus);
     });
+    filters.onReset(() => {
+        activeName = activeFilters = "";
+        select.value = "";
+        apply.disabled = remove.disabled = true;
+        renderUpdate();
+        showStatus(null);
+    });
     filters.onChange(renderUpdate);
     renderProfiles(loadBeachProfiles());
 }
