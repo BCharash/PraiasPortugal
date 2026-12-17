@@ -1107,6 +1107,17 @@
                     <div><label for="rainDiagnosticOffset">Experimental dark offset</label>
                         <input id="rainDiagnosticOffset" type="range" min="0" max="150" step="5" value="55">
                         <output id="rainDiagnosticOffsetValue" for="rainDiagnosticOffset">55%</output></div>
+                    <p>Wind inputs below preview the background using simulated values.</p>
+                    <div><label for="rainDiagnosticWindSpeed">Sustained wind (km/h)</label>
+                        <input id="rainDiagnosticWindSpeed" type="number" min="0" max="150" step="1" value="20"></div>
+                    <div><label for="rainDiagnosticWindDirection">Wind from (degrees clockwise from north)</label>
+                        <input id="rainDiagnosticWindDirection" type="number" min="0" max="360" step="5" value="90"></div>
+                    <div><label for="rainDiagnosticViewAzimuth">Viewing azimuth (180° faces south)</label>
+                        <input id="rainDiagnosticViewAzimuth" type="number" min="0" max="360" step="5" value="180"></div>
+                    <div><label for="rainDiagnosticWindInfluence">Visual wind influence</label>
+                        <input id="rainDiagnosticWindInfluence" type="number" min="0" max="1" step="0.05" value="0.5"></div>
+                    <div><label for="rainDiagnosticMaxInclination">Maximum inclination from vertical (degrees)</label>
+                        <input id="rainDiagnosticMaxInclination" type="number" min="0" max="80" step="5" value="70"></div>
                 </div>
             </details>
         </details>

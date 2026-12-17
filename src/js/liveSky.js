@@ -247,6 +247,9 @@ function skyForecastWeather(weather, clock) {
         cloudCoverMid:read("cloud_cover_mid"),
         cloudCoverHigh:read("cloud_cover_high"),
         weatherCode:read("weather_code"),
+        windSpeed:read("wind_speed_10m"),
+        windDirection:read("wind_direction_10m"),
+        windGusts:read("wind_gusts_10m"),
         solarIrradiance:read("shortwave_radiation_instant"),
         uvIndex:read("uv_index"),
         hourlySunshineDuration:hourly?.sunshine_duration?.[sunshineIndex] ?? null
@@ -636,6 +639,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 time:next.clock.civilTime,utcOffsetSeconds:next.clock.utcOffsetSeconds,
                 atmosphere:options.skyAtmosphere !== false,
                 rainMode:options.rainMode, rainContrast:options.rainContrast,
+                rainViewAzimuth:options.rainViewAzimuth,
                 rainScale:options.rainScale, rainOffset:options.rainOffset,
                 rainDiagnostics:options.rainDiagnostics});
             setGradient(options.skyAtmosphere === false

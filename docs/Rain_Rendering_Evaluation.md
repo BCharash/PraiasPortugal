@@ -72,7 +72,33 @@ their established behaviour.
 
 ## Phase 2 wind proposal
 
-Production wind integration awaits approval.
+The sustained-wind implementation is now available locally for evaluation.
+It uses a south-facing default, .5 wind influence, a 70-degree cap and no gust
+simulation. The proposal below records its modelling assumptions.
+
+Temporary rain diagnostics now includes sustained wind speed, wind-from
+direction, viewing azimuth, visual influence and maximum inclination.
+These values affect only the background preview and are cleared on deactivation.
+An easterly wind moves rain right when facing south, and a westerly wind moves
+it left. North/south wind projects to vertical rain.
+
+Forecast previews now select hourly speed, direction and gust fields explicitly.
+Missing wind data uses the original illustrative drift. Valid calm wind renders
+vertically. Wind vectors transition over two seconds, with angle and playback
+rate derived from the same interpolated vector. Animation phase is preserved
+through playback-rate updates.
+
+Wind-driven tiles use vertical local streaks and a vertical full-tile translation.
+A shared orientation wrapper rotates the fields. Its square uses the viewport
+diagonal for both dimensions, guaranteeing rotated coverage with the existing
+one-tile travel allowance. This conservative allocation can increase the painted
+area on tall screens and requires iPhone performance evaluation.
+SVG tiles are regenerated for appearance changes or switching between wind and
+fallback geometry, while wind-angle transitions reuse the same images.
+
+Syntax checks and focused direction, calm, along-view, inclination cap and
+missing-data checks passed. Browser visual, wrapping and performance checks
+remain pending. No physical iPhone test was performed for wind integration.
 
 ### Data and time
 
@@ -85,10 +111,10 @@ Invalid numeric readings normalize to null. Hourly direction and gusts are
 optional and may be absent.
 
 Use the same weather source and selected preview clock as the dashboard.
-skyForecastWeather() currently inherits current wind fields when constructing
-forecast weather. Before integrating wind it must explicitly select hourly
-speed, direction and gusts for the selected forecast hour, returning missing
-values when forecast fields are unavailable. No additional requests are needed.
+skyForecastWeather() previously inherited current wind fields when constructing
+forecast weather. It now explicitly selects hourly speed, direction and gusts
+for the selected forecast hour, returning missing values when forecast fields
+are unavailable. No additional requests are needed.
 
 ### Orientation and motion
 
@@ -176,6 +202,7 @@ stroke separation at large offsets, dashboard readability, frame stability and
 battery behaviour have not been verified. No physical iPhone testing is claimed.
 The temporary interface and all modes remain available for user testing.
 
-Before wind implementation, approve the south-facing initial orientation,
-K=.5, 70-degree cap, representative fall speeds and rotated-field prototype.
-Final visibility defaults remain subject to desktop and iPhone evaluation.
+The south-facing initial orientation, K=.5, 70-degree cap, representative fall
+speeds and rotated-field approach were accepted for implementation. Wind visual
+defaults remain subject to desktop and iPhone evaluation. Phase 1 visibility
+was accepted on desktop and iPhone before wind integration.

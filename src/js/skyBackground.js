@@ -11,7 +11,8 @@ function rainTile(intensity, depth, settings = {}) {
     const scale = (settings.rainScale ?? 100) / 100;
     const contrast = (settings.rainContrast ?? 100) / 100;
     const offset = (settings.rainOffset ?? 55) / 100;
-    const key = JSON.stringify([intensity, depth, mode, scale, contrast, offset]);
+    const vertical = settings.rainVertical === true;
+    const key = JSON.stringify([intensity, depth, mode, scale, contrast, offset, vertical]);
     if (rainTiles.has(key)) return rainTiles.get(key);
     const width = 144, height = 432;
     const count = {drizzle:14, light:24, moderate:48, heavy:83}[intensity];
@@ -25,7 +26,7 @@ function rainTile(intensity, depth, settings = {}) {
     for (let i=0; i<count; i++) {
         const x = 1+Math.floor(random()*(width-1)), y = 1+Math.floor(random()*(height-1));
         const length = drizzle ? 3+random()*5 : 6+random()*(depth === "near" ? 21 : 12);
-        const dx = length/3;
+        const dx = vertical ? 0 : length/3;
         const opacity = (.12+random()*(depth === "near" ? .46 : .28)).toFixed(2);
         const strokeWidth = ((drizzle ? (depth === "near" ? .55 : .35) : (depth === "near" ? .85 : .55))+random()*(drizzle ? (depth === "near" ? .30 : .25) : .65)).toFixed(2);
         const brightWidth = Number(strokeWidth) * scale;
@@ -434,8 +435,10 @@ function cloudTile(svg,fill,mode) {
                     </g>
                 </svg>`).join("")}
             <div class="preview-sky-rain" hidden>
+                <div class="preview-rain-orientation">
                 <div class="preview-rain-field"></div>
                 <div class="preview-rain-field"></div>
+                </div>
             </div>
             <div class="preview-sky-snow" hidden></div>`;
         const groups = Object.fromEntries(["high", "mid", "low"].map(tier =>
@@ -444,6 +447,71 @@ function cloudTile(svg,fill,mode) {
             createCloudDeck(root.querySelector(`[data-tier="${tier}"]`),tier,id,[1200,1300][index])]));
         const stars = root.querySelector(".preview-sky-stars");
         const rain = root.querySelector(".preview-sky-rain");
+        const rainOrientation = root.querySelector(".preview-rain-orientation");
+        let rainFrame = 0, rainVector = null, rainTarget = null, rainStart = null, rainStarted = 0;
+        function sizeRainField() {
+            const diagonal = Math.ceil(Math.hypot(root.clientWidth, root.clientHeight));
+            rainOrientation.style.width = diagonal + "px";
+            rainOrientation.style.height = diagonal + "px";
+        }
+        function drawRainVector(vector) {
+            const angle = Math.atan2(vector.x, vector.y);
+            rainOrientation.style.transform = `translate(-50%,-50%) rotate(${-angle}rad)`;
+            const rate = Math.hypot(vector.x, vector.y) / vector.y;
+            for (const animation of rain.getAnimations({subtree:true})) {
+                if (animation instanceof CSSAnimation && animation.animationName === "previewSkyRainFall")
+                    animation.updatePlaybackRate(rate);
+            }
+        }
+        function animateRain(now) {
+            const fraction = Math.min(1, (now - rainStarted) / 2000);
+            const blend = fraction * fraction * (3 - 2 * fraction);
+            rainVector = {
+                x:rainStart.x + (rainTarget.x - rainStart.x) * blend,
+                y:rainStart.y + (rainTarget.y - rainStart.y) * blend
+            };
+            drawRainVector(rainVector);
+            rainFrame = fraction < 1 ? requestAnimationFrame(animateRain) : 0;
+        }
+        function updateRainWind(weather, diagnostic, intensity, options) {
+            const speed = diagnostic?.enabled ? diagnostic.windSpeed : weather?.windSpeed;
+            const direction = diagnostic?.enabled ? diagnostic.windDirection : weather?.windDirection;
+            const valid = Number.isFinite(speed) && speed >= 0 &&
+                (speed === 0 || (Number.isFinite(direction) && direction >= 0 && direction <= 360));
+            rain.dataset.wind = valid ? "on" : "off";
+            if (!valid) {
+                cancelAnimationFrame(rainFrame);
+                rainFrame = 0;
+                rainVector = rainTarget = null;
+                rainOrientation.style.transform = "translate(-50%,-50%)";
+                for (const animation of rain.getAnimations({subtree:true}))
+                    if (animation instanceof CSSAnimation) animation.updatePlaybackRate(1);
+                return false;
+            }
+            const gaze = diagnostic?.enabled ? diagnostic.viewAzimuth : (options.rainViewAzimuth ?? 180);
+            const influence = (diagnostic?.enabled ? diagnostic.windInfluence : .5) *
+                (intensity === "drizzle" ? .6 : 1);
+            const cap = diagnostic?.enabled ? diagnostic.maxInclination : 70;
+            const fall = {drizzle:1.5,light:4,moderate:5.5,heavy:7}[intensity];
+            const crosswind = speed === 0 ? 0 : speed / 3.6 * Math.sin((direction + 180 - gaze) * Math.PI / 180);
+            const limit = fall * Math.tan(cap * Math.PI / 180);
+            const target = {x:Math.max(-limit,Math.min(limit,crosswind * influence)),y:fall};
+            rain.dataset.projectedWind = crosswind.toFixed(2);
+            rain.dataset.inclination = (Math.atan2(target.x,target.y)*180/Math.PI).toFixed(1);
+            if (rainTarget?.x === target.x && rainTarget?.y === target.y) return true;
+            cancelAnimationFrame(rainFrame);
+            rainTarget = target;
+            if (!rainVector || root.dataset.motion === "off") {
+                rainVector = target;
+                drawRainVector(target);
+                rainFrame = 0;
+            } else {
+                rainStart = {...rainVector};
+                rainStarted = performance.now();
+                rainFrame = requestAnimationFrame(animateRain);
+            }
+            return true;
+        }
         const snow = root.querySelector(".preview-sky-snow");
         // Large, independently seeded fields avoid the former small repeating
         // dot grid. Build once; intensity selects a denser prefix of each field.
@@ -508,7 +576,7 @@ function cloudTile(svg,fill,mode) {
                 layer.style.backgroundSize=`${tileWidth}px ${tileWidth*height/width}px`;
             }
         }
-        const sizeObserver=new ResizeObserver(()=>{refreshPhoneClouds();applyAnimationSpeed();});
+        const sizeObserver=new ResizeObserver(()=>{refreshPhoneClouds();sizeRainField();applyAnimationSpeed();});
         sizeObserver.observe(root);
         function applyAnimationSpeed() {
             for (const animation of root.getAnimations({subtree:true})) {
@@ -590,7 +658,8 @@ function cloudTile(svg,fill,mode) {
                 rain.dataset.mode = options.rainMode ?? "original";
                 if (!rain.hidden) {
                     const intensity = condition.drizzle ? "drizzle" : rain.dataset.intensity;
-                    const rainSettings = {...options, rainOffset:diagnostic?.enabled ? diagnostic.offset : options.rainOffset};
+                    const vertical = updateRainWind(weather, diagnostic, intensity, options);
+                    const rainSettings = {...options, rainVertical:vertical, rainOffset:diagnostic?.enabled ? diagnostic.offset : options.rainOffset};
                     rain.style.setProperty("--rain-far",rainTile(intensity,"far",rainSettings));
                     rain.style.setProperty("--rain-near",rainTile(intensity,"near",rainSettings));
                 }
@@ -627,6 +696,7 @@ function cloudTile(svg,fill,mode) {
             },
             destroy() {
                 destroyed = true;
+                cancelAnimationFrame(rainFrame);
                 sizeObserver.disconnect();
                 root.remove();
                 credits.remove();

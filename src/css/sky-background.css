@@ -47,6 +47,12 @@ body[data-sky-preview] { isolation: isolate; }
   overflow:hidden;
   opacity:.65;
 }
+.preview-rain-orientation {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+}
 .preview-rain-field {
   position:absolute;
   inset:-432px 0 0 -144px;
@@ -62,8 +68,9 @@ body[data-sky-preview] { isolation: isolate; }
 }
 
 @keyframes previewSkyRainFall{
-  to { transform:translate3d(144px,432px,0); }
+  to { transform:translate3d(var(--rain-travel-x,144px),432px,0); }
 }
+.preview-sky-rain[data-wind="on"] { --rain-travel-x:0px; }
 
 .preview-sky .preview-sky-snow{
   position:absolute;

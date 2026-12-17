@@ -238,19 +238,30 @@ function initializeLiveSky() {
     }
     initializeDashboardAppearance();
     const updateRainDiagnostics = () => {
+        for (const id of ["rainDiagnosticWindSpeed","rainDiagnosticWindDirection","rainDiagnosticViewAzimuth",
+            "rainDiagnosticWindInfluence","rainDiagnosticMaxInclination"]) {
+            if (!document.getElementById(id).checkValidity()) return;
+        }
         const enabled = document.getElementById("rainDiagnosticEnabled").checked;
         rainDiagnostics = enabled ? {
             enabled:true,
             sky:document.getElementById("rainDiagnosticSky").value,
             precipitation:document.getElementById("rainDiagnosticPrecipitation").value,
-            offset:Number(document.getElementById("rainDiagnosticOffset").value)
+            offset:Number(document.getElementById("rainDiagnosticOffset").value),
+            windSpeed:Number(document.getElementById("rainDiagnosticWindSpeed").value),
+            windDirection:Number(document.getElementById("rainDiagnosticWindDirection").value),
+            viewAzimuth:Number(document.getElementById("rainDiagnosticViewAzimuth").value),
+            windInfluence:Number(document.getElementById("rainDiagnosticWindInfluence").value),
+            maxInclination:Number(document.getElementById("rainDiagnosticMaxInclination").value)
         } : null;
         document.getElementById("rainDiagnosticControls").hidden = !enabled;
         document.getElementById("rainDiagnosticOffsetValue").value =
             document.getElementById("rainDiagnosticOffset").value+"%";
         applyLiveSkySettings();
     };
-    for (const id of ["rainDiagnosticEnabled","rainDiagnosticSky","rainDiagnosticPrecipitation","rainDiagnosticOffset"]) {
+    for (const id of ["rainDiagnosticEnabled","rainDiagnosticSky","rainDiagnosticPrecipitation","rainDiagnosticOffset",
+        "rainDiagnosticWindSpeed","rainDiagnosticWindDirection","rainDiagnosticViewAzimuth",
+        "rainDiagnosticWindInfluence","rainDiagnosticMaxInclination"]) {
         document.getElementById(id).addEventListener("input", updateRainDiagnostics);
     }
     document.getElementById("rainDefaults").addEventListener("click", () => {
