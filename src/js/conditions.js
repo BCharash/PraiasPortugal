@@ -535,7 +535,7 @@ function updateCelestialGraphicOnly() {
         void refreshDashboardAirQuality(currentDashboardData);
         const preview = liveSkyController?.getPreview();
         if (!preview) updateUvGauge(currentDashboardData?.weather);
-        updateDashboardRainChance(currentDashboardData?.weather);
+        updateDashboardRainChance(currentDashboardData?.weather, preview?.clock);
         updateDashboardSunshine(preview?.weather ?? currentDashboardData?.weather, preview?.clock);
         const tide = getTideInformation(currentDashboardData?.marine);
         if (currentDashboardData) currentDashboardData.tide = tide;
@@ -688,11 +688,20 @@ function updateCurrentConditionsSummary(summary, forecastText, refreshMessage) {
     trigger.hidden = !hasForecast;
 }
 
-function updateDashboardRainChance(weather) {
+function updateDashboardRainChance(weather, clock) {
     const node = document.getElementById("dashboardRainChance");
-    const probability = peakRainProbabilityNextSixHours(weather);
+    const {probability, rainfall} = rainForecastNextSixHours(weather, clock?.instantMs);
     node.hidden = probability <= 0;
-    node.textContent = node.hidden ? "" : `${translate("rainChanceSixHours")} ${Math.round(probability)}%`;
+    if (node.hidden) {
+        node.textContent = "";
+        return;
+    }
+
+    const locale = appState.settings.language;
+    const chance = new Intl.NumberFormat(locale, {style: "percent"}).format(probability / 100);
+    const label = translate("rainChanceSixHours").replace("{probability}", chance);
+    const amount = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
+    node.textContent = rainfall === null ? label : `${label} · ${amount.format(rainfall)} mm`;
 }
 
 function arcGaugeAngle(fraction) {
@@ -780,6 +789,7 @@ function updateDashboardConditionText(data, preview) {
     else summary = translate(data?.weatherPending ? "weatherLoading" : freshness === "expired" ? "weatherExpired" : "weatherUnavailable");
     const refreshMessage = data?.weatherStatus?.refreshStatus === "error" ? translate("weatherRefreshFailed") : "";
     updateCurrentConditionsSummary(summary, preview ? null : weather?.forecastText, refreshMessage);
+    updateDashboardRainChance(weather, preview?.clock);
 }
 
 function updateConditions(data) {
@@ -794,8 +804,6 @@ function updateConditions(data) {
     const distance = new Intl.NumberFormat(appState.settings.language, {maximumFractionDigits:0});
     document.getElementById("dashboardVisibility").textContent = !Number.isFinite(visibility) || visibility < 0
         ? "--" : visibility >= 1000 ? `${distance.format(visibility / 1000)} km` : `${distance.format(visibility)} m`;
-    updateDashboardRainChance(weather);
-
     updateDashboardWeatherGauges(preview?.weather ?? weather, preview?.clock);
     renderConditionsCelestial(data);
 }

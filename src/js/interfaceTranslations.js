@@ -236,14 +236,14 @@ solarMeridian|Sonnenmeridian|Meridiano solar|Méridien solaire|Meridiano solare|
 lunarMeridian|Mondmeridian|Meridiano lunar|Méridien lunaire|Meridiano lunare|Maanmeridiaan|Południk księżycowy
 textForecast|Textvorhersage|Previsión en texto|Prévision en texte|Previsione testuale|Tekstverwachting|Prognoza tekstowa
 closeForecast|Schließen|Cerrar|Fermer|Chiudi|Sluiten|Zamknij
-rainChanceSixHours|Regenwahrscheinlichkeit in den nächsten 6 Std. bis|Probabilidad de lluvia en las próximas 6 h de hasta|Probabilité de pluie dans les 6 h jusqu’à|Probabilità di pioggia nelle prossime 6 h fino a|Kans op regen in de komende 6 uur tot|Szansa na deszcz w ciągu 6 godz. do
-findOnMap|Auf der Karte suchen|Buscar en el mapa|Trouver sur la carte|Trova sulla mappa|Zoeken op de kaart|Znajdź na mapie
+rainChanceSixHours|{probability} Regenwahrscheinlichkeit in den nächsten 6 Std.|{probability} de probabilidad de lluvia en las próximas 6 h|{probability} de probabilité de pluie dans les 6 prochaines h|{probability} di probabilità di pioggia nelle prossime 6 h|{probability} kans op regen in de komende 6 uur|{probability} szansy na deszcz w ciągu najbliższych 6 godz.
+findOnMap|Auf der Karte erkunden|Explorar en el mapa|Explorer sur la carte|Esplora sulla mappa|Verkennen op de kaart|Przeglądaj na mapie
 mapOfBeaches|Strandkarte|Mapa de playas|Carte des plages|Mappa delle spiagge|Strandenkaart|Mapa plaż
 mapLoading|Karte wird geladen…|Cargando el mapa…|Chargement de la carte…|Caricamento della mappa…|Kaart laden…|Wczytywanie mapy…
 mapUnavailable|Die Karte konnte nicht geladen werden.|No se pudo cargar el mapa.|Impossible de charger la carte.|Impossibile caricare la mappa.|De kaart kon niet worden geladen.|Nie udało się wczytać mapy.
 mapRetry|Karte erneut laden|Volver a cargar el mapa|Réessayer de charger la carte|Riprova a caricare la mappa|Kaart opnieuw laden|Wczytaj mapę ponownie
 mapSelectBeach|Strand auswählen|Seleccionar playa|Sélectionner la plage|Seleziona spiaggia|Strand kiezen|Wybierz plażę
-nearbyBeaches|In der Nähe|Cerca|À proximité|Nelle vicinanze|In de buurt|W pobliżu
+nearbyBeaches|Strände in der Nähe erkunden|Explorar playas cercanas|Explorer les plages à proximité|Esplora le spiagge vicine|Stranden in de buurt verkennen|Przeglądaj pobliskie plaże
 nearbyOriginLabel|Startpunkt auswählen|Elegir punto de partida|Choisir le point de départ|Scegli il punto di partenza|Kies het vertrekpunt|Wybierz punkt początkowy
 nearbyUseLocation|Meinen Standort verwenden|Usar mi ubicación|Utiliser ma position|Usa la mia posizione|Gebruik mijn locatie|Użyj mojej lokalizacji
 nearbyUseBeach|Gewählten Strand verwenden|Usar la playa seleccionada|Utiliser la plage sélectionnée|Usa la spiaggia selezionata|Gebruik het gekozen strand|Użyj wybranej plaży

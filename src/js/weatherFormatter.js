@@ -117,17 +117,25 @@ function hourlyRainProbability(hourly, index) {
     return probability;
 }
 
-function peakRainProbabilityNextSixHours(weather, now = Date.now()) {
+function rainForecastNextSixHours(weather, start = Date.now()) {
     const hourly = weather?.hourly;
-    if (!Array.isArray(hourly?.time) || !Array.isArray(hourly.precipitation_probability)) return 0;
-    const end = now + 6 * 3600000;
-    let peak = 0;
-    for (const [index, time] of hourly.time.entries()) {
+    const hours = 6;
+    const end = start + hours * 3600000;
+    let probability = 0;
+    let rainfall = 0;
+    let completeHours = 0;
+    for (const [index, time] of (hourly?.time ?? []).entries()) {
         const instant = weatherTime.parseConditionTime(time, weather.utcOffsetSeconds ?? 0);
-        if (instant > now && instant <= end)
-            peak = Math.max(peak, hourlyRainProbability(hourly, index) ?? 0);
+        if (!(instant > start && instant <= end)) continue;
+        probability = Math.max(probability, hourlyRainProbability(hourly, index) ?? 0);
+        const rain = hourly.rain?.[index];
+        const showers = hourly.showers?.[index];
+        if (Number.isFinite(rain) && Number.isFinite(showers)) {
+            rainfall += rain + showers;
+            completeHours++;
+        }
     }
-    return peak;
+    return {probability, rainfall: completeHours === hours ? rainfall : null};
 }
 
 // hPa per unit, using the conventional mercury conversions from NIST SP 811.
