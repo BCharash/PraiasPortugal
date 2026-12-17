@@ -87,6 +87,8 @@ body[data-sky-preview] { isolation: isolate; }
 .preview-sky .preview-sky-rain[data-intensity="light"]{opacity:.5}
 .preview-sky .preview-sky-rain[data-intensity="heavy"]{opacity:.8}
 .preview-sky .preview-sky-rain[data-drizzle="true"]{opacity:.4}
+.preview-sky .preview-sky-rain[data-mode="symmetrical"],
+.preview-sky .preview-sky-rain[data-mode="offset"] { opacity:1; }
 .preview-sky .preview-sky-rain[data-drizzle="true"] .preview-rain-field{animation-duration:1.55s}
 .preview-sky .preview-sky-snow[data-intensity="light"]{opacity:.35}
 .preview-sky .preview-sky-snow[data-intensity="moderate"]{opacity:.55}

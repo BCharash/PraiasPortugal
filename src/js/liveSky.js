@@ -634,7 +634,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (starLayer) starLayer.style.opacity = String(skyStarVisibility(next.weather, options.skyClouds !== false));
             renderer.update(next.beach,next.weather,{
                 time:next.clock.civilTime,utcOffsetSeconds:next.clock.utcOffsetSeconds,
-                atmosphere:options.skyAtmosphere !== false});
+                atmosphere:options.skyAtmosphere !== false,
+                rainMode:options.rainMode, rainContrast:options.rainContrast,
+                rainScale:options.rainScale, rainOffset:options.rainOffset,
+                rainDiagnostics:options.rainDiagnostics});
             setGradient(options.skyAtmosphere === false
                 ? "linear-gradient(180deg, #10192d 0%, #10192d 100%)"
                 : renderer.root.style.getPropertyValue("--sky-gradient"));

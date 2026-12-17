@@ -30,6 +30,10 @@ const appState = {
         language: "en",
         fontSize: "normal",
         skyEnabled: true,
+        rainMode: "symmetrical",
+        rainContrast: 100,
+        rainScale: 100,
+        rainOffset: 55,
         skySun: true,
         skyMoon: true,
         skyAtmosphere: true,
@@ -73,7 +77,10 @@ function subscribeApplicationEnvironment(listener) {
 
 // Main-app sky options are persisted with existing settings; no lab adapter.
 let liveSkyController = null;
+let rainDiagnostics = null;
 const skyControlMap = {
+    rainMode:["rainMode","value"], rainContrast:["rainContrast","number"],
+    rainScale:["rainScale","number"], rainOffset:["rainOffset","number"],
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
     skyPlanetsToggle:["skyPlanets","checked"],
     skySunToggle:["skySun","checked"],skyMoonToggle:["skyMoon","checked"],
@@ -136,6 +143,17 @@ function initializeDashboardAppearance() {
 
 function normalizeSkySettings() {
     const settings=appState.settings;
+    if (!["original","symmetrical","offset"].includes(settings.rainMode)) settings.rainMode="symmetrical";
+    for (const [key,min,max,fallback] of [["rainContrast",25,150,100],["rainScale",50,200,100],["rainOffset",0,85,55]]) {
+        const value = Number.isFinite(settings[key]) ? settings[key] : fallback;
+        settings[key] = Math.round(Math.max(min,Math.min(max,value))/5)*5;
+    }
+    const offsetControl = document.getElementById("rainOffsetRow");
+    if (offsetControl) offsetControl.hidden = settings.rainMode !== "offset";
+    for (const key of ["rainContrast","rainScale","rainOffset"]) {
+        const output = document.getElementById(key+"Value");
+        if (output) output.value = settings[key]+"%";
+    }
     settings.skyEnabled=settings.skyEnabled !== false;
     for (const key of ["skySun","skyMoon","skyAtmosphere","skyClouds"]) settings[key]=settings[key] !== false;
     settings.skyPlanets=settings.skyPlanets !== false;
@@ -187,7 +205,7 @@ function applyLiveSkySettings() {
     document.body.dataset.skyEnabled=String(appState.settings.skyEnabled);
     document.body.dataset.skySun=String(appState.settings.skySun);
     document.body.dataset.skyMoon=String(appState.settings.skyMoon);
-    liveSkyController?.setOptions({...appState.settings});
+    liveSkyController?.setOptions({...appState.settings, rainDiagnostics});
 }
 function initializeLiveSky() {
     // Preview documents remove the main controller and supply their own adapter.
@@ -219,6 +237,28 @@ function initializeLiveSky() {
         });
     }
     initializeDashboardAppearance();
+    const updateRainDiagnostics = () => {
+        const enabled = document.getElementById("rainDiagnosticEnabled").checked;
+        rainDiagnostics = enabled ? {
+            enabled:true,
+            sky:document.getElementById("rainDiagnosticSky").value,
+            precipitation:document.getElementById("rainDiagnosticPrecipitation").value,
+            offset:Number(document.getElementById("rainDiagnosticOffset").value)
+        } : null;
+        document.getElementById("rainDiagnosticControls").hidden = !enabled;
+        document.getElementById("rainDiagnosticOffsetValue").value =
+            document.getElementById("rainDiagnosticOffset").value+"%";
+        applyLiveSkySettings();
+    };
+    for (const id of ["rainDiagnosticEnabled","rainDiagnosticSky","rainDiagnosticPrecipitation","rainDiagnosticOffset"]) {
+        document.getElementById(id).addEventListener("input", updateRainDiagnostics);
+    }
+    document.getElementById("rainDefaults").addEventListener("click", () => {
+        Object.assign(appState.settings,{rainMode:"symmetrical",rainContrast:100,rainScale:100,rainOffset:55});
+        syncSkyControls();
+        saveSettings();
+        applyLiveSkySettings();
+    });
     applyLiveSkySettings();
 }
 

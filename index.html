@@ -1047,7 +1047,7 @@
             </label>
             <label class="sky-toggle-row"><span data-i18n="showConstellations">Show constellation lines</span>
                 <input id="skyConstellationsToggle" type="checkbox"></label>
-            <hr>
+            <hr class="sky-major-separator">
             <h4 data-i18n="atmospheric">Atmospheric</h4>
             <label class="sky-toggle-row"><span data-i18n="atmosphericBackground">Daylight and twilight background</span><input id="skyAtmosphereToggle" type="checkbox"></label>
             <h4 data-i18n="clouds">Clouds</h4>
@@ -1062,8 +1062,54 @@
                     <option value="revised" data-i18n="skyComposite">Composite</option>
                     <option value="baseline" data-i18n="skyPatches">Individual patches</option>
                 </select></div>
+            <hr class="sky-minor-separator">
+            <h4>Rain</h4>
+            <label for="rainMode">Rendering mode</label>
+            <select id="rainMode">
+                <option value="original">Original</option>
+                <option value="symmetrical">Symmetrical</option>
+                <option value="offset">Offset</option>
+            </select>
+            <div><label for="rainContrast">Rain contrast</label>
+                <input id="rainContrast" type="range" min="25" max="150" step="5" value="100">
+                <output id="rainContrastValue" for="rainContrast">100%</output></div>
+            <div><label for="rainScale">Rain streak scale</label>
+                <input id="rainScale" type="range" min="50" max="200" step="5" value="100">
+                <output id="rainScaleValue" for="rainScale">100%</output></div>
+            <div id="rainOffsetRow" hidden><label for="rainOffset">Dark streak offset</label>
+                <input id="rainOffset" type="range" min="0" max="85" step="5" value="55">
+                <output id="rainOffsetValue" for="rainOffset">55%</output></div>
+            <button id="rainDefaults" type="button">Reset rain appearance</button>
+            <details>
+                <summary>Temporary rain diagnostics</summary>
+                <p>Sky and rain previews affect the background. Dashboard measurements continue to show weather data.</p>
+                <label for="rainDiagnosticEnabled">Enable diagnostic preview</label>
+                <input id="rainDiagnosticEnabled" type="checkbox">
+                <div id="rainDiagnosticControls" hidden>
+                    <label for="rainDiagnosticSky">Sky</label>
+                    <select id="rainDiagnosticSky">
+                        <option value="bright">Bright overcast</option>
+                        <option value="dark">Dark overcast</option>
+                        <option value="broken">Broken clouds</option>
+                        <option value="clear">Clear daytime sky</option>
+                        <option value="twilight">Twilight</option>
+                        <option value="night">Clear nighttime sky</option>
+                        <option value="overcastNight">Nighttime overcast</option>
+                    </select>
+                    <label for="rainDiagnosticPrecipitation">Precipitation</label>
+                    <select id="rainDiagnosticPrecipitation">
+                        <option value="none">None</option>
+                        <option value="drizzle">Drizzle</option>
+                        <option value="light" selected>Light rain</option>
+                        <option value="moderate">Moderate rain</option>
+                        <option value="heavy">Heavy rain</option>
+                    </select>
+                    <div><label for="rainDiagnosticOffset">Experimental dark offset</label>
+                        <input id="rainDiagnosticOffset" type="range" min="0" max="150" step="5" value="55">
+                        <output id="rainDiagnosticOffsetValue" for="rainDiagnosticOffset">55%</output></div>
+                </div>
+            </details>
         </details>
-
         <details id="dashboardReadingsSettings" class="settings-section settings-disclosure">
             <summary><h3 data-i18n="dashboardReadings">Dashboard data</h3></summary>
             <div id="dashboardReadingGroups"></div>

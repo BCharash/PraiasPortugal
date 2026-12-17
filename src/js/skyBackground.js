@@ -6,11 +6,15 @@
     let nextInstance = 0;
     const rainTiles = new Map();
 
-function rainTile(intensity, depth) {
-    const key = `${intensity}-${depth}`;
+function rainTile(intensity, depth, settings = {}) {
+    const mode = settings.rainMode ?? "original";
+    const scale = (settings.rainScale ?? 100) / 100;
+    const contrast = (settings.rainContrast ?? 100) / 100;
+    const offset = (settings.rainOffset ?? 55) / 100;
+    const key = JSON.stringify([intensity, depth, mode, scale, contrast, offset]);
     if (rainTiles.has(key)) return rainTiles.get(key);
     const width = 144, height = 432;
-    const count = {drizzle:24, light:27, moderate:48, heavy:83}[intensity];
+    const count = {drizzle:14, light:24, moderate:48, heavy:83}[intensity];
     const drizzle = intensity === "drizzle";
     let seed = depth === "near" ? 347 : 593;
     const random = () => {
@@ -23,16 +27,39 @@ function rainTile(intensity, depth) {
         const length = drizzle ? 3+random()*5 : 6+random()*(depth === "near" ? 21 : 12);
         const dx = length/3;
         const opacity = (.12+random()*(depth === "near" ? .46 : .28)).toFixed(2);
-        const strokeWidth = ((depth === "near" ? .85 : .55)+random()*(drizzle ? .25 : .65)).toFixed(2);
-        // Wrap drops that cross the right or bottom edge of the repeating tile.
-        const columns = x+dx+1 >= width ? [0,-width] : [0];
-        const rows = y+length+1 >= height ? [0,-height] : [0];
+        const strokeWidth = ((drizzle ? (depth === "near" ? .55 : .35) : (depth === "near" ? .85 : .55))+random()*(drizzle ? (depth === "near" ? .30 : .25) : .65)).toFixed(2);
+        const brightWidth = Number(strokeWidth) * scale;
+        const darkWidth = brightWidth * (mode === "offset" ? 1.33 : (drizzle ? 1.5 : 2));
+        const magnitude = Math.hypot(dx, length);
+        const shiftX = mode === "offset" ? -length / magnitude * brightWidth * offset : 0;
+        const shiftY = mode === "offset" ? dx / magnitude * brightWidth * offset : 0;
+        const radius = brightWidth / 2;
+        const darkRadius = mode === "original" ? 0 : darkWidth / 2;
+        const minX = Math.min(x - radius, x + shiftX - darkRadius);
+        const maxX = Math.max(x + dx + radius, x + dx + shiftX + darkRadius);
+        const minY = Math.min(y - radius, y + shiftY - darkRadius);
+        const maxY = Math.max(y + length + radius, y + length + shiftY + darkRadius);
+        const columns = [0];
+        const rows = [0];
+        if (minX < 0) columns.push(width);
+        if (maxX > width) columns.push(-width);
+        if (minY < 0) rows.push(height);
+        if (maxY > height) rows.push(-height);
+        const variation = .7 + (Number(opacity) - .12) / (depth === "near" ? .46 : .28) * .3;
+        const strength = contrast * variation * (depth === "near" ? 1 : .55);
         for (const column of columns) for (const row of rows) {
-            strokes.push(`<path d="M${x+column} ${y+row}l${dx.toFixed(2)} ${length.toFixed(2)}" opacity="${opacity}" stroke-width="${strokeWidth}"/>`);
+            const path = `M${x+column} ${y+row}l${dx.toFixed(2)} ${length.toFixed(2)}`;
+            if (mode === "original") {
+                strokes.push(`<path d="${path}" opacity="${Math.min(1,Number(opacity)*contrast)}" stroke-width="${brightWidth}" />`);
+            } else {
+                strokes.push(`<path d="${path}" transform="translate(${shiftX} ${shiftY})" stroke="#101C2C" opacity="${Math.min(1,.65*strength)}" stroke-width="${darkWidth}"/>`);
+                strokes.push(`<path d="${path}" stroke="#E6F1FF" opacity="${Math.min(1,.85*strength)}" stroke-width="${brightWidth}"/>`);
+            }
         }
     }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><g fill="none" stroke="#dcecff" stroke-linecap="round">${strokes.join("")}</g></svg>`;
     const image = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    if (rainTiles.size >= 64) rainTiles.delete(rainTiles.keys().next().value);
     rainTiles.set(key,image);
     return image;
 }
@@ -517,8 +544,16 @@ function cloudTile(svg,fill,mode) {
                     total: cover(weather?.cloudCover), low: cover(weather?.cloudCoverLow),
                     mid: cover(weather?.cloudCoverMid), high: cover(weather?.cloudCoverHigh), weatherCode: weather?.weatherCode
                 };
-                const elevation = position?.altitude ?? -12;
-                const condition = weatherState.condition(normalized.weatherCode);
+                const diagnostic = options.rainDiagnostics;
+                const scenes = {
+                    bright: [30,100], dark: [2,100], broken: [30,55],
+                    clear: [40,0], twilight: [-4,30], night: [-18,0], overcastNight: [-18,100]
+                };
+                const scene = diagnostic?.enabled ? scenes[diagnostic.sky] : null;
+                if (scene) Object.assign(normalized, {total:scene[1],low:scene[1],mid:scene[1],high:scene[1]});
+                const elevation = scene?.[0] ?? position?.altitude ?? -12;
+                const codes = {none:0,drizzle:51,light:61,moderate:63,heavy:65};
+                const condition = weatherState.condition(diagnostic?.enabled ? codes[diagnostic.precipitation] : normalized.weatherCode);
                 const raining = condition.precipitation === "rain";
                 const palette = getSkyPalette(options.atmosphere === false ? -18 : elevation, normalized,root.dataset.rendering === "revised");
                 root.style.setProperty("--sky-gradient", palette.gradient);
@@ -552,10 +587,12 @@ function cloudTile(svg,fill,mode) {
                 snow.hidden = condition.precipitation !== "snow";
                 rain.dataset.intensity = snow.dataset.intensity = condition.intensity || "light";
                 rain.dataset.drizzle = String(!!condition.drizzle);
+                rain.dataset.mode = options.rainMode ?? "original";
                 if (!rain.hidden) {
                     const intensity = condition.drizzle ? "drizzle" : rain.dataset.intensity;
-                    rain.style.setProperty("--rain-far",rainTile(intensity,"far"));
-                    rain.style.setProperty("--rain-near",rainTile(intensity,"near"));
+                    const rainSettings = {...options, rainOffset:diagnostic?.enabled ? diagnostic.offset : options.rainOffset};
+                    rain.style.setProperty("--rain-far",rainTile(intensity,"far",rainSettings));
+                    rain.style.setProperty("--rain-near",rainTile(intensity,"near",rainSettings));
                 }
                 root.dataset.beachId = beach.id;
                 root.dataset.locationKey = locationKey;
