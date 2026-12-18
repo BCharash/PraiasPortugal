@@ -88,7 +88,9 @@ function initializeDashboardCharts() {
     duplicate.dataset.position = "bottom";
     duplicate.querySelectorAll("[id]").forEach(node => { node.id += "Bottom"; });
     duplicate.querySelector("label").htmlFor = "forecastChartDaysBottom";
-    document.getElementById("dashboardForecastCharts").append(duplicate);
+    const bottomDate = controls.now.cloneNode(true);
+    bottomDate.id += "Bottom";
+    document.getElementById("dashboardForecastCharts").append(bottomDate, duplicate);
     for (const [name, node] of Object.entries({days:controls.days, previous:controls.previous, today:controls.today, next:controls.next})) {
         const bottom = document.getElementById(node.id + "Bottom");
         bottom.addEventListener(name === "days" ? "change" : "click", () => {
@@ -266,6 +268,8 @@ function renderDashboardCharts() {
     controls.now.textContent = showSingleDate
         ? dateFormat.format(start)
         : `${translate("chartNow")} · ${nowFormat.format(now)}`;
+    const bottomDate = document.getElementById("forecastChartNowBottom");
+    if (bottomDate) bottomDate.textContent = controls.now.textContent;
     controls.previous.disabled = !range.canPrevious;
     controls.next.disabled = !range.canNext;
     for (const node of [controls.days, controls.previous, controls.today, controls.next]) {
