@@ -58,7 +58,7 @@ const appState = {
 // remains in the manager; subscribing and reading never request weather.
 const environmentSubscribers = new Set();
 function getApplicationEnvironment() {
-    const beach = findBeach(appState.selectedBeachId);
+    const beach = getDashboardLocation();
     if (!beach) return {beach:null,weather:null,status:null,clock:environmentContext.clock()};
     const status = getDataStatus("weather",beach);
     const context = environmentContext.create(beach,status.data);
@@ -896,6 +896,10 @@ const translations = {
         beachCatalogueScope: "Browse scope",
         catalogueStartupFailed: "The beach catalogue could not load.",
         catalogueRetryLabel: "Retry",
+        gpsUseLocation: "Use current GPS location",
+        gpsLocating: "Finding your location…",
+        gpsDenied: "Location permission denied. Allow location access in your browser and try again.",
+        gpsUnavailable: "Unable to get your location. Please try again.",
         catalogueMainlandFallback: "Open the mainland catalogue",
         startupBeachUnavailable: "Saved beach unavailable in this catalogue",
         beachCatalogueAll: "All Portugal",
@@ -1472,6 +1476,10 @@ const translations = {
         beachCatalogueScope: "Âmbito da pesquisa",
         catalogueStartupFailed: "Não foi possível carregar o catálogo de praias.",
         catalogueRetryLabel: "Tentar novamente",
+        gpsUseLocation: "Usar localização GPS atual",
+        gpsLocating: "A obter a sua localização…",
+        gpsDenied: "Permissão de localização recusada. Permita o acesso no navegador e tente novamente.",
+        gpsUnavailable: "Não foi possível obter a localização. Tente novamente.",
         catalogueMainlandFallback: "Abrir o catálogo do continente",
         startupBeachUnavailable: "Praia guardada indisponível neste catálogo",
         beachCatalogueAll: "Todo o Portugal",
@@ -1695,7 +1703,7 @@ function applyLanguage() {
         setTranslatedText(
 
             document.getElementById(
-                "dashboardBeachName"
+                "dashboardLocationName"
             ),
 
             "noBeachSelected"
@@ -2106,6 +2114,7 @@ function populateFavoriteBeachOptions() {
 async function selectBeach(beachId, {fromFavorite = false, fromBrowse = false} = {}) {
     if (!findBeach(beachId)) return;
 
+    clearDashboardGps();
     saveSelectedBeach(beachId);
     recordRecentBeach(beachId);
     if (!fromBrowse) updateBeachSelectors(beachId);
@@ -2713,7 +2722,12 @@ function showPage(page) {
         page !== "settings";
 
     if (page === "dashboard") liveSkyController?.checkPreviewDeadline();
-    if (page === "beaches") void showBeachMap();
+    if (page === "beaches") {
+        const hadGps = Boolean(dashboardGpsLocation);
+        clearDashboardGps();
+        if (hadGps && appState.selectedBeachId) void displayBeach(appState.selectedBeachId);
+        void showBeachMap();
+    }
 }
 
 
@@ -2775,7 +2789,7 @@ function showSettings() {
 // currently selected identity and never starts a marine or weather request.
 subscribeWeatherUpdates(({beach, weather, status}) => {
     const data = currentDashboardData;
-    if (!data || appState.selectedBeachId !== beach.id || data.beach.id !== beach.id ||
+    if (!data || getDashboardLocation()?.id !== beach.id || data.beach.id !== beach.id ||
         data.beach.latitude !== beach.latitude || data.beach.longitude !== beach.longitude) return;
     if (weather && status.lastUpdated !== data.weatherStatus?.lastUpdated &&
         status.conditionTimeMs === data.weatherStatus?.conditionTimeMs)

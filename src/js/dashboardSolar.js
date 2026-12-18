@@ -62,7 +62,7 @@ let dashboardSolarReference;
 function updateDashboardSolarGraphics(weather, previewClock) {
     const chart = document.getElementById("solarChart");
     if (!chart) return;
-    const beach = findBeach(appState.selectedBeachId);
+    const beach = getDashboardLocation();
     const now = environmentContext.clock();
     const clock = previewClock ?? now;
     const date = clock.civilTime.slice(0, 10);

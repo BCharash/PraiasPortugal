@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="src/css/base.css?release=208a3c16e61638d83bac68735cc2838b6695b8dffa0c4971377830d6d2779645">
 
     <link rel="stylesheet"
-      href="src/css/layout.css?release=3c6755eeace29ee4582d5760238d0ce56bc57e1172433c1ff30c3124e6616ad8">
+      href="src/css/layout.css?release=e897c062f8236e1cfebaf27f6d541f7e41d2f1a7db5c6dfd6d3aa1f002f8b6d9">
 
     <link rel="stylesheet"
       href="src/css/components.css?release=8470da615647b6b6608b9959380a71804604051a3a075e45027f71edf04f0ea8">
@@ -48,14 +48,14 @@
       href="src/css/conditions.css?release=be5d171688f945e86516e1d3d3487f022861ffe58670feecf9146c3ee9514c96">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=53d82ddeece8203003e52f72a6bb497b25f38dbebc34385d90dd6c017f084fd4">
+      href="src/css/dashboard.css?release=bba1b81a406451b379c648ee7aa7a5442bfba4dcf7232255436480685fc195f4">
 
 
     <link rel="stylesheet"
-          href="src/css/styles.css?release=68b438beca50f4254cf5f4c0731f01a7bb84840abc25db70f6d2d2aeae91b3bc">
+          href="src/css/styles.css?release=cd2d5897707ebf997ddfe8e0a60357169859862cd581ecbea0666920c9728cae">
 
-    <link rel="stylesheet" href="src/css/sky-background.css?release=3ef3140686aac7493773858c06b50484e2e13393f71f96542b9971c93f712982">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=bcdc82807a21a4a8cee888eb48b30fecceec1a1a032511aa2120dbaeb664980c">
+    <link rel="stylesheet" href="src/css/sky-background.css?release=51050df0fdadd46fff821a6e65a99aeecff1863c37982cfea0d4cc0941b88aeb">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=2618c504c561b1467890afefffa2ea3b077797be73e21270559d748f85d922c9">
 </head>
 
 
@@ -143,8 +143,12 @@
             <div id="dashboardStatus">
 
                 <div id="dashboardBeachName">
-                    No beach selected
+                    <span id="dashboardLocationName">No beach selected</span>
+                    <button id="dashboardUseLocation" type="button" data-i18n-aria="gpsUseLocation" aria-label="Use current GPS location" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>
+                    </button>
                 </div>
+                <p id="dashboardLocationStatus" role="status" aria-live="polite"></p>
 
                 <div id="dashboardAlerts" role="status"></div>
 
@@ -570,6 +574,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
+            <p id="dashboardLocationCredit" data-sky-adaptive-text hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
             <p data-sky-adaptive-text>Praias de Portugal build 2026-12-11.2</p>
             <span id="liveSkyAttribution" data-sky-adaptive-text></span>
             <p data-sky-adaptive-text class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
@@ -1341,6 +1346,8 @@
 
     <!-- Data -->
 
+    <script src="src/js/portugalCoastline.js?release=98758fd9e7869cfe33497ab6ecd0ce339fec67ee7c7095041256ee77283e159f"></script>
+    <script src="src/js/dashboardLocation.js?release=ccc5c4214ed26a3d9509d3c92e0b108ae5a88ac3e7d97f7f6fc59207652ffe15"></script>
     <script src="src/js/data.js?release=f16dc16a59e240b5e50b029d315056cd0c4e557593a62298c7648072d4305763"></script>
 
 
@@ -1356,7 +1363,7 @@
 
     <script src="src/js/celestialService.js?release=c306ce085e846395ebb6267d264bd03909376a161fe934a3c0c0af1e0736357f"></script>
     <script src="src/vendor/astronomy-engine-2.1.19.min.js?release=f41139a87941ea017ab902b954c9389fa27ea72083d7fab4971756d7769d14e6"></script>
-    <script src="src/js/moonDetails.js?release=69ae08b67cbfc3945f84291fb4675c3964bb03c789b26f70f0c14279cf69fd4e"></script>
+    <script src="src/js/moonDetails.js?release=8e3dc2c332dfc87fb4ce0dc82fc9599253417d3f612a3e10ca1d3dfc09d47cf8"></script>
     <script src="src/js/sunDetails.js?release=1617ecb6bd2fc259b4613e5c908ed1494c54d2c30f09ca883952910cd8f81d2c"></script>
     <script src="src/js/planetDetails.js?release=6271b173157715dab1b140fce6e69ddc32e771a8fe604215d6b5aef9d702f570"></script>
     <script src="src/js/planetTelescope.js?release=8d619057db0c638e59e9326e75bf5c157f380b8091a4b931f180769f1359f6fa"></script>
@@ -1374,10 +1381,10 @@
 
     <!-- Formatters -->
 
-    <script src="src/js/celestialFormatter.js?release=7b07ecebd84ad396fe617f3c919f33acf3758c510cec513226905a64b6a1c304"></script>
+    <script src="src/js/celestialFormatter.js?release=70b1984eadab87d1e375bab279344b439feacef55fb22b15f62266bfd5b27bd0"></script>
     <script src="src/js/celestialPopover.js?v=2026-12-11.1&amp;release=7b0c1d3d5896431082a042c5c553e3433472f36c5c08baa17b74bbab0afa3f86"></script>
 
-    <script src="src/js/weatherFormatter.js?release=f88a9bd85b5274b1c6b0a53b22b001def64bedabf07663a0168d6be71fa4372c"></script>
+    <script src="src/js/weatherFormatter.js?release=7e0082a4eb9f5d0c51c86f814c531ad5723b5c9b352236e1fe0422b22d476a2c"></script>
 
     <script src="src/js/marineFormatter.js?release=284653217df8a6dd3dbd2f77085a607898c277e324e45c90984115e7d4e4e39d"></script>
 
@@ -1391,44 +1398,44 @@
     <script src="src/js/dataManager.js?release=584a3fcaa05966d9b59871face02b40d186db8e7dd00611d55ca0cce574a0026"></script>
 
     <script src="src/js/browse.js?release=4e3f0788a897e8655e84e23b399589ea797a422a71651c475381ade04c8798f4"></script>
-    <script src="src/js/beachFilters.js?release=c0d35f69a7d49b5576dceb8b4090e5407278cb7189e2104a9cf05454c5ffebb0"></script>
-    <script src="src/js/beachProfiles.js?release=36a16f662238e5e26ffd3534b5138413e80c502ec28d3c59b8b6efe726e3e9d6"></script>
+    <script src="src/js/beachFilters.js?release=6a8eb21b86ab8d209dd247a040ad0bbc7a928bd111f98b6ba9a993e7181bb55c"></script>
+    <script src="src/js/beachProfiles.js?release=cb4eb0e6ad3c49130fa047973f91da33bd9dd90ed3881b83439722471bfeb375"></script>
     <script src="src/js/beachMap.js?release=9615115029bf820eed9bd44c5db63dab19df361166d5e6046df25e3662138676"></script>
     <script src="src/js/nearby.js?v=2026-12-11.2&amp;release=8a4ffbedb21513be9119500c0cb321b4f3b0ebd9e2ed7dd81135a804b71334c9"></script>
 
 
 
-    <script src="src/js/beachEvidence.js?release=c8ea902a2b9738ffc6e8a3a738b0ef9fbd08b7d4e3b89f6c459f8841aec23bac"></script>
+    <script src="src/js/beachEvidence.js?release=427c7767c6227ac1be3393c64b0875aaa1fa4c2b3eb3e671e77fa27de5e53935"></script>
     <script src="src/js/beachWaterQuality.js?release=f42d7c5baf5901133186e485f725e06b56ae309d00ab4ca911ee861b0bf812a7"></script>
     <script src="src/js/beachVisitorListings.js?release=93ffd76fa6c52f2f7872d32ea851d5e4a63150642d24ea71c9403400c653aa7d"></script>
-    <script src="src/js/display.js?release=9cc15d07f8556cb445b87811a5fe8e42b5fecc05e4498a43f49fce5ed8b51642"></script>
+    <script src="src/js/display.js?release=4057bb01f8c1644ff231ceb6d904491558071fe2bac4ca02cb852e0ff53eb485"></script>
 
 
     <!-- Dashboard -->
 
-    <script src="src/js/beachHeader.js?release=5f941a64662b718a956dcf0d48c3fa2958c89be54c4317683a7adcdaa5469b7b"></script>
+    <script src="src/js/beachHeader.js?release=8a236aaee3ce181ea935ede94a2bdcc08a3337e618c3f6e2c861459a61bbee54"></script>
 
-    <script src="src/js/alerts.js?release=b3d2ef2d602c481461d5e31cbbd143316c15a3530710e8f08c45e7be2f99b33c"></script>
+    <script src="src/js/alerts.js?release=3051cf08aa14ec1ac59b42981e559ddb39af9449b43a16afc17137dd8fc06f82"></script>
 
-    <script src="src/js/conditions.js?release=a5778d7feeabfdffd0213628b26fb4427514c78019c9ffae201b2ea5c915151e"></script>
+    <script src="src/js/conditions.js?release=cf5c5c614120aa5d173a23e97cf90f3de9024f7bfc68774c517c8501b288aeda"></script>
 
     <script src="src/js/dashboardCharts.js?release=0deb3c50b10ab3a814056a9b3345a71d6fed379edcddd20342c3df776fa046bc"></script>
     <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
     <script src="src/js/lightning.js?release=70aaac4b01ea111d1e15add93dccf1f5535694b2cb4b3ea426279ac1ac882805"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
-    <script src="src/js/dashboardSolar.js?release=8eb82a245c11bd9b1c48b8862e7df813accc6276a2ca5e457d1c15facd59cd60"></script>
-    <script src="src/js/dashboard.js?release=b4a6b2bd7496fa6a539e6f9566cd6fef9fc553c79912cdd22066d2e953720dfd"></script>
+    <script src="src/js/dashboardSolar.js?release=d699ae1505c1b5e00b8d6e5a37887f9e0bd5d0c0d9aba3477edb5d41b55bb776"></script>
+    <script src="src/js/dashboard.js?release=0d71e97f94399f87bff6b71d394c68587a89cf4819db117481815e21f33dd9ad"></script>
 
 
     <!-- Application -->
 
     <script src="src/js/background.js?release=96c38f4ca431e69476729f11356e32292ac9d279107d86532df10312553a33cb"></script>
 
-    <script src="src/js/skyBackground.js?release=e9b0a63e6d5067cd84665be30b0174c6ba7c3e5ba9769a1fa8207c399bd05251"></script>
+    <script src="src/js/skyBackground.js?release=edb216c79b07eb54640d930f69da31b234d184ec906b6bfa94da0ee4ad2fda6d"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=446f0b526be0444194eb5bc8bfcf1457eb5c991b5421055059fec5240db4a328"></script>
-    <script src="src/js/interfaceTranslations.js?release=02edbb0c2c1d32651091f5579396708969bdbca9d2baafe85d69f2db18a0f946"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=6cf028df4fba908fb5877a42c9f2f51b7b43014ffa09e72cb0b5a08b3ba3abc1"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=d0777cfbfc34d997eeee526ac6487efa9c5b2f5695589ef0d4afe44bc866e7f5"></script>
+    <script src="src/js/interfaceTranslations.js?release=32dbbf1f51d8536300e08cba9cc89d25c641d19bab99fa1f7bde57eacff7a87c"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=373b1bbf36036ba65e61891e8abfeb0445d16a57d426e69fea087680de24a96e"></script>
 
 
 </body>

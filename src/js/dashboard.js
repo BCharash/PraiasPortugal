@@ -28,7 +28,7 @@ function initializeDashboard() {
     initializeLightning();
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         void refreshLightning();
-        const beachId = appState.selectedBeachId;
+        const beachId = getDashboardLocation()?.id;
         if (beachId != null && !currentDashboardData?.manualRefreshPending)
             await displayBeach(beachId, {manualRefresh:true});
     });
@@ -77,7 +77,7 @@ function updateDashboardPanels({weather, marine, tide, marinePending, marineStat
     updateDashboardMeasurement("dashboardHumidity", Number.isFinite(weather?.relativeHumidity) ? `${Math.round(weather.relativeHumidity)}%` : "--", "%");
     const preview = liveSkyController?.getPreview();
     updateDashboardCloudSun(preview?.weather ?? weather, preview?.clock);
-    const context = environmentContext.create(findBeach(appState.selectedBeachId), weather);
+    const context = environmentContext.create(getDashboardLocation(), weather);
     const celestial = context && getCelestialState(context.celestialWeather, context.clock);
     const sun = celestial?.sun.position;
     if (!preview) updateLiveSkyDetails({weather, status:currentDashboardData?.weatherStatus}, {solarElevation:sun?.altitude});

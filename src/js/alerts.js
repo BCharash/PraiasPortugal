@@ -61,7 +61,7 @@ async function refreshIpmaWarnings() {
         state.nextCheck = Date.now() + 60000;
     } finally {
         state.pending = false;
-        renderIpmaWarnings(findBeach(appState.selectedBeachId));
+        renderIpmaWarnings(getDashboardLocation());
     }
 }
 

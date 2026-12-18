@@ -19,6 +19,20 @@ const startupOptions = app.slice(startupOptionsStart, app.indexOf("\n}", startup
 const restoreStart = app.indexOf("async function restoreSavedBeach()");
 const restoreSelection = app.slice(restoreStart, app.indexOf("\n}", restoreStart) + 2);
 
+async function checkGpsMarineGate() {
+    const app = makeApp("");
+    app.evaluate('let gpsMarineRequests = 0; getCurrentMarineConditions = async () => { ++gpsMarineRequests; return null; }');
+    await app.evaluate(`dashboardGpsLocation = {id:"gps:test", isGps:true, name:"GPS town",
+        latitude:40, longitude:-7, marineEligible:false}; displayBeach("gps:test")`);
+    assert.equal(app.evaluate('currentDashboardData.marineScope'), 'unverified');
+    assert.equal(app.nodes.get('dashboardSeaSection').hidden, true);
+    assert.equal(app.evaluate('gpsMarineRequests'), 0, 'inland GPS must not request marine data');
+    await app.evaluate('dashboardGpsLocation.marineEligible = true; displayBeach("gps:test")');
+    assert.equal(app.evaluate('currentDashboardData.marineScope'), 'offshore-reference');
+    assert.equal(app.nodes.get('dashboardSeaSection').hidden, false);
+    assert.equal(app.evaluate('gpsMarineRequests'), 1, 'coastal GPS requests marine data');
+}
+
 function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
     const stored = new Map();
     const nodes = new Map();
@@ -105,7 +119,7 @@ function makeApp(search, dataset = {}, unavailable = [], marineFetch) {
         getCurrentMarineConditions: async () => null, refreshDashboardAirQuality: async () => {}
     });
     context.startupBeachSelect.append({value: "last", textContent: "Last selected beach"});
-    vm.runInContext([read("src/js/data.js"), storageKeys, storageFunctions, read("src/js/display.js"),
+    vm.runInContext([read("src/js/data.js"), read("src/js/dashboardLocation.js"), storageKeys, storageFunctions, read("src/js/display.js"),
         read("src/js/browse.js"), read("src/js/beachFilters.js"), read("src/js/beachProfiles.js"),
         read("src/js/beachMap.js"), read("src/js/interfaceTranslations.js"), read("src/js/nearby.js"),
         read("src/js/weatherTime.js"), "const weatherTime = window.weatherTime;", read("src/js/tideService.js"),
@@ -1424,6 +1438,6 @@ async function checkPackagedFilterVectors(pathToVectors) {
 }
 
 const vectorArgument = process.argv.indexOf("--filter-vectors");
-(vectorArgument >= 0 ? checkPackagedFilterVectors(process.argv[vectorArgument + 1]) : process.argv.includes("--benchmark") ? benchmarkCatalogue() : process.argv.includes("--live-marine") ? checkLiveMarineReturn() : checkCatalogue().then(checkOffshoreModel).then(checkAzoresWeatherRequests).then(() =>
+(vectorArgument >= 0 ? checkPackagedFilterVectors(process.argv[vectorArgument + 1]) : process.argv.includes("--benchmark") ? benchmarkCatalogue() : process.argv.includes("--live-marine") ? checkLiveMarineReturn() : checkCatalogue().then(checkOffshoreModel).then(checkAzoresWeatherRequests).then(checkGpsMarineGate).then(() =>
     console.log("Catalogue migration, browsing, favourites, Dashboard display, and preview compatibility passed."))).catch(
     error => { console.error(error); process.exitCode = 1; });

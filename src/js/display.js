@@ -321,7 +321,7 @@ function renderBeachAttributes(beach) {
 function renderCurrentDashboard() {
     publishApplicationEnvironment();
     const data = currentDashboardData;
-    if (!data || appState.selectedBeachId !== data.beach.id) return;
+    if (!data || getDashboardLocation()?.id !== data.beach.id) return;
     // Reuse the single solar tick even when selection starts in Beaches/Settings.
     startCelestialAutoUpdate();
     if (data.weather) {
@@ -340,23 +340,23 @@ function beachMapUrl(beach) {
 }
 
 async function displayBeach(beachId, {forceWeather = false, manualRefresh = false} = {}) {
-    const found = findBeach(beachId);
-    if (!found || appState.selectedBeachId !== found.id) return;
+    const found = getDashboardLocation();
+    if (!found || found.id !== beachId) return;
     const beach = {...found};
     const generation = ++beachDisplayGeneration;
     previewMarineRequest?.abort();
     previewMarineRequest = null;
-    const current = () => generation === beachDisplayGeneration && appState.selectedBeachId === beach.id &&
-        findBeach(beach.id)?.latitude === beach.latitude && findBeach(beach.id)?.longitude === beach.longitude;
+    const current = () => generation === beachDisplayGeneration && getDashboardLocation()?.id === beach.id &&
+        getDashboardLocation()?.latitude === beach.latitude && getDashboardLocation()?.longitude === beach.longitude;
     const previous = currentDashboardData?.beach.id === beach.id &&
         currentDashboardData.beach.latitude === beach.latitude && currentDashboardData.beach.longitude === beach.longitude
         ? currentDashboardData : null;
     const beforeWeather = getDataStatus("weather",beach);
     if (typeof environmentContext !== "undefined") environmentContext.setTimeZone(beach.timeZone);
-    const offshoreLocation = useNationalCataloguePreview ? offshoreForecastLocation(beach) : null;
+    const offshoreLocation = beach.isGps ? (beach.marineEligible ? beach : null) : useNationalCataloguePreview ? offshoreForecastLocation(beach) : null;
     const offshoreReference = Boolean(offshoreLocation);
-    const marineEligible = !useNationalCataloguePreview || offshoreReference;
-    const marineScope = useNationalCataloguePreview ? offshoreReference ? "offshore-reference" : "unverified" : null;
+    const marineEligible = beach.isGps ? beach.marineEligible : !useNationalCataloguePreview || offshoreReference;
+    const marineScope = beach.isGps ? (marineEligible ? "offshore-reference" : "unverified") : useNationalCataloguePreview ? offshoreReference ? "offshore-reference" : "unverified" : null;
     const data = {beach, weather:getDatasetData("weather",beach),
         marine:marineEligible && manualRefresh ? previous?.marine ?? null : null,
         tide:marineEligible && manualRefresh ? previous?.tide ?? null : null,
@@ -369,16 +369,18 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     currentDashboardData = data;
     const seaSection = document.getElementById("dashboardSeaSection");
     if (seaSection) seaSection.hidden = marineScope === "unverified";
-    setText(document.getElementById("selectedBeachName"), beach.name);
-    renderBeachAttributes(beach);
-    setText(regionSpan, beach.region);
-    setText(municipalitySpan, beach.municipality);
-    setText(districtSpan, beach.district);
-    setText(latitudeSpan, beach.latitude.toFixed(6));
-    setText(longitudeSpan, beach.longitude.toFixed(6));
-    const link = document.getElementById("viewOnMapLink");
-    if (link) link.href = beachMapUrl(beach);
-    updateFavoriteButton();
+    if (!beach.isGps) {
+        setText(document.getElementById("selectedBeachName"), beach.name);
+        renderBeachAttributes(beach);
+        setText(regionSpan, beach.region);
+        setText(municipalitySpan, beach.municipality);
+        setText(districtSpan, beach.district);
+        setText(latitudeSpan, beach.latitude.toFixed(6));
+        setText(longitudeSpan, beach.longitude.toFixed(6));
+        const link = document.getElementById("viewOnMapLink");
+        if (link) link.href = beachMapUrl(beach);
+        updateFavoriteButton();
+    }
     renderCurrentDashboard();
 
     const weatherWork = refreshWeatherDataset(beach, {force:forceWeather || manualRefresh}).then(result => {
@@ -437,7 +439,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
 async function refreshDashboardAirQuality(data, force = false) {
     if (!data || document.hidden || data.airQualityPending ||
         (!force && Date.now() < data.airQualityNextCheck)) return;
-    const isCurrent = () => currentDashboardData === data && appState.selectedBeachId === data.beach.id;
+    const isCurrent = () => currentDashboardData === data && getDashboardLocation()?.id === data.beach.id;
     if (!isCurrent()) return;
     data.airQualityPending = true;
     renderCurrentDashboard();
