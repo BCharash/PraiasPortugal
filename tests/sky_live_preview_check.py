@@ -26,6 +26,16 @@ def check_live_preview(client, wait_for, origin, bootstrap, args):
     assert client.evaluate("liveApp.document.querySelector('.preview-sky-credits').textContent.includes('Weather data:') && !liveApp.document.querySelector('.preview-sky-credits').textContent.includes('Synthetic') && liveApp.document.querySelector('.preview-sky-credits a').href==='https://open-meteo.com/'")
     assert client.evaluate("liveApp.document.querySelector('.preview-sky-inputs summary').textContent.includes('Low 20% · Mid 60% · High 95%') && liveApp.document.querySelector('[data-input=freshness]').textContent.includes('Live model data')")
     before=client.evaluate('[liveApp.serviceProbe.weatherRequests,liveApp.serviceProbe.marineRequests]')
+    assert client.evaluate("""(() => {
+        const state = liveApp.getApplicationEnvironment();
+        const input = state.atmosphere.inputs.localWeather;
+        return state.atmosphere.schemaVersion === 1 && input.validTimeMs === state.weather.conditionTimeMs &&
+            input.values.cloudCoverLow === state.weather.cloudCoverLow &&
+            state.weather === liveApp.skyLivePreview.snapshot().weather &&
+            state.atmosphere.inputs.radar === null && state.atmosphere.inputs.satellite === null;
+    })()""")
+    client.evaluate("for(let i=0;i<100;i++) liveApp.getApplicationEnvironment();void 0")
+    assert client.evaluate('[liveApp.serviceProbe.weatherRequests,liveApp.serviceProbe.marineRequests]')==before
     for page in ['beaches','settings','dashboard']:
         client.evaluate(f"liveApp.document.getElementById('{page}NavButton').click()")
         assert client.evaluate("liveApp.document.querySelector('.preview-sky')===liveApp.originalSky")

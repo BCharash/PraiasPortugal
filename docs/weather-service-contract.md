@@ -2,6 +2,8 @@
 
 The weather service normalizes provider results, the request owner accepts data for the selected beach, and the scheduler manages cadence. The Dashboard and Live Sky render the accepted snapshot.
 
+The application environment also publishes an additive, read-only `atmosphere` view of accepted current weather. Its [version 1 contract](atmospheric-state-contract.md) reserves optional future observation/profile inputs without adding acquisition or migrating existing consumers.
+
 ## Service interface
 
 `getCurrentWeather(beach, {signal})` captures the requested ID and coordinates before awaiting I/O. It queries Open-Meteo Forecast API using Europe/Lisbon. Requested identity remains distinct from the returned model grid. The normalized snapshot includes `requestedBeachId`, `requestedLatitude`, `requestedLongitude`, `conditionTimeMs`, `fetchedAtMs` and `cloudSource`.

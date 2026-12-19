@@ -59,10 +59,15 @@ const appState = {
 const environmentSubscribers = new Set();
 function getApplicationEnvironment() {
     const beach = getDashboardLocation();
-    if (!beach) return {beach:null,weather:null,status:null,clock:environmentContext.clock()};
+    if (!beach) {
+        const clock = environmentContext.clock();
+        return {beach:null,weather:null,status:null,clock,
+            atmosphere:atmosphericState.create(null,null,clock.instantMs)};
+    }
     const status = getDataStatus("weather",beach);
     const context = environmentContext.create(beach,status.data);
-    return {beach:{...beach},weather:status.data,status,clock:context?.clock ?? null};
+    return {beach:{...beach},weather:status.data,status,clock:context?.clock ?? null,
+        atmosphere:atmosphericState.create(beach,status.data,context?.clock.instantMs ?? Date.now())};
 }
 function publishApplicationEnvironment() {
     if (!environmentSubscribers.size) return;

@@ -149,6 +149,13 @@ try:
     '''})
     origin = f'http://127.0.0.1:{server.server_port}'
 
+    client.call('Page.navigate', {'url': origin + '/tests/atmospheric-state-contract.html'})
+    wait_for(client, "location.pathname==='/tests/atmospheric-state-contract.html' && !!window.atmosphericContractResult")
+    atmosphere = client.evaluate('atmosphericContractResult')
+    assert atmosphere['ok'], atmosphere
+    assert client.evaluate('previewErrors.length===0')
+    print('ATMOSPHERIC_CONTRACT', atmosphere['results'], flush=True)
+
     environment_fingerprints = None
     for zone in ['Europe/Lisbon','America/Los_Angeles','Asia/Tokyo']:
         client.call('Emulation.setTimezoneOverride',{'timezoneId':zone})
