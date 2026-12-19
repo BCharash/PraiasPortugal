@@ -98,8 +98,8 @@
             historyWeather.hourly.is_day[2]===1 && historyWeather.hourly.is_day[3]===0,
             "Daily values stay on the current date when chart history precedes the forecast");
         assert(historyWeather.hourly.rain[2]===.2 && historyWeather.hourly.showers[2]===.1 &&
-            peakRainProbabilityNextSixHours(historyWeather, now)===45 &&
-            peakRainProbabilityNextSixHours(historyWeather, now+3600000)===0,
+            rainForecastNextSixHours(historyWeather, now).probability===45 &&
+            rainForecastNextSixHours(historyWeather, now+3600000).probability===0,
             "Hourly rain values retain missing samples and the six-hour summary drops elapsed forecasts");
         assert(params.get("daily").split(",").includes("sunshine_duration") &&
             historyWeather.sunshineDuration===10800 && historyWeather.dailySunshineDurations["2026-11-09"]===0,

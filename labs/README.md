@@ -30,4 +30,14 @@ python3 tests/sky-preview-check.py
 
 Open [the environment contract](../tests/environment-context-contract.html) for the standalone clock and celestial checks. The browser runner exercises the same inputs in Lisbon, Los Angeles and Tokyo time zones. For catalogue PowerShell and tide environment instructions, follow the corresponding lab or evidence link above.
 
+The full sky suite also checks the [versioned atmospheric interface](../docs/atmospheric-state-contract.md) through production startup, forecast scrubbing, beach changes, stale/expired data, settings and lifecycle resume. Its fetch guard prevents unmocked external provider access. On Windows, select an installed Chromium browser and use UTF-8 output; the runner also works with the existing Python 3.7 installation:
+
+```powershell
+$env:CHROME_BIN = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+$env:PYTHONUTF8 = '1'
+& 'C:/Users/billc/Anaconda3/python.exe' -B tests/sky-preview-check.py
+```
+
+Adjust those executable paths for another machine. `-B` avoids changing tracked legacy bytecode. [Compatibility checkpoint results](../docs/Atmospheric_Compatibility_Checkpoint.md)
+
 Use `--review-dir` to produce the fixed-scene gallery and measurements in a local directory. Desktop viewport emulation and archived Mac reviews are separate from physical iPhone/Safari acceptance. [Sky review evidence](../docs/archive/sky-review-evidence.md)

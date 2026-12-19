@@ -51,7 +51,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 }
                 console.log('Live reload enabled.');
             </script>'''
-            content = (ROOT / 'index.html').read_text().replace('</body>', injected + '</body>').encode()
+            content = (ROOT / 'index.html').read_text(encoding='utf-8').replace('</body>', injected + '</body>').encode()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(content)))
@@ -123,6 +123,27 @@ def wait_for(client, expression):
     raise AssertionError(f"Timed out: {expression}\n{details}")
 
 
+def check_atmospheric_environment(client, label):
+    result = client.evaluate('''(() => {
+        const state = getApplicationEnvironment(), a = state.atmosphere;
+        const local = a.inputs.localWeather;
+        return {
+            version: a.schemaVersion === 1 && Object.isFrozen(a) && Object.isFrozen(a.inputs),
+            clock: a.asOfMs === state.clock.instantMs,
+            location: state.beach ? a.location.beachId === state.beach.id &&
+                a.location.latitude === state.beach.latitude && a.location.longitude === state.beach.longitude : a.location === null,
+            availability: !!local === !!state.weather,
+            local: !local || (local.validTimeMs === state.weather.conditionTimeMs &&
+                local.fetchedAtMs === state.weather.fetchedAtMs && a.status === state.status.freshness &&
+                a.ageMs === state.status.ageMs && Object.entries(local.values).every(([key, value]) =>
+                    value === (Number.isFinite(state.weather[key]) ? state.weather[key] : null))),
+            optional: ['directionalModel','satellite','radar','lightning'].every(key => a.inputs[key] === null)
+        };
+    })()''')
+    assert all(result.values()), (label, result)
+    print('ATMOSPHERIC_ENVIRONMENT', label, result, flush=True)
+
+
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 profile = pathlib.Path(tempfile.mkdtemp(prefix='praias-sky-check-'))
@@ -144,8 +165,25 @@ try:
     client.call('Page.enable')
     client.call('Page.addScriptToEvaluateOnNewDocument', {'source': '''
         window.previewErrors = [];
-        addEventListener('error', event => previewErrors.push(event.message));
-        addEventListener('unhandledrejection', event => previewErrors.push(String(event.reason)));
+        window.previewResizeNotifications = 0;
+        // All suite modes, including ordinary startup after a preview, remain
+        // offline. Dedicated provider fixtures below wrap this local-only fetch.
+        const localFetch = window.fetch.bind(window);
+        window.fetch = (input, options) => {
+            const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
+            if (url.origin !== new URL(document.baseURI).origin)
+                return Promise.reject(new Error('Unmocked external request forbidden in browser checks'));
+            return localFetch(input, options);
+        };
+        addEventListener('error', event => {
+            // Chromium defers resize delivery while the contrast observer's
+            // styles settle. Keep this browser notification separate from
+            // script exceptions rather than hiding it as a generic error.
+            if (event.message === 'ResizeObserver loop completed with undelivered notifications.')
+                previewResizeNotifications++;
+            else previewErrors.push(event.error?.stack || event.message);
+        });
+        addEventListener('unhandledrejection', event => previewErrors.push(event.reason?.stack || String(event.reason)));
     '''})
     origin = f'http://127.0.0.1:{server.server_port}'
 
@@ -190,7 +228,8 @@ try:
 
     # Run actual app/controller/data-manager/weather service with provider fixtures.
     # The marine request is mocked too; no network weather is used in this smoke test.
-    marine_fixture={'current':{'sea_surface_temperature':17,'wave_height':1.2,'wave_direction':300,'wave_period':10},
+    marine_fixture={'latitude':39.2,'longitude':-9.4,'timezone':'Europe/Lisbon','utc_offset_seconds':0,
+                    'current':{'sea_surface_temperature':17,'wave_height':1.2,'wave_direction':300,'wave_period':10},
                     'hourly':{'time':weather_fixture['hourly']['time'],'sea_level_height_msl':[.1,.2]},'daily':{}}
     bootstrap='''
         window.serviceProbe={weatherRequests:0,marineRequests:0,
@@ -267,10 +306,42 @@ try:
         beachMetadata:currentDashboardData.weather.requestedBeachId===appState.selectedBeachId,
         weatherValues:currentDashboardData.weather.relativeHumidity===70 && currentDashboardData.weather.uvIndex===3 && currentDashboardData.weather.windSpeed===15,
         temperature:document.getElementById('dashboardAirTemp').textContent==='18 °C',
-        noSky:!document.querySelector('.preview-sky') && document.body.classList.contains('background-sunny'),
+        sharedSky:document.querySelectorAll('.preview-sky').length===1 && document.body.dataset.liveSky==='enabled',
         noErrors:previewErrors.length===0
     }))()''')
     assert all(smoke.values()),smoke
+    check_atmospheric_environment(client, 'production startup')
+    reads = client.evaluate('''(() => {
+        const weather = getApplicationEnvironment().weather;
+        const model = JSON.stringify(weather), settings = JSON.stringify(appState.settings);
+        const sky = document.querySelector('.preview-sky'), markup = sky.outerHTML;
+        const requests = [serviceProbe.weatherRequests, serviceProbe.marineRequests];
+        const subscribers = environmentSubscribers.size;
+        for (let i=0; i<100; i++) getApplicationEnvironment();
+        const unchangedRender = sky.outerHTML === markup;
+        const deliveries = [];
+        const releases = Array.from({length:3}, () => subscribeApplicationEnvironment(state => deliveries.push(state)));
+        publishApplicationEnvironment();
+        releases.forEach(release => release());
+        return {unchangedRender, sharedPublication:deliveries.length === 6 &&
+            deliveries.slice(-3).every(state => state === deliveries.at(-1)),
+            ownership:environmentSubscribers.size === subscribers && getApplicationEnvironment().weather === weather,
+            unchangedData:JSON.stringify(weather) === model && JSON.stringify(appState.settings) === settings,
+            noRequests:JSON.stringify(requests) === JSON.stringify([serviceProbe.weatherRequests,serviceProbe.marineRequests])};
+    })()''')
+    assert all(reads.values()), reads
+    print('ATMOSPHERIC_READS_AND_SUBSCRIBERS', reads, flush=True)
+    # Forecast rendering continues to use its existing hourly selector. The new
+    # interface deliberately describes accepted current data, not a forecast.
+    before_scrub = client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests,JSON.stringify(currentDashboardData.weather)]')
+    client.evaluate("liveSkyScrubber.value='1';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    wait_for(client, "!!liveSkyController.getPreview()")
+    assert client.evaluate("liveSkyController.getPreview().weather.airTemperature===19 && getApplicationEnvironment().atmosphere.inputs.localWeather.values.airTemperature===18")
+    check_atmospheric_environment(client, 'forecast preview keeps current interface')
+    client.evaluate("liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    wait_for(client, "liveSkyController.getPreview()===null")
+    assert client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests,JSON.stringify(currentDashboardData.weather)]') == before_scrub
+    print('PASS: forecast scrub and return preserve current atmospheric input and acquire nothing', flush=True)
     clock_requests=client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]')
     model_before=client.evaluate('JSON.stringify(currentDashboardData.weather)')
     solar_fingerprints=None
@@ -295,19 +366,19 @@ try:
     assert client.evaluate('JSON.stringify(currentDashboardData.weather)')==model_before
     # Development civil-time simulation still steps through midnight without acquisition.
     client.evaluate("history.replaceState(null,'','?dev');renderConditionsCelestial(currentDashboardData);setCelestialSimulatorTime(parseCelestialTime('2026-07-08T23:59'),false);stepCelestialSimulator(1)")
-    assert client.evaluate("formatSimulatorDateTime(celestialSimulatorTime)==='2026-07-09 0000'")
+    assert client.evaluate("formatSimulatorDate(celestialSimulatorTime)==='2026-07-09' && formatSimulatorTime(celestialSimulatorTime)==='0000'")
     assert client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]')==clock_requests
     client.evaluate("history.replaceState(null,'','?service-probe');stopCelestialSimulatorRun();delete window.celestialSimulatorTime;document.getElementById('celestialSimulator').remove();updateCelestialGraphicOnly()")
     assert client.evaluate('previewErrors.length===0')
     print('PASS: actual Conditions clocks and SVG paths identical across three zones; civil simulator midnight and solar tick make no requests',flush=True)
     assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='14 °' && document.getElementById('dashboardTempMax').textContent==='21 °'")
     position=client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-angle')")
-    assert abs(float(position.removesuffix('deg')) - (-135 + 270 * 4 / 7)) < 0.001
+    assert position.endswith('deg') and abs(float(position[:-3]) - (-135 + 270 * 4 / 7)) < 0.001
     client.evaluate("temperatureUnitSelect.value='fahrenheit'; temperatureUnitSelect.dispatchEvent(new Event('change'))")
     wait_for(client,"currentDashboardData.weather && getDataStatus('weather').refreshing===false")
     client.evaluate("showDashboard()")
     assert client.evaluate("document.getElementById('dashboardAirTemp').textContent==='64 °F' && previewErrors.length===0")
-    assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='57°' && document.getElementById('dashboardTempMax').textContent==='70°'")
+    assert client.evaluate("document.getElementById('dashboardTempMin').textContent==='57 °' && document.getElementById('dashboardTempMax').textContent==='70 °'")
     assert client.evaluate("document.getElementById('dashboardTemperatureRange').style.getPropertyValue('--temperature-angle')") == position
     client.evaluate("temperatureUnitSelect.value='celsius'; temperatureUnitSelect.dispatchEvent(new Event('change'))")
     wait_for(client,"getDataStatus('weather').refreshing===false")
@@ -321,14 +392,16 @@ try:
     wait_for(client,"serviceProbe.pendingMarine.length===2")
     client.evaluate("serviceProbe.pendingMarine[1](); newDisplay")
     assert client.evaluate("currentDashboardData.beach.id===portoId")
+    check_atmospheric_environment(client, 'changed beach')
     client.evaluate("serviceProbe.pendingMarine[0](); oldDisplay")
-    assert client.evaluate("currentDashboardData.beach.id===portoId && currentDashboardData.weather.requestedBeachId===portoId && getDatasetData('weather').requestedBeachId===portoId && previewErrors.length===0")
+    assert client.evaluate("currentDashboardData.beach.id===portoId && currentDashboardData.weather.requestedBeachId===portoId && getDatasetData('weather').requestedBeachId===portoId && previewErrors.length===0"), client.evaluate("({errors:previewErrors,beach:currentDashboardData.beach.id,weather:currentDashboardData.weather?.requestedBeachId,expected:portoId})")
     print('PASS: fresh cache reuse and late marine result cannot overwrite newer beach',flush=True)
     # Current weather must be visible while marine is still pending.
     assert client.evaluate("!currentDashboardData.weatherPending && currentDashboardData.weather.airTemperature===18")
     client.evaluate("serviceProbe.deferMarine=false; serviceProbe.weatherFailure=true; clearWeatherDataset(); saveSelectedBeach(northId); window.caseWork=displayBeach(northId); void 0")
     client.evaluate("caseWork")
     assert client.evaluate("currentDashboardData.weather===null && currentDashboardData.marine.sea.temperature===17 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardSeaTemp').textContent==='17.0 °C'")
+    check_atmospheric_environment(client, 'weather unavailable')
     assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherUnavailable') && document.getElementById('celestialGraphic').querySelector('svg') && document.getElementById('dashboardTempMarker').hidden && document.getElementById('dashboardUVCurrentMarker').hidden")
     if args.screenshot:
         shot=pathlib.Path(args.screenshot);capture=client.call('Page.captureScreenshot',{'format':'png'})
@@ -342,6 +415,7 @@ try:
     client.evaluate("serviceProbe.marineFailure=false; serviceProbe.deferWeather=true; clearWeatherDataset(); saveSelectedBeach(portoId); window.caseWork=displayBeach(portoId); void 0")
     wait_for(client,"serviceProbe.pendingWeather.length===1 && !currentDashboardData.marinePending")
     assert client.evaluate("currentDashboardData.weatherPending && currentDashboardData.marine.sea.temperature===17 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardWeatherCondition').textContent===translate('weatherLoading')")
+    check_atmospheric_environment(client, 'pending new beach')
     client.evaluate("serviceProbe.pendingWeather[0](); caseWork")
     assert client.evaluate("currentDashboardData.weather.airTemperature===18 && !currentDashboardData.weatherPending")
     # Same location, same cached weather token: display generation must still win.
@@ -355,16 +429,19 @@ try:
     client.evaluate("serviceProbe.deferMarine=false;serviceProbe.missingFields=true;clearWeatherDataset();window.caseWork=displayBeach(appState.selectedBeachId);void 0")
     client.evaluate("caseWork")
     assert client.evaluate("currentDashboardData.weather.airTemperature===null && currentDashboardData.weather.windSpeed===15 && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardTempMarker').hidden && document.getElementById('dashboardUVCurrentMarker').hidden && document.getElementById('dashboardUVMaxMarker').hidden")
+    check_atmospheric_environment(client, 'missing measurements')
     client.evaluate("serviceProbe.missingFields=false;clearWeatherDataset();window.caseWork=displayBeach(appState.selectedBeachId);void 0")
     client.evaluate("caseWork")
     before=client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")
     client.evaluate("temperatureUnitSelect.value='fahrenheit';windSpeedUnitSelect.value='knots';waveHeightUnitSelect.value='feet';languageSelect.value='pt';textSizeSlider.value='3';handleSettingsChange();showDashboard()")
     assert client.evaluate("document.getElementById('dashboardWeatherCondition').textContent===translate('weatherPartlyCloudy') && document.getElementById('dashboardAirTemp').textContent==='64 °F' && document.getElementById('dashboardWind').textContent.includes('kn')")
     assert client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")==before
+    check_atmospheric_environment(client, 'translated settings')
     client.call('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':False})
     assert client.evaluate("document.getElementById('dashboardCurrentConditions').scrollWidth<=document.getElementById('dashboardCurrentConditions').clientWidth"), 'Translated unavailable condition text overflows its row'
     client.evaluate("serviceProbe.now+=60*60000;showDashboard()")
     assert client.evaluate("currentDashboardData.weather===null && currentDashboardData.marine && document.getElementById('dashboardAirTemp').textContent==='--' && document.getElementById('dashboardWeatherCondition').textContent===translate('weatherExpired')")
+    check_atmospheric_environment(client, 'hard expiry')
     assert client.evaluate("[serviceProbe.weatherRequests,serviceProbe.marineRequests]")==before
     assert client.evaluate("document.getElementById('dashboardCurrentConditions').scrollWidth<=document.getElementById('dashboardCurrentConditions').clientWidth"), 'Translated expired condition text overflows its row'
     assert client.evaluate("document.getElementById('dashboardCurrentConditions').getBoundingClientRect().bottom <= document.getElementById('celestialSky').getBoundingClientRect().top"), 'Expired message overlaps celestial panel'
@@ -395,6 +472,7 @@ try:
     client.evaluate("showDashboard()")
     assert client.evaluate("serviceProbe.weatherRequests")==count+1
     assert client.evaluate("currentDashboardData.weatherStatus.freshness==='stale' && currentDashboardData.weather && document.getElementById('dashboardWeatherCondition').textContent.includes(translate('weatherStale'))")
+    check_atmospheric_environment(client, 'stale retained input')
     client.evaluate("window.lifecycleHidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>lifecycleHidden});document.dispatchEvent(new Event('visibilitychange'));advanceWeatherClock(2*60*60000)")
     assert client.evaluate("weatherTimers.size===0")
     assert client.evaluate("serviceProbe.weatherRequests")==count+1
@@ -409,6 +487,7 @@ try:
     client.evaluate("serviceProbe.pendingWeather[0]()")
     wait_for(client,"!getDataStatus('weather').refreshing && !!currentDashboardData.weather")
     assert client.evaluate('weatherTimers.size===1')
+    check_atmospheric_environment(client, 'resume refresh')
     assert client.evaluate('serviceProbe.marineRequests')==marine_before
     client.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));delete document.hidden")
     assert client.evaluate("weatherTimers.size===0 && !dataManagerState.initialized")
@@ -477,7 +556,7 @@ try:
         const result = {};
         result.immediateStartup = !sky.getAnimations({subtree:true}).some(a => a instanceof lab.CSSTransition) &&
             [...sky.querySelectorAll('.sky-cloud-patch')].every(p => Math.abs(Number(lab.getComputedStyle(p).opacity) - Number(p.style.opacity)) < .001);
-        const layers = [...sky.querySelectorAll('.preview-sky-drift')];
+        const layers = ['high','mid','low'].map(tier => sky.querySelector(`[data-tier="${tier}"] .sky-cloud-motion`));
         const animations = layers.map(node => node.getAnimations()[0]);
         const deltas = layers.map((node, i) => {
             const animation = animations[i];
@@ -488,9 +567,11 @@ try:
             animation.currentTime = previous; animation.play();
             return delta;
         });
-        result.independentMotion = deltas[0] > 0 && deltas[1] > deltas[0] && deltas[2] < 0;
-        result.timings = animations.every((a, i) => a.effect.getTiming().duration === [80000,60000,40000][i] &&
-            a.effect.getTiming().delay === [-29250,-20750,-10250][i] && a.effect.getTiming().direction === 'alternate');
+        result.independentMotion = deltas.every(delta => delta > 0) &&
+            animations.every((a, i) => a.playbackRate === [.4,1,2.4][i]);
+        result.timings = animations.every((a, i) => a.effect.getTiming().duration ===
+            parseFloat(layers[i].style.getPropertyValue('--cloud-duration')) * 1000 &&
+            a.effect.getTiming().delay < 0 && a.effect.getTiming().direction === 'normal');
         const first = sky.querySelector('[data-tier="low"] .sky-cloud-patch');
         await lab.skyPreview.setFixture('low20');
         sky.getAnimations({subtree:true}).filter(a => a instanceof lab.CSSTransition).forEach(a => a.finish());
@@ -867,7 +948,7 @@ try:
     for page in ['settings', 'dashboard', 'beaches']:
         client.evaluate(f"document.getElementById('{page}NavButton').click()")
         assert client.evaluate(f"!document.getElementById('{page}Page').hidden")
-    assert client.evaluate("typeof skyPreview === 'undefined' && !document.querySelector('.preview-sky') && !document.body.hasAttribute('data-sky-preview') && previewErrors.length === 0")
+    assert client.evaluate("typeof skyPreview === 'undefined' && typeof skyLivePreview === 'undefined' && document.querySelectorAll('.preview-sky').length===1 && !document.querySelector('script[src*=sky-preview-adapter],script[src*=sky-live-preview-adapter]') && previewErrors.length === 0"), client.evaluate("({skyCount:document.querySelectorAll('.preview-sky').length,errors:previewErrors})")
     if args.review_dir:
         baseline = []
         for width,height in [(1280,900),(768,1024),(390,844),(320,740)]:

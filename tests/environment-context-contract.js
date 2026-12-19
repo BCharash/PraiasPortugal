@@ -109,7 +109,7 @@
             "The arcs end above the horizon without drawing the disc crossings");
         assert(/^\S+ 251 L \S+ 251$/.test(solarReturn), "The solar return track is a separate horizontal path");
         assert(beforeMidnight.state.moon.isVisible && afterMidnight.state.moon.isVisible &&
-            /<image href="assets\/moon\/moon-\d+\.png"[^>]*width="34" height="34">\s*<title>Full Moon<\/title>/.test(beforeMidnight.svg) &&
+            /<image href="assets\/moon\/moon-\d+\.png"[^>]*width="34" height="34"[^>]*>\s*<title>Full Moon<\/title>/.test(beforeMidnight.svg) &&
             moonPath(beforeMidnight.svg) === moonPath(afterMidnight.svg), "Continuous visible lunar pass across Lisbon midnight");
         assert(/id="dashboardMoonrise"[^>]+>\d\d:\d\d · 29\/06<\/text>/.test(afterMidnight.svg) &&
             /id="dashboardMoonset"[^>]+>\d\d:\d\d<\/text>/.test(afterMidnight.svg),

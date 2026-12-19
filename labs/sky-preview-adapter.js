@@ -40,6 +40,12 @@
         if (url.href === IPMA_WARNING_FEED) return Promise.resolve(new Response("[]"));
         if (url.origin === "https://air-quality-api.open-meteo.com")
             return Promise.resolve(new Response(JSON.stringify({current:{european_aqi:18,pm2_5:4,pm10:10,dust:2}})));
+        // The fixture lab must not acquire live lightning alongside synthetic weather.
+        if (url.href.startsWith(LUSO_LIGHTNING_URL + "?")) {
+            const time = new Date().toISOString();
+            return Promise.resolve(new Response(JSON.stringify({schema:"lm-descargas-ipma-v1",source:"IPMA",
+                collector:{ok:true},source_updated_utc:time,fetched_utc:time,events:[]})));
+        }
         if (url.origin !== appOrigin) {
             blockedRequests.push(url.href);
             return Promise.reject(new Error("External requests are disabled in the fixture preview"));

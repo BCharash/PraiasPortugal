@@ -13,7 +13,11 @@ window.loadSkyPreviewFrame = async function ({frame, styles, scripts, dataset = 
     doc.head.prepend(base);
     doc.querySelector('link[rel="manifest"]')?.remove();
     // Previews own their renderer/controls; do not start the main-app sky too.
-    for (const node of doc.querySelectorAll('script[src="src/js/skyBackground.js"],script[src="src/js/liveSky.js"],script[src^="src/js/liveSky.js?"],link[href="src/css/sky-background.css"],link[href="src/css/live-sky.css"],link[href^="src/css/live-sky.css?"],#liveSkyDetails,#liveSkySettings')) node.remove();
+    for (const node of doc.querySelectorAll('script[src="src/js/skyBackground.js"],script[src^="src/js/skyBackground.js?"],script[src="src/js/liveSky.js"],script[src^="src/js/liveSky.js?"],link[href="src/css/sky-background.css"],link[href^="src/css/sky-background.css?"],link[href="src/css/live-sky.css"],link[href^="src/css/live-sky.css?"],#liveSkyDetails')) node.remove();
+    // Dashboard reading controls are initialized inside this settings group.
+    // Keep their mount available while the preview owns sky presentation.
+    const skySettings = doc.getElementById("liveSkySettings");
+    if (skySettings) skySettings.hidden = true;
     // Reset must reload changed preview artwork rather than reuse cached assets.
     const previewVersion = String(Date.now());
     const previewAsset = path => {
@@ -27,6 +31,7 @@ window.loadSkyPreviewFrame = async function ({frame, styles, scripts, dataset = 
     }
     Object.assign(doc.documentElement.dataset, dataset);
     doc.documentElement.dataset.catalogue = "legacy";
+    doc.documentElement.dataset.catalogueDefault = "legacy";
     const appScript = doc.querySelector('script[src="src/js/app.js"],script[src^="src/js/app.js?"]');
     if (!appScript) throw new Error("App startup script was not found");
     for (const src of scripts) {
