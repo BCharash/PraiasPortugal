@@ -2,7 +2,13 @@
 
 ## Codex handoff
 
-Implement a focused improvement to the existing `beachFilters.js` filter engine. Preserve the existing Include / Indifferent / Exclude controls, global Include unknowns / Confirmed only preference, translation system, catalogue scope, and saved filter profiles. Do not redesign the catalogue or UI. Inspect the current repository before editing; this specification is based on the supplied 353-line version of `beachFilters.js`. No implementation has yet been performed.
+Implementation status (20 December 2026): implemented with the final user
+amendments. See [implementation report](Beach_Filter_and_Dashboard_Location_Implementation.md)
+for enabled/disabled implications, regression evidence and saved-profile behaviour.
+The instructions below remain the original specification; the report records
+the final decisions, including no food-location explanatory message.
+
+Implement a focused improvement to the existing `beachFilters.js` filter engine. Preserve the existing Include / Indifferent / Exclude controls, global Include unknowns / Confirmed only preference, translation system, catalogue scope, and saved filter profiles. Do not redesign the catalogue or UI. Inspect the current repository before editing; this specification is based on the supplied 353-line version of `beachFilters.js`.
 
 ## 1. Existing implementation
 

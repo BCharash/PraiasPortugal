@@ -671,6 +671,8 @@
                         <label><input id="includeUnknownTop" type="radio" name="certaintyTop" checked> <span data-i18n="includeUnknown">Include unknowns</span></label>
                         <label><input id="confirmedOnlyTop" type="radio" name="certaintyTop"> <span data-i18n="confirmedOnly">Confirmed only</span></label>
                     </fieldset>
+                    <p class="nearby-filter-note" data-i18n="beachFilterUnknownNote">When unknown values are allowed, results may include beaches where selected attributes have not been verified.</p>
+                    <p id="beachFilterContradiction" class="nearby-filter-note" role="status" data-i18n="beachFilterContradiction" hidden>These filter choices contradict each other. Change an inclusion or exclusion to see results.</p>
                     <div id="beachFilterGroups"></div>
                     <fieldset class="beach-certainty">
                         <legend data-i18n="beachCertainty">Attribute certainty</legend>
@@ -1303,14 +1305,14 @@
 
                 <label for="startupBeachSelect"
                        data-i18n="startupBeach">
-                    Startup beach:
+                    Startup location:
                 </label>
 
                 <select id="startupBeachSelect">
 
                     <option value="last"
-                            data-i18n="lastSelectedBeach">
-                        Last selected beach
+                            data-i18n="lastDashboardLocation">
+                        Last dashboard location
                     </option>
 
                 </select>

@@ -342,6 +342,7 @@ function beachMapUrl(beach) {
 async function displayBeach(beachId, {forceWeather = false, manualRefresh = false} = {}) {
     const found = getDashboardLocation();
     if (!found || found.id !== beachId) return;
+    saveDashboardOrigin(found);
     const beach = {...found};
     const generation = ++beachDisplayGeneration;
     previewMarineRequest?.abort();

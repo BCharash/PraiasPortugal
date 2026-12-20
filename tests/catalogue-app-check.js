@@ -221,25 +221,25 @@ async function checkCatalogue() {
         populateStartupBeachOptions()`);
     const startupChoices = JSON.parse(reloaded.evaluate("JSON.stringify(startupBeachSelect.options)"));
     assert.deepEqual(startupChoices.map(option => option.value),
-        ["last", otherIds[1], otherIds[0], sulId, otherIds[2], otherIds[3]]);
+        ["last", "lastBeach", otherIds[1], otherIds[0], sulId, otherIds[2], otherIds[3]]);
     for (const [index, option] of startupChoices.entries()) {
-        assert.equal(option.textContent.startsWith("♥ "), index === 1 || index === 2);
+        assert.equal(option.textContent.startsWith("♥ "), index === 2 || index === 3);
     }
     assert.equal(reloaded.evaluate("startupBeachSelect.value"), otherIds[3]);
     await reloaded.evaluate(`selectBeach(${JSON.stringify(otherIds[4])}, {fromBrowse: true})`);
-    assert.equal(reloaded.evaluate("startupBeachSelect.options[3].value"), otherIds[4]);
+    assert.equal(reloaded.evaluate("startupBeachSelect.options[4].value"), otherIds[4]);
     assert.equal(reloaded.evaluate("startupBeachSelect.value"), otherIds[3]);
     const firstRecent = reloaded.nodes.get("recentBeachResults").children[0];
     assert.equal(firstRecent.children[1].textContent, "×");
     firstRecent.children[1].click();
     assert.equal(JSON.parse(reloaded.stored.get(recentKey)).includes(otherIds[4]), false);
     assert.equal(reloaded.evaluate("appState.selectedBeachId"), otherIds[4]);
-    assert.equal(reloaded.evaluate("startupBeachSelect.options[3].value"), sulId);
+    assert.equal(reloaded.evaluate("startupBeachSelect.options[4].value"), sulId);
     reloaded.nodes.get("clearRecentBeaches").click();
     assert.deepEqual(JSON.parse(reloaded.stored.get(recentKey)), []);
     assert.equal(reloaded.nodes.get("recentBeaches").hidden, true);
     assert.deepEqual(JSON.parse(reloaded.evaluate("JSON.stringify(startupBeachSelect.options.map(option => option.value))")),
-        ["last", otherIds[1], otherIds[0], otherIds[3]]);
+        ["last", "lastBeach", otherIds[1], otherIds[0], otherIds[3]]);
 
     const mapApp = makeApp("");
     await mapApp.evaluate("initializeData()");
@@ -1438,6 +1438,7 @@ async function checkPackagedFilterVectors(pathToVectors) {
 }
 
 const vectorArgument = process.argv.indexOf("--filter-vectors");
-(vectorArgument >= 0 ? checkPackagedFilterVectors(process.argv[vectorArgument + 1]) : process.argv.includes("--benchmark") ? benchmarkCatalogue() : process.argv.includes("--live-marine") ? checkLiveMarineReturn() : checkCatalogue().then(checkOffshoreModel).then(checkAzoresWeatherRequests).then(checkGpsMarineGate).then(() =>
+module.exports = {makeApp};
+if (require.main === module) (vectorArgument >= 0 ? checkPackagedFilterVectors(process.argv[vectorArgument + 1]) : process.argv.includes("--benchmark") ? benchmarkCatalogue() : process.argv.includes("--live-marine") ? checkLiveMarineReturn() : checkCatalogue().then(checkOffshoreModel).then(checkAzoresWeatherRequests).then(checkGpsMarineGate).then(() =>
     console.log("Catalogue migration, browsing, favourites, Dashboard display, and preview compatibility passed."))).catch(
     error => { console.error(error); process.exitCode = 1; });

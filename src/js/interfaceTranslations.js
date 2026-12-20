@@ -3,6 +3,9 @@ const interfaceTranslations = (() => {
     const languages = ["de", "es", "fr", "it", "nl", "pl"];
     const result = {
         en: {
+            lastDashboardLocation: "Last dashboard location",
+            beachFilterUnknownNote: "When unknown values are allowed, results may include beaches where selected attributes have not been verified.",
+            beachFilterContradiction: "These filter choices contradict each other. Change an inclusion or exclusion to see results.",
             showMoreLanguages: "Show more languages…", showFewerLanguages: "Show fewer languages…", humidityCardLabel: "Humidity",
             pressureUnavailable: "Unavailable", pressureVeryLow: "Very low", pressureLow: "Low", pressureNormal: "Normal",
             pressureHigh: "High", pressureVeryHigh: "Very high",
@@ -10,6 +13,9 @@ const interfaceTranslations = (() => {
             sunPopoverSettings: "Sun details", moonPopoverSettings: "Moon details", planetPopoverSettings: "Planet details"
         },
         pt: {
+            lastDashboardLocation: "Última localização do painel",
+            beachFilterUnknownNote: "Quando são permitidos valores desconhecidos, os resultados podem incluir praias cujos atributos selecionados ainda não foram confirmados.",
+            beachFilterContradiction: "Estas escolhas de filtros são contraditórias. Altere uma inclusão ou exclusão para ver resultados.",
             showMoreLanguages: "Mostrar mais idiomas…", showFewerLanguages: "Mostrar menos idiomas…", humidityCardLabel: "Humidade",
             pressureUnavailable: "Indisponível", pressureVeryLow: "Muito baixa", pressureLow: "Baixa", pressureNormal: "Normal",
             pressureHigh: "Alta", pressureVeryHigh: "Muito alta",
@@ -38,7 +44,10 @@ meters|Meter (m)|Metros (m)|Mètres (m)|Metri (m)|Meter (m)|Metry (m)
 feet|Fuß (ft)|Pies (ft)|Pieds (ft)|Piedi (ft)|Voet (ft)|Stopy (ft)
 startup|Start|Inicio|Démarrage|Avvio|Opstarten|Uruchamianie
 startupPage|Startseite:|Página de inicio:|Page de démarrage :|Pagina iniziale:|Startpagina:|Strona startowa:
-startupBeach|Strand beim Start:|Playa al iniciar:|Plage au démarrage :|Spiaggia all’avvio:|Strand bij opstarten:|Plaża po uruchomieniu:
+startupBeach|Startort:|Ubicación al iniciar:|Lieu au démarrage :|Località all’avvio:|Locatie bij opstarten:|Lokalizacja po uruchomieniu:
+lastDashboardLocation|Letzter Dashboard-Ort|Última ubicación del panel|Dernier lieu du tableau de bord|Ultima località della panoramica|Laatste dashboardlocatie|Ostatnia lokalizacja panelu
+beachFilterUnknownNote|Wenn unbekannte Werte erlaubt sind, können Ergebnisse Strände enthalten, deren ausgewählte Eigenschaften noch nicht bestätigt wurden.|Si se permiten valores desconocidos, los resultados pueden incluir playas cuyos atributos seleccionados aún no se han verificado.|Lorsque les valeurs inconnues sont autorisées, les résultats peuvent inclure des plages dont les attributs sélectionnés n’ont pas encore été vérifiés.|Se sono ammessi valori sconosciuti, i risultati possono includere spiagge i cui attributi selezionati non sono ancora stati verificati.|Als onbekende waarden zijn toegestaan, kunnen de resultaten stranden bevatten waarvan de geselecteerde kenmerken nog niet zijn bevestigd.|Gdy nieznane wartości są dozwolone, wyniki mogą zawierać plaże, których wybrane cechy nie zostały jeszcze potwierdzone.
+beachFilterContradiction|Diese Filterauswahl ist widersprüchlich. Ändern Sie eine Ein- oder Ausschlussbedingung, um Ergebnisse zu sehen.|Estas opciones de filtro son contradictorias. Cambia una inclusión o exclusión para ver resultados.|Ces choix de filtres sont contradictoires. Modifiez une inclusion ou une exclusion pour voir les résultats.|Queste scelte dei filtri sono contraddittorie. Modifica un’inclusione o un’esclusione per vedere i risultati.|Deze filterkeuzes zijn tegenstrijdig. Wijzig een opname of uitsluiting om resultaten te zien.|Te ustawienia filtrów są sprzeczne. Zmień warunek uwzględnienia lub wykluczenia, aby zobaczyć wyniki.
 updateDataOnStartup|Daten beim Start aktualisieren|Actualizar los datos al iniciar|Actualiser les données au démarrage|Aggiorna i dati all’avvio|Gegevens bij het opstarten bijwerken|Aktualizuj dane przy uruchomieniu
 dashboardOption|Übersicht|Panel|Tableau de bord|Panoramica|Dashboard|Panel
 beachesOption|Strände|Playas|Plages|Spiagge|Stranden|Plaże

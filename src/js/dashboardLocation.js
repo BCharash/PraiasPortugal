@@ -1,4 +1,4 @@
-/* GPS is a temporary dashboard origin; beach selection and storage remain independent. */
+/* Dashboard origin is persisted independently of the selected catalogue beach. */
 let dashboardGpsLocation = null;
 let dashboardLocationGeneration = 0;
 const dashboardPlaceCache = new Map();
@@ -13,6 +13,50 @@ function getDashboardCoastCheck() {
 
 function getDashboardLocation() {
     return dashboardGpsLocation ?? findBeach(appState.selectedBeachId);
+}
+
+function dashboardOriginStorageKey() {
+    const key = "praiasDePortugalDashboardOrigin";
+    return typeof nationalPreviewStorageKey === "function" ? nationalPreviewStorageKey(key) : key;
+}
+
+function validDashboardCoordinates(point) {
+    return Number.isFinite(point.latitude) && Math.abs(point.latitude) <= 90 &&
+        Number.isFinite(point.longitude) && Math.abs(point.longitude) <= 180;
+}
+
+function saveDashboardOrigin(point) {
+    if (!point) return;
+    const origin = point.isGps ? {version:1, type:"gps", latitude:point.latitude, longitude:point.longitude,
+        placeName:point.placeName ?? null, timeZone:point.timeZone, capturedAt:point.capturedAt}
+        : {version:1, type:"beach", beachId:point.id};
+    try { localStorage.setItem(dashboardOriginStorageKey(), JSON.stringify(origin)); }
+    catch { /* Dashboard remains usable when browser storage is unavailable. */ }
+}
+
+function readDashboardOrigin() {
+    try {
+        const origin = JSON.parse(localStorage.getItem(dashboardOriginStorageKey()));
+        if (origin?.version !== 1) return null;
+        if (origin.type === "beach") return typeof origin.beachId === "string" && origin.beachId ? origin : null;
+        if (origin.type !== "gps" || !validDashboardCoordinates(origin) ||
+            !Number.isFinite(origin.capturedAt) || origin.capturedAt <= 0 || typeof origin.timeZone !== "string") return null;
+        new Intl.DateTimeFormat("en", {timeZone:origin.timeZone});
+        origin.placeName = typeof origin.placeName === "string" && origin.placeName.trim() ? origin.placeName.trim() : null;
+        return origin;
+    } catch { return null; }
+}
+
+function dashboardGpsPoint(origin) {
+    const {latitude, longitude} = origin;
+    return {...origin, id:`gps:${latitude},${longitude}`, isGps:true, marineEligible:false,
+        name:origin.placeName || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`};
+}
+
+// Restores coordinates without requesting device permission or a new GPS fix.
+function restoreDashboardGps(origin) {
+    const generation = ++dashboardLocationGeneration;
+    return activateDashboardGps(dashboardGpsPoint(origin), generation);
 }
 
 function clearDashboardGps() {
@@ -38,7 +82,8 @@ async function lookupDashboardPlace(point) {
     if (!response.ok) throw new Error("Place lookup failed");
     const payload = await response.json();
     const address = payload.address;
-    const name = address?.city || address?.town || address?.village || address?.hamlet || address?.municipality;
+    const name = ["neighbourhood", "quarter", "suburb", "city_district", "hamlet", "village", "town", "city", "municipality", "county", "state", "country"]
+        .map(key => address?.[key]).find(value => typeof value === "string" && value.trim())?.trim();
     if (typeof name !== "string" || !name.trim()) throw new Error("No settlement returned");
     dashboardPlaceCache.set(key, name);
     return name;
@@ -78,32 +123,37 @@ async function useDashboardGps() {
             {enableHighAccuracy:true, timeout:15000, maximumAge:0}));
         if (generation !== dashboardLocationGeneration) return;
         const {latitude, longitude} = position.coords;
-        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) throw new Error("Invalid GPS coordinates");
-        const point = {id:`gps:${latitude},${longitude}`, latitude, longitude, isGps:true,
-            name:`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`, marineEligible:false,
-            timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};
-        dashboardGpsLocation = point;
-        button.setAttribute("aria-pressed", "true");
-        status.textContent = "";
-        // Weather and sky start immediately while coast/name lookup runs separately.
-        const weather = displayBeach(point.id);
-        const place = lookupDashboardPlace(point).then(name => {
-            if (generation !== dashboardLocationGeneration) return;
-            point.name = name;
-            if (currentDashboardData?.beach.id === point.id) currentDashboardData.beach.name = name;
-            renderCurrentDashboard();
-        }).catch(() => {});
-        const coast = lookupDashboardCoast(point, generation).then(async marineEligible => {
-            if (generation !== dashboardLocationGeneration) return;
-            if (!marineEligible) return;
-            point.marineEligible = true;
-            await displayBeach(point.id);
-        }).catch(() => {});
-        await Promise.allSettled([weather, place, coast]);
+        if (!validDashboardCoordinates({latitude, longitude})) throw new Error("Invalid GPS coordinates");
+        await activateDashboardGps(dashboardGpsPoint({latitude, longitude, capturedAt:Date.now(),
+            timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone}), generation);
     } catch (error) {
         if (generation === dashboardLocationGeneration)
             status.textContent = translate(error.code === 1 ? "gpsDenied" : "gpsUnavailable");
     } finally {
         if (generation === dashboardLocationGeneration) button.disabled = false;
     }
+}
+
+async function activateDashboardGps(point, generation) {
+    dashboardGpsLocation = point;
+    dashboardCoastCheck = null;
+    document.getElementById("dashboardUseLocation")?.setAttribute("aria-pressed", "true");
+    const status = document.getElementById("dashboardLocationStatus");
+    if (status) status.textContent = "";
+    saveDashboardOrigin(point);
+    // Weather starts immediately; place names and coastline resolve independently.
+    const weather = displayBeach(point.id);
+    const place = point.placeName ? Promise.resolve() : lookupDashboardPlace(point).then(name => {
+        if (generation !== dashboardLocationGeneration) return;
+        point.name = point.placeName = name;
+        saveDashboardOrigin(point);
+        if (currentDashboardData?.beach.id === point.id) currentDashboardData.beach.name = name;
+        renderCurrentDashboard();
+    }).catch(() => {});
+    const coast = lookupDashboardCoast(point, generation).then(async marineEligible => {
+        if (generation !== dashboardLocationGeneration || !marineEligible) return;
+        point.marineEligible = true;
+        await displayBeach(point.id);
+    }).catch(() => {});
+    await Promise.allSettled([weather, place, coast]);
 }

@@ -941,7 +941,7 @@ const translations = {
 
         startup: "Startup",
         startupPage: "Startup page:",
-        startupBeach: "Startup beach:",
+        startupBeach: "Startup location:",
 
         updateDataOnStartup:
             "Update data when application starts",
@@ -1526,7 +1526,7 @@ const translations = {
         startupPage:
             "Página inicial:",
         startupBeach:
-            "Praia inicial:",
+            "Localização inicial:",
 
         updateDataOnStartup:
             "Atualizar dados ao iniciar a aplicação",
@@ -1696,14 +1696,14 @@ function applyLanguage() {
 
     });
 
-    renderBeachAttributes(currentDashboardData?.beach);
+    renderBeachAttributes(findBeach(appState.selectedBeachId));
     renderBeachFilterSummary();
 
     //--------------------------------------------------
     // Dashboard Default Beach Text
     //--------------------------------------------------
 
-    if (!appState.selectedBeachId) {
+    if (!appState.selectedBeachId && !dashboardGpsLocation) {
 
         setTranslatedText(
 
@@ -2387,6 +2387,12 @@ function toggleFavorite() {
 //--------------------------------------------------
 
 async function restoreSavedBeach() {
+    const savedOrigin = appState.settings.startupBeach === "last" ? readDashboardOrigin() : null;
+    if (savedOrigin?.type === "gps") {
+        if (findBeach(appState.selectedBeachId)) updateBeachSelectors(appState.selectedBeachId);
+        await restoreDashboardGps(savedOrigin);
+        return true;
+    }
 
        //--------------------------------------------------
     // Determine which beach to restore
@@ -2396,11 +2402,11 @@ async function restoreSavedBeach() {
 
 
     if (
-        appState.settings.startupBeach === "last"
+        ["last", "lastBeach"].includes(appState.settings.startupBeach)
     ) {
 
-        beachIdToRestore =
-            appState.selectedBeachId;
+        const savedId = savedOrigin?.type === "beach" ? (legacyBeachIds.get(savedOrigin.beachId) ?? savedOrigin.beachId) : null;
+        beachIdToRestore = savedId && findBeach(savedId) ? savedId : appState.selectedBeachId;
 
     }
 
@@ -2553,6 +2559,8 @@ function populateStartupBeachOptions() {
     while (startupBeachSelect.options.length > 1) {
         startupBeachSelect.remove(startupBeachSelect.options.length - 1);
     }
+    addOption(startupBeachSelect, "lastBeach", translate("lastSelectedBeach"));
+    startupBeachSelect.options[1].dataset.i18n = "lastSelectedBeach";
 
     const currentValue = appState.settings.startupBeach;
     const favoriteIds = new Set(appState.favorites);
@@ -2566,7 +2574,7 @@ function populateStartupBeachOptions() {
         addOption(startupBeachSelect, id, label);
     }
 
-    if (currentValue && currentValue !== "last" && !findBeach(currentValue)) {
+    if (currentValue && !["last", "lastBeach"].includes(currentValue) && !findBeach(currentValue)) {
         addOption(startupBeachSelect, currentValue, translate("startupBeachUnavailable"));
     }
     startupBeachSelect.value = currentValue || "last";

@@ -1,8 +1,23 @@
 Dashboard GPS
 =============
 
-The GPS button requests one fresh location fix. GPS coordinates are temporary;
-opening Beaches cancels pending work and restores the active selected beach.
+The GPS button requests one fresh location fix. The last dashboard origin (beach
+or GPS coordinates, capture time, resolved place name and time zone) is saved in
+browser localStorage. Startup location offers Last dashboard location, Last
+selected beach, and the existing specific beach choices. Last dashboard location
+is the default; existing `startupBeach: "last"` preferences now include GPS.
+Restoring GPS uses saved coordinates without requesting device permission or a
+fresh fix. Weather is requested normally and marine eligibility is recalculated
+from the local coastline file; forecast data and eligibility are not persisted.
+
+Opening Beaches cancels pending GPS work and restores the active selected beach,
+including when that beach is already selected. That restored beach becomes the
+saved dashboard origin. Startup page Beaches preserves this same behaviour.
+An explicit startup beach or Last selected beach takes precedence over saved GPS.
+Invalid/unreadable origin data falls back to the existing selected-beach path.
+Storage failures leave dashboard operation available for the current session.
+The isolated national preview has its own dashboard-origin storage key.
+
 Weather, air quality, lightning, charts, astronomy and Live Sky share the GPS
 origin. GPS forecasts use the browser's local time zone.
 
@@ -47,9 +62,15 @@ vertices and splits lines when they leave a regional box, without joining gaps.
 Place names
 -----------
 
-Nominatim reverse geocoding independently supplies the city, town or village in
-Portuguese. Successful results are cached for the session; requests are spaced
-at least 1.1 seconds apart. Coordinates remain the silent fallback. Only this
+Nominatim reverse geocoding independently supplies the most local available area
+in Portuguese: neighbourhood, quarter, suburb, city district, hamlet, village,
+town, city, municipality, county, state or country, in that order. Only the name
+is displayed; the city is not appended and no location explanation is added.
+The requested detail remains zoom 14. Local naming depends on mapped coverage;
+coordinates remain the silent fallback. The resolved name is saved with the
+last GPS origin, avoiding another lookup when that origin is restored.
+Other successful results are cached for the session; requests are spaced
+at least 1.1 seconds apart. Only this
 lookup sends coordinates to nominatim.openstreetmap.org; coastline calculations
 stay in the browser. Source credits appear in the footer. GPS permission requires
 HTTPS or localhost.
@@ -62,7 +83,12 @@ endpoints, regional coverage, representative mainland and island locations,
 invalid coordinates and file caching. Central Lisboa measures about 1.56 km from
 the mapped Tagus shoreline, Cascais 0.92 km, and Evora 62.68 km.
 tests/dashboard-location-check.cjs covers GPS state, permission denial, silent
-failure, independent name resolution and stale fixes.
+failure, independent name resolution, local name precedence, persisted origin
+validation, blocked storage and stale fixes.
+tests/dashboard-location-browser.cjs exercises reloads, startup preferences,
+local names and opening Beaches without reselecting the already selected beach
+in Chromium using mocked providers. It also checks the filter contradiction
+warning/reset on a narrow viewport and translations in all eight languages.
 tests/catalogue-app-check.js checks marine request and panel suppression plus
 existing catalogue behavior. Device permission and visual layout need browser
 verification.

@@ -26,7 +26,7 @@ function qualityFilter(grade) {
         id, label: id,
         read: facts => matchesAnnualQuality(facts.annualWaterQuality, grade),
         readNational: beach => beach.waterQuality
-            ? matchesNationalWaterQuality(beach.waterQuality.grades, grade, id)
+            ? matchesNationalWaterQuality(beach.waterQuality.grades, grade)
             : matchesAnnualQuality(beach.attributes?.annualWaterQuality, grade)
     };
 }
@@ -57,7 +57,7 @@ const BEACH_FILTER_GROUPS = {
         {id: "beachFilterShowers", label: "beachAttributeShowers", field: "showers",
             read: facts => facts.apaFacilities?.showers},
         {id: "beachFilterParking", label: "beachAttributeBeachParking", field: "parking",
-            read: facts => facts.parking || facts.apaFacilities?.parking},
+            read: facts => facts.parking ?? facts.apaFacilities?.parking},
         {id: "beachFilterAccessibleParking", label: "beachAttributeAccessibleParking", field: "accessibleParking",
             read: facts => facts.accessibleParking},
         {id: "beachFilterFirstAid", label: "beachAttributeFirstAid", field: "firstAid",
@@ -67,9 +67,9 @@ const BEACH_FILTER_GROUPS = {
         {id: "beachFilterBathingSupport", label: "beachAttributeBathingSupport", field: "bathingSupport",
             read: facts => facts.apaFacilities?.bathingSupport},
         {id: "beachFilterAccessibleBeach", label: "beachAttributeBeachAccessibility", field: "beachAccessibility",
-            read: (facts, visitor) => visitor.accessibility?.beachAccessibility || facts.apaFacilities?.beachAccessibility},
+            read: (facts, visitor) => visitor.accessibility?.beachAccessibility ?? facts.apaFacilities?.beachAccessibility},
         {id: "beachFilterAmphibiousChair", label: "beachAttributeAmphibiousChair", field: "amphibiousChair",
-            read: (facts, visitor) => visitor.accessibility?.amphibiousChair || facts.apaFacilities?.amphibiousChair},
+            read: (facts, visitor) => visitor.accessibility?.amphibiousChair ?? facts.apaFacilities?.amphibiousChair},
         nationalField("accessibleAccess"),
         nationalField("accessibleRamp"),
         nationalField("accessibleToilets"),
@@ -138,17 +138,14 @@ function matchesBeachCondition(value, mode) {
     return mode === "indifferent" || (value === undefined && !confirmedOnly) || value === (mode === "include");
 }
 
-function matchesNationalWaterQuality(grades, grade, id) {
-    const includes = beachFilterModes.get(id) === "include";
-    const match = grades.some(value => value && (includes ? beachFilterModes.get(QUALITY_FILTER_IDS[value]) === "include" : value === grade));
-    return match ? true : grades.includes(null) ? undefined : false;
+function matchesNationalWaterQuality(grades, grade) {
+    if (!Array.isArray(grades) || !grades.length) return undefined;
+    if (grades.includes(grade)) return true;
+    return grades.some(value => !Object.hasOwn(QUALITY_FILTER_IDS, value)) ? undefined : false;
 }
 
 function matchesAnnualQuality(quality, expected) {
     if (!Object.hasOwn(QUALITY_FILTER_IDS, quality)) return undefined;
-    if (beachFilterModes.get(QUALITY_FILTER_IDS[expected]) === "include") {
-        return beachFilterModes.get(QUALITY_FILTER_IDS[quality]) === "include";
-    }
     return quality === expected;
 }
 
@@ -156,22 +153,166 @@ function hasFood(visitor, predicate) {
     return visitor.food?.some(predicate) ? true : undefined;
 }
 
-function matchesBeachAttributeFilters(beach) {
-    for (const [id, mode] of beachFilterModes) {
-        const condition = BEACH_FILTER_BY_ID.get(id);
-        if (condition && !matchesBeachCondition(readBeachFilterCondition(condition, beach), mode)) return false;
+// Display categories are independent of these inclusion-only logical groups.
+const BEACH_FILTER_INCLUDE_GROUPS = {
+    waterQuality: Object.values(QUALITY_FILTER_IDS),
+    foodType: ["beachFilterRestaurant", "beachFilterCafe", "beachFilterSnackBar", "beachFilterKiosk", "beachResolved-bar"],
+    foodLocation: ["beachFilterBeachsideFood", "beachFilterNearbyFood"],
+    naturism: ["beachFilterNaturism", "beachNaturismOfficial", "beachNaturismCustomary"]
+};
+// These relationships concern the same beach record, never another section/venue.
+// Facility edges remain disabled: discovery states omit the scope/year needed to
+// reconcile independently sourced accessibility and general facility evidence.
+const BEACH_FILTER_IMPLICATIONS = [
+    {child:"beachFilterSupervision", parent:"beachFilterPublishedSeason", enabled:true},
+    {child:"beachFilterAccessibleParking", parent:"beachFilterParking", enabled:false},
+    {child:"beachResolved-accessibleToilets", parent:"beachFilterToilets", enabled:false},
+    {child:"beachFilterYearRoundRestaurant", parent:"beachFilterRestaurant", enabled:true},
+    {child:"beachNaturismOfficial", parent:"beachFilterNaturism", enabled:true},
+    {child:"beachNaturismCustomary", parent:"beachFilterNaturism", enabled:true}
+];
+
+function validateBeachFilterRegistry(ids, groups, edges) {
+    const known = new Set(ids), grouped = new Set();
+    if (known.size !== ids.length) throw new Error("Duplicate beach filter ID");
+    for (const members of Object.values(groups)) for (const id of members) {
+        if (!known.has(id) || grouped.has(id)) throw new Error("Invalid beach filter group: " + id);
+        grouped.add(id);
     }
-    return true;
+    const parents = new Map(ids.map(id => [id, []]));
+    for (const {child, parent} of edges) {
+        if (!known.has(child) || !known.has(parent)) throw new Error("Invalid beach filter implication");
+        parents.get(child).push(parent);
+    }
+    const visiting = new Set(), visited = new Set();
+    function visit(id) {
+        if (visiting.has(id)) throw new Error("Cyclic beach filter implications");
+        if (visited.has(id)) return;
+        visiting.add(id);
+        parents.get(id).forEach(visit);
+        visiting.delete(id);
+        visited.add(id);
+    }
+    ids.forEach(visit);
+}
+validateBeachFilterRegistry(BEACH_FILTER_CONDITIONS.map(({id}) => id), BEACH_FILTER_INCLUDE_GROUPS, BEACH_FILTER_IMPLICATIONS);
+
+function buildBeachFilterRequirements(modes, groups = BEACH_FILTER_INCLUDE_GROUPS, edges = BEACH_FILTER_IMPLICATIONS) {
+    const included = [...modes].filter(([, mode]) => mode === "include").map(([id]) => id);
+    const excluded = [...modes].filter(([, mode]) => mode === "exclude").map(([id]) => id);
+    const grouped = new Set(Object.values(groups).flat());
+    const requirements = excluded.map(id => ({id, ids:[id], exclude:true}));
+    for (const [id, members] of Object.entries(groups)) {
+        const selected = members.filter(member => included.includes(member));
+        if (selected.length) requirements.push({id, ids:selected});
+    }
+    requirements.push(...included.filter(id => !grouped.has(id)).map(id => ({id, ids:[id]})));
+    function incompatible(id, visited = new Set()) {
+        if (excluded.includes(id)) return true;
+        if (visited.has(id)) return false;
+        visited.add(id);
+        return edges.some(edge => edge.enabled && edge.child === id && incompatible(edge.parent, visited));
+    }
+    const contradictions = requirements.filter(req => !req.exclude && req.ids.every(id => incompatible(id))).map(req => req.id);
+    return {requirements, contradictions};
+}
+
+// Pure evidence resolution. Find conflicting paths before deriving anything, so
+// results cannot depend on traversal order or retain a tainted intermediate fact.
+function resolveBeachFilterEvidence(raw, edges = BEACH_FILTER_IMPLICATIONS, blockedPremises = new Set(), initialConflicts = []) {
+    const active = edges.filter(edge => edge.enabled).sort((a, b) =>
+        a.child.localeCompare(b.child) || a.parent.localeCompare(b.parent));
+    const conflicts = new Set(initialConflicts), diagnostics = [];
+    function paths(id, path = [id]) {
+        const result = [];
+        for (const edge of active.filter(edge => edge.child === id)) {
+            if (path.includes(edge.parent)) throw new Error("Cyclic beach filter implications");
+            const next = [...path, edge.parent];
+            result.push(next, ...paths(edge.parent, next));
+        }
+        return result;
+    }
+    for (const id of Object.keys(raw).sort()) {
+        if (raw[id] !== true || blockedPremises.has(id) || initialConflicts.includes(id)) continue;
+        for (const path of paths(id)) {
+            const parent = path.at(-1);
+            if (raw[parent] === false && !blockedPremises.has(parent) && !path.some(id => initialConflicts.includes(id))) {
+                path.forEach(id => conflicts.add(id));
+                diagnostics.push({type:"implication-conflict", path});
+            }
+        }
+    }
+    const values = {...raw}, provenance = {};
+    for (const id of conflicts) values[id] = undefined;
+    // Track independent supporting premises, retaining only nonconflicting paths.
+    for (const [id, value] of Object.entries(values)) {
+        if (value !== undefined) provenance[id] = [id];
+    }
+    let changed;
+    do {
+        changed = false;
+        for (const {child, parent} of active) {
+            if (conflicts.has(child) || conflicts.has(parent)) continue;
+            for (const [source, target, premise] of [[child, parent, true], [parent, child, false]]) {
+                if (values[source] !== premise || blockedPremises.has(source)) continue;
+                if (values[target] === undefined) { values[target] = premise; changed = true; }
+                if (values[target] !== premise || raw[target] !== undefined) continue;
+                const support = [...new Set([...(provenance[target] ?? []), ...(provenance[source] ?? [])])].sort();
+                if (support.join() !== (provenance[target] ?? []).join()) { provenance[target] = support; changed = true; }
+            }
+        }
+    } while (changed);
+    return {raw, values, provenance, conflicts:[...conflicts].sort(), diagnostics};
+}
+
+function evaluateBeachFilterEvidence(evidence, plan, strict = false) {
+    const unresolved = [], unknownIds = new Set();
+    let outcome = plan.contradictions.length ? false : true;
+    for (const requirement of plan.requirements) {
+        const values = requirement.ids.map(id => evidence.values[id]);
+        const value = requirement.exclude ? (values[0] === undefined ? undefined : !values[0])
+            : values.includes(true) ? true : values.includes(undefined) ? undefined : false;
+        if (value === false) outcome = false;
+        else if (value === undefined) {
+            if (outcome !== false) outcome = undefined;
+            unresolved.push(requirement.id);
+            requirement.ids.filter(id => evidence.values[id] === undefined).forEach(id => unknownIds.add(id));
+        }
+    }
+    return {...evidence, outcome, match:outcome === true || (outcome === undefined && !strict),
+        certainty:outcome === true ? "confirmed" : outcome === false ? "excluded" : "uncertain",
+        unresolved:outcome === undefined ? unresolved : [], unknownIds:outcome === undefined ? [...unknownIds] : [],
+        contradictions:plan.contradictions};
+}
+
+function readBeachFilterEvidence(beach) {
+    const raw = {}, blocked = new Set(), conflicts = [];
+    for (const condition of BEACH_FILTER_CONDITIONS) {
+        raw[condition.id] = readBeachFilterCondition(condition, beach);
+        const resolved = condition.field && beach.resolvedAttributes?.[condition.field];
+        if (resolved?.state === "notApplicable") blocked.add(condition.id);
+        if (resolved?.conflict || resolved?.state === "conflict") conflicts.push(condition.id);
+    }
+    return resolveBeachFilterEvidence(raw, BEACH_FILTER_IMPLICATIONS, blocked, conflicts);
+}
+
+// A batch cache lives only for one UI refresh, avoiding stale catalogue evidence.
+let beachFilterBatch = null;
+function evaluateBeachAttributeFilters(beach, preparedPlan) {
+    if (beachFilterBatch?.results.has(beach)) return beachFilterBatch.results.get(beach);
+    const modes = new Map([...beachFilterModes].filter(([id]) => BEACH_FILTER_BY_ID.has(id)));
+    const plan = beachFilterBatch?.plan ?? preparedPlan ?? buildBeachFilterRequirements(modes);
+    const result = evaluateBeachFilterEvidence(readBeachFilterEvidence(beach), plan, confirmedOnly);
+    beachFilterBatch?.results.set(beach, result);
+    return result;
+}
+
+function matchesBeachAttributeFilters(beach) {
+    return evaluateBeachAttributeFilters(beach).match;
 }
 
 function unknownBeachFilterConditions(beach) {
-    const unknown = [];
-    for (const [id, mode] of beachFilterModes) {
-        if (mode === "indifferent") continue;
-        const condition = BEACH_FILTER_BY_ID.get(id);
-        if (condition && readBeachFilterCondition(condition, beach) === undefined) unknown.push(condition);
-    }
-    return unknown;
+    return evaluateBeachAttributeFilters(beach).unknownIds.map(id => BEACH_FILTER_BY_ID.get(id));
 }
 
 function beachFilterUnknownText(beach) {
@@ -180,11 +321,15 @@ function beachFilterUnknownText(beach) {
 }
 
 function renderBeachFilterSummary() {
+    const plan = buildBeachFilterRequirements(beachFilterModes);
+    const warning = document.getElementById("beachFilterContradiction");
+    if (warning) warning.hidden = !plan.contradictions.length;
     const scopedBeaches = beaches.filter(matchesBeachCatalogueScope);
     const active = beachFilterModes.size > 0;
     let confirmed = 0;
     let uncertain = 0;
-    const matching = active ? scopedBeaches.filter(matchesBeachAttributeFilters) : scopedBeaches;
+    const results = active ? new Map(scopedBeaches.map(beach => [beach, evaluateBeachAttributeFilters(beach, plan)])) : null;
+    const matching = active ? scopedBeaches.filter(beach => results.get(beach).match) : scopedBeaches;
     const physical = beach => !useNationalCataloguePreview || beach.identityRole !== "parent";
     const physicalTotal = scopedBeaches.filter(physical).length;
     const ids = useNationalCataloguePreview ? new Set(matching.map(beach => beach.id)) : null;
@@ -193,7 +338,7 @@ function renderBeachFilterSummary() {
     if (active) {
         for (const beach of matching) {
             if (!physical(beach)) continue;
-            if (unknownBeachFilterConditions(beach).length) uncertain++;
+            if (results.get(beach).certainty === "uncertain") uncertain++;
             else confirmed++;
         }
     } else {
@@ -218,10 +363,13 @@ function initializeBeachAttributeFilters() {
     const changeListeners = new Set();
 
     function applyFilters() {
-        renderBeachFilterSummary();
-        renderNearbyResults();
-        renderBeachMapMarkers();
-        for (const listener of changeListeners) listener();
+        beachFilterBatch = {plan:buildBeachFilterRequirements(beachFilterModes), results:new Map()};
+        try {
+            renderBeachFilterSummary();
+            renderNearbyResults();
+            renderBeachMapMarkers();
+            for (const listener of changeListeners) listener();
+        } finally { beachFilterBatch = null; }
     }
 
     const radios = new Map();
