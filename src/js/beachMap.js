@@ -1,4 +1,4 @@
-// Load the map library only when the beach finder map is visible.
+// Load the map library only when a map is opened.
 const BEACH_MAP_LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
 const BEACH_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const beachMapAssets = new Map();
@@ -57,6 +57,13 @@ function loadBeachMapAsset(tag, file, integrity) {
         beachMapAssets.set(file, ready);
     }
     return beachMapAssets.get(file);
+}
+
+function loadBeachMapLibrary() {
+    return Promise.all([
+        loadBeachMapAsset("link", "leaflet.css", "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="),
+        loadBeachMapAsset("script", "leaflet.js", "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=")
+    ]);
 }
 
 function createBeachMapPopup(beach) {
@@ -140,10 +147,7 @@ async function showBeachMap() {
     error.hidden = retry.hidden = true;
 
     try {
-        await Promise.all([
-            loadBeachMapAsset("link", "leaflet.css", "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="),
-            loadBeachMapAsset("script", "leaflet.js", "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=")
-        ]);
+        await loadBeachMapLibrary();
         if (!finder.open || beachesPage.hidden) return;
 
         const leaflet = window.L;

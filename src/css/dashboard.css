@@ -1139,9 +1139,7 @@
     max-width: none;
 }
 
-#lightningMapFrame iframe {
-    display: block;
+#lightningMap {
     width: 100%;
     height: min(65dvh, 48rem);
-    border: 0;
 }

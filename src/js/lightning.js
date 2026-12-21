@@ -8,7 +8,6 @@ const LIGHTNING_DELAYED_MS = 12 * LIGHTNING_MINUTE_MS;
 const LUSO_LIGHTNING_URL = "https://lusometeo.com/wp-json/luso-meteo/v1/descargas";
 // Set to the public Worker /lightning URL after browser acceptance.
 const CLOUDFLARE_LIGHTNING_URL = "";
-let atmoraLightningUrl = new URL("https://bcharash.github.io/ipma-radar/");
 let lightningSampleEvents = null;
 let lightningExpiryTimer;
 let lightningLocalEnabled = false;
@@ -20,44 +19,92 @@ let lightningLastAttempt = -Infinity;
 let lightningRetryAt = -Infinity;
 let lightningFailures = 0;
 let lightningError = null;
-let lightningMapData = null;
+let lightningMapData;
+let lightningMap;
+let lightningMapLayers;
+let lightningMapBoundsKey;
 
 function updateLightningMap(data) {
     lightningMapData = data;
-    const frame = document.querySelector("#lightningMapFrame iframe");
-    frame?.contentWindow?.postMessage({type:"praias:lightning", data}, atmoraLightningUrl.origin);
+    if (!lightningMap || !document.getElementById("lightningMapDialog").open) return;
+    lightningMapLayers.clearLayers();
+    document.getElementById("lightningMapStatus").textContent = data?.source ?? "";
+    if (!data) return;
+
+    const leaflet = window.L;
+    const center = [data.latitude, data.longitude];
+    const ring = leaflet.circle(center, {
+        radius:data.radius * 1000, color:"#1d6dd1", fill:false, interactive:false
+    }).addTo(lightningMapLayers);
+    leaflet.circleMarker(center, {
+        radius:4, color:"#1d6dd1", fillColor:"#fff", fillOpacity:1, interactive:false
+    }).addTo(lightningMapLayers);
+    const key = center.concat(data.radius).join(",");
+    if (key !== lightningMapBoundsKey) {
+        lightningMap.fitBounds(ring.getBounds(), {padding:[16,16], animate:false});
+        lightningMapBoundsKey = key;
+    }
+
+    const clock = new Intl.DateTimeFormat(data.language, {
+        timeZone:data.timeZone, hour:"2-digit", minute:"2-digit", second:"2-digit"
+    });
+    const distance = new Intl.NumberFormat(data.language, {maximumFractionDigits:1});
+    for (const event of data.events) {
+        const marker = leaflet.circleMarker([event.latitude,event.longitude], {
+            radius:6, color:"#222737", weight:2, fillColor:"#ffdf65", fillOpacity:.9
+        }).addTo(lightningMapLayers);
+        const info = document.createElement("span");
+        info.textContent = clock.format(event.instantMs) + " / " + distance.format(event.distanceKm) + " km";
+        marker.bindPopup(info);
+    }
 }
 
 function initializeLightningMap() {
     const dialog = document.getElementById("lightningMapDialog");
-    const container = document.getElementById("lightningMapFrame");
+    const container = document.getElementById("lightningMap");
     const status = document.getElementById("lightningMapStatus");
-    document.getElementById("lightningShowMap").addEventListener("click", () => {
+    const tileError = document.getElementById("lightningMapTileError");
+
+    document.getElementById("lightningShowMap").addEventListener("click", async () => {
         updateDashboardLightning(currentDashboardData?.beach);
         if (!lightningMapData?.events.length || dialog.open) return;
-        const url = new URL(atmoraLightningUrl);
-        url.searchParams.set("praiasLightning", location.origin);
-        const frame = document.createElement("iframe");
-        frame.title = translate("lightningMapTitle");
-        frame.src = url.href;
         status.textContent = translate("lightningMapLoading");
-        container.append(frame);
+        container.hidden = tileError.hidden = true;
         dialog.showModal();
-        const timer = setTimeout(() => {
-            if (status.textContent) status.textContent = translate("lightningMapUnavailable");
-        }, 12000);
-        dialog.addEventListener("close", () => {
-            clearTimeout(timer);
-            container.replaceChildren();
-        }, {once:true});
+        try {
+            await loadBeachMapLibrary();
+            if (!dialog.open || lightningMap) return;
+            const leaflet = window.L;
+            container.hidden = false;
+            lightningMap = leaflet.map(container);
+            lightningMapLayers = leaflet.layerGroup().addTo(lightningMap);
+            const tiles = leaflet.tileLayer(BEACH_MAP_TILES, {
+                maxZoom:19,
+                attribution:'&copy; <a href="https://osmfoundation.org/wiki/Licence">OpenStreetMap</a> contributors'
+            });
+            let tileFailed = false;
+            tiles.on("loading", () => { tileFailed = false; });
+            tiles.on("tileerror", () => { tileFailed = true; });
+            tiles.on("load", () => { tileError.hidden = !tileFailed; });
+            tiles.addTo(lightningMap);
+            updateLightningMap(lightningMapData);
+        } catch {
+            if (!dialog.open) return;
+            clearLightningMap();
+            container.hidden = true;
+            status.textContent = translate("lightningMapUnavailable");
+        }
     });
-    window.addEventListener("message", event => {
-        const frame = container.querySelector("iframe");
-        if (!frame || event.origin !== atmoraLightningUrl.origin ||
-            event.source !== frame.contentWindow || event.data?.type !== "atmora:lightning-ready") return;
-        status.textContent = "";
-        updateDashboardLightning(currentDashboardData?.beach);
+    dialog.addEventListener("close", () => {
+        if (!dialog.open) clearLightningMap();
     });
+}
+
+function clearLightningMap() {
+    lightningMap?.remove();
+    lightningMap = null;
+    lightningMapLayers = null;
+    lightningMapBoundsKey = null;
 }
 
 function lusoLightningUrl(origin, now) {
@@ -233,14 +280,7 @@ function initializeLightning() {
     const dev = params.has("dev");
     lightningLocalEnabled = dev && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) &&
         ["http:", "https:"].includes(location.protocol);
-    if (lightningLocalEnabled) {
-        lightningPollInterval = 30000;
-        const localAtmora = params.get("atmora");
-        if (/^http:\/\/(localhost|127\.0\.0\.1):\d{1,5}\/$/.test(localAtmora)) {
-            const port = Number(localAtmora.match(/:(\d+)\/$/)[1]);
-            if (port <= 65535) atmoraLightningUrl = new URL(localAtmora);
-        }
-    }
+    if (lightningLocalEnabled) lightningPollInterval = 30000;
     const feed = document.getElementById("lightningFeed");
     feed.disabled = lightningLocalEnabled;
     feed.options[1].disabled = !CLOUDFLARE_LIGHTNING_URL;
@@ -333,12 +373,9 @@ function updateDashboardLightning(beach) {
     document.getElementById("lightningLusoCredit").hidden = lightningLocalEnabled || cloudflare;
     const summary = beach && events && getLightningSummary(events, beach, radius, minutes, now);
     updateLightningMap(beach && {
-        latitude:beach.latitude, longitude:beach.longitude, radius, minutes,
+        latitude:beach.latitude, longitude:beach.longitude, radius,
         source:lightningSampleEvents ? translate("lightningSample") : lightningFeedName(),
-        published:lightningSampleEvents ? null : published,
         events:summary?.observations ?? [],
-        history:document.getElementById("lightningMapDialog").open && events
-            ? getLightningSummary(events, beach, radius, 24 * 60, now).observations : [],
         language, timeZone:environmentContext.timeZone()
     });
     panel.hidden = !summary?.count;
