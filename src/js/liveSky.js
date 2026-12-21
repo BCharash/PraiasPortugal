@@ -264,7 +264,7 @@ function skyStarVisibility(weather, cloudsEnabled) {
     return contrastMath.clampUnit((95 - cover) / 10);
 }
 
-function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {}}) {
+function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {}, onHorizonPaint = () => {}}) {
     let enhancedClouds;
     let directionalCache;
     let windCache;
@@ -684,7 +684,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (options.skyRenderingEngine === "enhanced" && options.skyClouds !== false &&
                 !options.rainDiagnostics?.enabled && typeof createEnhancedSkyClouds === "function" &&
                 window.CloudRender && window.CloudMotion && window.CloudFamilies && window.SunsetAppearance) {
-                enhancedClouds ??= createEnhancedSkyClouds(renderer.root);
+                enhancedClouds ??= createEnhancedSkyClouds(renderer.root, onHorizonPaint);
                 const {solarElevation, solarAzimuth} = renderer.getInputs();
                 const forecast = preview?.weather;
                 const weather = forecast ? {

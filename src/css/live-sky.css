@@ -3,6 +3,11 @@
     position: relative;
     grid-area: sky;
 }
+#liveSkyHorizonStatus {
+    grid-column: 1 / -1;
+    margin: .25rem 0 0;
+    font-size: .85em;
+}
 #liveSkyDetails summary {
     padding: 4px 8px;
     cursor: pointer;

@@ -3,6 +3,40 @@ const regionalAtmosphere = (() => {
     const hour = 3600000;
     const layers = ["low", "mid", "high"];
     const finite = Number.isFinite;
+    const mainlandBounds = Object.freeze({south:36.8,north:42.2,west:-14.2,east:-7});
+    const sharedModelUrl = "https://raw.githubusercontent.com/BCharash/PraiasPortugal/livesky-data/mainland-portugal-v1.json";
+
+    function supportsMainland(beach) {
+        return finite(beach?.latitude) && finite(beach?.longitude) &&
+            beach.latitude >= mainlandBounds.south && beach.latitude <= mainlandBounds.north &&
+            beach.longitude >= mainlandBounds.west && beach.longitude <= mainlandBounds.east;
+    }
+
+    async function readSharedModel(signal) {
+        const response = await fetch(sharedModelUrl, {signal, credentials:"omit"});
+        if (!response.ok) throw new Error(`Regional model HTTP ${response.status}`);
+        const limit = 1_000_000;
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error("Regional response has no readable body");
+        const decoder = new TextDecoder("utf-8",{fatal:true});
+        let body = "", length = 0;
+        try {
+            for (;;) {
+                const {done,value} = await reader.read();
+                if (done) break;
+                length += value.byteLength;
+                if (length > limit) throw new Error("Regional response exceeds size limit");
+                body += decoder.decode(value,{stream:true});
+            }
+            const bundle = JSON.parse(body + decoder.decode());
+            if (bundle?.region !== "mainland-portugal-v1" || !bundle.model || bundle.satellite) {
+                throw new Error("Unexpected regional model product");
+            }
+            return bundle;
+        } finally {
+            await reader.cancel().catch(() => {});
+        }
+    }
     function freeze(value) {
         if (value && typeof value === "object") {
             Object.values(value).forEach(freeze);
@@ -86,5 +120,5 @@ const regionalAtmosphere = (() => {
         return {directionalModel, windProfile, satellite:validTimeMs === asOfMs &&
             satellite?.expiresAtMs > asOfMs ? satellite : null};
     }
-    return Object.freeze({accept, forLocation});
+    return Object.freeze({accept, forLocation, supportsMainland, readSharedModel});
 })();

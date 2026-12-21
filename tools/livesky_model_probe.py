@@ -14,10 +14,11 @@ FIELDS = tuple(f"cloud_cover_{layer}" for layer in LAYERS) + tuple(
     f"{field}_{pressure}hPa" for pressure in PRESSURES
     for field in ("wind_speed", "wind_direction", "geopotential_height")
 )
-# One reusable mainland tile, including the western offshore sector. Wider coverage needs its own review.
-SITES = [(latitude, longitude) for latitude in (37.5, 39.1, 40.7)
-         for longitude in (-13.6, -11.5, -9.4, -7.5)]
-BOUNDS = {"south": 36.8, "north": 41.3, "west": -14.2, "east": -7.0}
+# One view-independent tile with extra latitude for summer rise/set bearings.
+# The publication bounds describe supported beach locations, not the sample domain.
+SITES = [(latitude, longitude) for latitude in (35.8, 37.5, 39.2, 40.9, 42.6)
+         for longitude in (-14.0, -12.0, -10.0, -8.0, -6.0)]
+BOUNDS = {"south": 36.8, "north": 42.2, "west": -14.2, "east": -7.0}
 
 
 def millis(value):
@@ -63,7 +64,7 @@ def bundle(rows, run, received):
         raise ValueError("Provider returned no complete wind levels")
     return {"schemaVersion": 1, "mode": "live", "region": "mainland-portugal-v1", "bounds": BOUNDS,
             "receivedAtMs": received, "model": {"provider": "Open-Meteo", "product": "ICON Global",
-            "initializedAtMs": issued, "expiresAtMs": min(received + 6*3600000, issued + 18*3600000),
+            "initializedAtMs": issued, "expiresAtMs": min(received + 8*3600000, issued + 18*3600000),
             "speedUnit": "m/s", "cloudColumns": clouds, "windColumns": wind}}
 
 

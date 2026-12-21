@@ -93,6 +93,57 @@ let weatherScheduler = null;
 const weatherSubscribers = new Set();
 const regionalBundles = new Map();
 let regionalInputsCache;
+let regionalFeedActive = false;
+let regionalFeedTimer, regionalFeedRequest;
+let regionalFeedNextCheck = 0;
+let regionalFeedStatus = "idle";
+
+function syncRegionalModelFeed(active, publish) {
+    regionalFeedActive = active;
+    if (!active) {
+        clearTimeout(regionalFeedTimer);
+        regionalFeedTimer = null;
+        regionalFeedRequest?.abort();
+        return;
+    }
+    if (regionalFeedTimer || regionalFeedRequest) return;
+    const schedule = () => {
+        if (!regionalFeedActive) return;
+        regionalFeedTimer = setTimeout(async () => {
+            regionalFeedTimer = null;
+            if (!regionalFeedActive) return;
+            const request = new AbortController();
+            regionalFeedRequest = request;
+            const timeout = setTimeout(() => request.abort(), 12000);
+            try {
+                const bundle = await regionalAtmosphere.readSharedModel(request.signal);
+                if (request.signal.aborted || !regionalFeedActive) return;
+                if (!acceptRegionalAtmosphere(bundle)) throw new Error("No usable regional model bundle");
+                // Look for a new publication after the next model cycle. This reads the
+                // shared file only and never triggers provider acquisition.
+                regionalFeedNextCheck = Math.max(Date.now() + 15*60000, bundle.model.initializedAtMs + 12*3600000);
+                regionalFeedStatus = "available";
+            } catch {
+                if (regionalFeedActive) {
+                    regionalFeedNextCheck = Date.now() + 15*60000;
+                    regionalFeedStatus = "unavailable";
+                }
+            } finally {
+                clearTimeout(timeout);
+                regionalFeedRequest = null;
+                if (regionalFeedActive) {
+                    schedule();
+                    publish();
+                }
+            }
+        }, Math.max(0,regionalFeedNextCheck-Date.now()));
+    };
+    schedule();
+}
+
+function getRegionalModelFeedStatus() {
+    return regionalFeedStatus;
+}
 
 function acceptRegionalAtmosphere(value, now = Date.now()) {
     const bundle = regionalAtmosphere.accept(value, now);

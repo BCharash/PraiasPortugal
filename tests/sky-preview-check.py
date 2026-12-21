@@ -242,7 +242,7 @@ try:
     bootstrap='''
         window.serviceProbe={weatherRequests:0,marineRequests:0,
             deferMarine:location.search.includes('hold-marine'),pendingMarine:[],deferWeather:false,pendingWeather:[],
-            weatherFailure:false,marineFailure:false,missingFields:false,now:Date.parse('2026-11-08T12:08:00Z')};
+            weatherFailure:false,marineFailure:false,missingFields:false,regionalRequests:0,now:Date.parse('2026-11-08T12:08:00Z')};
         Date.now=()=>serviceProbe.now;
         localStorage.setItem('praiasDePortugalSelectedBeach','praia-de-santa-rita-norte');
         localStorage.removeItem('praiasDePortugalSettings');
@@ -251,6 +251,10 @@ try:
         const originalFetch=window.fetch.bind(window);
         window.fetch=async(input,options)=>{
             const url=new URL(input instanceof Request ? input.url : input,document.baseURI);
+            if(url.href==='https://raw.githubusercontent.com/BCharash/PraiasPortugal/livesky-data/mainland-portugal-v1.json') {
+                serviceProbe.regionalRequests++;
+                return serviceProbe.regionalBundle ? new Response(JSON.stringify(serviceProbe.regionalBundle)) : new Response(null,{status:404});
+            }
             if(url.origin==='https://api.open-meteo.com') {
                 // Count primary weather actions separately; cover ECMWF sourcing in
                 // the dedicated service contract and expose fallback in this fixture.
@@ -324,7 +328,11 @@ try:
         requests = client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]')
         original_time = client.evaluate('serviceProbe.now')
         client.evaluate(f"serviceProbe.now={bundle['receivedAtMs']}")
-        assert client.evaluate('publishLiveSkyRegionalData(' + json.dumps(bundle) + ')')
+        assert client.evaluate('serviceProbe.regionalRequests === 0')
+        client.evaluate('serviceProbe.regionalBundle=' + json.dumps(bundle) + '; null')
+        client.evaluate("skyRenderingEngineSelect.value='enhanced';skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
+        wait_for(client, "Number(document.querySelector('#liveSkyScene [data-enhanced-clouds]')?.dataset.directionalPaintedClouds)>0")
+        assert client.evaluate("serviceProbe.regionalRequests === 1 && liveSkyHorizonStatus.textContent.includes('ICON Global')")
         assert client.evaluate('''(() => {
             const {atmosphere, beach, clock} = getApplicationEnvironment();
             const {directionalModel, windProfile, satellite} = atmosphere.inputs;
@@ -333,17 +341,15 @@ try:
                 Number.isFinite(directionalModel.initializedAtMs) && winds?.at(beach.latitude,beach.longitude,2).source === 'regional-profile' &&
                 satellite === null;
         })()''')
-        client.evaluate("skyRenderingEngineSelect.value='enhanced';skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
-        wait_for(client, "document.querySelector('#liveSkyScene [data-enhanced-clouds]')?.dataset.directionalClouds === 'live-model'")
         client.evaluate("liveSkyScrubber.value='1';liveSkyScrubber.dispatchEvent(new Event('input'))")
         wait_for(client, "liveSkyController.getPreview()?.atmosphere.inputs.directionalModel?.validTimeMs > getApplicationEnvironment().clock.instantMs")
         assert client.evaluate("liveSkyController.getPreview().atmosphere.inputs.satellite === null")
         client.evaluate('''liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'));
             skyRenderingEngineSelect.value='classic';skyRenderingEngineSelect.dispatchEvent(new Event('change'));
-            regionalBundles.clear();regionalInputsCache=null;''')
+            regionalBundles.clear();regionalInputsCache=null;serviceProbe.regionalBundle=null;''')
         client.evaluate(f"serviceProbe.now={original_time};publishApplicationEnvironment()")
         assert client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]') == requests
-        print('PASS: current regional ICON wind and clouds published through the existing atmosphere, including future scrub', flush=True)
+        print('PASS: Enhanced automatically loaded one shared regional bundle, painted horizon clouds, reported its source, and scrubbed without additional weather calls', flush=True)
     if args.directional_fixture:
         fixture_text = args.directional_fixture.read_text(encoding="utf-8-sig")
         fixture, _ = json.JSONDecoder().raw_decode(fixture_text.split("=", 1)[1].lstrip())

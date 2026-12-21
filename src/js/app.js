@@ -82,6 +82,14 @@ function publishApplicationEnvironment() {
     if (!environmentSubscribers.size) return;
     const snapshot = getApplicationEnvironment();
     environmentSubscribers.forEach(listener => listener(snapshot));
+    syncLiveSkyRegionalFeed(snapshot.beach);
+}
+function syncLiveSkyRegionalFeed(beach = getDashboardLocation()) {
+    if (typeof regionalAtmosphere === "undefined") return;
+    syncRegionalModelFeed(!document.hidden && appState.currentPage === "dashboard" &&
+        appState.settings.skyEnabled && appState.settings.skyClouds !== false &&
+        appState.settings.skyRenderingEngine === "enhanced" && regionalAtmosphere.supportsMainland(beach),
+        publishApplicationEnvironment);
 }
 function subscribeApplicationEnvironment(listener) {
     environmentSubscribers.add(listener);
@@ -217,6 +225,27 @@ function updateLiveSkyDetails(state,inputs) {
         : freshness === "stale" ? "weatherStale" : freshness === "expired" ? "weatherExpired" : "weatherUnavailable";
     const age=Number.isFinite(state?.status?.ageMs) ? ` · ${Math.floor(state.status.ageMs/60000)} ${translate("skyMinutesOld")}` : "";
     put("liveSkyFreshness",translate(label)+age);
+    updateLiveSkyHorizonStatus();
+}
+let liveSkyHorizonPaint = null;
+function updateLiveSkyHorizonStatus() {
+    const node = document.getElementById("liveSkyHorizonStatus");
+    if (!node) return;
+    const {skyEnabled, skyClouds, skyRenderingEngine, language} = appState.settings;
+    node.hidden = !skyEnabled || skyClouds === false || skyRenderingEngine !== "enhanced";
+    if (node.hidden) return;
+    if (!liveSkyHorizonPaint) {
+        node.textContent = translate(regionalAtmosphere.supportsMainland(getDashboardLocation()) &&
+            getRegionalModelFeedStatus() === "idle" ? "skyHorizonLoading" : "skyHorizonUnavailable");
+        return;
+    }
+    const {provider, product, clouds, profileClouds, kind, validTimeMs} = liveSkyHorizonPaint;
+    const valid = new Intl.DateTimeFormat(interfaceLocale(language),{
+        dateStyle:"short", timeStyle:"short", timeZone:"UTC"
+    }).format(validTimeMs);
+    node.textContent = translate(kind === "model" ? "skyHorizonModel" : "skyHorizonSatellite")
+        .replace("{source}", `${provider} ${product}`).replace("{valid}", valid)
+        .replace("{clouds}", clouds).replace("{winds}", profileClouds);
 }
 function applyLiveSkySettings() {
     syncSkyControls();
@@ -224,6 +253,7 @@ function applyLiveSkySettings() {
     document.body.dataset.skySun=String(appState.settings.skySun);
     document.body.dataset.skyMoon=String(appState.settings.skyMoon);
     liveSkyController?.setOptions({...appState.settings, rainDiagnostics});
+    syncLiveSkyRegionalFeed();
 }
 function initializeLiveSky() {
     // Preview documents remove the main controller and supply their own adapter.
@@ -231,6 +261,10 @@ function initializeLiveSky() {
     let wasPreviewing = false;
     liveSkyController=createLiveSkyController({
         subscribe:subscribeApplicationEnvironment,
+        onHorizonPaint(result) {
+            liveSkyHorizonPaint = result;
+            updateLiveSkyHorizonStatus();
+        },
         onState(state, inputs) {
             const preview = liveSkyController.getPreview();
             const weather = state ? state.weather : currentDashboardData?.weather;
@@ -493,6 +527,10 @@ const translations = {
         skyRenderingEngine: "Sky Rendering Engine",
         skyEngineClassic: "Classic",
         skyEngineEnhanced: "Enhanced",
+        skyHorizonLoading: "Loading regional cloud model…",
+        skyHorizonUnavailable: "Regional horizon data unavailable. Local conditions only.",
+        skyHorizonModel: "{source} forecast · {valid} UTC · {clouds} horizon clouds drawn · {winds} with altitude winds",
+        skyHorizonSatellite: "{source} observation · {valid} UTC · {clouds} horizon clouds drawn · {winds} with altitude winds",
         skyComposite: "Composite",
         skyPatches: "Individual patches",
         weatherFresh: "Fresh",
@@ -1080,6 +1118,10 @@ const translations = {
         skyRenderingEngine: "Motor de renderização do céu",
         skyEngineClassic: "Clássico",
         skyEngineEnhanced: "Avançado",
+        skyHorizonLoading: "A carregar o modelo regional de nuvens…",
+        skyHorizonUnavailable: "Dados regionais do horizonte indisponíveis. Apenas condições locais.",
+        skyHorizonModel: "Previsão {source} · {valid} UTC · {clouds} nuvens no horizonte · {winds} com vento em altitude",
+        skyHorizonSatellite: "Observação {source} · {valid} UTC · {clouds} nuvens no horizonte · {winds} com vento em altitude",
         skyComposite: "Composto",
         skyPatches: "Nuvens individuais",
         weatherFresh: "Atual",
@@ -2768,6 +2810,7 @@ function showPage(page) {
         page !== "settings";
 
     if (page === "dashboard") liveSkyController?.checkPreviewDeadline();
+    syncLiveSkyRegionalFeed();
     if (page === "beaches") {
         const hadGps = Boolean(dashboardGpsLocation);
         clearDashboardGps();
@@ -2852,8 +2895,10 @@ document.addEventListener("visibilitychange", () => {
         liveSkyController?.checkPreviewDeadline();
         resumeDataUpdates();
     }
+    syncLiveSkyRegionalFeed();
 });
 window.addEventListener("pagehide", event => {
+    syncRegionalModelFeed(false);
     if (event.persisted) pauseDataUpdates();
     else {shutdownDataManager();liveSkyController?.destroy();}
 });
@@ -2863,6 +2908,7 @@ window.addEventListener("pageshow", () => {
         liveSkyController?.checkPreviewDeadline();
         resumeDataUpdates();
     }
+    syncLiveSkyRegionalFeed();
 });
 
 async function initializeApplication() {

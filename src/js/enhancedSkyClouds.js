@@ -1,7 +1,7 @@
 // Production adapter for the revision 7 synthetic cloud atlas and scene.
 const enhancedCloudAtlasUrl = new URL("../../assets/cloud-rendering-v7/", document.currentScript.src);
 
-function createEnhancedSkyClouds(root) {
+function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
     const canvas = document.createElement("canvas");
     canvas.className = "preview-sky-enhanced-clouds";
     canvas.hidden = true;
@@ -18,6 +18,15 @@ function createEnhancedSkyClouds(root) {
     const scenes = new Map();
     let active, sunlight, speed = 0, location, frame = 0, last = 0;
     let failed = false, destroyed = false;
+    let reported, lastHorizonReport = -Infinity, paintedPlan;
+
+    function reportHorizon(result) {
+        const key = result && [result.validTimeMs,result.kind,result.clouds,result.profileClouds].join("/");
+        if (key === reported) return;
+        reported = key;
+        root.dataset.directionalPaintedClouds = String(result?.clouds ?? 0);
+        onHorizonPaint(result);
+    }
 
     async function loadSprite(name) {
         const maps = [], kind = name.slice(0, name.lastIndexOf("-"));
@@ -39,6 +48,7 @@ function createEnhancedSkyClouds(root) {
     function showEnhanced(visible) {
         canvas.hidden = !visible;
         root.toggleAttribute("data-enhanced-clouds", visible);
+        if (!visible) reportHorizon(null);
     }
 
     function stopFrame() {
@@ -94,6 +104,16 @@ function createEnhancedSkyClouds(root) {
             return;
         }
         showEnhanced(true);
+        if (active.directional && (active.directional !== paintedPlan || now-lastHorizonReport >= 1000)) {
+            const geographicallyPlaced = items.filter(item => item.directional);
+            paintedPlan = active.directional;
+            lastHorizonReport = now;
+            reportHorizon({kind:active.directional.kind, provider:active.directional.provider,
+                product:active.directional.product, validTimeMs:active.directional.validTimeMs,
+                clouds:new Set(geographicallyPlaced.map(item => item.id)).size,
+                profileClouds:new Set(geographicallyPlaced.filter(item => item.windSample?.source === "regional-profile")
+                    .map(item => item.id)).size});
+        } else if (!active.directional) reportHorizon(null);
         const moving = scene => scene.clouds.some(cloud => cloud.vE || cloud.vN || cloud.windAge === Infinity);
         if (motion && (active.scene.activeTransition() || active.horizon.activeTransition() ||
             moving(active.scene) || moving(active.horizon))) schedule();
@@ -237,6 +257,7 @@ function createEnhancedSkyClouds(root) {
             delete root.dataset.directionalValidTime;
             delete root.dataset.cloudWind;
             delete root.dataset.cloudMotionRate;
+            delete root.dataset.directionalPaintedClouds;
             canvas.remove();
             atlas.clear();
             scenes.clear();
