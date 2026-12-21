@@ -338,6 +338,15 @@ try:
         wait_for(client, "Number(document.querySelector('#liveSkyScene [data-enhanced-clouds]')?.dataset.directionalPaintedClouds)>0")
         assert client.evaluate("serviceProbe.regionalRequests === 1 && liveSkyHorizonStatus.textContent.includes('ICON Global')")
         assert client.evaluate('''(() => {
+            const wasOpen = cloudSunCard.open;
+            cloudSunCard.open = true;
+            const column = liveSkyHorizonStatus.closest('.cloud-detail-column');
+            const visible = column && liveSkyHorizonStatus.getBoundingClientRect().height > 0 &&
+                parseFloat(getComputedStyle(liveSkyHorizonStatus).fontSize) < parseFloat(getComputedStyle(column).fontSize);
+            cloudSunCard.open = wasOpen;
+            return !!visible;
+        })()''')
+        assert client.evaluate('''(() => {
             const {atmosphere, beach, clock} = getApplicationEnvironment();
             const {directionalModel, windProfile, satellite} = atmosphere.inputs;
             const winds = cloudWind.prepare(windProfile,clock.instantMs);

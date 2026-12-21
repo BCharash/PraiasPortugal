@@ -55,7 +55,7 @@
           href="src/css/styles.css?release=cd2d5897707ebf997ddfe8e0a60357169859862cd581ecbea0666920c9728cae">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=4e3f63197810f19f9af65af811bfff38872b26e25ca7044b16917bb4570b31d4">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=b9c3770b2ab1ecf55a80d28a91895c17d5ca76b7b17d5403b2b62e9e8e9adf2c">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=1f828624b166de7bc1d43e0eee81ee4ccca78701e58797ae30eed5e5684297ee">
 </head>
 
 
@@ -361,6 +361,10 @@
                         <div data-dashboard-reading="cloudLow"><dt data-i18n="cloudLow">Low cloud</dt><dd id="liveSkyCloudLow">--</dd></div>
                         <div data-dashboard-reading="cloudMid"><dt data-i18n="cloudMid">Mid cloud</dt><dd id="liveSkyCloudMid">--</dd></div>
                         <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
+                        <div id="liveSkyHorizonStatusRow">
+                            <dt hidden data-i18n="cloudCoverLabel">Cloud cover</dt>
+                            <dd id="liveSkyHorizonStatus" hidden></dd>
+                        </div>
                     </dl>
                     <dl class="environment-metrics sun-detail-column">
                         <div data-dashboard-reading="solarEnergy">
@@ -405,7 +409,6 @@
                     </dl>
                     <span id="liveSkyTotal" hidden></span><span id="liveSkyLayers" hidden></span>
                     <span id="liveSkySun" hidden></span><span id="liveSkyFreshness" hidden></span>
-                    <p id="liveSkyHorizonStatus" hidden></p>
                 </div>
             </details>
             <div id="dashboardDataCards">
