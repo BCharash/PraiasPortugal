@@ -179,6 +179,8 @@ function normalizeSkySettings() {
 function syncSkyControls() {
     normalizeSkySettings();
     syncDashboardAppearance();
+    const classic = document.getElementById("classicCloudControls");
+    if (classic) classic.hidden = appState.settings.skyRenderingEngine !== "classic";
     for (const [id,[key,type]] of Object.entries(skyControlMap)) {
         const node=document.getElementById(id);
         if (node) node[type === "checked" ? "checked" : "value"]=appState.settings[key];

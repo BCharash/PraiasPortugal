@@ -35,7 +35,11 @@ parser.add_argument('--requests-only', action='store_true', help='Run determinis
 parser.add_argument("--live-only", action="store_true", help="Run service/request contracts and only the live-preview integration checks")
 parser.add_argument("--directional-fixture", type=pathlib.Path,
                     help="Validate directional rendering with the extracted Mini LiveSky Lab fixture.js")
+parser.add_argument("--wind-fixture", type=pathlib.Path,
+                    help="Validate profile motion with the archived directional-nowcast-research/wind_icon.raw")
 args = parser.parse_args()
+if args.wind_fixture and not args.directional_fixture:
+    parser.error("--wind-fixture requires --directional-fixture")
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -317,8 +321,9 @@ try:
         fixture_text = args.directional_fixture.read_text(encoding="utf-8-sig")
         fixture, _ = json.JSONDecoder().raw_decode(fixture_text.split("=", 1)[1].lstrip())
         test = (ROOT / 'tests/directional-sky-replay.js').read_text(encoding="utf-8")
+        wind = json.loads(args.wind_fixture.read_text(encoding="utf-8-sig")) if args.wind_fixture else None
         replay = client.call('Runtime.evaluate', {
-            'expression':test + '\ncheckDirectionalSkyReplay(' + json.dumps(fixture) + ')',
+            'expression':test + '\ncheckDirectionalSkyReplay(...' + json.dumps([fixture, wind]) + ')',
             'awaitPromise':True, 'returnByValue':True
         })
         assert 'exceptionDetails' not in replay, replay
@@ -344,12 +349,17 @@ try:
     assert all(reads.values()), reads
     print('ATMOSPHERIC_READS_AND_SUBSCRIBERS', reads, flush=True)
     assert client.evaluate("skyRenderingEngineSelect.value === 'classic'")
+    assert client.evaluate("!classicCloudControls.hidden")
     engine_baseline = client.evaluate('''[
         serviceProbe.weatherRequests, serviceProbe.marineRequests,
         document.body.style.getPropertyValue('--live-sky-gradient'), skyRenderingSelect.value
     ]''')
     client.evaluate("skyRenderingEngineSelect.value='enhanced';skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
     wait_for(client, "!!document.querySelector('#liveSkyScene [data-enhanced-clouds]')")
+    assert client.evaluate("classicCloudControls.hidden && document.querySelector('#liveSkyScene .preview-sky').dataset.cloudMotionRate === '1'")
+    client.evaluate("skyAnimationToggle.checked=false;skyAnimationToggle.dispatchEvent(new Event('change'))")
+    assert client.evaluate("document.querySelector('#liveSkyScene .preview-sky').dataset.cloudMotionRate === '0'")
+    client.evaluate("skyAnimationToggle.checked=true;skyAnimationToggle.dispatchEvent(new Event('change'))")
     assert client.evaluate('''(() => {
         const canvas = document.querySelector('.preview-sky-enhanced-clouds');
         return appState.settings.skyRenderingEngine === 'enhanced' &&
@@ -362,6 +372,7 @@ try:
     client.evaluate("liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'))")
     wait_for(client, "!liveSkyController.getPreview() && !!document.querySelector('#liveSkyScene [data-enhanced-clouds]')")
     client.evaluate("skyRenderingEngineSelect.value='classic';skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
+    assert client.evaluate("!classicCloudControls.hidden && Number(skySpeedSlider.value) === appState.settings.skyAnimationSpeed")
     assert client.evaluate("!document.querySelector('.preview-sky-enhanced-clouds')")
     assert client.evaluate('''[
         serviceProbe.weatherRequests, serviceProbe.marineRequests,

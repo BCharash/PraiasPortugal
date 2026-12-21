@@ -267,6 +267,20 @@ function skyStarVisibility(weather, cloudsEnabled) {
 function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {}}) {
     let enhancedClouds;
     let directionalCache;
+    let windCache;
+
+    function windFor(next, asOfMs) {
+        const inputs = next.atmosphere?.inputs;
+        const input = inputs?.windProfile ?? inputs?.directionalModel?.windProfile;
+        if (!input || input.mode !== "live" || !(input.expiresAtMs > asOfMs) ||
+            !(input.issuedAtMs <= Math.min(asOfMs,next.clock.instantMs)) ||
+            typeof cloudWind === "undefined") return null;
+        const minute = Math.floor(next.clock.instantMs / 60000) * 60000;
+        if (windCache?.input !== input || windCache.minute !== minute) {
+            windCache = {input, minute, value:cloudWind.prepare(input, Math.max(minute,input.issuedAtMs),"live",asOfMs)};
+        }
+        return windCache.value;
+    }
 
     function horizonFor(next) {
         const {satellite, directionalModel} = next.atmosphere?.inputs ?? {};
@@ -677,8 +691,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 enhancedClouds.update(next.beach, weather, {
                     altitude:options.skyAtmosphere === false ? -18 : solarElevation,
                     azimuth:solarAzimuth
-                }, {preview:!!preview, speed:options.skyAnimation ? options.skyAnimationSpeed : 0,
-                    directional:preview ? null : horizonFor(next)});
+                }, {preview:!!preview, animate:options.skyAnimation,
+                    wind:windFor(next,state.clock.instantMs), directional:preview ? null : horizonFor(next)});
             } else {
                 enhancedClouds?.destroy();
                 enhancedClouds = null;
@@ -698,6 +712,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         unsubscribe?.(); unsubscribe = null;
         enhancedClouds?.destroy(); enhancedClouds = null;
         directionalCache = null;
+        windCache = null;
         renderer?.destroy(); renderer = null;
         scene.hidden = true;
         scrubber.hidden = true;

@@ -51,11 +51,16 @@ function spriteAnchor(i){
 }
 class Scene{
  constructor({duration=12,max=96,variationEnabled=true}={}){this.variationEnabled=variationEnabled;this.variationBlend=variationEnabled?1:0;this.duration=duration;this.max=max;this.clouds=[];this.serial=0;this.wind=[];this.snapshot=null;this.last=null;this.mode='local';this.counts={matched:0,born:0,retired:0,unknown:0};}
- setWind(profile){this.wind=profile;}
+ setWind(profile){
+  if(this.wind===profile)return;
+  this.wind=profile;
+  for(const cloud of this.clouds)cloud.windAge=Infinity;
+ }
+ windAt(cloud,wind=this.wind){return typeof wind==="function"?wind(cloud):interpolateWind(wind,cloud.h);}
  create(a,initial=false){
   if(this.clouds.length>=this.max)return null;
-  const w=interpolateWind(this.wind,a.h);
-  const c={...a,anchor:{...a},id:++this.serial,shapePhase:0,motionAge:0,refE:a.e,refN:a.n,vE:w.e,vN:w.n,opacity:initial?a.opacity:0,targetOpacity:a.opacity,targetSize:a.size,targetH:a.h,targetName:a.name,targetKind:a.kind,oldName:null,morph:1,correctionE:0,correctionN:0,retire:false};
+  const w=this.windAt(a);
+  const c={...a,anchor:{...a},id:++this.serial,shapePhase:0,motionAge:0,refE:a.e,refN:a.n,vE:w.e,vN:w.n,windSample:w,windAge:0,opacity:initial?a.opacity:0,targetOpacity:a.opacity,targetSize:a.size,targetH:a.h,targetName:a.name,targetKind:a.kind,oldName:null,morph:1,correctionE:0,correctionN:0,retire:false};
   const visual=variation(c,this.variationBlend);c.visualVE=visual.e;c.visualVN=visual.n;this.clouds.push(c);return c;
  }
  target(c,a,correct=false){
@@ -68,7 +73,7 @@ class Scene{
   this.mode='local';this.last=settings;
   const target=root.CloudRender.scene(settings).map(spriteAnchor);
   for(const layer of [0,1,2]){const group=target.filter(a=>a.layer===layer);if(!group.length)continue;
-   for(let j=0;j<Math.min(3,Math.ceil(group.length/5));j++){const a=group[j],v=interpolateWind(this.wind,a.h),az=(v.e>=0?22:335)*D,d=Math.max(2,Math.hypot(a.e,a.n)*(1+j*.35));target.push({...a,rank:100+j,e:d*Math.sin(az),n:d*Math.cos(az)});}
+   for(let j=0;j<Math.min(3,Math.ceil(group.length/5));j++){const a=group[j],v=this.windAt(a),az=(v.e>=0?22:335)*D,d=Math.max(2,Math.hypot(a.e,a.n)*(1+j*.35));target.push({...a,rank:100+j,e:d*Math.sin(az),n:d*Math.cos(az)});}
   }let born=0,matched=0,retired=0;
   for(const a of target){
    const c=this.clouds.find(c=>c.layer===a.layer&&c.rank===a.rank);
@@ -83,7 +88,13 @@ class Scene{
   // First-hit sprites are view anchors, not tracked meteorological objects. Match
   // against advected atmospheric references, allowing continuity at the prior anchor
   // as an explicitly lower-confidence representation match. Never use visual time.
-  for(const c of old){c.prevE=c.refE;c.prevN=c.refN;c.refE+=c.vE*dt;c.refN+=c.vN*dt;}
+  for(const c of old){
+   c.prevE=c.refE;c.prevN=c.refN;
+   const physical=this.windAt({e:c.refE,n:c.refN,h:c.anchor.h},this.snapshotWind??this.wind);
+   // Treat long scan gaps as uncertain instead of extending an old vector indefinitely.
+   const elapsed=Math.min(dt,1200);
+   c.refE+=physical.e*elapsed;c.refN+=physical.n*elapsed;
+  }
   const edges=[];
   for(let i=0;i<anchors.length;i++)for(const c of old){
    const a=anchors[i];if(c.layer!==a.layer)continue;
@@ -110,13 +121,17 @@ class Scene{
   this.clouds=this.clouds.filter(c=>!(c.retire&&c.opacity<.012));
   let deferred=0;
   for(let i=0;i<anchors.length;i++)if(!assigned.has(i)){if(this.create(anchors[i],initial))born++;else deferred++;}
-  this.snapshot=instant;this.counts={matched,born,retired,unknown,replaced,deferred};return this.counts;
+  this.snapshot=instant;this.snapshotWind=this.wind;this.counts={matched,born,retired,unknown,replaced,deferred};return this.counts;
  }
  step(realSeconds,multiplier){
   const dt=clamp(realSeconds,0,.25),motion=dt*clamp(multiplier,0,20),f=1-Math.exp(-dt*3/this.duration),windF=1-Math.exp(-dt/3);
   this.variationBlend=mix(this.variationBlend,this.variationEnabled?1:0,windF);
   for(const c of this.clouds){
-   const v=interpolateWind(this.wind,c.h); if(motion>0)c.shapePhase+=dt*Math.min(.44,clamp(multiplier,0,20)*.022)*(.75+(c.id%7)*.065); c.vE=mix(c.vE,v.e,windF);c.vN=mix(c.vN,v.n,windF);
+   c.windAge+=motion;
+   if(c.windAge>=3){c.windSample=this.windAt(c);c.windAge=0;}
+   const v=c.windSample;
+   if(motion>0&&(v.e||v.n))c.shapePhase+=dt*Math.min(.44,clamp(multiplier,0,20)*.022)*(.75+(c.id%7)*.065);
+   c.vE=mix(c.vE,v.e,windF);c.vN=mix(c.vN,v.n,windF);
    c.motionAge+=motion;const visual=variation(c,this.variationBlend);c.visualVE=visual.e;c.visualVN=visual.n;
    c.e+=c.visualVE*motion+c.correctionE*f;c.n+=c.visualVN*motion+c.correctionN*f;c.correctionE*=1-f;c.correctionN*=1-f;
    c.opacity=mix(c.opacity,c.targetOpacity,f);c.size=mix(c.size,c.targetSize,f);c.h=mix(c.h,c.targetH,f);
@@ -128,7 +143,7 @@ class Scene{
   if(this.mode==='local'&&this.last&&motion>0){
    const replacements=[];
    for(const c of this.clouds){
-    const p=project(c),a=c.anchor,v=interpolateWind(this.wind,c.h),speed=Math.hypot(v.e,v.n);
+    const p=project(c),a=c.anchor,v=c.windSample,speed=Math.hypot(v.e,v.n);
     if(c.retire||p.visible||speed<1e-7||!finite(a.e))continue;
     const passed=(c.e-a.e)*v.e+(c.n-a.n)*v.n>0;
     const beyond=(p.x < -p.width*.75||p.x>1+p.width*.75||p.el>=78||p.el<=-.5||p.depth>230);

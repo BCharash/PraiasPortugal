@@ -87,15 +87,16 @@ function createEnhancedSkyClouds(root) {
         if (canvas.height !== height) canvas.height = height;
         try {
             renderer.draw(canvas, items, sunlight, false, {
-                enhanced:true, haze:30, incoming:100, motion:true, deform:motion
+                enhanced:true, haze:30, incoming:100, motion:true, deform:true
             });
         } catch {
             fallback();
             return;
         }
         showEnhanced(true);
+        const moving = scene => scene.clouds.some(cloud => cloud.vE || cloud.vN || cloud.windAge === Infinity);
         if (motion && (active.scene.activeTransition() || active.horizon.activeTransition() ||
-            (active.moving && (active.scene.clouds.length || active.horizon.clouds.length)))) schedule();
+            moving(active.scene) || moving(active.horizon))) schedule();
         else last = 0;
     }
 
@@ -123,6 +124,7 @@ function createEnhancedSkyClouds(root) {
         } else if (prior) {
             entry.horizon = new CloudMotion.Scene({max:64});
         }
+        entry.horizon.setWind(entry.remoteWind);
         const anchors = directionalSky.representatives(directional).map(sample => {
             const bearing = sample.bearing * Math.PI / 180;
             const height = (sample.topKm + sample.baseKm) / 2;
@@ -154,6 +156,8 @@ function createEnhancedSkyClouds(root) {
                 showEnhanced(false);
                 delete root.dataset.directionalClouds;
                 delete root.dataset.directionalValidTime;
+                delete root.dataset.cloudWind;
+                delete root.dataset.cloudMotionRate;
                 return;
             }
             const key = JSON.stringify([beach.id, beach.latitude, beach.longitude]);
@@ -175,12 +179,29 @@ function createEnhancedSkyClouds(root) {
             }
             active = entry;
             sunlight = sun;
-            speed = options.speed;
-            // Surface wind drives illustrative motion until a validated altitude profile exists.
-            const wind = CloudMotion.windVector(weather?.windSpeed, weather?.windDirection);
-            entry.moving = !!wind && Math.hypot(wind.e, wind.n) > 0;
-            entry.scene.setWind(wind ? [{h:0, ...wind, source:"surface-model proxy"}] : []);
-            // Until profile data are validated, remote features only move through scan reconciliation.
+            const replay = options.preview && (options.wind?.mode === "replay" || options.directional?.mode === "replay");
+            speed = options.animate ? replay && Number.isFinite(options.playbackRate) ?
+                Math.max(0, Math.min(20, options.playbackRate)) : 1 : 0;
+            const surface = CloudMotion.windVector(weather?.windSpeed, weather?.windDirection);
+            const wind = options.wind;
+            if (entry.wind !== wind || entry.surfaceE !== surface?.e || entry.surfaceN !== surface?.n || !entry.remoteWind) {
+                entry.wind = wind;
+                entry.surfaceE = surface?.e;
+                entry.surfaceN = surface?.n;
+                entry.remoteWind = cloud => {
+                    if (wind) {
+                        const {latitude, longitude} = directionalSky.destination(beach, cloud.e, cloud.n);
+                        return wind.at(latitude, longitude, cloud.h);
+                    }
+                    return {e:0, n:0, source:"unavailable"};
+                };
+                // The selected beach's surface wind is a local visual proxy only.
+                entry.scene.setWind(cloud => {
+                    const physical = entry.remoteWind(cloud);
+                    return physical.source === "unavailable" && surface ? {...surface, source:"surface-proxy"} : physical;
+                });
+                entry.horizon.setWind(entry.remoteWind);
+            }
             updateHorizon(entry, options.directional, speed && !reducedMotion.matches);
             const families = CloudFamilies.infer(weather ?? {}).layers;
             const target = JSON.stringify([layers, families]);
@@ -194,6 +215,8 @@ function createEnhancedSkyClouds(root) {
                 }
             }
             if (!speed) stopFrame();
+            root.dataset.cloudWind = wind ? "regional-profile-with-fallback" : surface ? "local-surface-proxy" : "stationary";
+            root.dataset.cloudMotionRate = String(speed);
             if (entry.directional) {
                 root.dataset.directionalClouds = `${entry.directional.mode}-${entry.directional.kind}`;
                 root.dataset.directionalValidTime = new Date(entry.directional.validTimeMs).toISOString();
@@ -212,6 +235,8 @@ function createEnhancedSkyClouds(root) {
             showEnhanced(false);
             delete root.dataset.directionalClouds;
             delete root.dataset.directionalValidTime;
+            delete root.dataset.cloudWind;
+            delete root.dataset.cloudMotionRate;
             canvas.remove();
             atlas.clear();
             scenes.clear();
