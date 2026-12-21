@@ -684,6 +684,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 renderer = createSkyBackground({
                     mount:scene,
                     creditMount:document.getElementById("liveSkyAttribution"),
+                    creditLabel:"Live sky · Weather data:",
                     decorativeStars:false
                 });
                 haloTargets.forEach(target => contrastObserver.observe(target));

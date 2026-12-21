@@ -203,7 +203,7 @@
 #dashboardUseLocation:disabled { opacity: .5; cursor: wait; }
 #dashboardLocationStatus:empty { display: none; }
 #dashboardLocationStatus { flex-basis: 100%; }
-#dashboardLocationStatus, #dashboardLocationCredit { font-size: .85rem; margin: 4px 0; }
+#dashboardLocationStatus { font-size: .85rem; margin: 4px 0; }
 
 
 #dashboardAlerts {

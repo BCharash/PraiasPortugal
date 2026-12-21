@@ -186,7 +186,8 @@ function updateDashboardCloudSun(weather, clock) {
     const cloudSource = document.getElementById("dashboardCloudSource");
     if (cloudSource) {
         cloudSource.hidden = !weather?.cloudSource;
-        cloudSource.textContent = !weather?.cloudSource ? "" : translate(weather.cloudSource.model === "ecmwf_ifs" ? "cloudSourceEcmwf" : "cloudSourceFallback");
+        const sourceKey = weather?.cloudSource?.model === "ecmwf_ifs" ? "cloudSourceEcmwf" : "cloudSourceFallback";
+        cloudSource.textContent = cloudSource.hidden ? "" : `${translate("cloudCoverLabel")} · ${translate(sourceKey)}`;
     }
 }
 

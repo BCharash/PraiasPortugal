@@ -246,7 +246,7 @@ def check_cloud_layout_and_controls(client):
     assert client.evaluate("document.getElementById('solarClearArea').getAttribute('d').length > 100")
     assert client.evaluate("document.getElementById('solarForecastArea').getAttribute('d').length > 100")
     assert client.evaluate("document.getElementById('solarEnergyClearMax').textContent.endsWith('%')")
-    assert client.evaluate("(()=>{const high=document.getElementById('liveSkyCloudHigh').parentElement.getBoundingClientRect(),source=document.getElementById('dashboardCloudSource').getBoundingClientRect();return source.top>=high.bottom && source.top-high.bottom<8})()"), 'Cloud source is separated from High cloud'
+    assert client.evaluate("!!document.querySelector('.app-build .dashboard-attributions > #dashboardCloudSource')"), 'Cloud source is outside the shared footer credits'
     check_row_heights(client)
     clip=client.evaluate("(()=>{const r=document.getElementById('cloudSunCard').getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()")
     image=client.call('Page.captureScreenshot', {'format':'png','captureBeyondViewport':True,'clip':clip})

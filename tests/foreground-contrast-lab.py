@@ -162,7 +162,7 @@ def run_contrast_lab(client, wait_for, origin, bootstrap, directory):
             stability.append(dict(scene=scene, opacity=opacity, foregroundChanges=changed, gauges=step["gauges"]))
             previous = palette
 
-    for selector in ("label[for=forecastChartDays]", "label[for=forecastChartDaysBottom]", ".air-quality-credit"):
+    for selector in ("label[for=forecastChartDays]", "label[for=forecastChartDaysBottom]", ".dashboard-attributions"):
         client.evaluate(f"document.querySelector({json.dumps(selector)}).scrollIntoView({{block:'center'}})")
         wait_for(client, f"!!document.querySelector({json.dumps(selector)}).style.getPropertyValue('--sky-label-ink')")
         assert client.evaluate(f"getComputedStyle(document.querySelector({json.dumps(selector)})).textShadow === 'none'")

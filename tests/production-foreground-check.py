@@ -159,7 +159,7 @@ def check_production_foreground(client, wait_for, origin, bootstrap, directory):
     wait_for(client, """document.querySelector('[data-dashboard-pane="airTemperature"] > summary')
         .getAttribute('aria-expanded') === 'false'""")
 
-    for selector in ("label[for=forecastChartDays]", "label[for=forecastChartDaysBottom]", ".air-quality-credit"):
+    for selector in ("label[for=forecastChartDays]", "label[for=forecastChartDaysBottom]", ".dashboard-attributions"):
         client.evaluate(f"document.querySelector({json.dumps(selector)}).scrollIntoView({{block:'center'}})")
         wait_for(client, f"!!document.querySelector({json.dumps(selector)}).style.getPropertyValue('--sky-label-ink')")
         assert client.evaluate(f"getComputedStyle(document.querySelector({json.dumps(selector)})).textShadow === 'none'")

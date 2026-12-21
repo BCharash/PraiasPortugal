@@ -22,14 +22,21 @@
     margin: 0;
 }
 
-.app-build .preview-sky-credits {
-    display: inline-block;
-    margin: 4px 0 0;
-    padding: 2px 6px;
+.dashboard-attributions {
+    margin-top: 4px;
 }
 
-.app-build .preview-sky-credits[hidden] {
-    display: none;
+.dashboard-attributions .preview-sky-credits {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+}
+
+.app-build .dashboard-attributions a {
+    color: inherit;
+    text-decoration: underline;
 }
 
 #dashboardSkyControls {
@@ -292,8 +299,6 @@
     color: #cfdef4;
     font-size: .75rem;
 }
-.app-build .air-quality-credit { margin-top: 4px; }
-.air-quality-credit a { color: #9de8f4; }
 .air-quality-elevated { color: #ffcb82; }
 
 .air-quality-details summary {
@@ -1032,9 +1037,9 @@
     font-size: .85rem;
 }
 #cloudSunCard #liveSkyDetails .sun-detail-column { border-inline-start: 1px solid #7186a4; padding-inline-start: 12px; }
-#cloudSunCard #liveSkyDetails dl[hidden], .cloud-detail-group:has(> dl[hidden]):has(> p[hidden]) { display: none; }
-#cloudSunCard #liveSkyDetails:has(> dl[hidden], > .cloud-detail-group:has(> dl[hidden]):has(> p[hidden])) { grid-template-columns: minmax(0, 1fr); }
-#cloudSunCard #liveSkyDetails:has(.cloud-detail-group > dl[hidden]):has(.cloud-detail-group > p[hidden]) > .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
+#cloudSunCard #liveSkyDetails dl[hidden] { display: none; }
+#cloudSunCard #liveSkyDetails:has(> dl[hidden]) { grid-template-columns: minmax(0, 1fr); }
+#cloudSunCard #liveSkyDetails:has(> .cloud-detail-column[hidden]) > .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
 @container (width < 16rem) {
     #cloudSunCard #liveSkyDetails { grid-template-columns: minmax(0, 1fr); }
     #cloudSunCard #liveSkyDetails .sun-detail-column { border-inline-start: 0; padding-inline-start: 0; }
@@ -1085,14 +1090,11 @@
     .pressure-boundary::after { left: calc(3rem + (100% - 3rem) / 2); }
 }
 
-#dashboardCloudSource { grid-column: 1 / -1; margin: 0; font-size: .68rem; line-height: 1.25; overflow-wrap: anywhere; }
-
 /* Shared typography for the three readings placed directly on the sky. */
 #dashboardCurrentConditions { font-size: .79rem; }
 #dashboardCurrentConditions .current-conditions-reading { font-size: inherit; }
 #dashboardVisibility { font-weight: inherit; }
 
-#dashboardCloudSource { margin: .25rem 0 0; }
 #cloudSunCard #liveSkyDetails .sun-detail-column { align-content: start; width: 100%; max-width: 50vw; box-sizing: border-box; }
 #cloudSunCard .sun-detail-column > div { display: block; min-width: 0; overflow-wrap: anywhere; }
 #cloudSunCard .sun-detail-column .sun-graphic { margin: .2rem 0 .45rem; font-size: .85em; }

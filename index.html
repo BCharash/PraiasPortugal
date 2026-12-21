@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="src/css/base.css?release=208a3c16e61638d83bac68735cc2838b6695b8dffa0c4971377830d6d2779645">
 
     <link rel="stylesheet"
-      href="src/css/layout.css?release=e897c062f8236e1cfebaf27f6d541f7e41d2f1a7db5c6dfd6d3aa1f002f8b6d9">
+      href="src/css/layout.css?release=573e322d474142d48c22cfd108fe1ce8d509ccc69ecd27802b57b37e4482bd67">
 
     <link rel="stylesheet"
       href="src/css/components.css?release=8470da615647b6b6608b9959380a71804604051a3a075e45027f71edf04f0ea8">
@@ -48,14 +48,14 @@
       href="src/css/conditions.css?release=be5d171688f945e86516e1d3d3487f022861ffe58670feecf9146c3ee9514c96">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=21016eb1ca0f4e9b49761cd9da7ed20530e9d49a430abb00fcb40ea3141ad75e">
+      href="src/css/dashboard.css?release=43119ccbf3f403c944af28438f1889b440851e108046fcff5a18b3faea72c0d1">
 
 
     <link rel="stylesheet"
           href="src/css/styles.css?release=cd2d5897707ebf997ddfe8e0a60357169859862cd581ecbea0666920c9728cae">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=51050df0fdadd46fff821a6e65a99aeecff1863c37982cfea0d4cc0941b88aeb">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=2618c504c561b1467890afefffa2ea3b077797be73e21270559d748f85d922c9">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=22f32adb174647faeb405c7f7b15c312fa32fa2f6175d816da74724d94736345">
 </head>
 
 
@@ -357,14 +357,11 @@
                     <span class="cloud-summary-sun" data-dashboard-reading="sunshine"><span id="dashboardSunshineSummaryLabel" data-i18n="sunshineToday">Sunshine today</span> <b id="dashboardSunshineSummary">--</b></span>
                 </summary>
                 <div id="liveSkyDetails" class="pane-details">
-                    <div class="cloud-detail-group">
-                        <dl class="environment-metrics cloud-detail-column">
-                            <div data-dashboard-reading="cloudLow"><dt data-i18n="cloudLow">Low cloud</dt><dd id="liveSkyCloudLow">--</dd></div>
-                            <div data-dashboard-reading="cloudMid"><dt data-i18n="cloudMid">Mid cloud</dt><dd id="liveSkyCloudMid">--</dd></div>
-                            <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
-                        </dl>
-                        <p id="dashboardCloudSource" class="metric-secondary" hidden></p>
-                    </div>
+                    <dl class="environment-metrics cloud-detail-column">
+                        <div data-dashboard-reading="cloudLow"><dt data-i18n="cloudLow">Low cloud</dt><dd id="liveSkyCloudLow">--</dd></div>
+                        <div data-dashboard-reading="cloudMid"><dt data-i18n="cloudMid">Mid cloud</dt><dd id="liveSkyCloudMid">--</dd></div>
+                        <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
+                    </dl>
                     <dl class="environment-metrics sun-detail-column">
                         <div data-dashboard-reading="solarEnergy">
                             <dt data-i18n="solarDailyEnergy">Daily solar energy</dt>
@@ -585,12 +582,15 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p id="dashboardLocationCredit" data-sky-adaptive-text hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
             <p data-sky-adaptive-text>Praias de Portugal build 2026-12-11.2</p>
-            <span id="liveSkyAttribution" data-sky-adaptive-text></span>
-            <p data-sky-adaptive-text class="air-quality-credit"><span data-i18n="airQualityData">Air quality data</span> ·
-                <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·
-                <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a></p>
+            <div class="dashboard-attributions" data-sky-adaptive-text>
+                <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
+                <div id="liveSkyAttribution"></div>
+                <p id="dashboardCloudSource" hidden></p>
+                <p><span data-i18n="airQualityData">Air quality data</span> ·
+                    <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> ·
+                    <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a></p>
+            </div>
         </footer>
 
     </main>             <!-- dashboardPage -->
@@ -1443,7 +1443,7 @@
     <script src="src/js/lightning.js?release=c6037896229034d687e2492ece2741f56916429476b6dca0990b4504cdf4305d"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
     <script src="src/js/dashboardSolar.js?release=d699ae1505c1b5e00b8d6e5a37887f9e0bd5d0c0d9aba3477edb5d41b55bb776"></script>
-    <script src="src/js/dashboard.js?release=0d71e97f94399f87bff6b71d394c68587a89cf4819db117481815e21f33dd9ad"></script>
+    <script src="src/js/dashboard.js?release=465c06e669950b91a4ab0b5f0ddd288e08bdaa4152250ae851589ef33045835e"></script>
 
 
     <!-- Application -->
@@ -1452,7 +1452,7 @@
 
     <script src="src/js/skyBackground.js?release=edb216c79b07eb54640d930f69da31b234d184ec906b6bfa94da0ee4ad2fda6d"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=d0777cfbfc34d997eeee526ac6487efa9c5b2f5695589ef0d4afe44bc866e7f5"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=5b3787eaf12d50b94cdbb58f1782dda1c0dfc4c2bf01387f61e6b208b422feb2"></script>
     <script src="src/js/interfaceTranslations.js?release=932703b35ceea6afa55f7f7f05a5362dbf49df5f0bb97f44a980d959764c85c8"></script>
     <script src="src/js/app.js?v=2026-12-13.2&amp;release=85ec2bc4003a7e16f7f665d79611ffe5a4189fe39f588085161fa80a1ccdd4c0"></script>
 
