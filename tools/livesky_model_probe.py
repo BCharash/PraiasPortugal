@@ -68,20 +68,10 @@ def bundle(rows, run, received):
             "speedUnit": "m/s", "cloudColumns": clouds, "windColumns": wind}}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", required=True, help="Explicit UTC ICON cycle, e.g. 2026-12-21T06:00")
-    parser.add_argument("--output", required=True, type=pathlib.Path)
-    args = parser.parse_args()
-    issued = millis(args.run)
-    age = time.time() - issued / 1000
-    if not 0 <= age < 18 * 3600:
-        parser.error("Use a current UTC run less than 18 hours old")
-    if args.output.exists():
-        parser.error("Output already exists")
+def fetch_run(run):
     params = {"latitude": ",".join(str(point[0]) for point in SITES),
               "longitude": ",".join(str(point[1]) for point in SITES),
-              "hourly": ",".join(FIELDS), "run": args.run, "models": "icon_global",
+              "hourly": ",".join(FIELDS), "run": run, "models": "icon_global",
               "timezone": "GMT", "wind_speed_unit": "ms", "forecast_days": 2}
     url = "https://single-runs-api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params)
     started = time.monotonic()
@@ -96,13 +86,26 @@ def main():
     rows = json.loads(raw)
     if len(rows) != len(SITES):
         raise ValueError("Unexpected returned location count")
-    product = bundle(rows, args.run, int(time.time()*1000))
+    product = bundle(rows, run, int(time.time()*1000))
+    return product, {"locations":len(rows), "fields":len(FIELDS), "httpRequests":1,
+                     "illustrativeWeightedCalls":len(rows)*len(FIELDS)/10,
+                     "responseBytes":len(raw), "seconds":round(time.monotonic()-started, 3)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", required=True, help="Explicit UTC ICON cycle, e.g. 2026-12-21T06:00")
+    parser.add_argument("--output", required=True, type=pathlib.Path)
+    args = parser.parse_args()
+    age = time.time() - millis(args.run)/1000
+    if not 0 <= age < 18*3600:
+        parser.error("Use a current UTC run less than 18 hours old")
+    if args.output.exists():
+        parser.error("Output already exists")
+    product, measurements = fetch_run(args.run)
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(product, output, separators=(",", ":"), allow_nan=False)
-    print(json.dumps({"locations":len(rows), "fields":len(FIELDS), "httpRequests":1,
-                      "illustrativeWeightedCalls":len(rows)*len(FIELDS)/10,
-                      "responseBytes":len(raw), "bundleBytes":args.output.stat().st_size,
-                      "seconds":round(time.monotonic()-started, 3)}))
+    print(json.dumps({**measurements,"bundleBytes":args.output.stat().st_size}))
 
 
 if __name__ == "__main__":

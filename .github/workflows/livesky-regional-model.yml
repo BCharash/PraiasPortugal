@@ -2,6 +2,8 @@ name: LiveSky regional ICON
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17,47 5,11,17,23 * * *'
 
 permissions:
   contents: write
@@ -23,10 +25,6 @@ jobs:
           set -euo pipefail
           branch=livesky-data
           publication="$RUNNER_TEMP/livesky-publication"
-          filename=mainland-portugal-v1.json
-          # Delay selection until 5h45m after initialization, with one attempt per job.
-          cycle=$(( ( $(date -u +%s) - 20700 ) / 21600 * 21600 ))
-          run=$(date -u -d "@$cycle" +%Y-%m-%dT%H:%M)
           if [[ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
             git fetch --no-tags origin "refs/heads/$branch"
             git worktree add --detach "$publication" FETCH_HEAD
@@ -34,13 +32,4 @@ jobs:
             git worktree add --detach "$publication" HEAD
             git -C "$publication" switch --orphan "$branch"
           fi
-          latest="$publication/$filename"
-          if [[ -f "$latest" ]] && python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["model"]["initializedAtMs"] < int(sys.argv[2])*1000)' "$latest" "$cycle"; then
-            echo "ICON run $run or a newer run is already published."
-            exit 0
-          fi
-          python3 tools/livesky_model_probe.py --run "$run" --output "$RUNNER_TEMP/$filename"
-          mv "$RUNNER_TEMP/$filename" "$latest"
-          git -C "$publication" add -- "$filename"
-          git -C "$publication" -c user.name='Praias LiveSky' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish ICON Global $run UTC"
-          git -C "$publication" push origin "HEAD:refs/heads/$branch"
+          python3 -B tools/livesky_publish.py "$publication"

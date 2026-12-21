@@ -82,8 +82,8 @@ class Scene{
   for(const c of this.clouds){if(!target.some(a=>a.rank===c.rank&&a.layer===c.layer)&&!c.retire){c.retire=true;c.targetOpacity=0;retired++;}}
   this.counts={matched,born,retired,unknown:0};return this.counts;
  }
- satellite(anchors,instant,knownAt,initial=false){
-  this.mode='satellite';if(this.snapshot!==null&&instant<=this.snapshot)throw Error('Satellite scans must advance chronologically; reset to replay backwards');
+ satellite(anchors,instant,knownAt,initial=false,revised=false){
+  this.mode='satellite';if(this.snapshot!==null&&(instant<this.snapshot||(!revised&&instant===this.snapshot)))throw Error('Satellite scans must advance chronologically; reset to replay backwards');
   const dt=this.snapshot===null?0:(instant-this.snapshot)/1000,old=this.clouds.filter(c=>!c.retire),used=new Set();let matched=0,born=0,retired=0,unknown=0;
   // First-hit sprites are view anchors, not tracked meteorological objects. Match
   // against advected atmospheric references, allowing continuity at the prior anchor

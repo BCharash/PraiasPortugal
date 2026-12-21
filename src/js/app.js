@@ -78,6 +78,24 @@ window.publishLiveSkyRegionalData = value => {
     publishApplicationEnvironment();
     return true;
 };
+window.getLiveSkySunsetDiagnostics = (targetMs = Date.now()) => {
+    const {beach,weather,clock} = getApplicationEnvironment();
+    if (!beach || !clock) return null;
+    const hourly = weather?.hourly;
+    return sunsetDiagnostics.evaluate(beach,clock.instantMs,targetMs,validTimeMs => {
+        const regional = getRegionalAtmosphere(beach,clock.instantMs,validTimeMs);
+        const time = environmentContext.clock(validTimeMs,beach.timeZone).civilTime;
+        const key = time.slice(0,13)+":00";
+        const index = hourly?.time?.indexOf(key) ?? -1;
+        const weight = Number(time.slice(14,16))/60;
+        const a = hourly?.visibility?.[index], b = hourly?.visibility?.[index+1];
+        const consecutive = hourly?.time?.[index+1] && weatherTime.parseConditionTime(hourly.time[index+1],0) -
+            weatherTime.parseConditionTime(key,0) === 3600000;
+        const visibility = Number.isFinite(a) && !weight ? a :
+            index>=0 && consecutive && Number.isFinite(a) && Number.isFinite(b) ? a+(b-a)*weight : null;
+        return {...regional,visibility};
+    });
+};
 function publishApplicationEnvironment() {
     if (!environmentSubscribers.size) return;
     const snapshot = getApplicationEnvironment();

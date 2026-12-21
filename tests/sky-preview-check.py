@@ -344,6 +344,21 @@ try:
         client.evaluate("liveSkyScrubber.value='1';liveSkyScrubber.dispatchEvent(new Event('input'))")
         wait_for(client, "liveSkyController.getPreview()?.atmosphere.inputs.directionalModel?.validTimeMs > getApplicationEnvironment().clock.instantMs")
         assert client.evaluate("liveSkyController.getPreview().atmosphere.inputs.satellite === null")
+        wait_for(client, """(() => {
+            const preview=liveSkyController.getPreview(), root=document.querySelector('#liveSkyScene [data-enhanced-clouds]');
+            return root?.dataset.cloudWind==='regional-profile-with-fallback' &&
+                Date.parse(root.dataset.directionalValidTime)===preview?.atmosphere.inputs.directionalModel.validTimeMs;
+        })()""")
+        client.evaluate("liveSkyScrubber.value='2';liveSkyScrubber.dispatchEvent(new Event('input'))")
+        wait_for(client, """Date.parse(document.querySelector('#liveSkyScene .preview-sky')?.dataset.directionalValidTime)
+            === liveSkyController.getPreview()?.atmosphere.inputs.directionalModel?.validTimeMs""")
+        client.evaluate("liveSkyScrubber.value='1';liveSkyScrubber.dispatchEvent(new Event('input'))")
+        wait_for(client, """Date.parse(document.querySelector('#liveSkyScene .preview-sky')?.dataset.directionalValidTime)
+            === liveSkyController.getPreview()?.atmosphere.inputs.directionalModel?.validTimeMs""")
+        diagnostics = client.evaluate('getLiveSkySunsetDiagnostics()')
+        assert diagnostics['experimental'] and diagnostics['samples'], diagnostics
+        assert diagnostics['confidence'] <= .35 and 'grade' not in diagnostics, diagnostics
+        assert diagnostics['disk'] is None and diagnostics['overall'] is None, diagnostics
         client.evaluate('''liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'));
             skyRenderingEngineSelect.value='classic';skyRenderingEngineSelect.dispatchEvent(new Event('change'));
             regionalBundles.clear();regionalInputsCache=null;serviceProbe.regionalBundle=null;''')

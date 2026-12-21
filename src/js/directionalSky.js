@@ -177,5 +177,5 @@ const directionalSky = (() => {
             diagnostics:Object.freeze(diagnostics), knownAt, samples:Object.freeze(samples.map(Object.freeze))});
     }
 
-    return Object.freeze({derive, destination, elevation, representatives, solarBearings});
+    return Object.freeze({derive, destination, elevation, horizontal, representatives, solarBearings});
 })();

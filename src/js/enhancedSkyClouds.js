@@ -137,10 +137,18 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
             return;
         }
         if (entry.directional === directional) return;
-        const prior = entry.directional;
+        let prior = entry.directional;
+        if (entry.mode === "preview" && prior?.kind === "model" && directional.kind === "model" &&
+            directional.validTimeMs < prior.validTimeMs && directional.mode === "live") {
+            entry.horizon = new CloudMotion.Scene({max:64});
+            prior = null;
+        }
+        let revised = false;
         if (prior && prior.kind === directional.kind && prior.provider === directional.provider &&
             prior.product === directional.product && prior.mode === directional.mode) {
-            if (prior.validTimeMs >= directional.validTimeMs) return;
+            revised = prior.validTimeMs === directional.validTimeMs &&
+                (directional.initializedAtMs ?? 0) > (prior.initializedAtMs ?? 0);
+            if (prior.validTimeMs >= directional.validTimeMs && !revised) return;
         } else if (prior) {
             entry.horizon = new CloudMotion.Scene({max:64});
         }
@@ -158,7 +166,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
                 verticalHalfKm:(sample.topKm - sample.baseKm)/2,
                 opacity:sample.cover * .82, flip:variant % 2 === 0, aspect:1, directional:true};
         });
-        entry.horizon.satellite(anchors, directional.validTimeMs, directional.knownAt, !prior);
+        entry.horizon.satellite(anchors, directional.validTimeMs, directional.knownAt, !prior, revised);
         entry.directional = directional;
         if (!canAnimate) {
             for (let i = 0; i < 160 && entry.horizon.activeTransition(); i++) entry.horizon.step(.25, 0);
