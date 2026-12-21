@@ -2,6 +2,7 @@
 
 ## Numerical data
 
+The one-shot ICON Global probe retrieved the 21 December 2026 06:00 UTC run. One request covered 12 mainland Portugal and offshore columns, three cloud layers and 18 wind and height fields. It returned 92,098 bytes in 1.203 seconds and produced a 256,045-byte JSON bundle. The estimated weighting is 25.2 calls per run or 100.8 per four runs. Verify this estimate with the provider calculator. Best Match and the ECMWF cloud override still make their existing requests. Adding these fields there would increase the weighted cost of each local refresh and would still supply only one geographic column. The model initialization time is known independently from valid and retrieval times. The provider publication time is unknown. [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api) · [Open-Meteo pricing](https://open-meteo.com/en/pricing)
 
 The shared data manager accepts immutable, expiring regional bundles. Enhanced and future consumers receive their inputs through the same atmospheric publication. Current observations, numerical forecast times, initialization and retrieval times stay separate. Current and preview scenes are independent. Model cloud columns are sparse samples with limited support. Unobserved gaps remain unknown. Published regional model winds drive Enhanced without a per-frame request. Existing local fallback and Classic settings remain available. No enabled production transport publishes these bundles yet.
 
