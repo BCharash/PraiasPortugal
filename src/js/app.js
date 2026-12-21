@@ -68,9 +68,16 @@ function getApplicationEnvironment() {
     }
     const status = getDataStatus("weather",beach);
     const context = environmentContext.create(beach,status.data);
+    const asOfMs = context?.clock.instantMs ?? Date.now();
     return {beach:{...beach},weather:status.data,status,clock:context?.clock ?? null,
-        atmosphere:atmosphericState.create(beach,status.data,context?.clock.instantMs ?? Date.now())};
+        atmosphere:atmosphericState.create(beach,status.data,asOfMs,getRegionalAtmosphere(beach,asOfMs))};
 }
+// Explicit developer/pilot ingestion. No URL, provider key, timer, or automatic request.
+window.publishLiveSkyRegionalData = value => {
+    if (!acceptRegionalAtmosphere(value)) return false;
+    publishApplicationEnvironment();
+    return true;
+};
 function publishApplicationEnvironment() {
     if (!environmentSubscribers.size) return;
     const snapshot = getApplicationEnvironment();

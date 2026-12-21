@@ -37,6 +37,8 @@ parser.add_argument("--directional-fixture", type=pathlib.Path,
                     help="Validate directional rendering with the extracted Mini LiveSky Lab fixture.js")
 parser.add_argument("--wind-fixture", type=pathlib.Path,
                     help="Validate profile motion with the archived directional-nowcast-research/wind_icon.raw")
+parser.add_argument("--regional-bundle", type=pathlib.Path,
+                    help="Validate the shared atmosphere with one current regional pilot bundle")
 args = parser.parse_args()
 if args.wind_fixture and not args.directional_fixture:
     parser.error("--wind-fixture requires --directional-fixture")
@@ -317,6 +319,31 @@ try:
     }))()''')
     assert all(smoke.values()),smoke
     check_atmospheric_environment(client, 'production startup')
+    if args.regional_bundle:
+        bundle = json.loads(args.regional_bundle.read_text(encoding="utf-8-sig"))
+        requests = client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]')
+        original_time = client.evaluate('serviceProbe.now')
+        client.evaluate(f"serviceProbe.now={bundle['receivedAtMs']}")
+        assert client.evaluate('publishLiveSkyRegionalData(' + json.dumps(bundle) + ')')
+        assert client.evaluate('''(() => {
+            const {atmosphere, beach, clock} = getApplicationEnvironment();
+            const {directionalModel, windProfile, satellite} = atmosphere.inputs;
+            const winds = cloudWind.prepare(windProfile,clock.instantMs);
+            return directionalModel?.points.length > 1 && directionalModel.issuedAtMs === null &&
+                Number.isFinite(directionalModel.initializedAtMs) && winds?.at(beach.latitude,beach.longitude,2).source === 'regional-profile' &&
+                satellite === null;
+        })()''')
+        client.evaluate("skyRenderingEngineSelect.value='enhanced';skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
+        wait_for(client, "document.querySelector('#liveSkyScene [data-enhanced-clouds]')?.dataset.directionalClouds === 'live-model'")
+        client.evaluate("liveSkyScrubber.value='1';liveSkyScrubber.dispatchEvent(new Event('input'))")
+        wait_for(client, "liveSkyController.getPreview()?.atmosphere.inputs.directionalModel?.validTimeMs > getApplicationEnvironment().clock.instantMs")
+        assert client.evaluate("liveSkyController.getPreview().atmosphere.inputs.satellite === null")
+        client.evaluate('''liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'));
+            skyRenderingEngineSelect.value='classic';skyRenderingEngineSelect.dispatchEvent(new Event('change'));
+            regionalBundles.clear();regionalInputsCache=null;''')
+        client.evaluate(f"serviceProbe.now={original_time};publishApplicationEnvironment()")
+        assert client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]') == requests
+        print('PASS: current regional ICON wind and clouds published through the existing atmosphere, including future scrub', flush=True)
     if args.directional_fixture:
         fixture_text = args.directional_fixture.read_text(encoding="utf-8-sig")
         fixture, _ = json.JSONDecoder().raw_decode(fixture_text.split("=", 1)[1].lstrip())

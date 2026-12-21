@@ -272,27 +272,28 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     function windFor(next, asOfMs) {
         const inputs = next.atmosphere?.inputs;
         const input = inputs?.windProfile ?? inputs?.directionalModel?.windProfile;
+        const initializedAtMs = input?.initializedAtMs ?? input?.issuedAtMs;
         if (!input || input.mode !== "live" || !(input.expiresAtMs > asOfMs) ||
-            !(input.issuedAtMs <= Math.min(asOfMs,next.clock.instantMs)) ||
+            !(initializedAtMs <= Math.min(asOfMs,next.clock.instantMs)) ||
             typeof cloudWind === "undefined") return null;
         const minute = Math.floor(next.clock.instantMs / 60000) * 60000;
         if (windCache?.input !== input || windCache.minute !== minute) {
-            windCache = {input, minute, value:cloudWind.prepare(input, Math.max(minute,input.issuedAtMs),"live",asOfMs)};
+            windCache = {input, minute, value:cloudWind.prepare(input, Math.max(minute,initializedAtMs),"live",asOfMs)};
         }
         return windCache.value;
     }
 
-    function horizonFor(next) {
+    function horizonFor(next, asOfMs) {
         const {satellite, directionalModel} = next.atmosphere?.inputs ?? {};
         if (typeof directionalSky === "undefined" || (!satellite && !directionalModel)) return null;
         const {beach, clock} = next;
         const location = JSON.stringify([beach.id, beach.latitude, beach.longitude, clock.civilTime.slice(0, 10)]);
         for (const input of [satellite, directionalModel]) {
             if (!input || input.mode !== "live" || input.validTimeMs > clock.instantMs ||
-                !(input.expiresAtMs > clock.instantMs)) continue;
+                !(input.expiresAtMs > asOfMs)) continue;
             if (directionalCache?.location === location && directionalCache.input === input) return directionalCache.horizon;
             const solar = directionalSky.solarBearings(beach, clock);
-            const horizon = directionalSky.derive(beach, input, {instantMs:clock.instantMs, solar});
+            const horizon = directionalSky.derive(beach, input, {instantMs:clock.instantMs, asOfMs, solar});
             if (horizon) {
                 directionalCache = {location, input, horizon};
                 return horizon;
@@ -369,7 +370,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         previewTime.dateTime = date.toISOString();
         previewTime.textContent = `${translate("skyPreviewForecast")} · ${dateText} · ${timeText}`;
         scrubber.setAttribute("aria-valuetext", previewTime.textContent);
-        preview = {...next, clock, weather:skyForecastWeather(next.weather, clock), planets, maxPlanetAltitude};
+        const regional = getRegionalAtmosphere(next.beach, next.clock.instantMs, clock.instantMs);
+        const inputs = {...next.atmosphere?.inputs, directionalModel:null, windProfile:null, satellite:null, ...regional};
+        preview = {...next, clock, weather:skyForecastWeather(next.weather, clock), planets, maxPlanetAltitude,
+            atmosphere:{...next.atmosphere, inputs}};
         return preview;
     }
 
@@ -692,7 +696,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     altitude:options.skyAtmosphere === false ? -18 : solarElevation,
                     azimuth:solarAzimuth
                 }, {preview:!!preview, animate:options.skyAnimation,
-                    wind:windFor(next,state.clock.instantMs), directional:preview ? null : horizonFor(next)});
+                    wind:windFor(next,state.clock.instantMs), directional:horizonFor(next,state.clock.instantMs)});
             } else {
                 enhancedClouds?.destroy();
                 enhancedClouds = null;

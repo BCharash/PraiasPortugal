@@ -85,14 +85,14 @@ const directionalSky = (() => {
     // Schema v1. Satellite axes ascend, rows are latitude-major. Mask 0/1 is
     // clear/cloud, all other codes are unknown. Tops are metres above sea level.
     // Model points describe local support only. Their intervening sectors are unknown.
-    function derive(observer, input, {instantMs, solar, replay = false} = {}) {
+    function derive(observer, input, {instantMs, asOfMs = instantMs, solar, replay = false} = {}) {
         if (!observer || !validCoordinate(observer.latitude, observer.longitude) ||
             input?.schemaVersion !== 1 || typeof input.provider !== "string" ||
             typeof input.product !== "string" || !Number.isFinite(instantMs) ||
             !Number.isFinite(input.validTimeMs) ||
             (replay ? input.mode !== "replay" || input.validTimeMs !== instantMs :
                 input.mode !== "live" || !Number.isFinite(input.expiresAtMs) ||
-                input.validTimeMs > instantMs || input.expiresAtMs <= instantMs)) return null;
+                input.validTimeMs > instantMs || input.expiresAtMs <= asOfMs)) return null;
         const satellite = input.kind === "satellite";
         const model = input.kind === "model";
         const grid = input.grid;
@@ -100,8 +100,9 @@ const directionalSky = (() => {
             grid.mask?.length !== grid.longitudes.length * grid.latitudes.length ||
             grid.topMetres?.length !== grid.mask.length ||
             !Number.isFinite(input.observedAtMs) || input.observedAtMs > input.validTimeMs)) return null;
-        if (model && (!Array.isArray(input.points) || !Number.isFinite(input.issuedAtMs) ||
-            input.issuedAtMs > input.validTimeMs)) return null;
+        const initializedAtMs = input.initializedAtMs ?? input.issuedAtMs;
+        if (model && (!Array.isArray(input.points) || !Number.isFinite(initializedAtMs) ||
+            initializedAtMs > Math.min(input.validTimeMs, asOfMs))) return null;
         if (!satellite && !model) return null;
 
         const bins = new Map(), sun = [solar?.sunrise, solar?.sunset].filter(Number.isFinite);
@@ -170,6 +171,7 @@ const directionalSky = (() => {
         return Object.freeze({schemaVersion:1, mode:input.mode, kind:input.kind,
             provider:input.provider, product:input.product, validTimeMs:input.validTimeMs,
             observedAtMs:input.observedAtMs ?? null, issuedAtMs:input.issuedAtMs ?? null,
+            initializedAtMs:initializedAtMs ?? null,
             receivedAtMs:input.receivedAtMs ?? null, solar:Object.freeze({...solar}), window:Object.freeze(window),
             geometry:satellite ? "retrieved top, assumed 1 km depth" : "model cover, assumed layer heights",
             diagnostics:Object.freeze(diagnostics), knownAt, samples:Object.freeze(samples.map(Object.freeze))});

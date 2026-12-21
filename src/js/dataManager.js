@@ -91,6 +91,41 @@ const dataManagerState = {
 let weatherRequestManager = null;
 let weatherScheduler = null;
 const weatherSubscribers = new Set();
+const regionalBundles = new Map();
+let regionalInputsCache;
+
+function acceptRegionalAtmosphere(value, now = Date.now()) {
+    const bundle = regionalAtmosphere.accept(value, now);
+    if (!bundle) return false;
+    const previous = regionalBundles.get(bundle.region);
+    for (const [kind, timestamp] of [["model","initializedAtMs"], ["satellite","observedAtMs"]]) {
+        if (bundle[kind] && previous?.[kind] && bundle[kind][timestamp] < previous[kind][timestamp]) return false;
+    }
+    // Independent products can publish at different cadences in the same region.
+    // Preserve each product's original retrieval time when combining publications.
+    if (previous && JSON.stringify(previous.bounds) !== JSON.stringify(bundle.bounds)) return false;
+    const product = kind => bundle[kind] ? Object.freeze({...bundle[kind], receivedAtMs:bundle.receivedAtMs}) : previous?.[kind];
+    regionalBundles.delete(bundle.region);
+    regionalBundles.set(bundle.region, Object.freeze({...bundle, model:product("model"), satellite:product("satellite")}));
+    if (regionalBundles.size > 4) regionalBundles.delete(regionalBundles.keys().next().value);
+    regionalInputsCache = null;
+    return true;
+}
+
+function getRegionalAtmosphere(beach, asOfMs, validTimeMs = asOfMs) {
+    if (!regionalBundles.size || !beach) return null;
+    const key = [beach.latitude, beach.longitude, Math.floor(validTimeMs / 300000),
+        validTimeMs === asOfMs].join("/");
+    if (regionalInputsCache?.key === key && asOfMs < regionalInputsCache.expiresAtMs) return regionalInputsCache.value;
+    for (const bundle of [...regionalBundles.values()].reverse()) {
+        const value = regionalAtmosphere.forLocation(bundle, beach, asOfMs, validTimeMs);
+        if (!value || !Object.values(value).some(Boolean)) continue;
+        const expiresAtMs = Math.min(...Object.values(value).filter(Boolean).map(input => input.expiresAtMs));
+        regionalInputsCache = {key,value,expiresAtMs};
+        return value;
+    }
+    return null;
+}
 
 function subscribeWeatherUpdates(listener) {
     weatherSubscribers.add(listener);

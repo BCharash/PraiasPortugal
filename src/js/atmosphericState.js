@@ -9,7 +9,7 @@
     const number = value => Number.isFinite(value) ? value : null;
     const grid = source => Object.freeze({latitude:number(source?.latitude), longitude:number(source?.longitude)});
 
-    function create(beach, weather, asOfMs) {
+    function create(beach, weather, asOfMs, regional = null) {
         const state = weatherState.evaluate(weather ? {
             beachId:weather.requestedBeachId, latitude:weather.requestedLatitude,
             longitude:weather.requestedLongitude, conditionTimeMs:weather.conditionTimeMs,
@@ -32,7 +32,8 @@
             location:beach ? Object.freeze({beachId:beach.id, latitude:beach.latitude,
                 longitude:beach.longitude, timeZone:beach.timeZone || "Europe/Lisbon"}) : null,
             status:state.status, reason:state.reason, ageMs:state.ageMs,
-            inputs:Object.freeze({localWeather:local, directionalModel:null, satellite:null, radar:null, lightning:null})});
+            inputs:Object.freeze({localWeather:local, directionalModel:regional?.directionalModel ?? null,
+                windProfile:regional?.windProfile ?? null, satellite:regional?.satellite ?? null, radar:null, lightning:null})});
     }
     window.atmosphericState = Object.freeze({schemaVersion:1, create});
 })();

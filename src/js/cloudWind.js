@@ -8,10 +8,11 @@ const cloudWind = (() => {
     // Pressure levels carry geopotential height in metres and meteorological
     // from-direction in degrees. Speed units are mandatory for each payload.
     function prepare(input, instantMs, mode = "live", asOfMs = instantMs) {
+        const initializedAtMs = input?.initializedAtMs ?? input?.issuedAtMs;
         if (input?.schemaVersion !== 1 || input.mode !== mode ||
             typeof input.provider !== "string" || typeof input.model !== "string" ||
-            !Number.isFinite(instantMs) || !Number.isFinite(input.issuedAtMs) ||
-            !Number.isFinite(asOfMs) || input.issuedAtMs > Math.min(instantMs, asOfMs) ||
+            !Number.isFinite(instantMs) || !Number.isFinite(initializedAtMs) ||
+            !Number.isFinite(asOfMs) || initializedAtMs > Math.min(instantMs, asOfMs) ||
             (mode === "live" && !(input.expiresAtMs > asOfMs)) ||
             !["m/s", "km/h"].includes(input.speedUnit) || !Array.isArray(input.columns)) return null;
         const factor = input.speedUnit === "m/s" ? .001 : 1/3600;
@@ -21,13 +22,13 @@ const cloudWind = (() => {
                 !Number.isFinite(column.longitude) || Math.abs(column.longitude)>180 ||
                 !(column.supportKm > 0 && column.supportKm <= 200) || !Array.isArray(column.frames)) continue;
             const frames = column.frames.filter(frame => Number.isFinite(frame.validTimeMs) &&
-                frame.validTimeMs >= input.issuedAtMs && Array.isArray(frame.levels))
+                frame.validTimeMs >= initializedAtMs && Array.isArray(frame.levels))
                 .sort((a,b) => a.validTimeMs-b.validTimeMs);
             const next = frames.findIndex(frame => frame.validTimeMs >= instantMs);
             if (next < 0) continue;
             const right = frames[next], left = right.validTimeMs === instantMs ? right : frames[next-1];
             if (!left || right.validTimeMs - left.validTimeMs > 3*hourMs) continue;
-            const decode = frame => frame.levels.filter(level => Number.isFinite(level.heightMetres) &&
+            const decode = frame => frame.levels.filter(level => Number.isFinite(level?.heightMetres) &&
                 (!Number.isFinite(column.surfaceHeightMetres) || level.heightMetres >= column.surfaceHeightMetres) &&
                 Number.isFinite(level.speed) && level.speed >= 0 &&
                 Number.isFinite(level.fromDegrees) && level.fromDegrees >= 0 && level.fromDegrees <= 360)
@@ -50,7 +51,8 @@ const cloudWind = (() => {
             return mix(left,right,(heightKm-left.h)/(right.h-left.h));
         };
         return Object.freeze({
-            mode, provider:input.provider, model:input.model, issuedAtMs:input.issuedAtMs, validTimeMs:instantMs,
+            mode, provider:input.provider, model:input.model, initializedAtMs,
+            issuedAtMs:input.issuedAtMs ?? null, validTimeMs:instantMs,
             at(latitude, longitude, heightKm) {
                 if (![latitude, longitude, heightKm].every(Number.isFinite)) return missing;
                 let e = 0, n = 0, total = 0;
