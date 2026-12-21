@@ -96,6 +96,14 @@ window.getLiveSkySunsetDiagnostics = (targetMs = Date.now()) => {
         return {...regional,visibility};
     });
 };
+window.getLiveSkySunsetResearch = (selectedDate,days=1) => {
+    if (!new URLSearchParams(location.search).has("dev")) return null;
+    const {beach,weather,clock} = getApplicationEnvironment();
+    if (!beach || !clock) return null;
+    const asOfMs = clock.instantMs;
+    return sunsetResearch.create({beach,weather,bundle:getSunsetResearchBundle(beach,asOfMs),
+        asOfMs,selectedDate,days});
+};
 function publishApplicationEnvironment() {
     if (!environmentSubscribers.size) return;
     const snapshot = getApplicationEnvironment();

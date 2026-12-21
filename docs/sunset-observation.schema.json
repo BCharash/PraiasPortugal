@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Praias proposed sunset observation",
+  "type": "object",
+  "required": ["schemaVersion","eventId","beachId","observer","startMs","endMs","forecastExportSha256"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "eventId": {"type": "string"},
+    "beachId": {"type": "string"},
+    "observer": {
+      "type":"object",
+      "required":["latitude","longitude","elevationMetres"],
+      "properties":{
+        "latitude":{"type":"number","minimum":-90,"maximum":90},
+        "longitude":{"type":"number","minimum":-180,"maximum":180},
+        "elevationMetres":{"type":["number","null"]}
+      }
+    },
+    "startMs": {"type":"integer"},
+    "endMs": {"type":"integer"},
+    "forecastExportSha256": {"type":"string","pattern":"^[a-fA-F0-9]{64}$"},
+    "diskVisible": {"type":["boolean","null"]},
+    "diskObscuredAtMs": {"type":["integer","null"]},
+    "obscurationCause": {"enum":["cloud","terrain","other","unknown",null]},
+    "goldenHourIllumination": {"$ref":"#/$defs/rating"},
+    "cloudColourIntensity": {"$ref":"#/$defs/rating"},
+    "afterglowIntensity": {"$ref":"#/$defs/rating"},
+    "afterglowStartMs": {"type":["integer","null"]},
+    "afterglowEndMs": {"type":["integer","null"]},
+    "atmosphericClarity": {"$ref":"#/$defs/rating"},
+    "subjectiveQuality": {"$ref":"#/$defs/rating"},
+    "photos": {"type":"array","items":{"type":"object","required":["capturedAtMs"],"properties":{
+      "capturedAtMs":{"type":"integer"},"bearingDegrees":{"type":["number","null"]},"exposure":{"type":["object","null"]}
+    }}}
+  },
+  "$defs": {"rating":{"type":["integer","null"],"minimum":0,"maximum":4,"description":"Ordinal 0 absent to 4 strongest; retain unknown as null."}}
+}

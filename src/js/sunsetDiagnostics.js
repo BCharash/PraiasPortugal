@@ -6,7 +6,7 @@ const sunsetDiagnostics = (() => {
     const bearingGap = (a,b) => Math.abs((a-b+540)%360-180);
     const heightLayers = [["low",.4,1.8],["mid",2.8,5.5],["high",7,10]];
 
-    function diskPath(beach, points, sun) {
+    function diskPath(beach, points, sun, trace) {
         let support = 0, transmission = 1;
         const samples = new Set();
         for (let distance = 15; distance <= 300; distance += 15) {
@@ -24,6 +24,8 @@ const sunsetDiagnostics = (() => {
             if (!Number.isFinite(cover)) continue;
             support++;
             const key = points.indexOf(point)+"/"+layer[0];
+            trace?.push({distance,target,columnIndex:points.indexOf(point),bearing,distanceKm,layer:layer[0],
+                cover,transmissionApplied:!samples.has(key)});
             if (!samples.has(key)) transmission *= 1-.75*clamp(cover/100);
             samples.add(key);
         }
@@ -41,7 +43,7 @@ const sunsetDiagnostics = (() => {
         return best;
     }
 
-    function evaluate(beach, asOfMs, targetMs, inputsAt) {
+    function evaluate(beach, asOfMs, targetMs, inputsAt, onTrace) {
         if (!beach || !Number.isFinite(asOfMs) || !Number.isFinite(targetMs)) return null;
         const zone = beach.timeZone || "Europe/Lisbon";
         const clock = environmentContext.clock(targetMs,zone);
@@ -65,13 +67,15 @@ const sunsetDiagnostics = (() => {
             const {directionalModel:model, visibility} = inputsAt(instantMs) ?? {};
             const plan = model && directionalSky.derive(beach,model,{instantMs,asOfMs,solar:bearings});
             if (!plan) continue;
-            const disk = diskPath(beach,model.points,sun);
+            const diskSamplesTrace = onTrace ? [] : null;
+            const disk = diskPath(beach,model.points,sun,diskSamplesTrace);
             // Sea-level apparent disk proxy. Clouds use geometric illumination below.
             const geometry = clamp((sun.altitude+.83)/.53);
             const transparency = Number.isFinite(visibility) ? clamp(visibility/25000) : null;
             const diskScore = sun.altitude >= -.83 && disk.transmission !== null && transparency !== null ?
                 100*geometry*disk.transmission*transparency : null;
             const visible = plan.samples.filter(sample => bearingGap(sample.bearing,sun.azimuth)<=35);
+            const cells = onTrace ? [] : null;
             let canvas = 0, area = 0;
             for (const cell of visible) {
                 const angularWidth = Math.min(cell.angularWidth,2*Math.atan2(cell.footprintKm,cell.distanceKm)/rad);
@@ -85,6 +89,8 @@ const sunsetDiagnostics = (() => {
                     other.baseElevation<=cell.apparentElevation && other.topElevation>=cell.apparentElevation);
                 const view = (competingCloud?.45:1)*Math.exp(-cell.distanceKm/350);
                 const quality = cell.cover*(height>6?.9:height>2?.6:.3);
+                cells?.push({cell,angularWidth,weight,height,cloudSun,dip,direct,competingCloud,view,quality,
+                    contribution:weight*quality*direct*view*.7});
                 canvas += weight*quality*direct*view*.7;
                 area += weight;
             }
@@ -98,6 +104,8 @@ const sunsetDiagnostics = (() => {
             samples.push({instantMs,sunAltitude:sun.altitude,disk:diskScore,colour,glow,
                 diskPathCoverage:disk.coverage,skyCoverage,transparencyAvailable:transparency!==null,
                 initializedAtMs:model.initializedAtMs??null});
+            onTrace?.({instantMs,sun,disk,geometry,visibility:visibility??null,transparency,diskSamples:diskSamplesTrace,
+                cells,canvas,area,skyCoverage,warm,clearWarmth,colour,glow,diskScore});
         }
         const diskSamples = samples.filter(sample => sample.instantMs>=sunsetMs-15*minute &&
             sample.instantMs<=sunsetMs && Number.isFinite(sample.disk));
@@ -115,5 +123,5 @@ const sunsetDiagnostics = (() => {
             assumptions:["Sea-level horizon","Representative cloud heights","Illustrative cloud and air transmission"],
             viewingWindows:{disk:bestWindow(diskSamples,"disk"),colour:colourWindow,afterglow:glowWindow},samples};
     }
-    return Object.freeze({evaluate});
+    return Object.freeze({version:"experimental-1.0.0", evaluate});
 })();

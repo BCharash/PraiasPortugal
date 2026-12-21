@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Praias sunset research export",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "algorithmVersion", "asOfMs", "selectedDate", "observer", "configuration", "reservedIndices", "sources", "events"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "kind": {"const": "praias-sunset-research"},
+    "algorithmVersion": {"type": "string"},
+    "asOfMs": {"type": "integer"},
+    "selectedDate": {"type": "string", "format": "date"},
+    "observer": {
+      "type": "object",
+      "required": ["id", "name", "latitude", "longitude", "timeZone", "elevationMetres", "baselineHorizonMetres"],
+      "properties": {
+        "id": {"type": ["string", "number"]},
+        "name": {"type": ["string", "null"]},
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "timeZone": {"type": "string"},
+        "elevationMetres": {"type": ["number", "null"]},
+        "baselineHorizonMetres": {"const": 0}
+      }
+    },
+    "configuration": {"type": "object"},
+    "reservedIndices": {
+      "type": "object",
+      "required": ["goldenHourIllumination", "atmosphericTransparency"],
+      "properties": {"goldenHourIllumination": {"type": "null"}, "atmosphericTransparency": {"type": "null"}}
+    },
+    "sources": {
+      "type": "object",
+      "required": ["regionalBundle", "localWeather"],
+      "properties": {"regionalBundle": {"type": ["object", "null"]}, "localWeather": {"type": ["object", "null"]}}
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["date", "sunsetMs", "civilEndMs", "nauticalEndMs", "sunAtSunset", "leadFromInitializationMs", "leadFromCaptureMs", "capturedBeforeSunset", "timeline", "result", "intermediates"],
+        "properties": {
+          "date": {"type": "string", "format": "date"},
+          "sunsetMs": {"type": "integer"},
+          "civilEndMs": {"type": ["integer", "null"]},
+          "nauticalEndMs": {"type": ["integer", "null"]},
+          "sunAtSunset": {"$ref": "#/$defs/sun"},
+          "leadFromInitializationMs": {"type": ["integer", "null"]},
+          "leadFromCaptureMs": {"type": "integer"},
+          "capturedBeforeSunset": {"type": "boolean"},
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["instantMs","sun","visibilityMetres","modelValidTimeMs","windProfileSupplied","knownCloudValues"],
+              "properties": {
+                "instantMs": {"type": "integer"},
+                "sun": {"$ref": "#/$defs/sun"},
+                "visibilityMetres": {"type": ["number","null"]},
+                "modelValidTimeMs": {"type": ["integer","null"]},
+                "windProfileSupplied": {"type": "boolean"},
+                "knownCloudValues": {"type": "integer", "minimum": 0}
+              }
+            }
+          },
+          "result": {
+            "type": "object",
+            "required": ["experimental","disk","colour","afterglow","overall","confidence","viewingWindows","samples"],
+            "properties": {
+              "experimental": {"const": true},
+              "disk": {"$ref": "#/$defs/score"},
+              "colour": {"$ref": "#/$defs/score"},
+              "afterglow": {"$ref": "#/$defs/score"},
+              "overall": {"$ref": "#/$defs/score"},
+              "confidence": {"type": ["number","null"], "minimum": 0, "maximum": 0.35},
+              "viewingWindows": {"type": "object"},
+              "samples": {"type": "array"}
+            }
+          },
+          "intermediates": {
+            "type": "array",
+            "items": {"type": "object","required": ["instantMs","sun","disk","geometry","visibility","transparency","diskSamples","cells","canvas","area","skyCoverage","warm","clearWarmth","colour","glow","diskScore"]}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sun": {
+      "type": "object",
+      "required": ["altitude","azimuth"],
+      "properties": {"altitude":{"type":"number"},"azimuth":{"type":"number"}}
+    },
+    "score": {"type":["number","null"],"minimum":0,"maximum":100}
+  }
+}

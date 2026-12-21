@@ -387,6 +387,10 @@ function initializeCelestialSimulator(weather = null) {
                 <button type="button" data-sim-event="sunset">Play sunset</button>
                 <button type="button" data-sim-event="moonrise">Play moonrise</button>
                 <button type="button" data-sim-event="moonset">Play moonset</button>
+                <label>Research dates <select data-sim-research-days><option value="1">Selected date</option>
+                    <option value="2">Selected + 1 day</option><option value="3">Selected + 2 days</option></select></label>
+                <button type="button" data-sim-research-export>Export sunset research JSON</button>
+                <span data-sim-research-status role="status"></span>
                 <span data-sim-event-status role="status"></span>
             </div>
             <div id="celestialSimulatorDiagnostics" data-sim-diagnostics aria-live="polite">
@@ -395,6 +399,21 @@ function initializeCelestialSimulator(weather = null) {
         `;
 
         const eventStatus = root.querySelector("[data-sim-event-status]");
+        root.querySelector("[data-sim-research-export]").addEventListener("click", () => {
+            const date = root.querySelector("[data-sim-date]").value;
+            const days = Number(root.querySelector("[data-sim-research-days]").value);
+            const status = root.querySelector("[data-sim-research-status]");
+            const result = window.getLiveSkySunsetResearch?.(date,days);
+            if (!result?.events.length) {status.textContent="No sunset for the selected date and beach.";return;}
+            const url = URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `praias-sunset-${date}.json`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url),1000);
+            status.textContent = result.sources.regionalBundle ? "Exported cached forecast and diagnostics." :
+                "Exported. No regional forecast was cached for this beach.";
+        });
         for (const button of root.querySelectorAll("[data-sim-event]")) {
             button.addEventListener("click", () => playCelestialSimulatorEvent(button.dataset.simEvent, eventStatus));
         }

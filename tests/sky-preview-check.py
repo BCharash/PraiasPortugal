@@ -39,7 +39,11 @@ parser.add_argument("--wind-fixture", type=pathlib.Path,
                     help="Validate profile motion with the archived directional-nowcast-research/wind_icon.raw")
 parser.add_argument("--regional-bundle", type=pathlib.Path,
                     help="Validate the shared atmosphere with one current regional pilot bundle")
+parser.add_argument("--sunset-research-output", type=pathlib.Path,
+                    help="Save a Santa Rita Sul research export from the supplied regional bundle")
 args = parser.parse_args()
+if args.sunset_research_output and not args.regional_bundle:
+    parser.error("--sunset-research-output requires --regional-bundle")
 if args.wind_fixture and not args.directional_fixture:
     parser.error("--wind-fixture requires --directional-fixture")
 
@@ -359,6 +363,23 @@ try:
         assert diagnostics['experimental'] and diagnostics['samples'], diagnostics
         assert diagnostics['confidence'] <= .35 and 'grade' not in diagnostics, diagnostics
         assert diagnostics['disk'] is None and diagnostics['overall'] is None, diagnostics
+        if args.sunset_research_output:
+            result = client.evaluate('''(() => {
+                const bundle=serviceProbe.regionalBundle;
+                const beach={id:"praia-de-santa-rita-sul",name:"Praia de Santa Rita Sul",
+                    latitude:39.171180,longitude:-9.358590,timeZone:"Europe/Lisbon"};
+                const asOfMs=serviceProbe.now, date=environmentContext.clock(asOfMs,beach.timeZone).civilTime.slice(0,10);
+                return sunsetResearch.create({beach,bundle,asOfMs,selectedDate:date,days:2});
+            })()''')
+            assert len(result['events']) == 2 and result['sources']['regionalBundle'] == bundle
+            assert result['algorithmVersion'] == 'experimental-1.0.0' and result['events'][1]['capturedBeforeSunset']
+            for event in result['events']:
+                assert event['timeline'][0]['instantMs'] == event['sunsetMs']-90*60000
+                assert event['timeline'][-1]['instantMs'] == event['nauticalEndMs']
+                assert event['intermediates'] and len(event['intermediates']) == len(event['result']['samples'])
+                assert event['result']['disk'] is None
+            args.sunset_research_output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+            print('PASS: independent two-date research export retains the original bundle and traces every scored sample',flush=True)
         client.evaluate('''liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'));
             skyRenderingEngineSelect.value='classic';skyRenderingEngineSelect.dispatchEvent(new Event('change'));
             regionalBundles.clear();regionalInputsCache=null;serviceProbe.regionalBundle=null;''')
@@ -479,6 +500,17 @@ try:
     # Development civil-time simulation still steps through midnight without acquisition.
     client.evaluate("history.replaceState(null,'','?dev');renderConditionsCelestial(currentDashboardData);setCelestialSimulatorTime(parseCelestialTime('2026-07-08T23:59'),false);stepCelestialSimulator(1)")
     assert client.evaluate("formatSimulatorDate(celestialSimulatorTime)==='2026-07-09' && formatSimulatorTime(celestialSimulatorTime)==='0000'")
+    assert client.evaluate('''(() => {
+        const download = HTMLAnchorElement.prototype.click;
+        try {
+            let filename;
+            HTMLAnchorElement.prototype.click = function () { filename=this.download; };
+            document.querySelector('[data-sim-research-export]').click();
+            return filename === 'praias-sunset-2026-07-09.json';
+        } finally {
+            HTMLAnchorElement.prototype.click = download;
+        }
+    })()''')
     assert client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]')==clock_requests
     client.evaluate("history.replaceState(null,'','?service-probe');stopCelestialSimulatorRun();delete window.celestialSimulatorTime;document.getElementById('celestialSimulator').remove();updateCelestialGraphicOnly()")
     assert client.evaluate('previewErrors.length===0')

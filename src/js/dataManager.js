@@ -92,6 +92,11 @@ let weatherRequestManager = null;
 let weatherScheduler = null;
 const weatherSubscribers = new Set();
 const regionalBundles = new Map();
+function getSunsetResearchBundle(beach, asOfMs) {
+    return [...regionalBundles.values()].reverse().find(bundle =>
+        bundle.model?.expiresAtMs > asOfMs &&
+        regionalAtmosphere.forLocation(bundle,beach,asOfMs)?.windProfile) ?? null;
+}
 let regionalInputsCache;
 let regionalFeedActive = false;
 let regionalFeedTimer, regionalFeedRequest;
