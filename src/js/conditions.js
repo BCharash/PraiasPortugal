@@ -136,12 +136,21 @@ function setCelestialSimulatorTime(date, updateUrl = true) {
         return;
 
     window.celestialSimulatorTime = environmentContext.civilDate(date.getTime());
+    liveSkyController?.cancelForecastPreview?.();
 
     if (updateUrl)
         writeCelestialSimulatorUrl(window.celestialSimulatorTime);
 
     updateCelestialSimulatorControls();
     updateCelestialGraphicOnly();
+}
+
+function getCelestialSimulatorClock(baseClock) {
+    if (!hasCelestialSimulatorParameter() || !baseClock) return null;
+    const civil = getCelestialSimulationTime(baseClock.civilTime);
+    const date = environmentContext.parseCivil(civil);
+    if (!date) return null;
+    return environmentContext.clock(date.getTime()-getPortugalUtcOffsetSeconds(date)*1000);
 }
 
 function getCelestialSimulatorStep() {
@@ -249,6 +258,7 @@ function playCelestialSimulatorEvent(event, status) {
     const end = Math.max(contacts.upper, contacts.lower) + 120000;
     const eventLabel = `${event[0].toUpperCase()}${event.slice(1)} on ${formatSimulatorDate(date)}`;
     const started = performance.now();
+    liveSkyController?.cancelForecastPreview?.();
     const frame = () => {
         if (currentDashboardData?.beach?.id !== data.beach.id) {
             stopCelestialSimulatorRun();
@@ -258,6 +268,7 @@ function playCelestialSimulatorEvent(event, status) {
         const instant = Math.min(end, start + (performance.now() - started) * 4);
         const clock = environmentContext.clock(instant);
         window.celestialSimulatorTime = environmentContext.parseCivil(clock.civilTime);
+        publishApplicationEnvironment();
         renderConditionsCelestial(currentDashboardData, clock);
         if (instant === end) {
             stopCelestialSimulatorRun();
@@ -387,11 +398,13 @@ function initializeCelestialSimulator(weather = null) {
                 <button type="button" data-sim-event="sunset">Play sunset</button>
                 <button type="button" data-sim-event="moonrise">Play moonrise</button>
                 <button type="button" data-sim-event="moonset">Play moonset</button>
+                <span data-sim-event-status role="status"></span>
+            </div>
+            <div class="celestialSimulatorEvents">
                 <label>Research dates <select data-sim-research-days><option value="1">Selected date</option>
                     <option value="2">Selected + 1 day</option><option value="3">Selected + 2 days</option></select></label>
                 <button type="button" data-sim-research-export>Export sunset research JSON</button>
                 <span data-sim-research-status role="status"></span>
-                <span data-sim-event-status role="status"></span>
             </div>
             <div id="celestialSimulatorDiagnostics" data-sim-diagnostics aria-live="polite">
                 <span>State: <strong>--</strong></span>
@@ -457,6 +470,12 @@ function initializeCelestialSimulator(weather = null) {
             .addEventListener("input", event => {
                 event.target.value = event.target.value.replace(/\D/g, "").slice(0, 4);
             });
+        root.querySelector("[data-sim-time]").addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                event.target.blur();
+            }
+        });
 
         root.querySelector("[data-sim-date]")
             .addEventListener("change", event => {

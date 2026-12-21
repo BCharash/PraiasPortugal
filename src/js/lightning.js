@@ -33,28 +33,35 @@ function updateLightningMap(data) {
 
     const leaflet = window.L;
     const center = [data.latitude, data.longitude];
-    const ring = leaflet.circle(center, {
+    const key = center.concat(data.radius).join(",");
+    if (key !== lightningMapBoundsKey) {
+        const bounds = leaflet.latLng(center).toBounds(data.radius * 2000);
+        lightningMap.fitBounds(bounds, {padding:[16,16], animate:false});
+        lightningMapBoundsKey = key;
+    }
+    leaflet.circle(center, {
         radius:data.radius * 1000, color:"#1d6dd1", fill:false, interactive:false
     }).addTo(lightningMapLayers);
     leaflet.circleMarker(center, {
         radius:4, color:"#1d6dd1", fillColor:"#fff", fillOpacity:1, interactive:false
     }).addTo(lightningMapLayers);
-    const key = center.concat(data.radius).join(",");
-    if (key !== lightningMapBoundsKey) {
-        lightningMap.fitBounds(ring.getBounds(), {padding:[16,16], animate:false});
-        lightningMapBoundsKey = key;
-    }
 
     const clock = new Intl.DateTimeFormat(data.language, {
         timeZone:data.timeZone, hour:"2-digit", minute:"2-digit", second:"2-digit"
     });
     const distance = new Intl.NumberFormat(data.language, {maximumFractionDigits:1});
+    const bolt = leaflet.divIcon({
+        className:"lightning-map-strike",
+        html:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13h6l-1 9 10-12h-6l1-8Z" fill="#ffdf65" stroke="#222737" stroke-width="1.75" stroke-linejoin="round"/></svg>',
+        iconSize:[22,22],
+        iconAnchor:[11,11],
+        popupAnchor:[0,-11]
+    });
     for (const event of data.events) {
-        const marker = leaflet.circleMarker([event.latitude,event.longitude], {
-            radius:6, color:"#222737", weight:2, fillColor:"#ffdf65", fillOpacity:.9
-        }).addTo(lightningMapLayers);
+        const label = clock.format(event.instantMs) + " / " + distance.format(event.distanceKm) + " km";
+        const marker = leaflet.marker([event.latitude,event.longitude], {icon:bolt,title:label}).addTo(lightningMapLayers);
         const info = document.createElement("span");
-        info.textContent = clock.format(event.instantMs) + " / " + distance.format(event.distanceKm) + " km";
+        info.textContent = label;
         marker.bindPopup(info);
     }
 }
@@ -78,6 +85,7 @@ function initializeLightningMap() {
             container.hidden = false;
             lightningMap = leaflet.map(container);
             lightningMapLayers = leaflet.layerGroup().addTo(lightningMap);
+            updateLightningMap(lightningMapData);
             const tiles = leaflet.tileLayer(BEACH_MAP_TILES, {
                 maxZoom:19,
                 attribution:'&copy; <a href="https://osmfoundation.org/wiki/Licence">OpenStreetMap</a> contributors'
@@ -87,9 +95,9 @@ function initializeLightningMap() {
             tiles.on("tileerror", () => { tileFailed = true; });
             tiles.on("load", () => { tileError.hidden = !tileFailed; });
             tiles.addTo(lightningMap);
-            updateLightningMap(lightningMapData);
-        } catch {
+        } catch (error) {
             if (!dialog.open) return;
+            if (new URLSearchParams(location.search).has("dev")) console.warn("Lightning map initialization failed",error);
             clearLightningMap();
             container.hidden = true;
             status.textContent = translate("lightningMapUnavailable");

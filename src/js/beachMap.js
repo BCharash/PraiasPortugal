@@ -1,5 +1,5 @@
 // Load the map library only when a map is opened.
-const BEACH_MAP_LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
+const BEACH_MAP_LEAFLET_URL = new URL("../vendor/leaflet-1.9.4/",document.currentScript.src);
 const BEACH_MAP_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const beachMapAssets = new Map();
 const beachMapMarkers = new Map();
@@ -32,16 +32,15 @@ function chooseBeachMapPoint(point) {
     onPick({latitude: point.lat, longitude: point.lng});
 }
 
-function loadBeachMapAsset(tag, file, integrity) {
+function loadBeachMapAsset(tag, file) {
     if (!beachMapAssets.has(file)) {
         const element = document.createElement(tag);
-        element.integrity = integrity;
-        element.crossOrigin = "anonymous";
+        const url = new URL(file,BEACH_MAP_LEAFLET_URL).href;
         if (tag === "link") {
             element.rel = "stylesheet";
-            element.href = BEACH_MAP_LEAFLET_URL + file;
+            element.href = url;
         } else {
-            element.src = BEACH_MAP_LEAFLET_URL + file;
+            element.src = url;
         }
         const ready = new Promise((resolve, reject) => {
             element.onload = resolve;
@@ -61,8 +60,8 @@ function loadBeachMapAsset(tag, file, integrity) {
 
 function loadBeachMapLibrary() {
     return Promise.all([
-        loadBeachMapAsset("link", "leaflet.css", "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="),
-        loadBeachMapAsset("script", "leaflet.js", "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=")
+        loadBeachMapAsset("link", "leaflet.css"),
+        loadBeachMapAsset("script", "leaflet.js")
     ]);
 }
 

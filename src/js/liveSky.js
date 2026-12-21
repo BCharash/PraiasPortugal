@@ -673,6 +673,14 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         document.body.dataset.liveSky = visible ? "enabled" : "disabled";
         if (visible) {
             next = updatePreview(next);
+            const simulationClock = !preview && typeof getCelestialSimulatorClock === "function" ?
+                getCelestialSimulatorClock(next.clock) : null;
+            if (simulationClock) {
+                const regional = getRegionalAtmosphere(next.beach,next.clock.instantMs,simulationClock.instantMs);
+                next = {...next,clock:simulationClock,weather:skyForecastWeather(next.weather,simulationClock),
+                    atmosphere:{...next.atmosphere,inputs:{...next.atmosphere?.inputs,
+                        directionalModel:null,windProfile:null,satellite:null,...regional}}};
+            }
             if (starLayer) starLayer.style.opacity = String(skyStarVisibility(next.weather, options.skyClouds !== false));
             renderer.update(next.beach,next.weather,{
                 time:next.clock.civilTime,utcOffsetSeconds:next.clock.utcOffsetSeconds,
@@ -686,7 +694,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 window.CloudRender && window.CloudMotion && window.CloudFamilies && window.SunsetAppearance) {
                 enhancedClouds ??= createEnhancedSkyClouds(renderer.root, onHorizonPaint);
                 const {solarElevation, solarAzimuth} = renderer.getInputs();
-                const forecast = preview?.weather;
+                const forecast = preview?.weather ?? (simulationClock ? next.weather : null);
                 const weather = forecast ? {
                     cloudCoverLow:forecast.cloudCoverLow, cloudCoverMid:forecast.cloudCoverMid,
                     cloudCoverHigh:forecast.cloudCoverHigh, weatherCode:forecast.weatherCode,
@@ -695,7 +703,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 enhancedClouds.update(next.beach, weather, {
                     altitude:options.skyAtmosphere === false ? -18 : solarElevation,
                     azimuth:solarAzimuth
-                }, {preview:!!preview, animate:options.skyAnimation,
+                }, {preview:!!(preview || simulationClock), animate:options.skyAnimation,
                     wind:windFor(next,state.clock.instantMs), directional:horizonFor(next,state.clock.instantMs)});
             } else {
                 enhancedClouds?.destroy();
@@ -732,6 +740,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     return {
         getPreview: () => preview,
+        cancelForecastPreview:resetPreview,
         checkPreviewDeadline,
         onTooltipVisibilityChange: schedulePreviewReset,
         setTextAppearance(settings) {

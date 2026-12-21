@@ -501,6 +501,15 @@ try:
     client.evaluate("history.replaceState(null,'','?dev');renderConditionsCelestial(currentDashboardData);setCelestialSimulatorTime(parseCelestialTime('2026-07-08T23:59'),false);stepCelestialSimulator(1)")
     assert client.evaluate("formatSimulatorDate(celestialSimulatorTime)==='2026-07-09' && formatSimulatorTime(celestialSimulatorTime)==='0000'")
     assert client.evaluate('''(() => {
+        const scene=document.querySelector('#liveSkyScene .preview-sky');
+        const midnight=Number(scene.dataset.solarElevation);
+        const time=document.querySelector('[data-sim-time]');
+        time.value='1200';
+        time.dispatchEvent(new Event('change'));
+        const noon=Number(scene.dataset.solarElevation);
+        return midnight<0 && noon>40;
+    })()''')
+    assert client.evaluate('''(() => {
         const download = HTMLAnchorElement.prototype.click;
         try {
             let filename;
@@ -511,6 +520,37 @@ try:
             HTMLAnchorElement.prototype.click = download;
         }
     })()''')
+    client.call("Network.enable")
+    client.call("Network.setBlockedURLs", {"urls":["*://tile.openstreetmap.org/*","*://unpkg.com/*"]})
+    client.evaluate('''(() => {
+        window.lightningWarnings = [];
+        const warn = console.warn;
+        console.warn = (...args) => { lightningWarnings.push(args.map(String).join(" ")); warn(...args); };
+        lightningSampleEvents = [{latitude:currentDashboardData.beach.latitude+.03,
+            longitude:currentDashboardData.beach.longitude,instantMs:Date.now()}];
+        lightningShowMap.click();
+    })()''')
+    wait_for(client,"lightningWarnings.length || lightningMapDialog.open && !document.getElementById('lightningMap').hidden && !!lightningMapLayers?.getLayers().length")
+    assert not client.evaluate("lightningWarnings"),client.evaluate("lightningWarnings")
+    assert client.evaluate("""lightningMapLayers.getLayers().length===3 &&
+        document.querySelectorAll('#lightningMap .leaflet-overlay-pane path').length===2 &&
+        document.querySelectorAll('#lightningMap .lightning-map-strike svg path').length===1 &&
+        lightningMapStatus.textContent===translate('lightningSample')""")
+    assert client.evaluate('''(() => {
+        const saved = lightningSnapshot;
+        try {
+            lightningSnapshot = {updated:Date.now(),events:lightningSampleEvents};
+            lightningSampleEvents = null;
+            updateDashboardLightning(currentDashboardData.beach);
+            return lightningMapStatus.textContent === lightningFeedName() &&
+                document.querySelectorAll('#lightningMap .lightning-map-strike').length === 1;
+        } finally {
+            lightningSnapshot = saved;
+            lightningMapDialog.close();
+            updateDashboardLightning(currentDashboardData.beach);
+        }
+    })()''')
+    client.call("Network.setBlockedURLs", {"urls":[]})
     assert client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests]')==clock_requests
     client.evaluate("history.replaceState(null,'','?service-probe');stopCelestialSimulatorRun();delete window.celestialSimulatorTime;document.getElementById('celestialSimulator').remove();updateCelestialGraphicOnly()")
     assert client.evaluate('previewErrors.length===0')

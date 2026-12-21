@@ -97,7 +97,7 @@ window.getLiveSkySunsetDiagnostics = (targetMs = Date.now()) => {
     });
 };
 window.getLiveSkySunsetResearch = (selectedDate,days=1) => {
-    if (!new URLSearchParams(location.search).has("dev")) return null;
+    if (!hasCelestialSimulatorParameter()) return null;
     const {beach,weather,clock} = getApplicationEnvironment();
     if (!beach || !clock) return null;
     const asOfMs = clock.instantMs;
