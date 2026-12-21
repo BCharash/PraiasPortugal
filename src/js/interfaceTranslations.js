@@ -314,6 +314,13 @@ lightningLocalUpdated|IPMA-Blitze · aktualisiert um {time}|Rayos IPMA · datos 
 lightningLocalStale|IPMA-Blitze · veraltete Daten von {time}|Rayos IPMA · datos desactualizados de las {time}|Foudre IPMA · données périmées de {time}|Fulmini IPMA · dati obsoleti delle {time}|IPMA-bliksem · verouderde gegevens van {time}|Wyładowania IPMA · nieaktualne dane z {time}
 lightningRadius|Radius um den gewählten Strand|Radio desde la playa seleccionada|Rayon autour de la plage sélectionnée|Raggio dalla spiaggia selezionata|Straal rond het gekozen strand|Promień od wybranej plaży
 lightningWindow|Rückblickzeitraum|Período de consulta|Période d’observation|Intervallo di osservazione|Terugkijkperiode|Okres obserwacji
+lightningFeed|Blitzdatenquelle|Fuente de descargas eléctricas|Source des décharges électriques|Fonte delle scariche elettriche|Bron van bliksemgegevens|Źródło danych o wyładowaniach
+lightningShowMap|Auf Karte anzeigen|Mostrar en el mapa|Afficher sur la carte|Mostra sulla mappa|Op kaart tonen|Pokaż na mapie
+lightningMapTitle|Blitzkarte|Mapa de descargas eléctricas|Carte de la foudre|Mappa dei fulmini|Bliksemkaart|Mapa wyładowań
+lightningMapClose|Schließen|Cerrar|Fermer|Chiudi|Sluiten|Zamknij
+lightningMapLoading|Verbindung zu Atmora wird hergestellt…|Conectando con Atmora…|Connexion à Atmora…|Connessione ad Atmora…|Verbinden met Atmora…|Łączenie z Atmorą…
+lightningMapUnavailable|Die Blitzkarte von Atmora ist nicht verfügbar.|El mapa de descargas de Atmora no está disponible.|La carte de la foudre d’Atmora est indisponible.|La mappa dei fulmini di Atmora non è disponibile.|De bliksemkaart van Atmora is niet beschikbaar.|Mapa wyładowań Atmory jest niedostępna.
+lightningCloudflareUnavailable|IPMA über Cloudflare (nicht verfügbar)|IPMA mediante Cloudflare (no disponible)|IPMA via Cloudflare (indisponible)|IPMA tramite Cloudflare (non disponibile)|IPMA via Cloudflare (niet beschikbaar)|IPMA przez Cloudflare (niedostępne)
 lightningLoadSample|Blitzbeispiel laden|Cargar ejemplo de rayos|Charger un exemple de foudre|Carica esempio di fulmini|Bliksemvoorbeeld laden|Wczytaj przykład wyładowań
 lightningClearSample|Beispiel entfernen|Borrar ejemplo|Effacer l’exemple|Rimuovi esempio|Voorbeeld wissen|Usuń przykład
 lightningSample|Beispieldaten|Datos de ejemplo|Données d’exemple|Dati di esempio|Voorbeeldgegevens|Dane przykładowe

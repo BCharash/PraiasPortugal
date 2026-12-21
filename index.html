@@ -48,7 +48,7 @@
       href="src/css/conditions.css?release=be5d171688f945e86516e1d3d3487f022861ffe58670feecf9146c3ee9514c96">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=bba1b81a406451b379c648ee7aa7a5442bfba4dcf7232255436480685fc195f4">
+      href="src/css/dashboard.css?release=c6af884db574e791c8545535ec74ed2770a90236a3a85dcb980bebd24bc38166">
 
 
     <link rel="stylesheet"
@@ -201,9 +201,19 @@
                 <div id="lightningObservations">
                     <p id="lightningNearest"></p>
                     <p id="lightningLatest"></p>
+                    <button id="lightningShowMap" type="button" data-i18n="lightningShowMap">Show on map</button>
                     <p id="lightningSource" hidden><a href="https://www.ipma.pt/pt/otempo/obs.dea/">IPMA</a><span id="lightningLusoCredit"> · <a href="https://lusometeo.com/descargas-eletricas/">Luso Meteo</a></span></p>
                 </div>
             </details>
+
+            <dialog id="lightningMapDialog" aria-labelledby="lightningMapTitle">
+                <h2 id="lightningMapTitle" data-i18n="lightningMapTitle">Lightning map</h2>
+                <p id="lightningMapStatus" role="status"></p>
+                <div id="lightningMapFrame"></div>
+                <form method="dialog">
+                    <button type="submit" data-i18n="lightningMapClose">Close</button>
+                </form>
+            </dialog>
 
             <dialog id="textForecastDialog" aria-labelledby="textForecastTitle">
                 <h2 id="textForecastTitle" data-i18n="textForecast">Text forecast</h2>
@@ -1154,6 +1164,11 @@
             <div>
                 <label for="lightningWindow" data-i18n="lightningWindow">Lookback period</label>
                 <select id="lightningWindow"></select>
+                <label for="lightningFeed" data-i18n="lightningFeed">Lightning source</label>
+                <select id="lightningFeed">
+                    <option value="luso">Luso Meteo</option>
+                    <option value="cloudflare" disabled>IPMA via Cloudflare</option>
+                </select>
             </div>
         </section>
 
@@ -1424,7 +1439,7 @@
 
     <script src="src/js/dashboardCharts.js?release=3fa99988bf734c3fa9e80d3e8c807f57fe6fa192dba3d62c0ccc69654ba9a470"></script>
     <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
-    <script src="src/js/lightning.js?release=70aaac4b01ea111d1e15add93dccf1f5535694b2cb4b3ea426279ac1ac882805"></script>
+    <script src="src/js/lightning.js?release=d6f62ec65f3145e133ee2be007834b7bf8d6f76be9a7eeba0382bbc6fb0d00ea"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
     <script src="src/js/dashboardSolar.js?release=d699ae1505c1b5e00b8d6e5a37887f9e0bd5d0c0d9aba3477edb5d41b55bb776"></script>
     <script src="src/js/dashboard.js?release=0d71e97f94399f87bff6b71d394c68587a89cf4819db117481815e21f33dd9ad"></script>
@@ -1437,8 +1452,8 @@
     <script src="src/js/skyBackground.js?release=edb216c79b07eb54640d930f69da31b234d184ec906b6bfa94da0ee4ad2fda6d"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=d0777cfbfc34d997eeee526ac6487efa9c5b2f5695589ef0d4afe44bc866e7f5"></script>
-    <script src="src/js/interfaceTranslations.js?release=32dbbf1f51d8536300e08cba9cc89d25c641d19bab99fa1f7bde57eacff7a87c"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=08cc7f173d63d579ae9c5814bfddd22070e0881d6e3caa7330b3ddafff86931d"></script>
+    <script src="src/js/interfaceTranslations.js?release=1b6b3cf179feab461e4f96c193a6a42c6271956fb0578adc8ecbaf58af611aba"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=3d39883ffff2c13906e78f57b2fbff16f15e3562dea581bc9c44bc9601ead960"></script>
 
 
 </body>

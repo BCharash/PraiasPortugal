@@ -1134,3 +1134,14 @@
 .solar-clear-key::before { background: #857658; }
 .solar-forecast-key::before { background: #ffc96c; }
 .solar-now-key::before { background: linear-gradient(90deg, transparent 40%, currentColor 40% 60%, transparent 60%); }
+#lightningMapDialog {
+    width: min(94vw, 72rem);
+    max-width: none;
+}
+
+#lightningMapFrame iframe {
+    display: block;
+    width: 100%;
+    height: min(65dvh, 48rem);
+    border: 0;
+}
