@@ -33,6 +33,8 @@ parser.add_argument('--typography-dir', help='Capture dashboard typography basel
 parser.add_argument('--service-only', action='store_true', help='Run only the deterministic weather-service contract checks')
 parser.add_argument('--requests-only', action='store_true', help='Run deterministic service and weather-request ownership checks only')
 parser.add_argument("--live-only", action="store_true", help="Run service/request contracts and only the live-preview integration checks")
+parser.add_argument("--directional-fixture", type=pathlib.Path,
+                    help="Validate directional rendering with the extracted Mini LiveSky Lab fixture.js")
 args = parser.parse_args()
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -311,6 +313,16 @@ try:
     }))()''')
     assert all(smoke.values()),smoke
     check_atmospheric_environment(client, 'production startup')
+    if args.directional_fixture:
+        fixture_text = args.directional_fixture.read_text(encoding="utf-8-sig")
+        fixture, _ = json.JSONDecoder().raw_decode(fixture_text.split("=", 1)[1].lstrip())
+        test = (ROOT / 'tests/directional-sky-replay.js').read_text(encoding="utf-8")
+        replay = client.call('Runtime.evaluate', {
+            'expression':test + '\ncheckDirectionalSkyReplay(' + json.dumps(fixture) + ')',
+            'awaitPromise':True, 'returnByValue':True
+        })
+        assert 'exceptionDetails' not in replay, replay
+        print('DIRECTIONAL_ARCHIVE', replay['result']['value'], flush=True)
     reads = client.evaluate('''(() => {
         const weather = getApplicationEnvironment().weather;
         const model = JSON.stringify(weather), settings = JSON.stringify(appState.settings);
@@ -331,6 +343,47 @@ try:
     })()''')
     assert all(reads.values()), reads
     print('ATMOSPHERIC_READS_AND_SUBSCRIBERS', reads, flush=True)
+    assert client.evaluate("skyRenderingEngineSelect.value === 'classic'")
+    engine_baseline = client.evaluate('''[
+        serviceProbe.weatherRequests, serviceProbe.marineRequests,
+        document.body.style.getPropertyValue('--live-sky-gradient'), skyRenderingSelect.value
+    ]''')
+    client.evaluate("skyRenderingEngineSelect.value='enhanced';skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
+    wait_for(client, "!!document.querySelector('#liveSkyScene [data-enhanced-clouds]')")
+    assert client.evaluate('''(() => {
+        const canvas = document.querySelector('.preview-sky-enhanced-clouds');
+        return appState.settings.skyRenderingEngine === 'enhanced' &&
+            JSON.parse(localStorage.getItem('praiasDePortugalSettings')).skyRenderingEngine === 'enhanced' &&
+            !canvas.hidden && canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height)
+                .data.some((value, index) => index % 4 === 3 && value > 0);
+    })()''')
+    client.evaluate("liveSkyScrubber.value='1';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    wait_for(client, "!!liveSkyController.getPreview() && !!document.querySelector('#liveSkyScene [data-enhanced-clouds]')")
+    client.evaluate("liveSkyScrubber.value='0';liveSkyScrubber.dispatchEvent(new Event('input'))")
+    wait_for(client, "!liveSkyController.getPreview() && !!document.querySelector('#liveSkyScene [data-enhanced-clouds]')")
+    client.evaluate("skyRenderingEngineSelect.value='classic';skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
+    assert client.evaluate("!document.querySelector('.preview-sky-enhanced-clouds')")
+    assert client.evaluate('''[
+        serviceProbe.weatherRequests, serviceProbe.marineRequests,
+        document.body.style.getPropertyValue('--live-sky-gradient'), skyRenderingSelect.value
+    ]''') == engine_baseline
+    client.evaluate('''window.originalAtlasDecode = HTMLImageElement.prototype.decode;
+        window.atlasDecodeFailures = 0;
+        HTMLImageElement.prototype.decode = function () {
+            if (!this.src.includes('/cloud-rendering-v7/')) return originalAtlasDecode.call(this);
+            atlasDecodeFailures++;
+            return Promise.reject(new Error('Unavailable atlas image'));
+        };
+        skyRenderingEngineSelect.value='enhanced';
+        skyRenderingEngineSelect.dispatchEvent(new Event('change'));
+    ''')
+    wait_for(client, "atlasDecodeFailures > 0 && document.querySelector('.preview-sky-enhanced-clouds')?.hidden")
+    assert client.evaluate("!document.querySelector('#liveSkyScene [data-enhanced-clouds]') && previewErrors.length === 0")
+    client.evaluate('''HTMLImageElement.prototype.decode = originalAtlasDecode;
+        skyRenderingEngineSelect.value='classic';
+        skyRenderingEngineSelect.dispatchEvent(new Event('change'));
+    ''')
+    print('PASS: Enhanced draws revision 7 cloud pixels and Classic restores the existing style without weather requests or gradient changes', flush=True)
     # Forecast rendering continues to use its existing hourly selector. The new
     # interface deliberately describes accepted current data, not a forecast.
     before_scrub = client.evaluate('[serviceProbe.weatherRequests,serviceProbe.marineRequests,JSON.stringify(currentDashboardData.weather)]')

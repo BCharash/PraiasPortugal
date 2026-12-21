@@ -1,0 +1,220 @@
+// Production adapter for the revision 7 synthetic cloud atlas and scene.
+const enhancedCloudAtlasUrl = new URL("../../assets/cloud-rendering-v7/", document.currentScript.src);
+
+function createEnhancedSkyClouds(root) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "preview-sky-enhanced-clouds";
+    canvas.hidden = true;
+    root.querySelector(".preview-sky-rain").before(canvas);
+    const canvasOfSize = (width, height) => {
+        const surface = document.createElement("canvas");
+        surface.width = width;
+        surface.height = height;
+        return surface;
+    };
+    const atlas = new Map(), pending = new Map();
+    const renderer = CloudRender.makeRenderer(atlas, canvasOfSize);
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const scenes = new Map();
+    let active, sunlight, speed = 0, location, frame = 0, last = 0;
+    let failed = false, destroyed = false;
+
+    async function loadSprite(name) {
+        const maps = [], kind = name.slice(0, name.lastIndexOf("-"));
+        let width, height;
+        for (let channel = 0; channel < 3; channel++) {
+            const image = new Image();
+            image.src = new URL(`${name}-${channel}.png`, enhancedCloudAtlasUrl).href;
+            await image.decode();
+            if (destroyed || failed) return;
+            width = image.naturalWidth;
+            height = image.naturalHeight;
+            const context = canvasOfSize(width, height).getContext("2d", {willReadFrequently:true});
+            context.drawImage(image, 0, 0);
+            maps.push(context.getImageData(0, 0, width, height).data);
+        }
+        atlas.set(name, {width, height, maps, kind});
+    }
+
+    function showEnhanced(visible) {
+        canvas.hidden = !visible;
+        root.toggleAttribute("data-enhanced-clouds", visible);
+    }
+
+    function stopFrame() {
+        cancelAnimationFrame(frame);
+        frame = last = 0;
+    }
+
+    function fallback() {
+        failed = true;
+        stopFrame();
+        showEnhanced(false);
+    }
+
+    function schedule() {
+        if (!frame && active && !failed && !document.hidden && !destroyed) {
+            frame = requestAnimationFrame(draw);
+        }
+    }
+
+    function draw(now) {
+        frame = 0;
+        if (!active || failed || destroyed || document.hidden) return;
+        if (last && now - last < 32) { schedule(); return; }
+        const motion = !reducedMotion.matches && speed > 0;
+        if (last && motion) {
+            active.scene.step((now - last) / 1000, speed);
+            active.horizon.step((now - last) / 1000, speed);
+        }
+        last = now;
+        const items = [...active.scene.items(), ...active.horizon.items()].sort((a, b) => b.depth - a.depth);
+        const missing = new Set(items.map(item => item.name).filter(name => !atlas.has(name)));
+        for (const name of missing) {
+            if (pending.has(name)) continue;
+            pending.set(name, loadSprite(name).catch(fallback).finally(() => {
+                pending.delete(name);
+                schedule();
+            }));
+        }
+        if (missing.size) return;
+        const width = Math.min(root.clientWidth, root.clientWidth <= 760 ? 600 : 900);
+        const horizonInset = parseFloat(getComputedStyle(root).getPropertyValue("--sky-horizon-inset")) || 70;
+        const skyHeight = Math.max(0, root.clientHeight - horizonInset);
+        const height = Math.min(340, Math.round(width * skyHeight / root.clientWidth));
+        if (!width || !height) return;
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+        try {
+            renderer.draw(canvas, items, sunlight, false, {
+                enhanced:true, haze:30, incoming:100, motion:true, deform:motion
+            });
+        } catch {
+            fallback();
+            return;
+        }
+        showEnhanced(true);
+        if (motion && (active.scene.activeTransition() || active.horizon.activeTransition() ||
+            (active.moving && (active.scene.clouds.length || active.horizon.clouds.length)))) schedule();
+        else last = 0;
+    }
+
+    function refresh() {
+        stopFrame();
+        schedule();
+    }
+
+    const resize = new ResizeObserver(refresh);
+    resize.observe(root);
+    document.addEventListener("visibilitychange", refresh);
+    reducedMotion.addEventListener("change", refresh);
+
+    function updateHorizon(entry, directional, canAnimate) {
+        if (!directional) {
+            if (entry.directional) entry.horizon = new CloudMotion.Scene({max:64});
+            entry.directional = null;
+            return;
+        }
+        if (entry.directional === directional) return;
+        const prior = entry.directional;
+        if (prior && prior.kind === directional.kind && prior.provider === directional.provider &&
+            prior.product === directional.product && prior.mode === directional.mode) {
+            if (prior.validTimeMs >= directional.validTimeMs) return;
+        } else if (prior) {
+            entry.horizon = new CloudMotion.Scene({max:64});
+        }
+        const anchors = directionalSky.representatives(directional).map(sample => {
+            const bearing = sample.bearing * Math.PI / 180;
+            const height = (sample.topKm + sample.baseKm) / 2;
+            const layer = height >= 6 ? 0 : height >= 2.5 ? 1 : 2;
+            const kind = ["cirrus_fibrous", "altostratus", "stratocumulus"][layer];
+            const variant = Math.floor(sample.bearing * 13 + sample.distanceKm) % CloudFamilies.counts[kind];
+            return {e:sample.distanceKm*Math.sin(bearing), n:sample.distanceKm*Math.cos(bearing),
+                h:height, layer, kind, name:`${kind}-${variant}`,
+                size:Math.min(sample.footprintKm * 1.8, sample.distanceKm *
+                    2 * Math.tan(sample.angularWidth * Math.PI / 360)),
+                verticalHalfKm:(sample.topKm - sample.baseKm)/2,
+                opacity:sample.cover * .82, flip:variant % 2 === 0, aspect:1, directional:true};
+        });
+        entry.horizon.satellite(anchors, directional.validTimeMs, directional.knownAt, !prior);
+        entry.directional = directional;
+        if (!canAnimate) {
+            for (let i = 0; i < 160 && entry.horizon.activeTransition(); i++) entry.horizon.step(.25, 0);
+        }
+    }
+
+    return {
+        update(beach, weather, sun, options) {
+            if (failed) return;
+            const layers = [weather?.cloudCoverHigh, weather?.cloudCoverMid, weather?.cloudCoverLow];
+            if (!beach || (!layers.every(Number.isFinite) && !options.directional) || !Number.isFinite(sun?.azimuth)) {
+                if (active) scenes.delete(active.mode);
+                active = null;
+                stopFrame();
+                showEnhanced(false);
+                delete root.dataset.directionalClouds;
+                delete root.dataset.directionalValidTime;
+                return;
+            }
+            const key = JSON.stringify([beach.id, beach.latitude, beach.longitude]);
+            if (location !== key) {
+                location = key;
+                scenes.clear();
+                showEnhanced(false);
+            }
+            const mode = options.preview ? "preview" : "live";
+            let entry = scenes.get(mode);
+            const initial = !entry;
+            if (initial) {
+                entry = {mode, scene:new CloudMotion.Scene(), horizon:new CloudMotion.Scene({max:64})};
+                scenes.set(mode, entry);
+            }
+            if (active !== entry) {
+                showEnhanced(false);
+                stopFrame();
+            }
+            active = entry;
+            sunlight = sun;
+            speed = options.speed;
+            // Surface wind drives illustrative motion until a validated altitude profile exists.
+            const wind = CloudMotion.windVector(weather?.windSpeed, weather?.windDirection);
+            entry.moving = !!wind && Math.hypot(wind.e, wind.n) > 0;
+            entry.scene.setWind(wind ? [{h:0, ...wind, source:"surface-model proxy"}] : []);
+            // Until profile data are validated, remote features only move through scan reconciliation.
+            updateHorizon(entry, options.directional, speed && !reducedMotion.matches);
+            const families = CloudFamilies.infer(weather ?? {}).layers;
+            const target = JSON.stringify([layers, families]);
+            if (target !== entry.target || ((!speed || reducedMotion.matches) && entry.scene.activeTransition())) {
+                const seed = Array.from(key).reduce((hash, char) => Math.imul(hash, 31) + char.charCodeAt(0) | 0, 0);
+                const [high, mid, low] = layers.map(value => Number.isFinite(value) ? value : 0);
+                entry.target = target;
+                entry.scene.local({seed, high, mid, low, west:0, merge:0, families}, initial);
+                if (!speed || reducedMotion.matches) {
+                    for (let i = 0; i < 160 && entry.scene.activeTransition(); i++) entry.scene.step(.25, 0);
+                }
+            }
+            if (!speed) stopFrame();
+            if (entry.directional) {
+                root.dataset.directionalClouds = `${entry.directional.mode}-${entry.directional.kind}`;
+                root.dataset.directionalValidTime = new Date(entry.directional.validTimeMs).toISOString();
+            } else {
+                delete root.dataset.directionalClouds;
+                delete root.dataset.directionalValidTime;
+            }
+            schedule();
+        },
+        destroy() {
+            destroyed = true;
+            stopFrame();
+            resize.disconnect();
+            document.removeEventListener("visibilitychange", refresh);
+            reducedMotion.removeEventListener("change", refresh);
+            showEnhanced(false);
+            delete root.dataset.directionalClouds;
+            delete root.dataset.directionalValidTime;
+            canvas.remove();
+            atlas.clear();
+            scenes.clear();
+        }
+    };
+}

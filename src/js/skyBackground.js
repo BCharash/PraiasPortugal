@@ -648,7 +648,7 @@ function cloudTile(svg,fill,mode) {
                     }
                 }
                 stars?.toggleAttribute("hidden", !(elevation < -4 && normalized.total !== null && normalized.total < 85));
-                inputs = Object.freeze({...normalized,hasWeather:!!weather,solarElevation:elevation,
+                inputs = Object.freeze({...normalized,hasWeather:!!weather,solarElevation:elevation,solarAzimuth:position?.azimuth,
                     palette:palette.label,rendering:root.dataset.rendering,condition:condition.label,precipitation:condition.precipitation,
                     intensity:condition.intensity ?? null});
                 rain.hidden = !raining;

@@ -54,7 +54,7 @@
     <link rel="stylesheet"
           href="src/css/styles.css?release=cd2d5897707ebf997ddfe8e0a60357169859862cd581ecbea0666920c9728cae">
 
-    <link rel="stylesheet" href="src/css/sky-background.css?release=51050df0fdadd46fff821a6e65a99aeecff1863c37982cfea0d4cc0941b88aeb">
+    <link rel="stylesheet" href="src/css/sky-background.css?release=4e3f63197810f19f9af65af811bfff38872b26e25ca7044b16917bb4570b31d4">
     <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=22f32adb174647faeb405c7f7b15c312fa32fa2f6175d816da74724d94736345">
 </head>
 
@@ -1070,6 +1070,11 @@
             <label class="sky-toggle-row"><span data-i18n="atmosphericBackground">Daylight and twilight background</span><input id="skyAtmosphereToggle" type="checkbox"></label>
             <h4 data-i18n="clouds">Clouds</h4>
             <label class="sky-toggle-row"><span data-i18n="showClouds">Show clouds</span><input id="skyCloudsToggle" type="checkbox"></label>
+            <div><label for="skyRenderingEngineSelect" data-i18n="skyRenderingEngine">Sky Rendering Engine</label>
+                <select id="skyRenderingEngineSelect">
+                    <option value="classic" data-i18n="skyEngineClassic">Classic</option>
+                    <option value="enhanced" data-i18n="skyEngineEnhanced">Enhanced</option>
+                </select></div>
             <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
                 <input id="skyAnimationToggle" type="checkbox" checked></div>
             <div><label for="skySpeedSlider" data-i18n="skySpeed">Animation speed (0–2)</label>
@@ -1450,11 +1455,17 @@
 
     <script src="src/js/background.js?release=96c38f4ca431e69476729f11356e32292ac9d279107d86532df10312553a33cb"></script>
 
-    <script src="src/js/skyBackground.js?release=edb216c79b07eb54640d930f69da31b234d184ec906b6bfa94da0ee4ad2fda6d"></script>
+    <script src="src/js/skyBackground.js?release=4f14cea7c7ecc46e6e2046814e961daa918a2551a70f94a52283c6a3b75aa25e"></script>
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=5b3787eaf12d50b94cdbb58f1782dda1c0dfc4c2bf01387f61e6b208b422feb2"></script>
+    <script src="src/js/cloud-rendering-v7/cloudFamilies.js?release=edf69e904776b9d64e4960f9d80bcd53dbb98b3920fe02316c0ae24b0a900832"></script>
+    <script src="src/js/cloud-rendering-v7/sunsetAppearance.js?release=fb31927ba8db0d316f3a16fb1d808e1924457a9fc0e42aae56b400b46ba6a52a"></script>
+    <script src="src/js/cloud-rendering-v7/renderer.js?release=47ea0b628619751d5e08a1c91abb98fea4c4aff671e323ed1cb201d5195cd421"></script>
+    <script src="src/js/cloud-rendering-v7/motionScene.js?release=c5a35089769ee86c126e1b096a328167db364a8e16bab19eb03efdeaadea7f8b"></script>
+    <script src="src/js/directionalSky.js?release=ef634c545bdb186a77db1ac8bc691fbe15bde7e1a011239ae57e703f26ec8b62"></script>
+    <script src="src/js/enhancedSkyClouds.js?release=e8a5f8c03df17f08cb0ed9bf73b25098bd508180b18c28fd55a2e5002012a261"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=e2b24fcbe930af5d465179ec4728b6619aa621517c2581757bea347daad5aa5f"></script>
     <script src="src/js/interfaceTranslations.js?release=932703b35ceea6afa55f7f7f05a5362dbf49df5f0bb97f44a980d959764c85c8"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=85ec2bc4003a7e16f7f665d79611ffe5a4189fe39f588085161fa80a1ccdd4c0"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=3fd83d6960d6433426e0aa6059092e072d487a9474dac1c43f09f80e41ec4a76"></script>
 
 
 </body>

@@ -48,7 +48,8 @@ const appState = {
         skyPanelOpacity: 45,
         skySceneOpacity: 0,
         skyGraphOpacity: 85,
-        skyRendering: "revised"
+        skyRendering: "revised",
+        skyRenderingEngine: "classic"
 
     }
 
@@ -96,7 +97,8 @@ const skyControlMap = {
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
     skyGraphOpacitySlider:["skyGraphOpacity","number"],
     skySceneOpacitySlider:["skySceneOpacity","number"],
-    skyRenderingSelect:["skyRendering","value"]
+    skyRenderingSelect:["skyRendering","value"],
+    skyRenderingEngineSelect:["skyRenderingEngine","value"]
 };
 const dashboardHaloDefaults = {dashboardHaloRadius:4, dashboardHaloIntensity:75, dashboardHaloLayers:2};
 const dashboardAppearanceControls = {
@@ -172,6 +174,7 @@ function normalizeSkySettings() {
     settings.skyGraphOpacity=Number.isFinite(settings.skyGraphOpacity) ? Math.max(0,Math.min(100,settings.skyGraphOpacity)) : 85;
     settings.skySceneOpacity=Number.isFinite(settings.skySceneOpacity) ? Math.max(0,Math.min(100,settings.skySceneOpacity)) : 0;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
+    if (settings.skyRenderingEngine !== "enhanced") settings.skyRenderingEngine="classic";
 }
 function syncSkyControls() {
     normalizeSkySettings();
@@ -478,6 +481,9 @@ const translations = {
         skySceneOpacity: "Sky panel opacity",
         skyGraphOpacity: "Graph opacity",
         skyStyle: "Cloud style",
+        skyRenderingEngine: "Sky Rendering Engine",
+        skyEngineClassic: "Classic",
+        skyEngineEnhanced: "Enhanced",
         skyComposite: "Composite",
         skyPatches: "Individual patches",
         weatherFresh: "Fresh",
@@ -1062,6 +1068,9 @@ const translations = {
         skySceneOpacity: "Opacidade do painel do céu",
         skyGraphOpacity: "Opacidade dos gráficos",
         skyStyle: "Estilo das nuvens",
+        skyRenderingEngine: "Motor de renderização do céu",
+        skyEngineClassic: "Clássico",
+        skyEngineEnhanced: "Avançado",
         skyComposite: "Composto",
         skyPatches: "Nuvens individuais",
         weatherFresh: "Atual",
