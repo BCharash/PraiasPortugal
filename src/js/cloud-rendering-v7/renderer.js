@@ -179,6 +179,7 @@ function makeRenderer(atlas,createCanvas){
  }
  function draw(canvas,items,sun,fixed,options={}){
   const ctx=canvas.getContext("2d"),w=canvas.width,h=options.skyHeight??canvas.height;ctx.clearRect(0,0,w,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  const bounds = Number.isFinite(sun.cloudAod) ? [] : null;
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
   for(const item of items){const im=sprite(item,sun,fixed,options),width=w*item.width;
    // Perspective: apparent cloud height proportional to width; flattened bank and cirrus.
@@ -188,6 +189,11 @@ function makeRenderer(atlas,createCanvas){
    // Continuous one-piece deformation: a single filtered texture draw.
    // No horizontal strip boundaries, duplicated translucent edges or gaps.
    const d=options.deform?item.deformation:null;
+   if(bounds && item.opacity>0){
+    const heightRadius=height*(d?.height??1)/2;
+    const widthRadius=width*(d?.stretch??1)/2+Math.abs(d?.shear??0)*heightRadius;
+    bounds.push([w*item.x-widthRadius,h*item.y-heightRadius,w*item.x+widthRadius,h*item.y+heightRadius]);
+   }
    if(d){
     const sw=width*d.stretch,sh=height*d.height,cx=w*item.x,cy=h*item.y;
     ctx.translate(cx,cy);if(item.flip)ctx.scale(-1,1);
@@ -198,6 +204,7 @@ function makeRenderer(atlas,createCanvas){
    ctx.restore();
   }
   ctx.restore();
+  return bounds;
  }
  return {draw,cacheSize:()=>cache.size};
 }

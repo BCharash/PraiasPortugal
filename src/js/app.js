@@ -36,6 +36,7 @@ const appState = {
         rainScale: 100,
         rainOffset: 55,
         skySun: true,
+        skySunPosition: true,
         skyMoon: true,
         skyAtmosphere: true,
         skyClouds: true,
@@ -128,6 +129,8 @@ function subscribeApplicationEnvironment(listener) {
 let liveSkyController = null;
 window.getLiveSkyRenderingDiagnostics = () => liveSkyController?.getRenderingStatus() ?? null;
 window.getLiveSkyAppearanceDiagnostics = () => liveSkyController?.getAppearanceDiagnostics() ?? null;
+window.getLiveSkySolarDiagnostics = () => liveSkyController?.getSolarDiagnostics() ?? null;
+window.getLiveSkyDeviceDiagnostics = () => liveSkyController?.getDeviceDiagnostics() ?? null;
 
 function updateLiveSkyRenderingStatus() {
     const status = window.getLiveSkyRenderingDiagnostics();
@@ -149,6 +152,7 @@ const skyControlMap = {
     liveSkyToggle:["skyEnabled","checked"],skyAnimationToggle:["skyAnimation","checked"],
     skyPlanetsToggle:["skyPlanets","checked"],
     skySunToggle:["skySun","checked"],skyMoonToggle:["skyMoon","checked"],
+    skySunPositionToggle:["skySunPosition","checked"],
     skyAtmosphereToggle:["skyAtmosphere","checked"],skyCloudsToggle:["skyClouds","checked"],
     skyStarsToggle:["skyStars","checked"],skyStarDensitySelect:["skyStarMagnitude","value"],
     skyConstellationsToggle:["skyConstellations","checked"],
@@ -221,7 +225,7 @@ function normalizeSkySettings() {
         if (output) output.value = settings[key]+"%";
     }
     settings.skyEnabled=settings.skyEnabled !== false;
-    for (const key of ["skySun","skyMoon","skyAtmosphere","skyClouds"]) settings[key]=settings[key] !== false;
+    for (const key of ["skySun","skySunPosition","skyMoon","skyAtmosphere","skyClouds"]) settings[key]=settings[key] !== false;
     settings.skyPlanets=settings.skyPlanets !== false;
     settings.skyStars=settings.skyStars !== false;
     settings.skyConstellations=settings.skyConstellations === true;
@@ -239,6 +243,8 @@ function syncSkyControls() {
     syncDashboardAppearance();
     const classic = document.getElementById("classicCloudControls");
     if (classic) classic.hidden = appState.settings.skyRenderingEngine !== "classic";
+    const positionRow = document.getElementById("skySunPositionRow");
+    if (positionRow) positionRow.hidden = appState.settings.skyRenderingEngine !== "atmospheric";
     for (const [id,[key,type]] of Object.entries(skyControlMap)) {
         const node=document.getElementById(id);
         if (node) node[type === "checked" ? "checked" : "value"]=appState.settings[key];
@@ -294,6 +300,7 @@ function applyLiveSkySettings() {
     syncSkyControls();
     document.body.dataset.skyEnabled=String(appState.settings.skyEnabled);
     document.body.dataset.skySun=String(appState.settings.skySun);
+    document.body.dataset.skySunPosition=String(appState.settings.skySunPosition);
     document.body.dataset.skyMoon=String(appState.settings.skyMoon);
     liveSkyController?.setOptions({...appState.settings, rainDiagnostics});
     updateLiveSkyRenderingStatus();
@@ -525,6 +532,7 @@ const translations = {
         liveSky: "Live sky — celestial and atmospheric",
         liveSkyEnable: "Enable",
         celestial: "Celestial", celestialReadings: "Paths and times", showSun: "Show Sun", showMoon: "Show Moon",
+        showSunPosition: "Show faint Sun position marker",
         atmospheric: "Atmospheric", atmosphericBackground: "Daylight and twilight background",
         clouds: "Clouds", showClouds: "Show clouds",
         showPlanets: "Show planets",
@@ -1129,6 +1137,7 @@ const translations = {
         liveSky: "Céu em tempo real — celeste e atmosférico",
         liveSkyEnable: "Ativar",
         celestial: "Celeste", celestialReadings: "Trajetórias e horas", showSun: "Mostrar Sol", showMoon: "Mostrar Lua",
+        showSunPosition: "Mostrar marcador discreto da posição do Sol",
         atmospheric: "Atmosférico", atmosphericBackground: "Fundo diurno e crepuscular",
         clouds: "Nuvens", showClouds: "Mostrar nuvens",
         showPlanets: "Mostrar planetas",

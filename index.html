@@ -55,7 +55,7 @@
           href="src/css/styles.css?release=cd2d5897707ebf997ddfe8e0a60357169859862cd581ecbea0666920c9728cae">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=4e3f63197810f19f9af65af811bfff38872b26e25ca7044b16917bb4570b31d4">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=c667e6c3a93572ce07e13a79dcc94cab32d4514767375cdddc1ae081d7cfe814">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=02a7bf95cf29b4039a7de45d58d0392671bf5a2dc2e7ebec314a353df509b488">
 </head>
 
 
@@ -1057,6 +1057,7 @@
             <label class="sky-toggle-row"><span data-i18n="liveSkyEnable">Enable</span><input id="liveSkyToggle" type="checkbox"></label>
             <h4 data-i18n="celestial">Celestial</h4>
             <label class="sky-toggle-row"><span data-i18n="showSun">Show Sun</span><input id="skySunToggle" type="checkbox"></label>
+            <label id="skySunPositionRow" class="sky-toggle-row" hidden><span data-i18n="showSunPosition">Show faint Sun position marker</span><input id="skySunPositionToggle" type="checkbox"></label>
             <label class="sky-toggle-row"><span data-i18n="showMoon">Show Moon</span><input id="skyMoonToggle" type="checkbox"></label>
             <div id="celestialReadingSettings"></div>
             <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
@@ -1420,7 +1421,7 @@
 
     <!-- Formatters -->
 
-    <script src="src/js/celestialFormatter.js?release=70b1984eadab87d1e375bab279344b439feacef55fb22b15f62266bfd5b27bd0"></script>
+    <script src="src/js/celestialFormatter.js?release=cb2b95687cb0371876611f5d64b861442037fb4e1badaabbdfcffa7036a26224"></script>
     <script src="src/js/celestialPopover.js?v=2026-12-11.1&amp;release=7b0c1d3d5896431082a042c5c553e3433472f36c5c08baa17b74bbab0afa3f86"></script>
 
     <script src="src/js/weatherFormatter.js?release=7e0082a4eb9f5d0c51c86f814c531ad5723b5c9b352236e1fe0422b22d476a2c"></script>
@@ -1456,7 +1457,7 @@
 
     <script src="src/js/alerts.js?release=3051cf08aa14ec1ac59b42981e559ddb39af9449b43a16afc17137dd8fc06f82"></script>
 
-    <script src="src/js/conditions.js?release=f8682c7083cf096378958a747c54bc309a116414544635be926b6b531ec19c7f"></script>
+    <script src="src/js/conditions.js?release=6da5cd92719c9bd0f92bd16d9f35affc36b311be912df8c0117c3f025298b236"></script>
 
     <script src="src/js/dashboardCharts.js?release=3fa99988bf734c3fa9e80d3e8c807f57fe6fa192dba3d62c0ccc69654ba9a470"></script>
     <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
@@ -1474,20 +1475,21 @@
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
     <script src="src/js/cloud-rendering-v7/cloudFamilies.js?release=edf69e904776b9d64e4960f9d80bcd53dbb98b3920fe02316c0ae24b0a900832"></script>
     <script src="src/js/cloud-rendering-v7/sunsetAppearance.js?release=fb31927ba8db0d316f3a16fb1d808e1924457a9fc0e42aae56b400b46ba6a52a"></script>
-    <script src="src/js/cloud-rendering-v7/renderer.js?release=9b79360a901c4e6fe6ae4b57d5360493853fe0651a68ee158d2154632b58c4bd"></script>
+    <script src="src/js/cloud-rendering-v7/renderer.js?release=ad3f99a7564cec78ccc7ab9a197974d73ebe61141592468ce107cda706357b90"></script>
     <script src="src/js/cloud-rendering-v7/motionScene.js?release=ad0b6d4816da32693e8dcdada31a85dd857023530526475fc6783d1f50dffcfc"></script>
     <script src="src/js/directionalSky.js?release=420d46de56bdb1d0cd75f5402707c08f15b9ad8b52e032793e0698b8e3d321f1"></script>
     <script src="src/js/cloudWind.js?release=c1ad2f1cd8616a16fedd65f761eff087e1911a2148586144e47d6e7126c0127b"></script>
     <script src="src/js/sunsetDiagnostics.js?release=6a13de04d5ea72d203346ff9dcc7eea70d282312cb4a5d483ced692fb1ae91d8"></script>
     <script src="src/js/sunsetResearch.js?release=19b4934d978ceb7a3c4103041475f1e8a31d9e4576f9f55ada8ae06a168809e4"></script>
-    <script src="src/js/enhancedSkyClouds.js?release=3c0c8d44493bf37ff8ac66c1d98ae22b1c1e37738ea06175e5596a11377d0383"></script>
+    <script src="src/js/enhancedSkyClouds.js?release=a933b9dd33aa364d102c8d961afd0fd199c7327d5a835ab0e64893ab6dfbe15e"></script>
     <script src="src/js/atmosphericSkyTable.js?release=d55cff5b00919e309f71d153ceb97162f37a9ccaef08e631e5b97e4a85cfe0ef"></script>
-    <script src="src/js/atmosphericSky.js?release=817941c712ab90591028be116b2892231223f0c1fef86d918624b309cd32642f"></script>
+    <script src="src/js/atmosphericSky.js?release=72fe0bd16263d03499c9fa5c73a95a539fd7a1fb1cbfcb0a53d04c75b8fb55d3"></script>
     <script src="src/js/atmosphericCloudDiffuseTable.js?release=26b28b793aa1446d24fc34eebbd7724411222ac0b62fdcf5eb1c6018c658a8ea"></script>
     <script src="src/js/atmosphericCloudLight.js?release=7242f3176ef8a04bcab0356fdcda08a36828ea0afe5e2f7968d485a4c70892ab"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=2433e9b0861b9fd87180ee7747ab495dc9159182da327cc056180a2cb65aab49"></script>
+    <script src="src/js/atmosphericSolarDisk.js?release=605f043d1bb3efa9e003375942d7b52485a072413733faf247e34d480de61686"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=793e7e8d39c06ceccdfad2e89c93de199601ef182c0e242bb69e8570096baf12"></script>
     <script src="src/js/interfaceTranslations.js?release=932703b35ceea6afa55f7f7f05a5362dbf49df5f0bb97f44a980d959764c85c8"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=cca40da4ab8ae636ccbf5cbdebb89b419ea5c3c5601bd04a7a98b80cda578a0d"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=8fff1ce8d2dfac18ce6b2515b251052e09c2e318c2ac3b280315cf3a37303e6f"></script>
 
 
 </body>

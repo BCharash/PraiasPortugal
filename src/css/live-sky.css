@@ -42,12 +42,22 @@ body[data-live-sky="enabled"] #celestialSky[data-atmospheric-sky]::before {
     pointer-events: none;
 }
 .atmospheric-sky-backdrop[hidden] { display: none; }
-body[data-live-sky="enabled"] #celestialSky .sun-position {
-    fill: var(--atmospheric-sun-color, #ffd34d);
+#celestialSky[data-atmospheric-sun] .sun-position {
+    fill: rgb(255 235 161 / .04);
+    stroke: rgb(255 235 161 / .34);
+    stroke-width: 1;
 }
-body[data-live-sky="enabled"] #celestialSky .sun-rays {
-    stroke: var(--atmospheric-sun-color, #ffd34d);
+#celestialSky[data-atmospheric-sun] .sun-rays { opacity: .20; }
+#celestialSky[data-atmospheric-sun] .sun-glow { display: none; }
+body[data-sky-sun-position="false"] #celestialSky[data-atmospheric-sun] :is(.sun-position,.sun-rays) {
+    visibility: hidden;
 }
+.atmospheric-solar-disk {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+.atmospheric-solar-disk[hidden], body[data-sky-sun="false"] .atmospheric-solar-disk { display:none; }
 #celestialStarLayer {
     z-index: 0;
     pointer-events: none;
@@ -165,6 +175,7 @@ body[data-live-sky="enabled"] #dashboardPage [data-sky-adaptive-text] {
 }
 
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#liveSkySettings #skySunPositionRow[hidden] { display: none; }
 #liveSkySettings .sky-major-separator {
     border: 0;
     border-top: 2px solid currentColor;

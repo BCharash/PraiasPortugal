@@ -410,10 +410,17 @@ function initializeCelestialSimulator(weather = null) {
                 <span>State: <strong>--</strong></span>
             </div>
             <p data-sim-rendering-status></p>
+            <button type="button" data-sim-sky-report>Show Sky diagnostics</button>
+            <textarea data-sim-sky-report-output aria-label="Sky diagnostics" rows="8" readonly hidden></textarea>
         `;
         if (typeof updateLiveSkyRenderingStatus === "function") updateLiveSkyRenderingStatus();
 
         const eventStatus = root.querySelector("[data-sim-event-status]");
+        root.querySelector("[data-sim-sky-report]").addEventListener("click", () => {
+            const output = root.querySelector("[data-sim-sky-report-output]");
+            output.value = JSON.stringify(window.getLiveSkyDeviceDiagnostics?.() ?? null,null,2);
+            output.hidden = false;
+        });
         root.querySelector("[data-sim-research-export]").addEventListener("click", () => {
             const date = root.querySelector("[data-sim-date]").value;
             const days = Number(root.querySelector("[data-sim-research-days]").value);

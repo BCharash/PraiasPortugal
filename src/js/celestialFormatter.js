@@ -532,10 +532,12 @@ function renderCelestialGraphic(
                 <g
                     data-dashboard-reading="sunPath"
                     opacity="${night ? .3 : 1}"
+                    ${night ? "data-solar-parked" : ""}
                 >
 
                     <!-- Soft glow -->
                     <circle
+                        class="sun-glow"
                         cx="${x}"
                         cy="${y}"
                         r="19"

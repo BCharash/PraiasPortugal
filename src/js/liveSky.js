@@ -340,6 +340,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             window.CloudMotion && window.CloudFamilies && window.SunsetAppearance) {
             enhancedClouds ??= createEnhancedSkyClouds(renderer.root, onHorizonPaint, fallback => {
                 reportRendering(fallback ? "classic" : options.skyRenderingEngine, fallback);
+            },frame => {
+                solarCloudFrame = frame;
+                scheduleSolar();
             });
             const {solarElevation, solarAzimuth} = renderer.getInputs();
             const weather = forecast ? {
@@ -351,6 +354,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const cloudAod = engine === "atmospheric" && options.skyAtmosphere !== false &&
                 typeof atmosphericSkyAppearance !== "undefined" && typeof atmosphericCloudLight !== "undefined" ?
                 atmosphericSkyAppearance.optics(appearanceWeather(next,forecast)).aod : null;
+            if (cloudAod === null) solarCloudFrame = null;
             enhancedClouds.update(next.beach, weather, {
                 altitude:options.skyAtmosphere === false ? -18 : solarElevation,
                 azimuth:solarAzimuth,cloudAod
@@ -494,15 +498,46 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     const celestialSky = document.getElementById("celestialSky");
     const atmosphericAppearance = typeof atmosphericSkyAppearance === "undefined" ? null :
         atmosphericSkyAppearance.create(celestialSky);
+    const solarGraphic = document.getElementById("celestialGraphic");
+    let solarLayer, solarFrame = 0, solarCloudFrame = null, lastSolarPaint = -Infinity;
+    function paintSolar(now) {
+        solarFrame = 0;
+        const gas = options.skySun !== false && atmosphericAppearance?.getSolarEmission();
+        if (!appearanceState || !gas || document.hidden || typeof createAtmosphericSolarDisk !== "function") {
+            solarLayer?.clear();
+            return;
+        }
+        // The cloud canvas paints at roughly 30 Hz. Coalesce faster scrub
+        // events rather than reading a new solar patch on every video frame.
+        if (now-lastSolarPaint < 30) {
+            solarFrame = requestAnimationFrame(paintSolar);
+            return;
+        }
+        lastSolarPaint = now;
+        solarLayer ??= createAtmosphericSolarDisk(celestialSky);
+        solarLayer.update(gas,options.skyClouds === false ? null : solarCloudFrame,
+            1-options.skySceneOpacity/100,atmosphericAppearance.getBackdrop());
+    }
+
+    function scheduleSolar() {
+        if (appearanceState && !document.hidden && !solarFrame &&
+            (solarLayer || atmosphericAppearance?.getSolarEmission())) {
+            solarFrame = requestAnimationFrame(paintSolar);
+        }
+    }
+    const solarObserver = new MutationObserver(scheduleSolar);
     let appearanceState = null, appearanceProjection = null;
     function refreshAtmosphericAppearance() {
         if (!atmosphericAppearance) return;
         const atmosphericSelected = renderingStatus?.selectedEngine === "atmospheric";
+        // A cloud atlas failure falls back to Classic clouds. The independent
+        // spectral backdrop can still render when its forecast inputs exist.
         const active = atmosphericSelected && (renderingStatus.effectiveEngine === "atmospheric" ||
-            renderingStatus.reason === "clouds-hidden");
+            ["clouds-hidden","loading","asset-failed","draw-failed","renderer-unavailable"].includes(renderingStatus.reason));
         if (!appearanceState || !active ||
             options.skyAtmosphere === false) {
             atmosphericAppearance.update(null);
+            solarLayer?.clear();
             return;
         }
         if (document.hidden) return;
@@ -530,6 +565,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             nightRow:nightStops && (position => sampleSkyGradient(nightStops,position)),
             maxView:scale > 0 ? Math.min(90,skyHeight/scale) : 90,
             weather:appearanceWeather(next,forecast)});
+        scheduleSolar();
         scheduleContrast();
     }
 
@@ -834,6 +870,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         appearanceState = null;
         appearanceProjection = null;
         atmosphericAppearance?.clear();
+        if (solarFrame) cancelAnimationFrame(solarFrame);
+        solarFrame = 0;
+        lastSolarPaint = -Infinity;
+        solarCloudFrame = null;
+        solarLayer?.clear();
+        solarObserver.disconnect();
         enhancedClouds?.destroy(); enhancedClouds = null;
         directionalCache = null;
         windCache = null;
@@ -854,6 +896,29 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         getPreview: () => preview,
         getRenderingStatus: () => renderingStatus,
         getAppearanceDiagnostics: () => atmosphericAppearance?.getDiagnostics() ?? null,
+        getSolarDiagnostics: () => solarLayer?.getDiagnostics() ?? null,
+        getDeviceDiagnostics() {
+            const resolved = appearanceState;
+            const backdrop = celestialSky?.querySelector(".atmospheric-sky-backdrop:not([hidden])");
+            const sources = [...document.querySelectorAll("script[src], link[rel=stylesheet]")]
+                .map(asset => new URL(asset.src || asset.href))
+                .filter(url => /\/(liveSky|atmosphericSky|atmosphericSolarDisk|enhancedSkyClouds)\.js$|\/live-sky\.css$/.test(url.pathname))
+                .map(url => [url.pathname.split("/").at(-1),url.searchParams.get("release")]);
+            return {
+                userAgent:navigator.userAgent, viewport:[innerWidth,innerHeight,devicePixelRatio],
+                releases:Object.fromEntries(sources), rendering:renderingStatus,
+                displayTime:resolved?.next.clock.civilTime, displayInstantMs:resolved?.next.clock.instantMs,
+                currentTime:state?.clock?.civilTime,
+                weather:resolved ? appearanceWeather(resolved.next,resolved.forecast) : null,
+                appearance:atmosphericAppearance?.getDiagnostics() ?? null,
+                backdrop:backdrop ? {width:backdrop.width,height:backdrop.height,
+                    cssWidth:backdrop.clientWidth,cssHeight:backdrop.clientHeight,
+                    upperRGB:[...backdrop.getContext("2d").getImageData(5,5,1,1).data].slice(0,3),
+                    opacity:getComputedStyle(backdrop).opacity} : null,
+                cloudLayout:renderer?.root.dataset.skyLayout,
+                solar:solarLayer?.getDiagnostics() ?? null
+            };
+        },
         cancelForecastPreview:resetPreview,
         checkPreviewDeadline,
         onTooltipVisibilityChange: schedulePreviewReset,
@@ -881,6 +946,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 });
                 haloTargets.forEach(target => contrastObserver.observe(target));
                 if (celestialSky) contrastObserver.observe(celestialSky);
+                if (solarGraphic) solarObserver.observe(solarGraphic,{childList:true});
                 if (dashboard) {
                     updateTextTargets();
                     textObserver.observe(dashboard, {childList:true, subtree:true, attributes:true,

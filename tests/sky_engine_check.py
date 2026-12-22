@@ -203,6 +203,8 @@ def check_sky_engines(client, wait_for, origin, bootstrap, args):
             };""")
         select("atmospheric")
         wait_for(client, "getLiveSkyRenderingDiagnostics().reason==='asset-failed'")
+        assert run("getLiveSkyDeviceDiagnostics().backdrop?.cssWidth>0 && "
+                   "getLiveSkyDeviceDiagnostics().rendering.effectiveEngine==='classic'")
         assert run("getLiveSkyRenderingDiagnostics().effectiveEngine==='classic' && "
                    "skyEngineStatus.textContent.includes('Cloud textures unavailable') && "
                    "JSON.parse(localStorage.getItem('praiasDePortugalSettings')).skyRenderingEngine==='atmospheric'")

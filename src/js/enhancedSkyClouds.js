@@ -8,7 +8,8 @@ function projectEnhancedHorizonCloud(item, degreesToCanvasFraction, pixelFractio
     return {...item, y:1-base-heightFraction/2, heightFraction};
 }
 
-function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingStatus = () => {}) {
+function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingStatus = () => {},
+    onCloudFrame = () => {}) {
     const celestialGraphic = document.getElementById("celestialGraphic");
     const canvas = document.createElement("canvas");
     canvas.className = "preview-sky-enhanced-clouds";
@@ -56,7 +57,10 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
     function showEnhanced(visible) {
         canvas.hidden = !visible;
         root.toggleAttribute("data-enhanced-clouds", visible);
-        if (!visible) reportHorizon(null);
+        if (!visible) {
+            reportHorizon(null);
+            onCloudFrame(null);
+        }
     }
 
     function stopFrame() {
@@ -114,8 +118,9 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         }
         if (canvas.width !== width) canvas.width = width;
         if (canvas.height !== height) canvas.height = height;
+        let bounds;
         try {
-            renderer.draw(canvas, items, sunlight, false, {
+            bounds = renderer.draw(canvas, items, sunlight, false, {
                 enhanced:true, haze:30, incoming:100, motion:true, deform:true
             });
         } catch {
@@ -124,6 +129,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         }
         showEnhanced(true);
         onRenderingStatus(null);
+        if (sunlight.cloudAod != null) onCloudFrame({canvas,bounds});
         if (active.directional && (active.directional !== paintedPlan || now-lastHorizonReport >= 1000)) {
             const geographicallyPlaced = items.filter(item => item.directional);
             paintedPlan = active.directional;

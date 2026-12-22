@@ -57,6 +57,10 @@ const atmosphericSkyAppearance = (() => {
         display[2] = encode(gain*(.0557*x-.2040*y+1.057*z));
         return display;
     }
+    function diskEmission(x,y,z) {
+        return {rgb:[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,
+            .0557*x-.2040*y+1.057*z].map(value=>Math.max(0,value)),luminance:y,exposure};
+    }
 
     function optics(weather) {
         const {cover, visibility, weatherCode} = weather;
@@ -71,14 +75,14 @@ const atmosphericSkyAppearance = (() => {
     }
 
     function create(mount) {
-        let frame, frameKey, context, pixels, diagnostics;
+        let frame, frameKey, context, pixels, diagnostics, solarEmission;
         function clear() {
             frame = null;
             frameKey = null;
             diagnostics = null;
             mount?.removeAttribute("data-atmospheric-sky");
             if (context) context.canvas.hidden = true;
-            mount?.style.removeProperty("--atmospheric-sun-color");
+            solarEmission = null;
         }
 
         function update(input) {
@@ -106,7 +110,7 @@ const atmosphericSkyAppearance = (() => {
             if (!(weight > 0)) {
                 frame = null;
                 mount.removeAttribute("data-atmospheric-sky");
-                mount.style.removeProperty("--atmospheric-sun-color");
+                solarEmission = null;
                 if (context) context.canvas.hidden = true;
                 return;
             }
@@ -172,12 +176,7 @@ const atmosphericSkyAppearance = (() => {
             context.canvas.hidden = false;
             mount.setAttribute("data-atmospheric-sky","");
             frame = pixels.data;
-            if (altitude > -.9) {
-                const rgb = displayRgb(...axisInterpolation(decoded.disk,3,sun,aerosol));
-                const strength = weight*smooth(-.9,-.5,altitude);
-                const channels = Array.from(rgb,(value,i) => Math.round(mix([255,211,77][i],value*255,strength)));
-                mount.style.setProperty("--atmospheric-sun-color",`rgb(${channels.join(",")})`);
-            } else mount.style.removeProperty("--atmospheric-sun-color");
+            solarEmission = diskEmission(...axisInterpolation(decoded.disk,3,sun,aerosol));
         }
 
         function gradientStops(x) {
@@ -198,6 +197,8 @@ const atmosphericSkyAppearance = (() => {
         }
 
         return {update, clear, gradientStops, hasFrame:() => Boolean(frame),
+            getSolarEmission:() => solarEmission,
+            getBackdrop:() => frame && {canvas:context.canvas,pixels:frame},
             getDiagnostics:() => diagnostics};
     }
 

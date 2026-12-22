@@ -273,6 +273,74 @@ def check_atmospheric_sky(client, wait_for, origin, bootstrap, output):
         assert run("celestialSky.querySelector('.atmospheric-sky-backdrop').toDataURL()") == clear_texture
         assert run("[serviceProbe.weatherRequests,serviceProbe.marineRequests,serviceProbe.regionalRequests]") == initial_requests
         print("PASS: forecast visibility follows the scrubbed hour in both directions",flush=True)
+
+        # Exercise the actual production disk compositor against transparent,
+        # partially overlapping and opaque visual coverage. The artificial
+        # mask is only a display control, independent of the cloud-light model.
+        solar = run("""(() => {
+            const mount=document.createElement('div');
+            Object.assign(mount.style,{position:'fixed',width:'64px',height:'64px',top:0,left:0});
+            document.body.append(mount);
+            try {
+                mount.innerHTML='<svg width="64" height="64"><defs><clipPath id="celestialAboveHorizonClip">'
+                    +'<rect width="64" height="56"/></clipPath></defs>'
+                    +'<circle class="sun-position" cx="32" cy="32" r="12"/></svg>';
+                const cloud = document.createElement('canvas');
+                cloud.width=cloud.height=64;
+                Object.assign(cloud.style,{position:'absolute',inset:0});
+                mount.append(cloud);
+                const ctx=cloud.getContext('2d');
+                const renderer=createAtmosphericSolarDisk(mount);
+                const probe = () => {
+                    renderer.update({rgb:[.8,.4,.1],luminance:.5,exposure:2},{canvas:cloud},1);
+                    const disk=mount.querySelector('.atmospheric-solar-disk').getContext('2d');
+                    const pixel=x=>Array.from(disk.getImageData(x,16,1,1).data);
+                    return {state:renderer.getDiagnostics(),left:pixel(8),right:pixel(24)};
+                };
+                const clear=probe();
+                ctx.fillRect(0,0,32,64);
+                const partial=probe();
+                ctx.fillRect(32,0,32,64);
+                const obscured=probe();
+                return {clear,partial,obscured};
+            } finally { mount.remove(); }
+        })()""")
+        assert solar["clear"]["state"]["meanVisualTransmission"] == 1
+        assert solar["partial"]["state"]["meanVisualTransmission"] == .5
+        assert solar["partial"]["left"][3] == 0 and solar["partial"]["right"] == solar["clear"]["right"]
+        assert solar["obscured"]["state"]["meanVisualTransmission"] == 0
+        assert solar["obscured"]["right"][3] == solar["obscured"]["left"][3] == 0
+        print("PASS: clear, partial and complete solar obscuration preserve gas colour and use independent visual coverage",flush=True)
+
+        desktop = run("getLiveSkyDeviceDiagnostics()")
+        desktop_png = client.call("Page.captureScreenshot",{"format":"png"})["data"]
+        (output/"desktop-viewport-clear-forecast.png").write_bytes(base64.b64decode(desktop_png))
+        client.call("Emulation.setDeviceMetricsOverride",
+                    {"width":428,"height":926,"deviceScaleFactor":3,"mobile":True})
+        client.call("Emulation.setTouchEmulationEnabled",{"enabled":True})
+        # Start with the narrow viewport so the astronomical SVG and panel
+        # use the same dimensions from the first render.
+        client.call("Page.navigate",{"url":origin+"/index.html?forecast-visibility"})
+        wait_for(client,"typeof currentDashboardData!=='undefined' && "
+                 "currentDashboardData?.weather && !currentDashboardData.marinePending")
+        run("skyAnimationToggle.checked=false;skyAnimationToggle.dispatchEvent(new Event('change'))")
+        select("atmospheric")
+        scrub(23)
+        wait_for(client,"getLiveSkyDeviceDiagnostics()?.cloudLayout==='phone' && "
+                 "getLiveSkyDeviceDiagnostics()?.appearance?.aod===.06")
+        phone = run("getLiveSkyDeviceDiagnostics()")
+        assert phone["weather"]["visibility"] == 35000 and phone["backdrop"]["cssWidth"] > 0
+        assert phone["backdrop"]["upperRGB"][2] > phone["backdrop"]["upperRGB"][0], phone
+        assert phone["displayTime"] != phone["currentTime"]
+        assert phone["displayInstantMs"] == desktop["displayInstantMs"]
+        assert phone["backdrop"]["upperRGB"] == desktop["backdrop"]["upperRGB"], (phone,desktop)
+        phone_png = client.call("Page.captureScreenshot",{"format":"png"})["data"]
+        (output/"phone-viewport-clear-forecast.png").write_bytes(base64.b64decode(phone_png))
+        client.call("Emulation.setTouchEmulationEnabled",{"enabled":False})
+        client.call("Emulation.setDeviceMetricsOverride",
+                    {"width":1280,"height":900,"deviceScaleFactor":1,"mobile":False})
+        (output/"solar-and-phone.json").write_text(json.dumps({"solar":solar,"edgePhoneViewport":phone,"edgeDesktop":desktop},
+            indent=2),encoding="utf-8")
         (output/"measurements.json").write_text(json.dumps(
             {"fixture":"synthetic forecast", "scenes":report, "timings":timings, "requests":requests},
             indent=2),encoding="utf-8")
