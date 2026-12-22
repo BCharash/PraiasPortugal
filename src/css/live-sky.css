@@ -42,6 +42,24 @@ body[data-live-sky="enabled"] #celestialSky[data-atmospheric-sky]::before {
     pointer-events: none;
 }
 .atmospheric-sky-backdrop[hidden] { display: none; }
+[data-sim-sky-comparison] fieldset label { display: block; }
+[data-sky-review-samples] { display: flex; flex-wrap: wrap; gap: .75rem; }
+[data-sky-review-samples] figure { margin: 0; max-width: 100%; overflow: auto; }
+[data-sky-review-samples] canvas { display: block; max-width: 100%; }
+[data-sky-review-samples] .sky-review-scaled { max-width: none; }
+.sky-review-swatch { width: 80px; height: 36px; }
+[data-sim-sky-report-output]:not([hidden]) { display: block; width: 100%; box-sizing: border-box; }
+body[data-sky-review-isolation~="legacy"]::before,
+body[data-sky-review-isolation~="legacy"] #celestialSky::before { background: none !important; }
+body[data-sky-review-isolation~="clouds"] #liveSkyScene { visibility: hidden; }
+body[data-sky-review-isolation~="decorations"] :is(#celestialGraphic,#celestialStarLayer,#conditionsOverlay,
+    #liveSkyPreviewTime,.atmospheric-solar-disk) { visibility: hidden; }
+body[data-sky-review-isolation~="filters"] #celestialSky,
+body[data-sky-review-isolation~="filters"] #celestialSky * { filter: none !important; backdrop-filter: none !important; }
+body[data-sky-review-isolation~="blending"] #celestialSky {
+    --live-sky-scene-opacity: 1;
+}
+body[data-sky-review-isolation~="blending"] #celestialSky * { mix-blend-mode: normal !important; }
 #celestialSky[data-atmospheric-sun] .sun-position {
     fill: rgb(255 235 161 / .04);
     stroke: rgb(255 235 161 / .34);

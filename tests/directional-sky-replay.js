@@ -283,6 +283,10 @@ async function checkDirectionalSkyReplay(fixture, archivedWind, bankReview = fal
                 assets:{footprint:footprintImage,texture:textureImage,enhanced:enhancedImage,
                     atmospheric:overlay.toDataURL()}};
             const atmosphericImage = ctx.getImageData(0,0,overlay.width,overlay.height);
+            // The one-minute live solar timer can otherwise redraw the SVG
+            // between screenshots, undoing the controlled alignment.
+            clearTimeout(celestialAutoUpdateTimer);
+            celestialAutoUpdateTimer = null;
             window.frozenBankReview = {
                 show(mode) {
                     overlay.hidden=mode==="hidden";

@@ -411,16 +411,27 @@ function initializeCelestialSimulator(weather = null) {
             </div>
             <p data-sim-rendering-status></p>
             <button type="button" data-sim-sky-report>Show Sky diagnostics</button>
+            <section data-sim-sky-comparison hidden>
+                <p>These samples follow the selected hour when you open or refresh them. The live Sky View above shows the final composite.</p>
+                <button type="button" data-sky-review-live>View live composite</button>
+                <button type="button" data-sky-review-close>Close and restore layers</button>
+                <fieldset>
+                    <legend>Temporarily disable layers</legend>
+                    <label><input type="checkbox" data-sky-review-layer="legacy"> CSS backing gradients</label>
+                    <label><input type="checkbox" data-sky-review-layer="clouds"> Cloud and weather layers</label>
+                    <label><input type="checkbox" data-sky-review-layer="decorations"> Stars, markers and gauges</label>
+                    <label><input type="checkbox" data-sky-review-layer="filters"> Filters</label>
+                    <label><input type="checkbox" data-sky-review-layer="blending"> CSS blending and scene opacity</label>
+                </fieldset>
+                <p>The canvas already contains a legacy palette contribution. The CSS controls leave those pixels intact.</p>
+                <div data-sky-review-samples></div>
+            </section>
             <textarea data-sim-sky-report-output aria-label="Sky diagnostics" rows="8" readonly hidden></textarea>
         `;
         if (typeof updateLiveSkyRenderingStatus === "function") updateLiveSkyRenderingStatus();
 
         const eventStatus = root.querySelector("[data-sim-event-status]");
-        root.querySelector("[data-sim-sky-report]").addEventListener("click", () => {
-            const output = root.querySelector("[data-sim-sky-report-output]");
-            output.value = JSON.stringify(window.getLiveSkyDeviceDiagnostics?.() ?? null,null,2);
-            output.hidden = false;
-        });
+        if (typeof installLiveSkyAppearanceReview === "function") installLiveSkyAppearanceReview(root);
         root.querySelector("[data-sim-research-export]").addEventListener("click", () => {
             const date = root.querySelector("[data-sim-date]").value;
             const days = Number(root.querySelector("[data-sim-research-days]").value);

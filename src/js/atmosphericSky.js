@@ -75,7 +75,7 @@ const atmosphericSkyAppearance = (() => {
     }
 
     function create(mount) {
-        let frame, frameKey, context, pixels, diagnostics, solarEmission;
+        let frame, frameKey, context, pixels, diagnostics, solarEmission, trace;
         function clear() {
             frame = null;
             frameKey = null;
@@ -83,6 +83,7 @@ const atmosphericSkyAppearance = (() => {
             mount?.removeAttribute("data-atmospheric-sky");
             if (context) context.canvas.hidden = true;
             solarEmission = null;
+            trace = null;
         }
 
         function update(input) {
@@ -109,6 +110,7 @@ const atmosphericSkyAppearance = (() => {
             diagnostics = Object.freeze(appearance);
             if (!(weight > 0)) {
                 frame = null;
+                trace = null;
                 mount.removeAttribute("data-atmospheric-sky");
                 solarEmission = null;
                 if (context) context.canvas.hidden = true;
@@ -137,6 +139,26 @@ const atmosphericSkyAppearance = (() => {
                 const direction = 180+CELESTIAL_AZIMUTH_HALF_RANGE*(2*(x+.5)/width-1);
                 return bracket(bearing,Math.abs(normalizeSignedAngle(direction-azimuth)));
             });
+            trace = (x,y) => {
+                const position = (y+.5)/height;
+                const viewAltitude = maxView*(1-position);
+                const bearingOffset = Math.abs(normalizeSignedAngle(
+                    180+CELESTIAL_AZIMUTH_HALF_RANGE*(2*(x+.5)/width-1)-azimuth));
+                const [vi,vt] = bracket(view,viewAltitude);
+                const [bi,bt] = columns[x];
+                const head=(vi*bearing.length+bi)*3, tail=head+bearing.length*3;
+                const xyz = [0,1,2].map(c=>mix(mix(plane[head+c],plane[head+c+3],bt),
+                    mix(plane[tail+c],plane[tail+c+3],bt),vt));
+                const [X,Y,Z]=xyz;
+                const linearRGB=[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,
+                    .0557*X-.2040*Y+1.057*Z];
+                const exposedRGB=linearRGB.map(value=>value*exposure);
+                return {x,y,viewAltitude,bearingOffset,xyz,chromaticity:[X/(X+Y+Z),Y/(X+Y+Z)],
+                    linearRGB,exposedRGB,toneMappedRGB:exposedRGB.map(value=>value/(1+Y*exposure)),
+                    spectralRGB:Array.from(displayRgb(X,Y,Z),value=>Math.round(value*255)),
+                    legacyBackingRGB:baseRow(position).map(value=>Math.round(value*255)),
+                    spectralWeight:weight*(1-.68*(1-smooth(0,4,viewAltitude))*(1-smooth(-1,4,altitude)))};
+            };
             const xyz = new Float32Array(3);
             let index = 0;
             for (let y=0; y<height; y++) {
@@ -199,6 +221,7 @@ const atmosphericSkyAppearance = (() => {
         return {update, clear, gradientStops, hasFrame:() => Boolean(frame),
             getSolarEmission:() => solarEmission,
             getBackdrop:() => frame && {canvas:context.canvas,pixels:frame},
+            tracePixel:(x,y) => trace?.(x,y),
             getDiagnostics:() => diagnostics};
     }
 

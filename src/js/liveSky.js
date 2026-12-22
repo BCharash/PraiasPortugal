@@ -57,6 +57,19 @@ function sampleSkyGradient(stops, position) {
     return start.rgb.map((value, i) => value + (end.rgb[i] - value) * fraction);
 }
 
+function skyDiagnosticColor(rgb) {
+    const srgb=rgb.map(channel=>channel/255);
+    const linear=srgb.map(contrastMath.linearize);
+    const [r,g,b]=linear;
+    const xyz=[.4124*r+.3576*g+.1805*b,.2126*r+.7152*g+.0722*b,.0193*r+.1192*g+.9505*b];
+    const total=xyz.reduce((sum,value)=>sum+value,0);
+    const high=Math.max(...rgb);
+    return {rgb,linearRGB:linear,relativeLuminance:xyz[1],
+        chromaticity:total ? xyz.slice(0,2).map(value=>value/total) : null,
+        hsvSaturation:high ? (high-Math.min(...rgb))/high : 0,
+        simulatedProtanopiaLinearRGB:contrastMath.protanopiaLinear(linear)};
+}
+
 function skyMinimumContrast(backgrounds, color) {
     const ink = contrastMath.luminances(color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255));
     return Math.min(...backgrounds.map(background => {
@@ -902,19 +915,86 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const backdrop = celestialSky?.querySelector(".atmospheric-sky-backdrop:not([hidden])");
             const sources = [...document.querySelectorAll("script[src], link[rel=stylesheet]")]
                 .map(asset => new URL(asset.src || asset.href))
-                .filter(url => /\/(liveSky|atmosphericSky|atmosphericSolarDisk|enhancedSkyClouds)\.js$|\/live-sky\.css$/.test(url.pathname))
+                .filter(url => /\/(app|conditions|celestialService|environmentContext|weatherService|atmosphericState|liveSky|atmosphericSky|atmosphericSkyTable|atmosphericSolarDisk|atmosphericCloudLight|atmosphericCloudDiffuseTable|enhancedSkyClouds|renderer|skyBackground)\.js$|\/live-sky\.css$/.test(url.pathname))
                 .map(url => [url.pathname.split("/").at(-1),url.searchParams.get("release")]);
+            const styleReport = (node,pseudo) => {
+                if (!node) return null;
+                const css=getComputedStyle(node,pseudo);
+                return {node:node.id || node.className || node.localName,opacity:css.opacity,
+                    background:css.backgroundColor,backgroundImage:css.backgroundImage.startsWith("url") ?
+                        "image" : css.backgroundImage,display:css.display,visibility:css.visibility,
+                    filter:css.filter,backdropFilter:css.backdropFilter || css.webkitBackdropFilter || "none",
+                    blend:css.mixBlendMode,zIndex:css.zIndex,isolation:css.isolation,
+                    imageRendering:css.imageRendering};
+            };
+            const shared = document.body.style.getPropertyValue("--live-sky-gradient");
+            const stops = skyGradientStops(shared);
+            const tile = document.querySelector(".dashboard-data-card");
+            const tileLayers = tile && skyTextLayers(tile,{includeTarget:true});
+            const tileBox = tile?.getBoundingClientRect();
+            const applicationAt = fraction => stops.length ? sampleSkyGradient(stops,contrastMath.clampUnit(fraction)) : null;
+            const tileAt = fraction => {
+                const base=applicationAt(fraction);
+                return base && tileLayers?.reduce((under,layer)=>contrastMath.compositeOverOpaque(layer.color,layer.alpha,under),base);
+            };
+            const measure=rgb=>rgb && skyDiagnosticColor(rgb.map(value=>Math.round(value*255)));
+            let canvasReport = null;
+            if (backdrop) {
+                const {width,height}=backdrop;
+                const context=backdrop.getContext("2d");
+                const image=context.getImageData(0,0,width,height);
+                const skyBox=backdrop.getBoundingClientRect();
+                const sun=solarGraphic?.querySelector(".sun-position")?.getBoundingClientRect();
+                const grid = value=>Math.max(0,Math.min(1,value));
+                const toPixel = (x,y)=>[Math.round(grid(x)*(width-1)),Math.round(grid(y)*(height-1))];
+                const sunPoint = sun && toPixel((sun.left+sun.width/2-skyBox.left)/skyBox.width,
+                    (sun.top+sun.height/2-skyBox.top)/skyBox.height);
+                const sites={upper:[5,5],middle:toPixel(.5,.5),horizon:toPixel(.5,.97),
+                    east:toPixel(.1,.55),west:toPixel(.9,.55)};
+                if(sunPoint) sites.nearSun=sunPoint;
+                const samples=Object.fromEntries(Object.entries(sites).map(([name,[x,y]])=>{
+                    const index=(y*width+x)*4;
+                    const fraction=(y+.5)/height;
+                    const viewportY=skyBox.top+fraction*skyBox.height;
+                    return [name,{...atmosphericAppearance.tracePixel(x,y),
+                        viewportPoint:[skyBox.left+(x+.5)*skyBox.width/width,viewportY],
+                        canvas:skyDiagnosticColor([...image.data.slice(index,index+3)]),
+                        applicationAtMatchingNormalizedHeight:measure(applicationAt(fraction)),
+                        applicationAtSampleViewportY:measure(applicationAt(viewportY/innerHeight))}];
+                }));
+                canvasReport={width,height,cssWidth:skyBox.width,cssHeight:skyBox.height,
+                    upperRGB:samples.upper.canvas.rgb,opacity:getComputedStyle(backdrop).opacity,
+                    colorSpace:image.colorSpace ?? context.getContextAttributes?.().colorSpace ?? null,samples};
+            }
             return {
                 userAgent:navigator.userAgent, viewport:[innerWidth,innerHeight,devicePixelRatio],
                 releases:Object.fromEntries(sources), rendering:renderingStatus,
+                cloudAtlasResources:[...new Set(performance.getEntriesByType("resource")
+                    .map(entry=>new URL(entry.name))
+                    .filter(url=>url.pathname.includes("/assets/cloud-rendering-v7/"))
+                    .map(url=>url.pathname+url.search))],
                 displayTime:resolved?.next.clock.civilTime, displayInstantMs:resolved?.next.clock.instantMs,
                 currentTime:state?.clock?.civilTime,
+                beach:resolved?.next.beach && {id:resolved.next.beach.id,name:resolved.next.beach.name,
+                    latitude:resolved.next.beach.latitude,longitude:resolved.next.beach.longitude},
                 weather:resolved ? appearanceWeather(resolved.next,resolved.forecast) : null,
                 appearance:atmosphericAppearance?.getDiagnostics() ?? null,
-                backdrop:backdrop ? {width:backdrop.width,height:backdrop.height,
-                    cssWidth:backdrop.clientWidth,cssHeight:backdrop.clientHeight,
-                    upperRGB:[...backdrop.getContext("2d").getImageData(5,5,1,1).data].slice(0,3),
-                    opacity:getComputedStyle(backdrop).opacity} : null,
+                backdrop:canvasReport,
+                application:{source:"legacy skyBackground palette at the display instant",gradient:shared,
+                    normalizedSamples:[1/6,.5,5/6].map(fraction=>measure(applicationAt(fraction))),
+                    layer:styleReport(document.body,"::before")},
+                dashboardTile:{source:"legacy application gradient plus computed tile and ancestor fills",
+                    fills:tileLayers,layer:styleReport(tile),
+                    sample:measure(tileAt(tileBox ? (tileBox.top+tileBox.height/2)/innerHeight : .5))},
+                layers:[styleReport(document.body),styleReport(document.getElementById("dashboardPage")),
+                    styleReport(backdrop),styleReport(celestialSky),styleReport(celestialSky,"::before"),
+                    styleReport(scene),styleReport(scene.querySelector(".preview-sky")),
+                    styleReport(scene.querySelector(".preview-sky-enhanced-clouds")),
+                    styleReport(scene.querySelector(".sky-mobile-clouds")),
+                    styleReport(scene.querySelector(".preview-sky-rain")),
+                    styleReport(scene.querySelector(".preview-sky-snow")),
+                    styleReport(solarGraphic),styleReport(document.getElementById("conditionsWidget"))],
+                isolation:document.body.dataset.skyReviewIsolation ?? "",
                 cloudLayout:renderer?.root.dataset.skyLayout,
                 solar:solarLayer?.getDiagnostics() ?? null
             };
