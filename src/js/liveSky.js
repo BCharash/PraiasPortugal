@@ -193,13 +193,20 @@ function selectSkyForeground(group, previous) {
     }
 
     const prior = candidates.indexOf(previous);
+    const lightTemperatureInk = gaugeValue && family === "air"
+        ? candidates.findIndex((color, index) => (color === "#ffe29a" || color === "#ffffff") && score(index) >= 0)
+        : -1;
     if (prior >= 0 && score(prior) >= 0) {
         const preferred = gaugeValue ? (score(0) >= margin ? 0 : -1)
             : candidates.findIndex((_, index) => index < prior && score(index) >= margin);
-        return preferred >= 0 && preferred < prior ? candidates[preferred] : previous;
+        if (preferred >= 0 && preferred < prior) return candidates[preferred];
+        if (lightTemperatureInk >= 0 && score(lightTemperatureInk) >= margin &&
+            previous !== "#ffe29a" && previous !== "#ffffff" && prior !== 0) return candidates[lightTemperatureInk];
+        return previous;
     }
     const passing = candidates.findIndex((_, index) => score(index) >= 0);
     if (passing === 0) return null;
+    if (lightTemperatureInk >= 0) return candidates[lightTemperatureInk];
     if (passing > 0 && !gaugeValue) return candidates[passing];
     const best = candidates.reduce((selected, _, index) => score(index) > score(selected) ? index : selected, 0);
     if (passing > 0) {
