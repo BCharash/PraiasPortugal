@@ -110,15 +110,16 @@ function skyHexColor(color) {
     return color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
 }
 
-function skyPersistentDecks(sky) {
-    if (!sky || sky.dataset.clouds === "off") return [];
+function skyPersistentDecks(sky, styleFor) {
+    if (!sky || sky.dataset.clouds === "off" || sky.hasAttribute("data-enhanced-clouds")) return [];
+    const layerSelector = sky.dataset.skyLayout === "phone" ? ".sky-mobile-clouds:not([hidden]) svg" : ":scope > svg.preview-sky-clouds";
     // The target opacity describes the broad deck. Do not read animated
     // opacity or the current locations of patches and drifting openings.
     return ["mid", "low"].flatMap(tier => {
-        const deck = sky.querySelector(`svg[data-tier="${tier}"] .sky-cloud-deck`);
+        const deck = sky.querySelector(`${layerSelector}[data-tier="${tier}"] .sky-cloud-deck`);
         const opacity = Number(deck?.style.opacity);
         const color = sky.style.getPropertyValue(`--cloud-${tier}-fill`).trim();
-        if (!(opacity > 0) || !/^#[\da-f]{6}$/i.test(color)) return [];
+        if (!(opacity > 0) || styleFor(deck).display === "none" || !/^#[\da-f]{6}$/i.test(color)) return [];
         const textureOpacity = Number(deck.lastElementChild.getAttribute("opacity"));
         return [{tier, opacity, color, textureOpacity}];
     });
@@ -534,7 +535,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 }
                 const ink = selectSkyForeground(items, foregroundChoices.get(key));
                 foregroundChoices.set(key, ink);
-                for (const {target, kind} of items) measurements.push({target, kind, ink});
+                for (const {target, kind, gaugeValue} of items) measurements.push({target, kind, ink, gaugeValue});
                 continue;
             }
 
@@ -597,17 +598,17 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const fill = skyRgb(style.backgroundColor);
             if (bounds.height > horizon && fill) scene = {top: bounds.top, height: bounds.height - horizon,
                 fill:fill.color, fillCss:style.backgroundColor, alpha:1 - options.skySceneOpacity / 100,
-                decks:skyPersistentDecks(renderer?.root)};
+                decks:skyPersistentDecks(renderer?.root, styleFor)};
         }
         const foregrounds = measureDashboardForegrounds(height, scene, styleFor);
         const measurements = Array.from(haloTargets, target => [target, measureHalo(target, height, scene)]);
-        for (const {target, ink, kind, halo} of foregrounds) {
+        for (const {target, ink, kind, halo, gaugeValue} of foregrounds) {
             if (!kind) {
                 clearForeground(target);
                 continue;
             }
             if (target.dataset.skyForeground !== kind) target.dataset.skyForeground = kind;
-            const value = skyTrialInk(ink) || "currentColor";
+            const value = (gaugeValue ? ink : skyTrialInk(ink)) || "currentColor";
             if (target.style.getPropertyValue("--sky-foreground-ink") !== value)
                 target.style.setProperty("--sky-foreground-ink", value);
             const text = kind === "text" ? halo?.text || "" : "";
