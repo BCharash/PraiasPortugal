@@ -363,7 +363,12 @@
                         <div data-dashboard-reading="cloudHigh"><dt data-i18n="cloudHigh">High cloud</dt><dd id="liveSkyCloudHigh">--</dd></div>
                         <div id="liveSkyHorizonStatusRow">
                             <dt hidden data-i18n="cloudCoverLabel">Cloud cover</dt>
-                            <dd id="liveSkyHorizonStatus" hidden></dd>
+                            <dd>
+                                <details>
+                                    <summary data-i18n="airQualityDetails">Details</summary>
+                                    <div id="liveSkyHorizonStatus" hidden></div>
+                                </details>
+                            </dd>
                         </div>
                     </dl>
                     <dl class="environment-metrics sun-detail-column">

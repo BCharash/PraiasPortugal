@@ -3,7 +3,7 @@
     position: relative;
     grid-area: sky;
 }
-#liveSkyHorizonStatusRow:has(> #liveSkyHorizonStatus[hidden]) { display: none; }
+#liveSkyHorizonStatusRow:has(#liveSkyHorizonStatus[hidden]) { display: none; }
 #cloudSunCard #liveSkyHorizonStatus {
     min-width: 0;
     margin: .25rem 0 0;
