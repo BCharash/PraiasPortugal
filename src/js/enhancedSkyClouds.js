@@ -1,7 +1,15 @@
 // Production adapter for the revision 7 synthetic cloud atlas and scene.
 const enhancedCloudAtlasUrl = new URL("../../assets/cloud-rendering-v7/", document.currentScript.src);
 
+function projectEnhancedHorizonCloud(item, degreesToCanvasFraction, pixelFraction) {
+    const top = Math.min(1, item.topElevation * degreesToCanvasFraction);
+    const base = Math.max(0, item.baseElevation * degreesToCanvasFraction);
+    const heightFraction = Math.max(pixelFraction, top - base);
+    return {...item, y:1-base-heightFraction/2, heightFraction};
+}
+
 function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
+    const celestialGraphic = document.getElementById("celestialGraphic");
     const canvas = document.createElement("canvas");
     canvas.className = "preview-sky-enhanced-clouds";
     canvas.hidden = true;
@@ -16,7 +24,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
     const renderer = CloudRender.makeRenderer(atlas, canvasOfSize);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const scenes = new Map();
-    let active, sunlight, speed = 0, location, frame = 0, last = 0;
+    let active, sunlight, speed = 0, location, latitude, frame = 0, last = 0;
     let failed = false, destroyed = false;
     let reported, lastHorizonReport = -Infinity, paintedPlan;
 
@@ -78,7 +86,19 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
             active.horizon.step((now - last) / 1000, speed);
         }
         last = now;
-        const items = [...active.scene.items(), ...active.horizon.items()].sort((a, b) => b.depth - a.depth);
+        const width = Math.min(root.clientWidth, root.clientWidth <= 760 ? 600 : 900);
+        const style = getComputedStyle(root);
+        const horizonInset = parseFloat(style.getPropertyValue("--sky-horizon-inset")) || 70;
+        const extraHeight = parseFloat(style.getPropertyValue("--sky-extra-height")) || 0;
+        const skyHeight = Math.max(0, root.clientHeight - horizonInset);
+        const height = Math.min(340, Math.round(width * skyHeight / root.clientWidth));
+        if (!width || !height) return;
+        // Use the same linear altitude scale as the production Sun, Moon and horizon.
+        // The lab panorama's square-root scale lifted low banks off the horizon.
+        const graphicHeight = celestialGraphic?.clientHeight || root.clientHeight;
+        const scale = getSkyPixelsPerDegree(latitude,graphicHeight-horizonInset-extraHeight)/skyHeight;
+        const horizonItems = active.horizon.items().map(item => projectEnhancedHorizonCloud(item, scale,1/height));
+        const items = [...active.scene.items(), ...horizonItems].sort((a, b) => b.depth - a.depth);
         const missing = new Set(items.map(item => item.name).filter(name => !atlas.has(name)));
         for (const name of missing) {
             if (pending.has(name)) continue;
@@ -88,11 +108,6 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
             }));
         }
         if (missing.size) return;
-        const width = Math.min(root.clientWidth, root.clientWidth <= 760 ? 600 : 900);
-        const horizonInset = parseFloat(getComputedStyle(root).getPropertyValue("--sky-horizon-inset")) || 70;
-        const skyHeight = Math.max(0, root.clientHeight - horizonInset);
-        const height = Math.min(340, Math.round(width * skyHeight / root.clientWidth));
-        if (!width || !height) return;
         if (canvas.width !== width) canvas.width = width;
         if (canvas.height !== height) canvas.height = height;
         try {
@@ -189,6 +204,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
                 return;
             }
             const key = JSON.stringify([beach.id, beach.latitude, beach.longitude]);
+            latitude = beach.latitude;
             if (location !== key) {
                 location = key;
                 scenes.clear();

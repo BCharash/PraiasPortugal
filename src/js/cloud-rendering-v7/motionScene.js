@@ -164,10 +164,12 @@ class Scene{
  }
  activeTransition(){return this.clouds.some(c=>Math.abs(c.opacity-c.targetOpacity)>.012||Math.abs(c.size-c.targetSize)>.005||Math.abs(c.h-c.targetH)>.01||Math.hypot(c.correctionE,c.correctionN)>.005||c.morph<1);}
  items(){
-  const out=[];for(const c of this.clouds){const p=project(c);if(!p.visible||c.opacity<.008)continue;
+  const out=[];for(const c of this.clouds){const p=project(c);if((c.directional?p.visibility<=.001:!p.visible)||c.opacity<.008)continue;
    const o={...c,...p,expanded:true,opacity:c.opacity*p.visibility,width:clamp(p.width,.003,.55),heightKm:c.h,deformation:deformation(c)};
    if(c.directional){
     const top=project({...c,h:c.h+c.verticalHalfKm}),base=project({...c,h:Math.max(0,c.h-c.verticalHalfKm)});
+    if(top.el<=0)continue;
+    o.topElevation=top.el;o.baseElevation=base.el;
     o.heightFraction=Math.max(.008,Math.min(.25,base.y-top.y));
    }
    if(c.morph<1){const f=smooth(0,1,c.morph);if(f<.99)out.push({...o,name:c.oldName??c.name,kind:c.oldKind??c.kind,opacity:o.opacity*(1-f)});if(f>.01)out.push({...o,name:c.targetName,kind:c.targetKind,opacity:o.opacity*f});}

@@ -117,7 +117,18 @@ async function checkDirectionalSkyReplay(fixture, archivedWind) {
     const root = document.querySelector("#liveSkyScene .preview-sky");
     const requestCounts = () => JSON.stringify([serviceProbe.weatherRequests, serviceProbe.marineRequests]);
     const before = requestCounts();
-    const adapter = createEnhancedSkyClouds(root);
+    let painted = [];
+    const makeRenderer = CloudRender.makeRenderer;
+    CloudRender.makeRenderer = (...args) => {
+        const renderer = makeRenderer(...args);
+        return {...renderer,draw(canvas,items,...options) {
+            renderer.draw(canvas,items,...options);
+            painted = items.filter(item => item.directional);
+        }};
+    };
+    let adapter;
+    try { adapter = createEnhancedSkyClouds(root); }
+    finally { CloudRender.makeRenderer = makeRenderer; }
     const render = plan => {
         const clock = clockAt(plan.validTimeMs);
         const sun = calculateSolarPosition(environmentContext.parseCivil(clock.civilTime),
@@ -141,6 +152,23 @@ async function checkDirectionalSkyReplay(fixture, archivedWind) {
         const pixels = () => canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
         const first = pixels();
         assert(first.some((value, i) => i % 4 === 3 && value > 0), "Satellite evidence must draw cloud pixels");
+        const style = getComputedStyle(root);
+        const inset = parseFloat(style.getPropertyValue("--sky-horizon-inset")) || 70;
+        const extra = parseFloat(style.getPropertyValue("--sky-extra-height")) || 0;
+        const graphic = document.getElementById("celestialGraphic");
+        const scale = getSkyPixelsPerDegree(observer.latitude,graphic.clientHeight-inset-extra)/(root.clientHeight-inset);
+        const low = painted.filter(item => item.topElevation <= 5);
+        assert(low.length && low.every(item => {
+            const centreFromHorizon = 1-item.y;
+            const expected = Math.max(0,item.baseElevation)*scale + item.heightFraction/2;
+            return Math.abs(centreFromHorizon-expected)<1e-8 && centreFromHorizon<.12;
+        }), "Low archived clouds must be drawn near the horizon: " + JSON.stringify({
+            scale, samples:painted.slice(0,6).map(({topElevation,baseElevation,y,heightFraction}) =>
+                ({topElevation,baseElevation,y,heightFraction})), low:low.length
+        }));
+        const sliver = projectEnhancedHorizonCloud({baseElevation:-1,topElevation:.1},scale,1/canvas.height);
+        assert(Math.abs(sliver.y+sliver.heightFraction/2-1)<1e-8,
+            "The visible part of a cloud cut by the horizon must stay anchored to it");
         for (const plan of plans.slice(1)) render(plan);
         await new Promise(resolve => setTimeout(resolve, 1000));
         assert(root.dataset.directionalValidTime === fixture.frames.at(-1).time.replace("Z", ".000Z"), "New scan time");

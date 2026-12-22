@@ -65,8 +65,16 @@ const directionalSky = (() => {
             }
             return selected;
         };
-        const general = select(plan.samples.filter(sample => !prioritized(sample)), Math.ceil(limit * .6), 12);
-        const solar = select(plan.samples.filter(prioritized), limit - general.length, 2.5);
+        const selectWithHorizon = (samples, maximum, sectorWidth) => {
+            // Nearby, higher clouds must not take all the slots when the model
+            // also supports a low apparent skyline in the same panorama.
+            const low = select(samples.filter(sample => sample.topElevation <= 5),
+                Math.ceil(maximum * .4), sectorWidth);
+            const selected = new Set(low);
+            return [...low,...select(samples.filter(sample => !selected.has(sample)),maximum-low.length,sectorWidth)];
+        };
+        const general = selectWithHorizon(plan.samples.filter(sample => !prioritized(sample)), Math.ceil(limit * .6), 12);
+        const solar = selectWithHorizon(plan.samples.filter(prioritized), limit - general.length, 2.5);
         const chosen = new Set([...general, ...solar]);
         const remaining = limit - chosen.size;
         if (remaining > 0) {
