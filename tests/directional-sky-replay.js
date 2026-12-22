@@ -1,5 +1,5 @@
 // Loaded by the browser runner only when the original Mini LiveSky fixture is supplied.
-async function checkDirectionalSkyReplay(fixture, archivedWind) {
+async function checkDirectionalSkyReplay(fixture, archivedWind, bankReview = false) {
     const assert = (condition, detail) => { if (!condition) throw new Error(detail); };
     const observer = {id:"santa-rita-sul-replay", latitude:39.171180, longitude:-9.358590};
     const latitudes = fixture.y.slice().reverse();
@@ -115,25 +115,27 @@ async function checkDirectionalSkyReplay(fixture, archivedWind) {
     }
 
     const root = document.querySelector("#liveSkyScene .preview-sky");
-    const requestCounts = () => JSON.stringify([serviceProbe.weatherRequests, serviceProbe.marineRequests]);
+    const requestCounts = () => JSON.stringify([
+        serviceProbe.weatherRequests, serviceProbe.marineRequests, serviceProbe.regionalRequests]);
     const before = requestCounts();
-    let painted = [];
+    let painted = [], frozen;
     const makeRenderer = CloudRender.makeRenderer;
     CloudRender.makeRenderer = (...args) => {
         const renderer = makeRenderer(...args);
         return {...renderer,draw(canvas,items,...options) {
             renderer.draw(canvas,items,...options);
             painted = items.filter(item => item.directional);
+            frozen = {renderer,canvas,items:painted.slice(),options};
         }};
     };
     let adapter;
     try { adapter = createEnhancedSkyClouds(root); }
     finally { CloudRender.makeRenderer = makeRenderer; }
-    const render = plan => {
+    const render = (plan, animate = !!archivedWind) => {
         const clock = clockAt(plan.validTimeMs);
         const sun = calculateSolarPosition(environmentContext.parseCivil(clock.civilTime),
             observer.latitude, observer.longitude, clock.utcOffsetSeconds);
-        adapter.update(observer, null, sun, {animate:!!archivedWind, playbackRate:8,
+        adapter.update(observer, null, sun, {animate, playbackRate:8,
             directional:plan, wind:windAt(plan.validTimeMs), preview:true});
     };
     const waitForPixels = async () => {
@@ -178,6 +180,125 @@ async function checkDirectionalSkyReplay(fixture, archivedWind) {
         render(model);
         assert(root.dataset.directionalClouds === "replay-model", "Model evidence has distinct provenance");
         assert(requestCounts() === before, "Replay must not trigger weather or marine requests");
+        if (bankReview) {
+            render(plans.at(-1),false);
+            await new Promise(resolve => setTimeout(resolve,150));
+            await waitForPixels();
+            const samples = directionalSky.representatives(plans.at(-1));
+            const {renderer,canvas,items,options} = frozen;
+            const overlay = document.createElement("canvas");
+            overlay.width = canvas.width;
+            overlay.height = canvas.height;
+            overlay.className = canvas.className;
+            const ctx = overlay.getContext("2d");
+            const texture = () => ctx.getImageData(0,0,overlay.width,overlay.height).data;
+            const alpha = data => {
+                let area=0, sum=0, opaque=0;
+                for (let i=3;i<data.length;i+=4) {
+                    if (data[i]) area++;
+                    if (data[i]>=250) opaque++;
+                    sum+=data[i]/255;
+                }
+                return {area,sum,opaque};
+            };
+            const geometries = items.map(({x,y,width,heightFraction,opacity,name,depth,heightKm}) =>
+                ({x,y,width,heightFraction,opacity,name,depth,heightKm}));
+            ctx.fillStyle = "#fff";
+            for (const {x,y,width,heightFraction} of geometries) {
+                ctx.fillRect((x-width/2)*overlay.width, (y-heightFraction/2)*overlay.height,
+                    width*overlay.width,heightFraction*overlay.height);
+            }
+            const footprint = alpha(texture());
+            const footprintImage = overlay.toDataURL();
+            renderer.draw(overlay, items.map(item=>({...item,opacity:1})),...options);
+            const textured = alpha(texture());
+            const textureImage = overlay.toDataURL();
+            renderer.draw(overlay,items,...options);
+            const baseline = alpha(texture());
+            const layer = canvas.parentElement;
+            const originalClock = getApplicationEnvironment().clock;
+            const rect = () => overlay.getBoundingClientRect();
+            const score = () => {
+                const disk = graphic.querySelector(".sun-position");
+                if (!disk) return null;
+                const b=disk.getBoundingClientRect(), c=rect();
+                return {x:b.x+b.width/2,y:b.y+b.height/2,diameter:b.width,
+                    px:Math.floor((b.x+b.width/2-c.x)*overlay.width/c.width),
+                    py:Math.floor((b.y+b.height/2-c.y)*overlay.height/c.height)};
+            };
+            layer.append(overlay);
+            // Deliberately hold the 16:30 geometry while moving the existing
+            // celestial clock. This is a compositing control, not a forecast.
+            const latest = plans.at(-1).validTimeMs;
+            const field = texture();
+            let best;
+            for (let minutes=0; minutes<=52; minutes++) {
+                const clock=clockAt(latest+minutes*60000);
+                const celestial=renderConditionsCelestial(currentDashboardData,clock);
+                const position=score();
+                if (!position || !celestial?.sun?.isVisible || position.py<0 || position.py>=overlay.height ||
+                    position.px<0 || position.px>=overlay.width) continue;
+                const opacity=field[(position.py*overlay.width+position.px)*4+3]/255;
+                if (!best || opacity>best.opacity) best={clock,opacity,position};
+            }
+            const naturalMaxAlpha = best?.opacity ?? 0;
+            let aligned = false;
+            if (!best || !best.opacity) {
+                best = {clock:clockAt(latest+30*60000),opacity:0};
+                for (let py=Math.floor(overlay.height*.55);py<overlay.height-2;py++) {
+                    for (let px=Math.floor(overlay.width*.50);px<overlay.width-2;px++) {
+                        const opacity=field[(py*overlay.width+px)*4+3]/255;
+                        if (opacity>best.opacity) Object.assign(best,{opacity,px,py});
+                    }
+                }
+                assert(best.opacity>0,"The frozen southwest bank must provide an overlap control: "+
+                    JSON.stringify({items:items.length,baseline,geometries:geometries.slice(0,8)}));
+                aligned = true;
+            }
+            renderConditionsCelestial(currentDashboardData,best.clock);
+            if (aligned) {
+                // Shift the actual SVG disk over the densest frozen bank
+                // pixel for the compositing control only.
+                const disk=graphic.querySelector(".sun-position");
+                const original=score(), bounds=rect();
+                const targetX=bounds.x+(best.px+.5)*bounds.width/overlay.width;
+                const targetY=bounds.y+(best.py+.5)*bounds.height/overlay.height;
+                const matrix=disk.getScreenCTM();
+                disk.setAttribute("cx", Number(disk.getAttribute("cx"))+(targetX-original.x)/matrix.a);
+                disk.setAttribute("cy", Number(disk.getAttribute("cy"))+(targetY-original.y)/matrix.d);
+            }
+            const sun=calculateSolarPosition(environmentContext.parseCivil(best.clock.civilTime),
+                observer.latitude,observer.longitude,best.clock.utcOffsetSeconds);
+            renderer.draw(overlay,items,sun,...options.slice(1));
+            const enhanced = texture();
+            const enhancedImage = overlay.toDataURL();
+            renderer.draw(overlay,items,{...sun,cloudAod:.12},...options.slice(1));
+            const atmospheric = texture();
+            assert(enhanced.every((value,i)=>i%4!==3 || atmospheric[i]===value),
+                "Enhanced and Atmospheric must use the same cloud coverage and texture alpha");
+            const report = {scan:plans.at(-1).validTimeMs,time:best.clock.instantMs,
+                sun, disk:score(), bankAlphaAtDisk:best.opacity,naturalMaxAlpha,diagnosticDiskAlignment:aligned,
+                footprint,textured,baseline,geometries,
+                source:samples.map(({bearing,distanceKm,topKm,baseKm,cover})=>({bearing,distanceKm,topKm,baseKm,cover})),
+                assets:{footprint:footprintImage,texture:textureImage,enhanced:enhancedImage,
+                    atmospheric:overlay.toDataURL()}};
+            const atmosphericImage = ctx.getImageData(0,0,overlay.width,overlay.height);
+            window.frozenBankReview = {
+                show(mode) {
+                    overlay.hidden=mode==="hidden";
+                    if(mode==="enhanced") renderer.draw(overlay,items,sun,...options.slice(1));
+                    if(mode==="atmospheric") ctx.putImageData(atmosphericImage,0,0);
+                },
+                restore() {
+                    overlay.remove();
+                    renderConditionsCelestial(currentDashboardData,originalClock);
+                    delete window.frozenBankReview;
+                }
+            };
+            return {scans:plans.length, modelSites:points.length, modelSamples:model.samples.length,
+                samples:plans.map(plan=>plan.samples.length),lastScan:plans.at(-1).diagnostics,
+                summer,winter,windReport,bank:report};
+        }
     } finally {
         adapter.destroy();
     }

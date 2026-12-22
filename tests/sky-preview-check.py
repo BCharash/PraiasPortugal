@@ -42,6 +42,8 @@ parser.add_argument('--requests-only', action='store_true', help='Run determinis
 parser.add_argument("--live-only", action="store_true", help="Run service/request contracts and only the live-preview integration checks")
 parser.add_argument("--directional-fixture", type=pathlib.Path,
                     help="Validate directional rendering with the extracted Mini LiveSky Lab fixture.js")
+parser.add_argument("--bank-review-dir", type=pathlib.Path,
+                    help="Save a frozen archived horizon-bank compositing audit")
 parser.add_argument("--wind-fixture", type=pathlib.Path,
                     help="Validate profile motion with the archived directional-nowcast-research/wind_icon.raw")
 parser.add_argument("--regional-bundle", type=pathlib.Path,
@@ -53,6 +55,8 @@ if args.sunset_research_output and not args.regional_bundle:
     parser.error("--sunset-research-output requires --regional-bundle")
 if args.wind_fixture and not args.directional_fixture:
     parser.error("--wind-fixture requires --directional-fixture")
+if args.bank_review_dir and not args.directional_fixture:
+    parser.error("--bank-review-dir requires --directional-fixture")
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -408,11 +412,43 @@ try:
         test = (ROOT / 'tests/directional-sky-replay.js').read_text(encoding="utf-8")
         wind = json.loads(args.wind_fixture.read_text(encoding="utf-8-sig")) if args.wind_fixture else None
         replay = client.call('Runtime.evaluate', {
-            'expression':test + '\ncheckDirectionalSkyReplay(...' + json.dumps([fixture, wind]) + ')',
+            'expression':test + '\ncheckDirectionalSkyReplay(...' + json.dumps([fixture, wind, bool(args.bank_review_dir)]) + ')',
             'awaitPromise':True, 'returnByValue':True
         })
         assert 'exceptionDetails' not in replay, replay
-        print('DIRECTIONAL_ARCHIVE', replay['result']['value'], flush=True)
+        replay_value = replay['result']['value']
+        if args.bank_review_dir:
+            output = args.bank_review_dir
+            output.mkdir(parents=True,exist_ok=True)
+            bank = replay_value.pop('bank')
+            for name,data in bank.pop('assets').items():
+                (output / (name+'-cloud-layer.png')).write_bytes(base64.b64decode(data.split(',',1)[1]))
+            bank['compositedDisk'] = {}
+            try:
+                for mode in ('hidden','enhanced','atmospheric'):
+                    client.evaluate(f"frozenBankReview.show('{mode}')")
+                    client.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))")
+                    png=client.call('Page.captureScreenshot',{'format':'png'})['data']
+                    (output / (mode+'.png')).write_bytes(base64.b64decode(png))
+                    bank['compositedDisk'][mode]=client.evaluate("""(async ([png,x,y]) => {
+                        const image = new Image();
+                        image.src='data:image/png;base64,'+png;
+                        await image.decode();
+                        const canvas=document.createElement('canvas');
+                        canvas.width=image.width;
+                        canvas.height=image.height;
+                        const ctx=canvas.getContext('2d');
+                        ctx.drawImage(image,0,0);
+                        return Array.from(ctx.getImageData(Math.round(x)-2,Math.round(y)-2,5,5).data);
+                    })("""+json.dumps([png,bank['disk']['x'],bank['disk']['y']])+")")
+            finally:
+                client.evaluate("frozenBankReview.restore()")
+            (output/'bank.json').write_text(json.dumps(bank,indent=2),encoding='utf-8')
+            disk=bank['compositedDisk']
+            assert disk['hidden']==disk['enhanced']==disk['atmospheric'],bank['disk']
+            print('PASS: frozen bank overlaps the disk in projection and leaves its central pixels unchanged',
+                  bank['bankAlphaAtDisk'],flush=True)
+        print('DIRECTIONAL_ARCHIVE', replay_value, flush=True)
     reads = client.evaluate('''(() => {
         const weather = getApplicationEnvironment().weather;
         const model = JSON.stringify(weather), settings = JSON.stringify(appState.settings);
