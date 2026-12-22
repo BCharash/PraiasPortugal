@@ -45,6 +45,31 @@ def check_atmospheric_sky(client, wait_for, origin, bootstrap, output):
         client.call("Page.navigate",{"url":origin+"/index.html?dev&optical-check"})
         wait_for(client,"typeof currentDashboardData!=='undefined' && "
                  "currentDashboardData?.weather && !currentDashboardData.marinePending")
+        cloud_optics = run("""(() => {
+            const light = (altitude,bearing,distance,height,aod=.12) =>
+                atmosphericCloudLight.calculate(altitude,250,bearing,distance,height,aod);
+            const low=light(-2,250,10,1.2), high=light(-2,250,10,8.5);
+            const toward=light(-2,250,110,1.2), away=light(-2,70,110,1.2);
+            const day=light(30,250,10,1.2);
+            const near=light(4,250,10,3), distant=light(4,250,110,3);
+            const samples=Array.from({length:101},(_,i)=>light(-4+i*.04,250,10,8.5).diskVisible);
+            const entry={width:1,height:1,kind:'cirrocumulus',maps:[
+                Uint8Array.of(181,230,190,255),Uint8Array.of(190,150,240,255),Uint8Array.of(150,230,100,255)]};
+            const shade = physicalLight => Array.from(CloudRender.shadePixels(entry,-2,250,250,10,false,false,
+                {enhanced:true,height:1.2,layer:0,haze:30,incoming:100,physicalLight}));
+            return {low,high,toward,away,day,near,distant,samples,
+                legacyPixel:shade(undefined),shadowPixel:shade(low),litPixel:shade(high)};
+        })()""")
+        assert cloud_optics["low"]["diskVisible"] == cloud_optics["away"]["diskVisible"] == 0
+        assert cloud_optics["high"]["diskVisible"] == cloud_optics["day"]["diskVisible"] == 1
+        assert cloud_optics["high"]["sunlight"][0] > cloud_optics["high"]["sunlight"][2] > 0
+        assert cloud_optics["toward"]["local"] > cloud_optics["away"]["local"]
+        assert cloud_optics["near"]["observer"][1] > cloud_optics["distant"]["observer"][1]
+        assert all(a <= b and b-a < .11 for a,b in zip(cloud_optics["samples"],cloud_optics["samples"][1:]))
+        assert all(cloud_optics[name][3] == 181 for name in ("legacyPixel","shadowPixel","litPixel"))
+        assert cloud_optics["shadowPixel"] != cloud_optics["litPixel"]
+        (output/"cloud-light.json").write_text(json.dumps(cloud_optics,indent=2),encoding="utf-8")
+        print("PASS: cloud gas paths, Earth shadow, direct sunlight continuity and unchanged sprite opacity",flush=True)
         run("""(() => {
             skyAnimationToggle.checked=false;
             skyAnimationToggle.dispatchEvent(new Event('change'));

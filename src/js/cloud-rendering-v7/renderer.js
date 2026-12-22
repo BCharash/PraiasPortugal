@@ -77,6 +77,13 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
  const enhanced=options?.enhanced&&!fixed&&root.SunsetAppearance;
  const height=options?.height??(kind==="cirrus"?8.5:kind==="bank"?3.5:1.2);
  const light=enhanced?root.SunsetAppearance.cloudLight(altitude,azimuth,relativeAz,depth,height,options.haze,options.incoming):null;
+ const physical=options?.physicalLight;
+ if(light&&physical){
+  const maximum=Math.max(...physical.sunlight);
+  light.q.local=physical.local;
+  light.strength=physical.diskVisible*Math.sqrt(maximum);
+  light.direct=physical.sunlight.map(channel=>maximum>0?255*Math.sqrt(channel/maximum):0);
+ }
  // For low solar angles, the sixth precomputed underside map contributes to lighting.
  const advancedWeights=light?solarWeights(azimuth,light.q.local,relativeAz,flip):null;
  for(let i=0;i<N;i++){
@@ -94,7 +101,13 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
    const diffusePow=options.layer===0?.44:options.layer===1?.59:.72;
    const scatter=clamp(.05+Math.pow(directional,diffusePow)*.98+edge*lowSun*.26)*light.strength;
    const ambientStrength=.53+diffuse*.84;
-   for(let j=0;j<3;j++){const dim=kind==="nimbostratus"?.56:kind==="cumulonimbus"?.78:1;const lit=mix(light.ambient[j]*ambientStrength,light.direct[j],scatter)*dim;out[p+j]=mix(kind==="cirrocumulus"?mix(lit,light.direct[j],.48):lit,light.aerial[j],light.haze);}
+   for(let j=0;j<3;j++){
+    const dim=kind==="nimbostratus"?.56:kind==="cumulonimbus"?.78:1;
+    const lit=mix(light.ambient[j]*ambientStrength,light.direct[j],scatter)*dim;
+    const edgeLight=physical ? .48*light.strength : .48;
+    const colored=kind==="cirrocumulus"?mix(lit,light.direct[j],edgeLight):lit;
+    out[p+j]=mix(colored,light.aerial[j],physical?1-physical.observer[j]:light.haze);
+   }
    out[p+3]=alpha;continue;
   }
   // Nonlinear remap preserves cloud white, soft internal details, and dark underside.
@@ -105,7 +118,7 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
  return out;
 }
 function makeRenderer(atlas,createCanvas){
- const cache=new Map();
+ const cache=new Map(), lightCache=new Map();
  function sprite(item,sun,fixed,options){
   const entry=atlas.get(item.name);
   // Quantize lighting only, not cloud shape or position; cache bounded.
@@ -114,9 +127,20 @@ function makeRenderer(atlas,createCanvas){
   const rel=Math.round((55+item.x*250)/(options.motion?15:enhanced?5:20))*(options.motion?15:enhanced?5:20),depth=Math.round(item.depth/(options.motion?15:enhanced?5:15))*(options.motion?15:enhanced?5:15);
   const height=item.heightKm!==undefined?Math.round(item.heightKm*4)/4:(item.expanded&&item.layer===2?({congestus:3.5,cumulonimbus:6,nimbostratus:2.5}[item.kind]??1.2):([8.5,4,1.2,.7][item.layer]??1.2));
   const shadeOptions=enhanced?{...options,height,layer:item.layer}:null;
-  const key=[item.name,alt,fixed?"fixed":az,fixed?0:rel,depth,fixed?0:Number(item.flip),enhanced?height:0,enhanced?options.haze:0,enhanced?options.incoming:0].join("/");
+  const aod=enhanced&&Number.isFinite(sun.cloudAod)?sun.cloudAod:null;
+  const lightBearing=aod===null?rel:Math.round((item.bearing??55+item.x*250)/5)*5;
+  const lightDepth=aod===null?depth:Math.round(item.depth/5)*5;
+  const key=[item.name,alt,fixed?"fixed":az,fixed?0:rel,depth,fixed?0:Number(item.flip),enhanced?height:0,enhanced?options.haze:0,enhanced?options.incoming:0,aod,lightBearing,lightDepth].join("/");
   if(cache.has(key)){const hit=cache.get(key);cache.delete(key);cache.set(key,hit);return hit;}
   const c=createCanvas(entry.width,entry.height),ctx=c.getContext("2d"),im=ctx.createImageData(entry.width,entry.height);
+  if(aod!==null){
+   const lightKey=[alt,az,lightBearing,lightDepth,height,aod].join("/");
+   if(!lightCache.has(lightKey)){
+    lightCache.set(lightKey,atmosphericCloudLight.calculate(alt,az,lightBearing,lightDepth,height,aod));
+    if(lightCache.size>160)lightCache.delete(lightCache.keys().next().value);
+   }
+   shadeOptions.physicalLight=lightCache.get(lightKey);
+  }
   im.data.set(shadePixels(entry,alt,az,rel,depth,item.flip,fixed,shadeOptions));ctx.putImageData(im,0,0);
   cache.set(key,c);while(cache.size>160)cache.delete(cache.keys().next().value);return c;
  }

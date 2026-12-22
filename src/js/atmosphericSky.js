@@ -201,5 +201,5 @@ const atmosphericSkyAppearance = (() => {
             getDiagnostics:() => diagnostics};
     }
 
-    return {create};
+    return {create,optics};
 })();

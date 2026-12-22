@@ -323,6 +323,14 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
 
     // Both canvas engines consume the same resolved scene. Atmospheric's
     // appearance can extend this path without owning projection or motion.
+    function appearanceWeather(next,forecast) {
+        const local = next.atmosphere?.inputs.localWeather?.values;
+        const weather = forecast ?? local;
+        const hour = forecast?.hourly?.time?.indexOf(next.clock.civilTime.slice(0,13)+":00") ?? -1;
+        return {cover:weather?.cloudCover,weatherCode:weather?.weatherCode,
+            visibility:forecast ? forecast.hourly?.visibility?.[hour] : local?.visibility};
+    }
+
     function updateCloudEngine(next, forecast) {
         const engine = options.skyRenderingEngine;
         const reason = options.skyClouds === false ? "clouds-hidden" :
@@ -340,9 +348,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 windSpeed:forecast.windSpeed, windDirection:forecast.windDirection
             } : next.atmosphere?.inputs.localWeather?.values;
             const asOfMs = state.clock.instantMs;
+            const cloudAod = engine === "atmospheric" && options.skyAtmosphere !== false &&
+                typeof atmosphericSkyAppearance !== "undefined" && typeof atmosphericCloudLight !== "undefined" ?
+                atmosphericSkyAppearance.optics(appearanceWeather(next,forecast)).aod : null;
             enhancedClouds.update(next.beach, weather, {
                 altitude:options.skyAtmosphere === false ? -18 : solarElevation,
-                azimuth:solarAzimuth
+                azimuth:solarAzimuth,cloudAod
             }, {preview:!!forecast, animate:options.skyAnimation,
                 wind:windFor(next,asOfMs), directional:horizonFor(next,asOfMs),
                 retryResources:engine === "atmospheric"});
@@ -497,10 +508,6 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         if (document.hidden) return;
         const {next,forecast} = appearanceState;
         const {solarElevation,solarAzimuth} = renderer.getInputs();
-        const local = next.atmosphere?.inputs.localWeather?.values;
-        const weather = forecast ?? local;
-        const hour = forecast?.hourly?.time?.indexOf(next.clock.civilTime.slice(0,13)+":00") ?? -1;
-        const visibility = forecast ? forecast.hourly?.visibility?.[hour] : local?.visibility;
         if (!appearanceProjection) {
             const horizon = parseFloat(getComputedStyle(celestialSky).getPropertyValue("--sky-horizon-inset")) || 70;
             const height = celestialSky.clientHeight;
@@ -522,7 +529,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             baseGradient,baseRow:position => sampleSkyGradient(baseStops,position),
             nightRow:nightStops && (position => sampleSkyGradient(nightStops,position)),
             maxView:scale > 0 ? Math.min(90,skyHeight/scale) : 90,
-            weather:{cover:weather?.cloudCover,weatherCode:weather?.weatherCode,visibility}});
+            weather:appearanceWeather(next,forecast)});
         scheduleContrast();
     }
 
