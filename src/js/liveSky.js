@@ -272,7 +272,8 @@ function skyStarVisibility(weather, cloudsEnabled) {
     return contrastMath.clampUnit((95 - cover) / 10);
 }
 
-function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {}, onHorizonPaint = () => {}}) {
+function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {},
+    onHorizonPaint = () => {}, onRenderingStatus = () => {}}) {
     let enhancedClouds;
     let directionalCache;
     let windCache;
@@ -310,6 +311,49 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         return null;
     }
     let renderer = null, unsubscribe = null, state = null, options = {};
+    let renderingStatus;
+    function reportRendering(effectiveEngine, reason = null) {
+        const selectedEngine = options.skyRenderingEngine || "classic";
+        if (renderingStatus?.selectedEngine === selectedEngine &&
+            renderingStatus.effectiveEngine === effectiveEngine && renderingStatus.reason === reason) return;
+        renderingStatus = Object.freeze({selectedEngine, effectiveEngine, reason});
+        onRenderingStatus();
+    }
+
+    // Both canvas engines consume the same resolved scene. Atmospheric's
+    // appearance can extend this path without owning projection or motion.
+    function updateCloudEngine(next, forecast) {
+        const engine = options.skyRenderingEngine;
+        const reason = options.skyClouds === false ? "clouds-hidden" :
+            options.rainDiagnostics?.enabled ? "rain-diagnostics" : null;
+        if (!reason && (engine === "enhanced" || engine === "atmospheric") &&
+            typeof createEnhancedSkyClouds === "function" && window.CloudRender &&
+            window.CloudMotion && window.CloudFamilies && window.SunsetAppearance) {
+            enhancedClouds ??= createEnhancedSkyClouds(renderer.root, onHorizonPaint, fallback => {
+                reportRendering(fallback ? "classic" : options.skyRenderingEngine, fallback);
+            });
+            const {solarElevation, solarAzimuth} = renderer.getInputs();
+            const weather = forecast ? {
+                cloudCoverLow:forecast.cloudCoverLow, cloudCoverMid:forecast.cloudCoverMid,
+                cloudCoverHigh:forecast.cloudCoverHigh, weatherCode:forecast.weatherCode,
+                windSpeed:forecast.windSpeed, windDirection:forecast.windDirection
+            } : next.atmosphere?.inputs.localWeather?.values;
+            const asOfMs = state.clock.instantMs;
+            enhancedClouds.update(next.beach, weather, {
+                altitude:options.skyAtmosphere === false ? -18 : solarElevation,
+                azimuth:solarAzimuth
+            }, {preview:!!forecast, animate:options.skyAnimation,
+                wind:windFor(next,asOfMs), directional:horizonFor(next,asOfMs),
+                retryResources:engine === "atmospheric"});
+            // A mode switch may keep the existing canvas and its last frame.
+            if (renderer.root.hasAttribute("data-enhanced-clouds")) reportRendering(engine);
+            return;
+        }
+        enhancedClouds?.destroy();
+        enhancedClouds = null;
+        reportRendering(reason === "clouds-hidden" ? null : "classic",
+            reason || (engine && engine !== "classic" ? "renderer-unavailable" : null));
+    }
     const scene = document.getElementById("liveSkyScene");
     const starLayer = document.getElementById("celestialStarLayer");
     const scrubber = document.getElementById("liveSkyScrubber");
@@ -697,32 +741,14 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 rainViewAzimuth:options.rainViewAzimuth,
                 rainScale:options.rainScale, rainOffset:options.rainOffset,
                 rainDiagnostics:options.rainDiagnostics});
-            if (options.skyRenderingEngine === "enhanced" && options.skyClouds !== false &&
-                !options.rainDiagnostics?.enabled && typeof createEnhancedSkyClouds === "function" &&
-                window.CloudRender && window.CloudMotion && window.CloudFamilies && window.SunsetAppearance) {
-                enhancedClouds ??= createEnhancedSkyClouds(renderer.root, onHorizonPaint);
-                const {solarElevation, solarAzimuth} = renderer.getInputs();
-                const forecast = preview?.weather ?? (simulationClock ? next.weather : null);
-                const weather = forecast ? {
-                    cloudCoverLow:forecast.cloudCoverLow, cloudCoverMid:forecast.cloudCoverMid,
-                    cloudCoverHigh:forecast.cloudCoverHigh, weatherCode:forecast.weatherCode,
-                    windSpeed:forecast.windSpeed, windDirection:forecast.windDirection
-                } : next.atmosphere?.inputs.localWeather?.values;
-                enhancedClouds.update(next.beach, weather, {
-                    altitude:options.skyAtmosphere === false ? -18 : solarElevation,
-                    azimuth:solarAzimuth
-                }, {preview:!!(preview || simulationClock), animate:options.skyAnimation,
-                    wind:windFor(next,state.clock.instantMs), directional:horizonFor(next,state.clock.instantMs)});
-            } else {
-                enhancedClouds?.destroy();
-                enhancedClouds = null;
-            }
+            updateCloudEngine(next, preview?.weather ?? (simulationClock ? next.weather : null));
             setGradient(options.skyAtmosphere === false
                 ? "linear-gradient(180deg, #10192d 0%, #10192d 100%)"
                 : renderer.root.style.getPropertyValue("--sky-gradient"));
         } else {
             enhancedClouds?.destroy();
             enhancedClouds = null;
+            reportRendering(null, "scene-unavailable");
             resetPreview();
             setGradient("");
         }
@@ -748,6 +774,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     return {
         getPreview: () => preview,
+        getRenderingStatus: () => renderingStatus,
         cancelForecastPreview:resetPreview,
         checkPreviewDeadline,
         onTooltipVisibilityChange: schedulePreviewReset,
@@ -760,7 +787,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         },
         setOptions(next) {
             options = next;
-            if (!options.skyEnabled) {stop();onState(null);return;}
+            if (!options.skyEnabled) {
+                stop();
+                reportRendering(null, "sky-disabled");
+                onState(null);
+                return;
+            }
             if (!renderer) {
                 renderer = createSkyBackground({
                     mount:scene,

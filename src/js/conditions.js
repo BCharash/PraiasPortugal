@@ -409,7 +409,9 @@ function initializeCelestialSimulator(weather = null) {
             <div id="celestialSimulatorDiagnostics" data-sim-diagnostics aria-live="polite">
                 <span>State: <strong>--</strong></span>
             </div>
+            <p data-sim-rendering-status></p>
         `;
+        if (typeof updateLiveSkyRenderingStatus === "function") updateLiveSkyRenderingStatus();
 
         const eventStatus = root.querySelector("[data-sim-event-status]");
         root.querySelector("[data-sim-research-export]").addEventListener("click", () => {

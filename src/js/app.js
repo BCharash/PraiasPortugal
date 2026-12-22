@@ -114,7 +114,8 @@ function syncLiveSkyRegionalFeed(beach = getDashboardLocation()) {
     if (typeof regionalAtmosphere === "undefined") return;
     syncRegionalModelFeed(!document.hidden && appState.currentPage === "dashboard" &&
         appState.settings.skyEnabled && appState.settings.skyClouds !== false &&
-        appState.settings.skyRenderingEngine === "enhanced" && regionalAtmosphere.supportsMainland(beach),
+        ["enhanced","atmospheric"].includes(appState.settings.skyRenderingEngine) &&
+        regionalAtmosphere.supportsMainland(beach),
         publishApplicationEnvironment);
 }
 function subscribeApplicationEnvironment(listener) {
@@ -125,6 +126,21 @@ function subscribeApplicationEnvironment(listener) {
 
 // Main-app sky options are persisted with existing settings; no lab adapter.
 let liveSkyController = null;
+window.getLiveSkyRenderingDiagnostics = () => liveSkyController?.getRenderingStatus() ?? null;
+
+function updateLiveSkyRenderingStatus() {
+    const status = window.getLiveSkyRenderingDiagnostics();
+    if (!status) return;
+    const names = {classic:"skyEngineClassic", enhanced:"skyEngineEnhanced",
+        atmospheric:"skyEngineAtmospheric"};
+    const effective = translate(names[status.effectiveEngine] ?? "skyEngineInactive");
+    const label = translate("skyEngineEffective").replace("{engine}", effective);
+    const reason = status.reason ? translate("skyEngineReason-" + status.reason) : "";
+    const text = reason ? `${label} · ${reason}` : label;
+    for (const node of document.querySelectorAll("#skyEngineStatus, [data-sim-rendering-status]")) {
+        if (node.textContent !== text) node.textContent = text;
+    }
+}
 let rainDiagnostics = null;
 const skyControlMap = {
     rainMode:["rainMode","value"], rainContrast:["rainContrast","number"],
@@ -215,7 +231,7 @@ function normalizeSkySettings() {
     settings.skyGraphOpacity=Number.isFinite(settings.skyGraphOpacity) ? Math.max(0,Math.min(100,settings.skyGraphOpacity)) : 85;
     settings.skySceneOpacity=Number.isFinite(settings.skySceneOpacity) ? Math.max(0,Math.min(100,settings.skySceneOpacity)) : 0;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
-    if (settings.skyRenderingEngine !== "enhanced") settings.skyRenderingEngine="classic";
+    if (!["classic","enhanced","atmospheric"].includes(settings.skyRenderingEngine)) settings.skyRenderingEngine="classic";
 }
 function syncSkyControls() {
     normalizeSkySettings();
@@ -258,7 +274,7 @@ function updateLiveSkyHorizonStatus() {
     const node = document.getElementById("liveSkyHorizonStatus");
     if (!node) return;
     const {skyEnabled, skyClouds, skyRenderingEngine, language} = appState.settings;
-    node.hidden = !skyEnabled || skyClouds === false || skyRenderingEngine !== "enhanced";
+    node.hidden = !skyEnabled || skyClouds === false || skyRenderingEngine === "classic";
     if (node.hidden) return;
     if (!liveSkyHorizonPaint) {
         node.textContent = translate(regionalAtmosphere.supportsMainland(getDashboardLocation()) &&
@@ -279,6 +295,7 @@ function applyLiveSkySettings() {
     document.body.dataset.skySun=String(appState.settings.skySun);
     document.body.dataset.skyMoon=String(appState.settings.skyMoon);
     liveSkyController?.setOptions({...appState.settings, rainDiagnostics});
+    updateLiveSkyRenderingStatus();
     syncLiveSkyRegionalFeed();
 }
 function initializeLiveSky() {
@@ -287,6 +304,7 @@ function initializeLiveSky() {
     let wasPreviewing = false;
     liveSkyController=createLiveSkyController({
         subscribe:subscribeApplicationEnvironment,
+        onRenderingStatus:updateLiveSkyRenderingStatus,
         onHorizonPaint(result) {
             liveSkyHorizonPaint = result;
             updateLiveSkyHorizonStatus();
@@ -553,6 +571,19 @@ const translations = {
         skyRenderingEngine: "Sky Rendering Engine",
         skyEngineClassic: "Classic",
         skyEngineEnhanced: "Enhanced",
+        skyEngineAtmospheric: "Atmospheric",
+        skyEngineHelp: "Atmospheric is experimental and currently shares Enhanced visuals.",
+        skyEngineEffective: "Effective engine: {engine}",
+        skyEngineInactive: "Inactive",
+        "skyEngineReason-clouds-hidden": "Clouds are hidden",
+        "skyEngineReason-sky-disabled": "Live Sky is off",
+        "skyEngineReason-scene-unavailable": "Sky scene unavailable",
+        "skyEngineReason-rain-diagnostics": "Rain diagnostics are active",
+        "skyEngineReason-renderer-unavailable": "Rendering engine unavailable",
+        "skyEngineReason-data-unavailable": "Cloud data unavailable",
+        "skyEngineReason-loading": "Preparing cloud rendering",
+        "skyEngineReason-asset-failed": "Cloud textures unavailable",
+        "skyEngineReason-draw-failed": "Cloud rendering failed",
         skyHorizonLoading: "Loading regional cloud model…",
         skyHorizonUnavailable: "Regional horizon data unavailable. Local conditions only.",
         skyHorizonModel: "{source} forecast · {valid} UTC · {clouds} horizon clouds drawn · {winds} with altitude winds",
@@ -1144,6 +1175,19 @@ const translations = {
         skyRenderingEngine: "Motor de renderização do céu",
         skyEngineClassic: "Clássico",
         skyEngineEnhanced: "Avançado",
+        skyEngineAtmospheric: "Atmosférico",
+        skyEngineHelp: "O modo Atmosférico é experimental e utiliza atualmente o mesmo aspeto do modo Avançado.",
+        skyEngineEffective: "Motor em uso: {engine}",
+        skyEngineInactive: "Inativo",
+        "skyEngineReason-clouds-hidden": "Nuvens ocultas",
+        "skyEngineReason-sky-disabled": "Céu em direto desativado",
+        "skyEngineReason-scene-unavailable": "Vista do céu indisponível",
+        "skyEngineReason-rain-diagnostics": "Diagnóstico de chuva ativo",
+        "skyEngineReason-renderer-unavailable": "Motor de renderização indisponível",
+        "skyEngineReason-data-unavailable": "Dados de nuvens indisponíveis",
+        "skyEngineReason-loading": "A preparar a renderização das nuvens",
+        "skyEngineReason-asset-failed": "Texturas de nuvens indisponíveis",
+        "skyEngineReason-draw-failed": "Falha na renderização das nuvens",
         skyHorizonLoading: "A carregar o modelo regional de nuvens…",
         skyHorizonUnavailable: "Dados regionais do horizonte indisponíveis. Apenas condições locais.",
         skyHorizonModel: "Previsão {source} · {valid} UTC · {clouds} nuvens no horizonte · {winds} com vento em altitude",

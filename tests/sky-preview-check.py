@@ -20,12 +20,15 @@ import threading
 import time
 import urllib.request
 from sky_live_preview_check import check_live_preview
+from sky_engine_check import check_sky_engines
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--screenshot', help='Save a mobile preview screenshot to this PNG path')
 parser.add_argument('--review-dir', help='Write a fixed-scene acceptance gallery and layout measurements here')
+parser.add_argument('--engine-review-dir', type=pathlib.Path,
+                    help='Save matched Sky Rendering Engine screenshots and frame timings')
 parser.add_argument('--dashboard-only', action='store_true', help='Run dashboard cleanup fixture and responsive checks')
 parser.add_argument('--foreground-production-dir', help='Verify Live Sky foregrounds through production entry points')
 parser.add_argument('--foreground-contrast-dir', help='Write the isolated foreground contrast laboratory gallery')
@@ -1162,6 +1165,7 @@ try:
         (directory/'measurements.json').write_text(json.dumps(report,indent=2))
         print('PASS: all 48 review layouts match normal-app widths; no new horizontal overflow',flush=True)
     print('PASS: normal app startup/navigation unaffected', flush=True)
+    check_sky_engines(client, wait_for, origin, bootstrap, args)
     check_live_preview(client, wait_for, origin, bootstrap, args)
 
 finally:

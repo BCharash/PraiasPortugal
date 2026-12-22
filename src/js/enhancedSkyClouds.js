@@ -8,7 +8,7 @@ function projectEnhancedHorizonCloud(item, degreesToCanvasFraction, pixelFractio
     return {...item, y:1-base-heightFraction/2, heightFraction};
 }
 
-function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
+function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingStatus = () => {}) {
     const celestialGraphic = document.getElementById("celestialGraphic");
     const canvas = document.createElement("canvas");
     canvas.className = "preview-sky-enhanced-clouds";
@@ -25,7 +25,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const scenes = new Map();
     let active, sunlight, speed = 0, location, latitude, frame = 0, last = 0;
-    let failed = false, destroyed = false;
+    let failed = null, destroyed = false;
     let reported, lastHorizonReport = -Infinity, paintedPlan;
 
     function reportHorizon(result) {
@@ -64,10 +64,12 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
         frame = last = 0;
     }
 
-    function fallback() {
-        failed = true;
+    function fallback(reason) {
+        if (destroyed || failed) return;
+        failed = reason;
         stopFrame();
         showEnhanced(false);
+        onRenderingStatus(reason);
     }
 
     function schedule() {
@@ -102,12 +104,14 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
         const missing = new Set(items.map(item => item.name).filter(name => !atlas.has(name)));
         for (const name of missing) {
             if (pending.has(name)) continue;
-            pending.set(name, loadSprite(name).catch(fallback).finally(() => {
+            pending.set(name, loadSprite(name).catch(() => fallback("asset-failed")).finally(() => {
                 pending.delete(name);
                 schedule();
             }));
         }
-        if (missing.size) return;
+        if (missing.size) {
+            return;
+        }
         if (canvas.width !== width) canvas.width = width;
         if (canvas.height !== height) canvas.height = height;
         try {
@@ -115,10 +119,11 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
                 enhanced:true, haze:30, incoming:100, motion:true, deform:true
             });
         } catch {
-            fallback();
+            fallback("draw-failed");
             return;
         }
         showEnhanced(true);
+        onRenderingStatus(null);
         if (active.directional && (active.directional !== paintedPlan || now-lastHorizonReport >= 1000)) {
             const geographicallyPlaced = items.filter(item => item.directional);
             paintedPlan = active.directional;
@@ -190,13 +195,20 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
 
     return {
         update(beach, weather, sun, options) {
-            if (failed) return;
+            if (failed && (!options.retryResources || pending.size)) {
+                onRenderingStatus(failed);
+                return;
+            }
+            // Retry on the next ordinary environment update, after the failed
+            // batch settles. A failed draw never schedules its own retry.
+            failed = null;
             const layers = [weather?.cloudCoverHigh, weather?.cloudCoverMid, weather?.cloudCoverLow];
             if (!beach || (!layers.every(Number.isFinite) && !options.directional) || !Number.isFinite(sun?.azimuth)) {
                 if (active) scenes.delete(active.mode);
                 active = null;
                 stopFrame();
                 showEnhanced(false);
+                onRenderingStatus("data-unavailable");
                 delete root.dataset.directionalClouds;
                 delete root.dataset.directionalValidTime;
                 delete root.dataset.cloudWind;
@@ -259,6 +271,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}) {
                 }
             }
             if (!speed) stopFrame();
+            if (canvas.hidden) onRenderingStatus("loading");
             root.dataset.cloudWind = wind ? "regional-profile-with-fallback" : surface ? "local-surface-proxy" : "stationary";
             root.dataset.cloudMotionRate = String(speed);
             if (entry.directional) {

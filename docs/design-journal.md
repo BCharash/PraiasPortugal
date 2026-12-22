@@ -2018,3 +2018,11 @@ Coastal stations are point observations. Distance from a mapped shoreline is sep
 The Live Sky time scrubber is implemented. Its **Now** position resumes live readings, and forecast positions update the sky, temperature and UV for the selected hour. Midnight and DST remain part of the review whenever the clock or preview changes. [Live Sky scrubber](Praias_de_Portugal_Astronomical_Sky_View.md#live-sky-weather-renderer)
 
 Bright-star identification could use the closest visible HYG position on hover or touch and show a common name or catalogue ID, magnitude and current direction. Keep the field unlabeled at rest and avoid hundreds of tab stops. Give existing celestial controls priority wherever targets overlap. Compass ticks, Jovian moon labels and Saturn zoom are additional refinements. [Sky View proposals](Praias_de_Portugal_Astronomical_Sky_View.md#proposed-improvements)
+
+# DJ0024 — Stage Atmospheric within Live Sky
+
+**Checkpoint 0 accepted · Checkpoint 1 implemented locally, pending review.**
+
+Atmospheric (`atmospheric`, Atmosférico in Portuguese) uses the existing Enhanced cloud canvas, geometry, projection and motion. Classic remains the default. Settings and the celestial simulator expose the effective engine and any fallback reason. The stored choice survives fallback to Classic. A subsequent environment update can restore Atmospheric when the selected scene has usable cloud data and the renderer can draw it.
+
+The existing regional feed is eligible under the same conditions for Atmospheric and Enhanced. The renderer reuses local cloud forecasts where regional support is unavailable. The next checkpoint is sky colour and twilight. Cloud illumination and device performance review follow in later checkpoints. [Implementation handoff](Praias_LiveSky_Atmospheric_Implementation_Handoff.md) · [Horizon projection](LiveSky_Horizon_Projection_Handoff.md)
