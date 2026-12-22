@@ -127,6 +127,7 @@ function subscribeApplicationEnvironment(listener) {
 // Main-app sky options are persisted with existing settings; no lab adapter.
 let liveSkyController = null;
 window.getLiveSkyRenderingDiagnostics = () => liveSkyController?.getRenderingStatus() ?? null;
+window.getLiveSkyAppearanceDiagnostics = () => liveSkyController?.getAppearanceDiagnostics() ?? null;
 
 function updateLiveSkyRenderingStatus() {
     const status = window.getLiveSkyRenderingDiagnostics();
@@ -572,7 +573,7 @@ const translations = {
         skyEngineClassic: "Classic",
         skyEngineEnhanced: "Enhanced",
         skyEngineAtmospheric: "Atmospheric",
-        skyEngineHelp: "Atmospheric is experimental and currently shares Enhanced visuals.",
+        skyEngineHelp: "Atmospheric adds experimental daylight and twilight colours to the Live Sky panel.",
         skyEngineEffective: "Effective engine: {engine}",
         skyEngineInactive: "Inactive",
         "skyEngineReason-clouds-hidden": "Clouds are hidden",
@@ -1176,7 +1177,7 @@ const translations = {
         skyEngineClassic: "Clássico",
         skyEngineEnhanced: "Avançado",
         skyEngineAtmospheric: "Atmosférico",
-        skyEngineHelp: "O modo Atmosférico é experimental e utiliza atualmente o mesmo aspeto do modo Avançado.",
+        skyEngineHelp: "O modo Atmosférico acrescenta cores experimentais de dia e de crepúsculo à vista do céu.",
         skyEngineEffective: "Motor em uso: {engine}",
         skyEngineInactive: "Inativo",
         "skyEngineReason-clouds-hidden": "Nuvens ocultas",

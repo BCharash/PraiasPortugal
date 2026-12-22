@@ -317,6 +317,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         if (renderingStatus?.selectedEngine === selectedEngine &&
             renderingStatus.effectiveEngine === effectiveEngine && renderingStatus.reason === reason) return;
         renderingStatus = Object.freeze({selectedEngine, effectiveEngine, reason});
+        refreshAtmosphericAppearance();
         onRenderingStatus();
     }
 
@@ -480,6 +481,53 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         scheduleContrast();
     }
     const celestialSky = document.getElementById("celestialSky");
+    const atmosphericAppearance = typeof atmosphericSkyAppearance === "undefined" ? null :
+        atmosphericSkyAppearance.create(celestialSky);
+    let appearanceState = null, appearanceProjection = null;
+    function refreshAtmosphericAppearance() {
+        if (!atmosphericAppearance) return;
+        const atmosphericSelected = renderingStatus?.selectedEngine === "atmospheric";
+        const active = atmosphericSelected && (renderingStatus.effectiveEngine === "atmospheric" ||
+            renderingStatus.reason === "clouds-hidden");
+        if (!appearanceState || !active ||
+            options.skyAtmosphere === false) {
+            atmosphericAppearance.update(null);
+            return;
+        }
+        if (document.hidden) return;
+        const {next,forecast} = appearanceState;
+        const {solarElevation,solarAzimuth} = renderer.getInputs();
+        const local = next.atmosphere?.inputs.localWeather?.values;
+        const weather = forecast ?? local;
+        const hour = forecast?.hourly?.time?.indexOf(next.clock.civilTime.slice(0,13)+":00") ?? -1;
+        const visibility = forecast ? forecast.hourly?.visibility?.[hour] : local?.visibility;
+        if (!appearanceProjection) {
+            const horizon = parseFloat(getComputedStyle(celestialSky).getPropertyValue("--sky-horizon-inset")) || 70;
+            const height = celestialSky.clientHeight;
+            const graphicHeight = document.getElementById("celestialGraphic")?.clientHeight || height;
+            appearanceProjection = {skyHeight:Math.max(0,height-horizon),graphicHeight:graphicHeight-horizon};
+        }
+        const {skyHeight,graphicHeight} = appearanceProjection;
+        const extra = parseFloat(celestialSky.style.getPropertyValue("--sky-extra-height")) || 0;
+        const scale = getSkyPixelsPerDegree(next.beach.latitude,graphicHeight-extra);
+        const baseGradient = renderer.root.style.getPropertyValue("--sky-gradient");
+        const baseStops = skyGradientStops(baseGradient);
+        if (!baseStops.length) {
+            atmosphericAppearance.update(null);
+            return;
+        }
+        atmosphericAppearance.update({altitude:solarElevation,azimuth:solarAzimuth,
+            baseGradient,baseRow:position => sampleSkyGradient(baseStops,position),
+            maxView:scale > 0 ? Math.min(90,skyHeight/scale) : 90,
+            weather:{cover:weather?.cloudCover,weatherCode:weather?.weatherCode,visibility}});
+        scheduleContrast();
+    }
+
+    function backdropStops(pane, x) {
+        const local = pane && stops.length && Number.isFinite(x) ?
+            atmosphericAppearance?.gradientStops((x-pane.left)/pane.width) : null;
+        return local || stops;
+    }
     const textRange = document.createRange();
     let foregroundTargets = new Set(), foregroundDirty = true, foregroundChoices = new WeakMap(), haloNeeds = new WeakMap();
     let gradient = "", stops = [], contrastFrame = 0;
@@ -555,8 +603,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             target.matches(":is(.environment-card-reading, .pressure-reading-values) > .environment-card-value"))
             && !target.closest(".environment-card-inline-trend");
         const key = gaugeValue || aqi ? target.parentElement : isPrimary ? primary : target;
+        const segments = pane && atmosphericAppearance?.hasFrame() ?
+            [...new Set([bounds.left,(bounds.left+bounds.right)/2,bounds.right])]
+            .flatMap(x => skyForegroundSegments(backdropStops(pane,x),first,last,layers,pane) ?? []) :
+            skyForegroundSegments(stops,first,last,layers,pane);
         return {target, key, kind, family, gaugeValue, original:[rgbHex], alpha:Number((pseudo || style).opacity),
-            minimum:kind === "text" ? 4.5 : 3, segments:skyForegroundSegments(stops, first, last, layers, pane)};
+            minimum:kind === "text" ? 4.5 : 3, segments:segments?.length ? segments : null};
     }
 
     function measureDashboardForegrounds(height, scene, styleFor) {
@@ -629,7 +681,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         if (first > last) return 0;
         const positions = [first, (first + last) / 2, last].map(y => contrastMath.clampUnit((y - origin) / span));
         const surfaceOpacity = isSceneText ? (options.skySceneOpacity ?? 0) / 100 : opacity;
-        return skyHaloAppearance(stops, positions, tint, surfaceOpacity);
+        return skyHaloAppearance(backdropStops(isSceneText ? scene : null,(bounds.left+bounds.right)/2),
+            positions,tint,surfaceOpacity);
     }
 
     function updateDashboardContrast() {
@@ -647,7 +700,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const style = styleFor(celestialSky);
             const horizon = parseFloat(style.getPropertyValue("--sky-horizon-inset")) || 70;
             const fill = skyRgb(style.backgroundColor);
-            if (bounds.height > horizon && fill) scene = {top: bounds.top, height: bounds.height - horizon,
+            if (bounds.height > horizon && fill) scene = {top:bounds.top, left:bounds.left,
+                width:bounds.width, height:bounds.height-horizon,
                 fill:fill.color, fillCss:style.backgroundColor, alpha:1 - options.skySceneOpacity / 100,
                 decks:skyPersistentDecks(renderer?.root, styleFor)};
         }
@@ -711,7 +765,13 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
         scheduleContrast();
     }
-    const contrastObserver = new ResizeObserver(scheduleContrast);
+    const contrastObserver = new ResizeObserver(entries => {
+        if (entries.some(entry => entry.target === celestialSky)) {
+            appearanceProjection = null;
+            refreshAtmosphericAppearance();
+        }
+        scheduleContrast();
+    });
     function update(next) {
         if (next?.beach?.id !== state?.beach?.id || next?.beach?.latitude !== state?.beach?.latitude ||
             next?.beach?.longitude !== state?.beach?.longitude) resetPreview();
@@ -741,11 +801,16 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 rainViewAzimuth:options.rainViewAzimuth,
                 rainScale:options.rainScale, rainOffset:options.rainOffset,
                 rainDiagnostics:options.rainDiagnostics});
-            updateCloudEngine(next, preview?.weather ?? (simulationClock ? next.weather : null));
+            const forecast = preview?.weather ?? (simulationClock ? next.weather : null);
+            appearanceState = {next,forecast};
+            updateCloudEngine(next,forecast);
+            refreshAtmosphericAppearance();
             setGradient(options.skyAtmosphere === false
                 ? "linear-gradient(180deg, #10192d 0%, #10192d 100%)"
                 : renderer.root.style.getPropertyValue("--sky-gradient"));
         } else {
+            appearanceState = null;
+            atmosphericAppearance?.clear();
             enhancedClouds?.destroy();
             enhancedClouds = null;
             reportRendering(null, "scene-unavailable");
@@ -756,6 +821,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     function stop() {
         unsubscribe?.(); unsubscribe = null;
+        appearanceState = null;
+        appearanceProjection = null;
+        atmosphericAppearance?.clear();
         enhancedClouds?.destroy(); enhancedClouds = null;
         directionalCache = null;
         windCache = null;
@@ -775,6 +843,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     return {
         getPreview: () => preview,
         getRenderingStatus: () => renderingStatus,
+        getAppearanceDiagnostics: () => atmosphericAppearance?.getDiagnostics() ?? null,
         cancelForecastPreview:resetPreview,
         checkPreviewDeadline,
         onTooltipVisibilityChange: schedulePreviewReset,
@@ -801,6 +870,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     decorativeStars:false
                 });
                 haloTargets.forEach(target => contrastObserver.observe(target));
+                if (celestialSky) contrastObserver.observe(celestialSky);
                 if (dashboard) {
                     updateTextTargets();
                     textObserver.observe(dashboard, {childList:true, subtree:true, attributes:true,

@@ -29,6 +29,25 @@ body[data-live-sky="enabled"] #celestialSky::before {
     background: var(--live-sky-gradient) top / 100% calc(100% - var(--sky-horizon-inset, 70px)) no-repeat;
     opacity: var(--live-sky-scene-opacity, 1);
 }
+body[data-live-sky="enabled"] #celestialSky[data-atmospheric-sky]::before {
+    background: none;
+}
+.atmospheric-sky-backdrop {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: calc(100% - var(--sky-horizon-inset, 70px));
+    z-index: 0;
+    opacity: var(--live-sky-scene-opacity, 1);
+    pointer-events: none;
+}
+.atmospheric-sky-backdrop[hidden] { display: none; }
+body[data-live-sky="enabled"] #celestialSky .sun-position {
+    fill: var(--atmospheric-sun-color, #ffd34d);
+}
+body[data-live-sky="enabled"] #celestialSky .sun-rays {
+    stroke: var(--atmospheric-sun-color, #ffd34d);
+}
 #celestialStarLayer {
     z-index: 0;
     pointer-events: none;

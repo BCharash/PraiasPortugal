@@ -85,6 +85,9 @@ def check_sky_engines(client, wait_for, origin, bootstrap, args):
 
     def compare_scene(name):
         shots, cloud_shots, metrics = {}, {}, {}
+        # Check the shared renderer against the Checkpoint 1 baseline with
+        # Atmospheric colour disabled in both engines.
+        run("skyAtmosphereToggle.checked=false;skyAtmosphereToggle.dispatchEvent(new Event('change'))")
         for engine in ("enhanced", "atmospheric"):
             select("classic")
             before = counts()
@@ -122,6 +125,7 @@ def check_sky_engines(client, wait_for, origin, bootstrap, args):
         assert cloud_difference["changed"] == 0, (name, result)
         # A resize can change compositing round-off in the full-page capture.
         assert difference["maxDelta"] <= 1 and difference["changed"] <= difference["pixels"]*.001, (name, result)
+        run("skyAtmosphereToggle.checked=true;skyAtmosphereToggle.dispatchEvent(new Event('change'))")
 
     # Keep preference across the explicit reloads while retaining real startup.
     bootstrap = bootstrap.replace(
