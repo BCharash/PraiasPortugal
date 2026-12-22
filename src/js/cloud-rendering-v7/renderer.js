@@ -70,6 +70,24 @@ function lighting(altitude,kind,depth){
  const haze=smooth(18,150,depth)*.52;
  return {ambient,direct,active,haze,aerial:[mix(32,190,day)+32*gold,mix(43,208,day)+8*gold,mix(71,225,day)-12*gold]};
 }
+const linearChannel = value => value<=.04045 ? value/12.92 : ((value+.055)/1.055)**2.4;
+let cloudDisplay;
+function diffuseDisplay(physical,light) {
+    // Relative boundary flux to linear display RGB. The atlas supplies a
+    // bounded gray response, with neither optical depth nor slab geometry.
+    const fluxColor = ([x,y,z]) => [3.2406*x-1.5372*y-.4986*z,
+        -.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(value=>Math.max(0,value)*9/Math.PI);
+    cloudDisplay ??= Uint8ClampedArray.from({length:4097},(_,i) => {
+        const linear=i/4096;
+        const mapped=linear/(1+.35*linear);
+        return 255*(mapped<=.0031308 ? 12.92*mapped : 1.055*mapped**(1/2.4)-.055);
+    });
+    return {
+        upper:fluxColor(physical.diffuse.upper),lower:fluxColor(physical.diffuse.lower),
+        direct:light.direct.map(value=>linearChannel(value/255)*light.strength),
+        foreground:light.aerial.map((value,i)=>linearChannel(clamp(value/255))*(1-physical.observer[i]))
+    };
+}
 function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=null){
  const {width:w,height:h,maps,kind}=entry,N=w*h,out=new Uint8ClampedArray(N*4);
  const weights=fixed?[.23,.04,.32,.03,.38]:solarWeights(azimuth,Math.max(0,altitude),relativeAz,flip);
@@ -84,6 +102,7 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
   light.strength=physical.diskVisible*Math.sqrt(maximum);
   light.direct=physical.sunlight.map(channel=>maximum>0?255*Math.sqrt(channel/maximum):0);
  }
+ const transport=light&&physical?.diffuse ? diffuseDisplay(physical,light) : null;
  // For low solar angles, the sixth precomputed underside map contributes to lighting.
  const advancedWeights=light?solarWeights(azimuth,light.q.local,relativeAz,flip):null;
  for(let i=0;i<N;i++){
@@ -99,8 +118,22 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
    // not light that passes through Earth.
    directional=mix(directional,lights[5]/255,lowSun*.29);
    const diffusePow=options.layer===0?.44:options.layer===1?.59:.72;
-   const scatter=clamp(.05+Math.pow(directional,diffusePow)*.98+edge*lowSun*.26)*light.strength;
+   const normalResponse=clamp(.05+Math.pow(directional,diffusePow)*.98+edge*lowSun*.26);
+   const scatter=normalResponse*light.strength;
    const ambientStrength=.53+diffuse*.84;
+   if(transport){
+    const topWeight=mix(.25,.65,diffuse);
+    const directResponse=kind==="cirrocumulus"?mix(normalResponse,1,.48):normalResponse;
+    const response=kind==="nimbostratus"?.56:kind==="cumulonimbus"?.78:1;
+    for(let j=0;j<3;j++){
+     const incoming=transport.direct[j]*directResponse+
+         mix(transport.lower[j],transport.upper[j],topWeight)*ambientStrength;
+     const outgoing=transport.foreground[j]+physical.observer[j]*incoming*response;
+     out[p+j]=cloudDisplay[Math.round(clamp(outgoing)*4096)];
+    }
+    out[p+3]=alpha;
+    continue;
+   }
    for(let j=0;j<3;j++){
     const dim=kind==="nimbostratus"?.56:kind==="cumulonimbus"?.78:1;
     const lit=mix(light.ambient[j]*ambientStrength,light.direct[j],scatter)*dim;

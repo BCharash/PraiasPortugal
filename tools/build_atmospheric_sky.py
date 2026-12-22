@@ -19,9 +19,17 @@ VIEW = [0,.5,1,2,3,4.5,6,9,12,17,22,28,35,50,70,90]
 BEARING = [0,3,5,8,12,17,22,30,36,45,55,68,80,95,110,145,180]
 AOD = [.06,.12,.20,.30]
 STEP_KM = 5
+CLOUD_HEIGHT = [.1,.7,1.2,2.5,4,6,8.5,11,14]
+CLOUD_SUN = [-24,-21,-18,-16,-14,-12,-10,-8,-6,-5,-4,-3,-2,-1,0,1,2,4,7,12,20,35,55,75,90]
 
 
-def build(spectral, optics, air):
+def encode_log(values):
+    """Unsigned two-byte log encoding preserves relative precision through twilight."""
+    code = np.rint((np.log10(np.maximum(values,1e-20))+20)*1000).astype("<u2")
+    return base64.b64encode(code.tobytes()).decode("ascii")
+
+
+def build(spectral, optics, air, cloud_diffuse=False):
     R, top = optics.R, optics.TOP
     observer = np.array([0.,0.,R])
     shells = R + optics.AIR_SHELLS
@@ -53,10 +61,13 @@ def build(spectral, optics, air):
     def spectral_coefficients(w, aods):
         return np.stack([spectral.coefficients(w,aod,0,1)[[0,1,3]] for aod in aods])
 
-    def view_path(elevation):
-        direction = optics.sun(0,elevation,0)
-        q, ds, col, _, h, _, _ = spectral.path(observer,direction,grid,"synthetic",1.5,
-                                               optics.length_top(observer,direction),STEP_KM)
+    def view_path(elevation, point=observer, bearing=0):
+        direction = optics.sun(bearing,elevation,0)
+        length = optics.length_top(point,direction)
+        ground = [distance for distance in optics.roots(point,direction,R) if 1e-7<distance<length]
+        if ground:
+            length = min(ground)
+        q, ds, col, _, h, _, _ = spectral.path(point,direction,grid,"synthetic",1.5,length,STEP_KM)
         return direction,q,ds,col[:,[0,1,3]],h
 
     def incident(q, sun):
@@ -98,6 +109,46 @@ def build(spectral, optics, air):
         return (direct*view*scatter).sum(axis=1) @ xyz_weights(w)
 
     w = spectral.W[::4]
+    if cloud_diffuse:
+        def hemisphere_paths(height,nmu,naz):
+            point = np.array([0.,0.,R+height])
+            nodes,weights = np.polynomial.legendre.leggauss(nmu)
+            limb = np.sqrt(1-(R/(R+height))**2)
+            # Lower-hemisphere rays change from open atmosphere to surface
+            # intersections at the limb. Resolve the narrow open-air interval
+            # even when the unsplit Gauss nodes would all hit the ground.
+            for side,start,end in ((0,0,1),(1,0,limb),(1,limb,1)):
+                for mu,weight in zip(start+(nodes+1)*(end-start)/2,weights*(end-start)/2):
+                    elevation = np.degrees(np.arcsin(mu)) * (1 if side==0 else -1)
+                    for j in range(naz):
+                        bearing = (j+.5)*360/naz
+                        yield side,view_path(elevation,point,bearing),2*np.pi*weight*mu/naz
+
+        def flux(paths,elevation):
+            sun = optics.sun(0,elevation,0)
+            result = np.zeros((len(AOD),2,3))
+            for side,path,weight in paths:
+                # The E3 boundary integral integrates incident radiance times
+                # projected solid angle. Direct disk irradiance is separate.
+                result[:,side] += sky(path,sun,w,AOD)*weight
+            return result
+
+        values = []
+        refinement = []
+        for height in CLOUD_HEIGHT:
+            paths = tuple(hemisphere_paths(height,4,6))
+            for elevation in CLOUD_SUN:
+                result = flux(paths,elevation)
+                values.extend(result.ravel())
+                if height in (1.2,8.5) and elevation in (-6,2):
+                    reference = flux(tuple(hemisphere_paths(height,8,12)),elevation)
+                    error = np.abs(result[:,:,1]-reference[:,:,1])
+                    refinement.append({"height":height,"elevation":elevation,
+                        "referenceY":reference[:,:,1].tolist(),"absoluteY":error.tolist(),
+                        "relativeY":(error/np.maximum(reference[:,:,1],1e-9)).tolist()})
+        assert np.isfinite(values).all() and np.min(values)>=0
+        return {"height":CLOUD_HEIGHT,"solar":CLOUD_SUN,"aod":AOD,"flux":encode_log(values)},refinement
+
     paths = [view_path(elevation) for elevation in VIEW]
     table = []
     disk = []
@@ -146,11 +197,7 @@ def build(spectral, optics, air):
         error = abs(ambient[1]-reference[1])
         interpolation.append(dict(coordinates=coordinates,absoluteY=error,relativeY=error/max(reference[1],1e-10),
                                   xy=np.linalg.norm(xy(ambient)-xy(reference))))
-    # Unsigned two-byte log encoding preserves relative precision through twilight.
-    def encode(values):
-        code = np.rint((np.log10(np.maximum(values,1e-20))+20)*1000).astype("<u2")
-        return base64.b64encode(code.tobytes()).decode("ascii")
-    return (dict(solar=SOLAR,view=VIEW,bearing=BEARING,aod=AOD,sky=encode(table),disk=encode(disk)),
+    return (dict(solar=SOLAR,view=VIEW,bearing=BEARING,aod=AOD,sky=encode_log(table),disk=encode_log(disk)),
             dict(quadrature=checks,interpolation=interpolation))
 
 
@@ -169,6 +216,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive",type=Path)
     parser.add_argument("output",type=Path)
+    parser.add_argument("--cloud-diffuse",action="store_true",help="Write the E3 gas-only cloud boundary flux table")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(args.archive) as source:
         for name in ("spectral.py","prior_optics.py","radiance.py"):
@@ -178,8 +226,17 @@ def main():
         import spectral
         import prior_optics
         import radiance
-        table,checks = build(spectral,prior_optics,radiance)
-    args.output.write_text(javascript_table(table),encoding="utf-8")
+        table,checks = build(spectral,prior_optics,radiance,args.cloud_diffuse)
+    if args.cloud_diffuse:
+        output = "// Generated by tools/build_atmospheric_sky.py --cloud-diffuse from Phase II-E3.\n"
+        output += "const atmosphericCloudDiffuseTable = {\n"
+        for key in ("height","solar","aod"):
+            output += f"    {key}:" + json.dumps(table[key],separators=(",",":")) + ",\n"
+        rows = (json.dumps(table["flux"][i:i+120]) for i in range(0,len(table["flux"]),120))
+        output += "    flux:\n        " + " +\n        ".join(rows) + "\n};\n"
+    else:
+        output = javascript_table(table)
+    args.output.write_text(output,encoding="utf-8")
     print(json.dumps(checks,indent=2))
 
 

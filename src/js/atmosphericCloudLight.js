@@ -8,7 +8,8 @@ const atmosphericCloudLight = (() => {
     const wavelengths = [650,550,450];
     const clamp = (x,lo=0,hi=1) => Math.min(hi,Math.max(lo,x));
     const columnDensity = (height,scale) => Math.exp(-height/scale)/(scale*(1-Math.exp(-80/scale)));
-    const ozoneNorm = 20.013138;
+    const ozoneNorm = 19.9932729268;
+    let diffuseFlux;
 
     function exit(origin,along,height) {
         return -along+Math.sqrt(Math.max(0,along*along+(radius+height)**2-origin**2));
@@ -46,6 +47,36 @@ const atmosphericCloudLight = (() => {
             aod*(550/w)**1.3*aerosol+.04*Math.exp(-.5*((w-600)/58)**2)*ozone)));
     }
 
+    function bracket(grid,value) {
+        const index = grid.findIndex(point=>point>=value);
+        const upper = index < 0 ? grid.length-1 : Math.max(1,index);
+        const low = upper-1;
+        return [low,clamp((value-grid[low])/(grid[upper]-grid[low]))];
+    }
+
+    function sampleDiffuse(height,local,aod) {
+        if (typeof atmosphericCloudDiffuseTable === "undefined") return null;
+        const table = atmosphericCloudDiffuseTable;
+        if (height<table.height[0] || height>table.height.at(-1)) return null;
+        if (!diffuseFlux) {
+            const bytes = atob(table.flux);
+            diffuseFlux = new Float32Array(bytes.length/2);
+            for(let i=0;i<diffuseFlux.length;i++) {
+                diffuseFlux[i] = 10**((bytes.charCodeAt(2*i)+256*bytes.charCodeAt(2*i+1))/1000-20);
+            }
+        }
+        const [h,hf] = bracket(table.height,height);
+        const [s,sf] = bracket(table.solar,local);
+        const [a,af] = bracket(table.aod,aod);
+        const values = [0,0,0,0,0,0];
+        for(let i=0;i<=1;i++) for(let j=0;j<=1;j++) for(let k=0;k<=1;k++) {
+            const offset = (((h+i)*table.solar.length+s+j)*table.aod.length+a+k)*6;
+            const weight = (i?hf:1-hf)*(j?sf:1-sf)*(k?af:1-af);
+            for(let channel=0;channel<6;channel++) values[channel] += weight*diffuseFlux[offset+channel];
+        }
+        return {upper:values.slice(0,3),lower:values.slice(3)};
+    }
+
     function calculate(altitude,azimuth,bearing,distance,height,aod=.12) {
         aod = Number.isFinite(aod) ? clamp(aod,.06,.30) : .12;
         const cloud = SunsetAppearance.cloudSun(altitude,azimuth,bearing,distance,height);
@@ -66,7 +97,9 @@ const atmosphericCloudLight = (() => {
         // the horizon. Sample the tangent ray for its visible portion.
         const observer = length > 0 ?
             transmittance(columns(radius,radius*Math.max(0,opposite)/length,length),aod) : [1,1,1];
-        return {local:cloud.local,limb:cloud.limb,diskVisible,sunlight,observer};
+        return {local:cloud.local,limb:cloud.limb,diskVisible,sunlight,observer,
+            diffuse:sampleDiffuse(height,cloud.local,aod),
+            opticalProperties:"unresolved; atlas response, no slab lookup"};
     }
 
     return {calculate};

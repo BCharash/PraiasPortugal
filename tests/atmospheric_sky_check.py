@@ -57,8 +57,14 @@ def check_atmospheric_sky(client, wait_for, origin, bootstrap, output):
                 Uint8Array.of(181,230,190,255),Uint8Array.of(190,150,240,255),Uint8Array.of(150,230,100,255)]};
             const shade = physicalLight => Array.from(CloudRender.shadePixels(entry,-2,250,250,10,false,false,
                 {enhanced:true,height:1.2,layer:0,haze:30,incoming:100,physicalLight}));
+            const diffuseOnly={...high,diskVisible:0,observer:[1,1,1]};
+            const dark={...diffuseOnly,diffuse:{upper:[0,0,0],lower:[0,0,0]}};
             return {low,high,toward,away,day,near,distant,samples,
-                legacyPixel:shade(undefined),shadowPixel:shade(low),litPixel:shade(high)};
+                legacyPixel:shade(undefined),shadowPixel:shade(low),litPixel:shade(high),
+                diffusePixel:shade(diffuseOnly),darkPixel:shade(dark),
+                opaqueGasDiffuse:shade({...diffuseOnly,observer:[0,0,0]}),
+                opaqueGasDirect:shade({...high,observer:[0,0,0]}),
+                unsupported:light(-2,250,10,16).diffuse};
         })()""")
         assert cloud_optics["low"]["diskVisible"] == cloud_optics["away"]["diskVisible"] == 0
         assert cloud_optics["high"]["diskVisible"] == cloud_optics["day"]["diskVisible"] == 1
@@ -68,6 +74,12 @@ def check_atmospheric_sky(client, wait_for, origin, bootstrap, output):
         assert all(a <= b and b-a < .11 for a,b in zip(cloud_optics["samples"],cloud_optics["samples"][1:]))
         assert all(cloud_optics[name][3] == 181 for name in ("legacyPixel","shadowPixel","litPixel"))
         assert cloud_optics["shadowPixel"] != cloud_optics["litPixel"]
+        assert cloud_optics["high"]["diffuse"]["upper"][1] > 0
+        assert cloud_optics["high"]["diffuse"]["lower"][1] > 0
+        assert cloud_optics["unsupported"] is None
+        assert cloud_optics["diffusePixel"] != cloud_optics["darkPixel"]
+        assert cloud_optics["opaqueGasDiffuse"] == cloud_optics["opaqueGasDirect"]
+        assert cloud_optics["diffusePixel"][3] == cloud_optics["darkPixel"][3] == 181
         (output/"cloud-light.json").write_text(json.dumps(cloud_optics,indent=2),encoding="utf-8")
         print("PASS: cloud gas paths, Earth shadow, direct sunlight continuity and unchanged sprite opacity",flush=True)
         run("""(() => {
