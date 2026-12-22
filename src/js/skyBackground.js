@@ -594,6 +594,13 @@ function cloudTile(svg,fill,mode) {
             root,
             credits,
             getInputs: () => inputs && Object.freeze({...inputs,motionEnabled:root.dataset.motion === "on"}),
+            getTwilightBacking() {
+                const revised = root.dataset.rendering === "revised";
+                return {
+                    dusk:getSkyPalette(-6,inputs,revised).gradient,
+                    night:getSkyPalette(-18,inputs,revised).gradient
+                };
+            },
             update(beach, weather, options = {}) {
                 if (destroyed) return;
                 lastUpdate = {beach,weather,options};

@@ -22,6 +22,7 @@ import urllib.request
 from sky_live_preview_check import check_live_preview
 from sky_engine_check import check_sky_engines
 from atmospheric_sky_check import check_atmospheric_sky
+from atmospheric_twilight_check import check_atmospheric_twilight
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -1171,6 +1172,7 @@ try:
     check_sky_engines(client, wait_for, origin, bootstrap, args)
     if args.atmospheric_review_dir:
         check_atmospheric_sky(client, wait_for, origin, bootstrap, args.atmospheric_review_dir)
+        check_atmospheric_twilight(client, wait_for, origin, bootstrap, args.atmospheric_review_dir/"twilight")
     check_live_preview(client, wait_for, origin, bootstrap, args)
 
 finally:

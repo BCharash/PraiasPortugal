@@ -511,13 +511,16 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         const extra = parseFloat(celestialSky.style.getPropertyValue("--sky-extra-height")) || 0;
         const scale = getSkyPixelsPerDegree(next.beach.latitude,graphicHeight-extra);
         const baseGradient = renderer.root.style.getPropertyValue("--sky-gradient");
-        const baseStops = skyGradientStops(baseGradient);
-        if (!baseStops.length) {
+        const backing = solarElevation < -6 ? renderer.getTwilightBacking() : null;
+        const baseStops = skyGradientStops(backing?.dusk ?? baseGradient);
+        const nightStops = backing && skyGradientStops(backing.night);
+        if (!baseStops.length || (nightStops && !nightStops.length)) {
             atmosphericAppearance.update(null);
             return;
         }
         atmosphericAppearance.update({altitude:solarElevation,azimuth:solarAzimuth,
             baseGradient,baseRow:position => sampleSkyGradient(baseStops,position),
+            nightRow:nightStops && (position => sampleSkyGradient(nightStops,position)),
             maxView:scale > 0 ? Math.min(90,skyHeight/scale) : 90,
             weather:{cover:weather?.cloudCover,weatherCode:weather?.weatherCode,visibility}});
         scheduleContrast();

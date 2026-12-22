@@ -87,18 +87,20 @@ const atmosphericSkyAppearance = (() => {
                 if (frameKey) clear();
                 return;
             }
-            const {altitude, azimuth, maxView, weather, baseGradient, baseRow} = input;
+            const {altitude, azimuth, maxView, weather, baseGradient, baseRow, nightRow} = input;
             const key = [altitude,azimuth,maxView,weather.cover,weather.visibility,weather.weatherCode,baseGradient].join("/");
             if (key === frameKey) return;
             const parameters = optics(weather);
             const nightWeight = smooth(-18,1,altitude);
             // Existing weather-conditioned artwork stays visible in overcast
             // and unknown cases. The blend makes no optical-depth claim.
-            const weight = Number.isFinite(weather.cover) ?
-                .82*nightWeight*(1-.88*smooth(50,100,weather.cover)) : 0;
+            const coverageWeight = Number.isFinite(weather.cover) ? .82*(1-.88*smooth(50,100,weather.cover)) : 0;
+            const weight = nightWeight*coverageWeight;
+            const duskNightWeight = smooth(-18,1,-6);
+            const duskFraction = nightRow ? nightWeight/duskNightWeight : 1;
             frameKey = key;
             const appearance = {...parameters,solarElevation:altitude,solarAzimuth:azimuth,
-                exposure,spectralBands:21,spectralWeight:weight,nightWeight,
+                exposure,spectralBands:21,spectralWeight:weight,nightWeight,duskFraction,
                 model:"E3 spherical gas/aerosol single scatter",disk:"tangent extinction at display horizon"};
             diagnostics = Object.freeze(appearance);
             if (!(weight > 0)) {
@@ -138,10 +140,18 @@ const atmosphericSkyAppearance = (() => {
                 const viewAltitude = maxView*(1-position);
                 const [vi,vt] = bracket(view,viewAltitude);
                 const base = baseRow(position);
+                const night = nightRow?.(position);
                 // A lower display weight at grazing angles avoids treating a
                 // black single-scatter ray as measured horizon brightness.
                 const horizonWeight = 1-.68*(1-smooth(0,4,viewAltitude))*(1-smooth(-1,4,altitude));
                 const alpha = weight*horizonWeight;
+                // Fade the civil-twilight endpoint into the existing night
+                // backing with the same night curve as the spectral layer.
+                // This preserves the spectral term and avoids reintroducing
+                // the legacy fixed dusk/night switch at −12°.
+                const duskAlpha = (night ? coverageWeight*duskNightWeight : weight)*horizonWeight;
+                const background = night ? base.map((value,channel) =>
+                    mix(night[channel],value*(1-duskAlpha),duskFraction)) : base;
                 for (const [bi,bt] of columns) {
                     const first = (vi*bearing.length+bi)*3;
                     const next = first+bearing.length*3;
@@ -151,7 +161,9 @@ const atmosphericSkyAppearance = (() => {
                     }
                     const rgb = displayRgb(xyz[0],xyz[1],xyz[2]);
                     for (let channel=0; channel<3; channel++) {
-                        pixels.data[index++] = mix(base[channel],rgb[channel],alpha)*255;
+                        const value = night ? background[channel]+rgb[channel]*alpha :
+                            mix(background[channel],rgb[channel],alpha);
+                        pixels.data[index++] = value*255;
                     }
                     pixels.data[index++] = 255;
                 }
