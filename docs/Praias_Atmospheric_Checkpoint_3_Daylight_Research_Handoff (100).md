@@ -1046,3 +1046,9 @@ The owner approved Checkpoint 2 after initial visual testing. Atmospheric now ma
 Manual review accepted the mask and outline size. The owner abandoned the adaptive contrast experiments and requested their rollback. The accepted solar rendering from `78b3b95` is restored. The Santa Rita Sul diagnostic export and the observations recorded in the Checkpoint 3 report are retained for subsequent analysis. Checkpoint 3 remains open and Checkpoint 4 is unauthorized.
 
 After accepting the standalone Solar Lab preview, the owner authorized its matched disk and sky highlight shoulder for Checkpoint 3. The app now uses the lab’s transmitted disk RGB with the existing scene exposure and adds a 20% default highlight control in the collapsed Atmospheric advanced settings. The Checkpoint 3 report records the normalization, refraction and cloud-compositing limits and focused verification. Production visual acceptance is pending. Checkpoint 4 remains unauthorized.
+
+## 126. Checkpoint 4 cloud compatibility
+
+Checkpoint 3 received visual approval. Existing cloud lighting, disk obscuration, scrubbing and sunset playback checks passed against the approved renderer. Changing the display controls left the sampled cloud canvas unchanged. The two 93% cover replays kept a clear solar sightline. The [Checkpoint 4 report](Praias_Atmospheric_Checkpoint_4_Report.md) records the evidence, the limits of cloud and glare compositing, and the geometric transmission approximation near the refracted horizon. No production renderer changes were needed. Checkpoint 4 awaits visual acceptance.
+
+Checkpoint 5B, Sunset prediction integration, follows Checkpoint 5 real atmospheric forecast data integration. The [roadmap addendum](Atmospheric_Architecture_Assessment_and_Roadmap.md#current-implementation-checkpoint-5b) records its scope and gate. Neither checkpoint has started.

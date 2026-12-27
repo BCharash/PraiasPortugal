@@ -301,3 +301,9 @@ Use existing weather service/request/environment contract tests, celestial detai
 - **Forecast skill:** persistence/model-only baselines, withheld times/events and common valid masks; record sample counts, excluded areas, input availability and lead. The Paris replay and the one model snapshot remain development fixtures, not independent validation.
 
 The next concrete deliverable should be the recovered-fixture inventory, baseline measurements and a local-only atmospheric contract prototype in the existing lab. That produces a reviewable shared seam before any provider dependency or renderer change is introduced.
+
+## Current implementation Checkpoint 5B
+
+For the December 27 implementation sequence, **Checkpoint 5B — Sunset prediction integration** follows owner acceptance of **Checkpoint 5 — real atmospheric forecast data integration** and precedes the release candidate gate.
+
+Reuse the [sunset research baseline](Sunset_Research_Baseline.md), [data and validation plan](Sunset_Research_Data_and_Validation.md) and existing replay diagnostics. Consume shared atmospheric forecast inputs through the approved acquisition and state boundaries, joined by selected location and UTC valid time. Verify source and freshness handling, replay agreement, and independence from sky brightness, twilight compensation, saturation and highlight compression. Keep existing prediction behaviour until a separate 5B implementation and acceptance decision.
