@@ -1042,3 +1042,5 @@ The owner approved Checkpoint 1 after manual review. Atmospheric now uses the pr
 ## 125. Checkpoint 3 implementation status
 
 The owner approved Checkpoint 2 after initial visual testing. Atmospheric now masks the solar trajectory at the projected disk, retains the canvas emission, and gives cloud-obscured positions a transparent outline one CSS pixel thicker. The [Checkpoint 3 report](Praias_Atmospheric_Checkpoint_3_Report.md) records DPR 1–3 pixel evidence, the legacy fixture limitation and the desktop and iPhone acceptance procedure. Visual acceptance and authorization for Checkpoint 4 are pending.
+
+Manual review accepted the mask and outline size. The owner abandoned the adaptive contrast experiments and requested their rollback. The accepted solar rendering from `78b3b95` is restored. The Santa Rita Sul diagnostic export and the observations recorded in the Checkpoint 3 report are retained for subsequent analysis. Checkpoint 3 remains open and Checkpoint 4 is unauthorized.

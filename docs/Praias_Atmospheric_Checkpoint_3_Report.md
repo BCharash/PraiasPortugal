@@ -2,6 +2,12 @@
 
 The owner approved Checkpoint 2 following initial visual testing. Checkpoint 3 is implemented against `64a2c64` and awaits visual acceptance. Checkpoint 4 awaits explicit authorization.
 
+## Adaptive contrast rollback
+
+The owner abandoned the adaptive marker experiments. Production and test changes from those experiments and the interrupted follow-up were reversed to the accepted solar rendering in `78b3b95`. The transparent 2 CSS pixel obscured outline, physical disk canvas, trajectory cutout and sunset playback suppression remain in place.
+
+The original diagnostic export, `praias-sky-2026-12-27T14-36-14.818Z.json`, remains on the Desktop. At Santa Rita Sul at simulated 17:14:32, it recorded solar elevation +0.221009°, forecast cloud cover 93%, rendered disk transmission 1.0, gas disk luminance 0.000059354, and no painted disk. Near-sun backdrop display luminance was 0.74917. Source inspection established that the legacy disk uses an extraterrestrial-solar-normalized transmission table and a separate display gain applied to remaining backdrop headroom. The Lab 7C backdrop uses its own radiance scale and scene exposure. The export does not contain the original cloud canvas or layer inputs, so its transmission result does not establish physical cloud occultation. No physical correction was made. Checkpoint 3 remains open.
+
 ## Solar marker and trajectory
 
 - The existing 32×32 disk canvas still supplies the visible sun with the same projected size, position, gas extinction, cloud transmission and horizon clipping. Backdrop repainting now invalidates the disk’s background sample so it uses the current sky colours. Atmospheric suppresses the previously faint SVG rays and keeps the existing glow hidden.
