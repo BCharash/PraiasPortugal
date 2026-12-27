@@ -268,6 +268,11 @@ function syncAtmosphericDisplayControls() {
     Object.assign(appState.settings,values);
     const controls = document.getElementById("atmosphericDisplayControls");
     if (controls) controls.hidden = appState.settings.skyRenderingEngine !== "atmospheric";
+    const cloudExposureRow = document.getElementById("cloudExposureMatchingRow");
+    cloudExposureRow.hidden = controls.hidden || !new URLSearchParams(location.search).has("dev");
+    const cloudExposure = liveSkyController?.getCloudExposureMatching() ?? 0;
+    document.getElementById("cloudExposureMatching").value = cloudExposure;
+    document.getElementById("cloudExposureMatchingValue").value = `${cloudExposure}%`;
     for (const [key,value] of Object.entries(values)) {
         const slider = document.getElementById(key);
         const output = document.getElementById(key+"Value");
@@ -291,7 +296,12 @@ function initializeAtmosphericDisplayControls() {
     }
     document.getElementById("atmosphericRestoreDefaults")?.addEventListener("click",() => {
         Object.assign(appState.settings,atmosphericDisplay.defaults);
+        liveSkyController?.setCloudExposureMatching(0);
         apply();
+    });
+    document.getElementById("cloudExposureMatching").addEventListener("input",event => {
+        liveSkyController?.setCloudExposureMatching(event.target.valueAsNumber);
+        document.getElementById("cloudExposureMatchingValue").value = `${event.target.value}%`;
     });
 }
 function updateLiveSkyDetails(state,inputs) {
@@ -621,6 +631,7 @@ const translations = {
         skyEngineAtmospheric: "Atmospheric",
         atmosphericAdvancedSettings: "Advanced settings",
         atmosphericHighlightCompression: "Sky highlight compression",
+        cloudExposureMatching: "Cloud exposure matching",
         atmosphericHighlightCompressionHelp: "Softens the brightest sky colours. At 0%, this adjustment is off.",
         atmosphericBrightness: "Overall sky brightness",
         atmosphericBrightnessHelp: "Adjusts how bright the sky appears throughout the day.",
@@ -1237,6 +1248,7 @@ const translations = {
         skyEngineAtmospheric: "Atmosférico",
         atmosphericAdvancedSettings: "Definições avançadas",
         atmosphericHighlightCompression: "Compressão das altas luzes do céu",
+        cloudExposureMatching: "Ajuste da exposição das nuvens",
         atmosphericHighlightCompressionHelp: "Suaviza as cores mais luminosas do céu. A 0%, este ajuste está desligado.",
         atmosphericBrightness: "Luminosidade do céu",
         atmosphericBrightnessHelp: "Ajusta a luminosidade aparente do céu ao longo do dia.",
@@ -3111,6 +3123,7 @@ async function initializeApplication() {
 
     applyLanguage();
     initializeLiveSky();
+    syncAtmosphericDisplayControls();
 
 
     //--------------------------------------------------

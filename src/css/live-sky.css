@@ -62,13 +62,14 @@ body[data-sky-review-isolation~="blending"] #celestialSky {
 body[data-sky-review-isolation~="blending"] #celestialSky * { mix-blend-mode: normal !important; }
 #celestialSky[data-atmospheric-sun] { --atmospheric-solar-outline: 1px; }
 #celestialSky[data-atmospheric-sun][data-atmospheric-sun-obscured] { --atmospheric-solar-outline: 2px; }
-#celestialSky[data-atmospheric-sun]:has([data-solar-parked]) { --atmospheric-solar-outline: 3px; }
+#celestialSky[data-atmospheric-sun]:has([data-solar-parked]) { --atmospheric-solar-outline: 2px; }
 #celestialSky[data-atmospheric-sun] .sun-position {
     fill: rgb(255 235 161 / .04);
     stroke: rgb(255 235 161 / .34);
     stroke-width: var(--atmospheric-solar-outline);
     vector-effect: non-scaling-stroke;
 }
+#celestialSky[data-atmospheric-sun] [data-solar-parked] .sun-position { stroke: #ffe15a; }
 #celestialSky[data-atmospheric-sun]:not([data-atmospheric-sun-disk-visible]) .sun-position,
 #celestialSky[data-atmospheric-sun][data-atmospheric-sun-obscured] .sun-position { fill: none; }
 #celestialSky[data-atmospheric-sun] :is(.sun-rays,.sun-glow) { display: none; }
@@ -219,6 +220,7 @@ body[data-live-sky="enabled"] #dashboardPage [data-sky-adaptive-text] {
     align-items: center;
     margin-block: .8rem;
 }
+#atmosphericDisplayControls > div[hidden] { display: none; }
 #atmosphericDisplayControls :is(label, small) { grid-column: 1 / -1; }
 #atmosphericDisplayControls input[type="range"] { width: 100%; min-width: 0; margin: 0; }
 #atmosphericDisplayControls output { font-variant-numeric: tabular-nums; min-width: 5ch; text-align: end; }
