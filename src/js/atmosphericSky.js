@@ -81,13 +81,12 @@ const atmosphericSkyAppearance = (() => {
     }
 
     function optics(weather) {
-        const {cover, visibility, weatherCode} = weather;
-        // Visibility can include fog, rain and clouds; use a bounded haze
-        // proxy only in dry, lower-cloud conditions. This is not an AOD retrieval.
-        const proxy = Number.isFinite(visibility) && visibility > 0 && Number.isFinite(cover) && cover < 65 &&
-            [0,1,2,3].includes(weatherCode);
-        return {aod:proxy ? mix(.06,.30,1-smooth(5000,35000,visibility)) : .12,
-            aerosolSource:proxy ? "inferred-from-forecast-visibility" : "assumed-default",
+        const {cover,visibility,relativeHumidity,aerosol} = weather;
+        const aod = aerosol?.aod ?? .12;
+        const cloudLightingAod = Math.round(Math.max(.06,Math.min(.30,aod))*1000)/1000;
+        return {aod,cloudLightingAod,cloudLightingAodOutOfRange:aod < .06 || aod > .30,
+            aerosolSource:aerosol?.source ?? "assumed-default",aerosolForecast:aerosol ?? null,
+            visibility,relativeHumidity,
             ozoneSource:"assumed-Chappuis-profile", molecularSource:"assumed-standard-column",
             cloudSource:Number.isFinite(cover) ? "forecast-cover-display-blend" : "unresolved"};
     }
@@ -259,7 +258,8 @@ const atmosphericSkyAppearance = (() => {
                 profile,requestedAod,display} = input;
             const displaySettings = atmosphericDisplay.normalize(display);
             const key = [altitude,azimuth,maxView,weather.cover,weather.visibility,weather.weatherCode,baseGradient,
-                referenceNightGradient,profile,requestedAod,...Object.values(displaySettings)].join("/");
+                weather.relativeHumidity,JSON.stringify(weather.aerosol),referenceNightGradient,
+                profile,requestedAod,...Object.values(displaySettings)].join("/");
             if (key === frameKey) return;
             const parameters = optics(weather);
             const nightWeight = smooth(-18,1,altitude);

@@ -341,7 +341,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         const weather = forecast ?? local;
         const hour = forecast?.hourly?.time?.indexOf(next.clock.civilTime.slice(0,13)+":00") ?? -1;
         return {cover:weather?.cloudCover,weatherCode:weather?.weatherCode,
-            visibility:forecast ? forecast.hourly?.visibility?.[hour] : local?.visibility};
+            visibility:forecast ? forecast.hourly?.visibility?.[hour] : local?.visibility,
+            relativeHumidity:forecast ? forecast.hourly?.relative_humidity_2m?.[hour] : local?.relativeHumidity,
+            aerosol:sampleHourlyAerosol(next.aerosol,next.clock.instantMs,state.clock.instantMs)};
     }
 
     function updateCloudEngine(next, forecast) {
@@ -366,7 +368,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const asOfMs = state.clock.instantMs;
             const cloudAod = engine === "atmospheric" && options.skyAtmosphere !== false &&
                 typeof atmosphericSkyAppearance !== "undefined" && typeof atmosphericCloudLight !== "undefined" ?
-                atmosphericSkyAppearance.optics(appearanceWeather(next,forecast)).aod : null;
+                atmosphericSkyAppearance.optics(appearanceWeather(next,forecast)).cloudLightingAod : null;
             if (cloudAod === null) solarCloudFrame = null;
             enhancedClouds.update(next.beach, weather, {
                 altitude:options.skyAtmosphere === false ? -18 : solarElevation,

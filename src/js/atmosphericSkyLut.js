@@ -87,13 +87,18 @@ const atmosphericSkyLut = (() => {
         if (index >= 0) {
             const aod = profileAod[index];
             return {index, blend:0, profile:manual, requestedAod:aod,effectiveAod:aod,
-                profileMode:"manual",unsupported:false, crossComposition:false};
+                profileMode:"manual",unsupported:false, crossComposition:false,
+                profileWeights:{[manual]:1}};
         }
         const effectiveAod = Math.max(.06,Math.min(.30,requestedAod));
         const blend = (effectiveAod-.06)/(.30-.06);
         return {index:blend === 1 ? 1 : 0, blend:blend === 1 ? 0 : blend,
             profile:blend === 0 ? "clear" : blend === 1 ? "haze" : "clear/haze",
             requestedAod,effectiveAod,profileMode:"automatic",unsupported:effectiveAod !== requestedAod,
+            aodCoverage:requestedAod < .06 ? "below-clear-profile" :
+                requestedAod > .30 ? "above-automatic-profile-range" : "within-automatic-profile-range",
+            profileWeights:{clear:1-blend,haze:blend},
+            profileInterpolation:blend > 0 && blend < 1 ? "cross-composition-rendering-approximation" : "single-profile",
             crossComposition:blend > 0 && blend < 1};
     }
 

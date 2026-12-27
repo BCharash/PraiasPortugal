@@ -70,7 +70,12 @@ function getApplicationEnvironment() {
     const status = getDataStatus("weather",beach);
     const context = environmentContext.create(beach,status.data);
     const asOfMs = context?.clock.instantMs ?? Date.now();
+    const activeBeach = currentDashboardData?.beach;
+    const aerosol = activeBeach?.id === beach.id && activeBeach.latitude === beach.latitude &&
+        activeBeach.longitude === beach.longitude
+        ? currentDashboardData.airQuality?.aerosol ?? null : null;
     return {beach:{...beach},weather:status.data,status,clock:context?.clock ?? null,
+        aerosol,
         atmosphere:atmosphericState.create(beach,status.data,asOfMs,getRegionalAtmosphere(beach,asOfMs))};
 }
 // Explicit developer/pilot ingestion. No URL, provider key, timer, or automatic request.

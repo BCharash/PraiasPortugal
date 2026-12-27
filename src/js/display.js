@@ -445,7 +445,8 @@ async function refreshDashboardAirQuality(data, force = false) {
     data.airQualityPending = true;
     renderCurrentDashboard();
     try {
-        const quality = await getCurrentAirQuality(data.beach, {signal:AbortSignal.timeout(10000)});
+        const quality = await getCurrentAirQuality(data.beach, {signal:AbortSignal.timeout(10000),
+            tryGlobalAerosol:appState.settings.skyRenderingEngine === "atmospheric"});
         if (!isCurrent()) return;
         data.airQuality = quality;
         data.airQualityFailed = false;
