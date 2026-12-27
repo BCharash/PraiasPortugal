@@ -123,5 +123,5 @@ const sunsetDiagnostics = (() => {
             assumptions:["Sea-level horizon","Representative cloud heights","Illustrative cloud and air transmission"],
             viewingWindows:{disk:bestWindow(diskSamples,"disk"),colour:colourWindow,afterglow:glowWindow},samples};
     }
-    return Object.freeze({version:"experimental-1.0.0", evaluate});
+    return Object.freeze({version:"experimental-1.0.0", evaluate,diskPath});
 })();

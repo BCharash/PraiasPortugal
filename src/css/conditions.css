@@ -168,6 +168,17 @@
     border-radius: .3rem;
 }
 .planet-telescope canvas[hidden] { display: none; }
+.sunset-prediction { width: min(22rem, 100%); }
+.sunset-prediction p { margin: .4rem 0; }
+.sunset-timeline { display: flex; height: 2rem; gap: 1px; align-items: end; border-bottom: 1px solid currentColor; }
+.sunset-timeline span { flex: 1; min-width: 1px; }
+.sunset-light { height: var(--sunset-light); background: #f4bc62; }
+.sunset-unknown { height: 3px; background: currentColor; opacity: .35; }
+.sunset-timeline [data-sunset] { outline: 1px solid currentColor; }
+.sunset-research pre { max-height: 9rem; overflow: auto; font-size: .75rem; }
+.sunset-observation { display: grid; gap: .3rem; }
+.sunset-observation label { display: flex; justify-content: space-between; gap: .4rem; align-items: center; }
+.sunset-observation textarea { width: 65%; }
 .planet-telescope-caption, .planet-telescope-legend {
     margin: .35rem 0;
     font-size: .75rem;

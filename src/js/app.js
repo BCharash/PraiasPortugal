@@ -118,9 +118,11 @@ function publishApplicationEnvironment() {
 }
 function syncLiveSkyRegionalFeed(beach = getDashboardLocation()) {
     if (typeof regionalAtmosphere === "undefined") return;
+    const predictionOpen = new URLSearchParams(location.search).has("dev") &&
+        !!document.querySelector("#celestialPopover:not([hidden]) .sunset-prediction[open]");
     syncRegionalModelFeed(!document.hidden && appState.currentPage === "dashboard" &&
-        appState.settings.skyEnabled && appState.settings.skyClouds !== false &&
-        ["enhanced","atmospheric"].includes(appState.settings.skyRenderingEngine) &&
+        (predictionOpen || (appState.settings.skyEnabled && appState.settings.skyClouds !== false &&
+        ["enhanced","atmospheric"].includes(appState.settings.skyRenderingEngine))) &&
         regionalAtmosphere.supportsMainland(beach),
         publishApplicationEnvironment);
 }

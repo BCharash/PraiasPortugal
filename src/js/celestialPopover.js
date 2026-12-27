@@ -332,7 +332,8 @@ function initializeCelestialPopovers() {
         bodies[planet.id] = {...planet, trigger, choice, selector:`.planet-position-${planet.id}`};
     }
 
-    let state, observer, active, mode, lastReading, planetPanel;
+    let state, observer, active, mode, lastReading, planetPanel, sunsetPanel;
+    const sunsetDeveloper=new URLSearchParams(location.search).has("dev");
     let hoverDelay = 0, frame = 0;
     const portuguese = () => appState.settings.language === "pt";
     const text = (en, pt) => portuguese() ? pt : en;
@@ -346,7 +347,10 @@ function initializeCelestialPopovers() {
         trigger?.setAttribute("aria-expanded", "false");
         active = mode = null;
         panel.hidden = true;
-        if (wasOpen) liveSkyController?.onTooltipVisibilityChange();
+        if (wasOpen) {
+            liveSkyController?.onTooltipVisibilityChange();
+            if (sunsetDeveloper) syncLiveSkyRegionalFeed();
+        }
     };
     const positionPanel = () => {
         const rect = bodies[active].trigger.getBoundingClientRect();
@@ -393,10 +397,17 @@ function initializeCelestialPopovers() {
                     planetPanel = undefined;
                     const details = active === "sun" ? getSunDetails(state.sun.position, instantMs, observer, item.fields)
                         : getMoonDetails(state.moon, observer, item.fields);
-                    renderCelestialPopoverReadings(content, details, item.fields, portuguese(), active);
+                    if(active==="sun" && sunsetDeveloper) {
+                        if(!sunsetPanel) sunsetPanel={readings:document.createElement("div"),
+                            prediction:createSunsetPredictionView(schedule)};
+                        const {readings,prediction}=sunsetPanel;
+                        if(readings.parentElement!==content) content.replaceChildren(readings,prediction.element);
+                        renderCelestialPopoverReadings(readings,details,item.fields,portuguese(),active);
+                    } else renderCelestialPopoverReadings(content, details, item.fields, portuguese(), active);
                 }
                 lastReading = key;
             }
+            if(active==="sun" && sunsetPanel) sunsetPanel.prediction.update(instantMs,observer,portuguese());
         }
         positionPanel();
     };
@@ -408,7 +419,8 @@ function initializeCelestialPopovers() {
             const visible = Boolean(imageRect?.width && imageRect.height);
             const enabled = appState.settings.skyEnabled !== false && (body !== "sun" || appState.settings.skySun !== false) && (body !== "moon" || appState.settings.skyMoon !== false);
             const available = !enabled ? false : item.id ? visible && state?.planets?.some(planet => planet.id === body)
-                : state?.[body]?.position && Number.isFinite(state.moon?.instantMs) && item.fields.size &&
+                : state?.[body]?.position && Number.isFinite(state.moon?.instantMs) &&
+                    (item.fields.size || (body === "sun" && sunsetDeveloper)) &&
                     (body !== "moon" || !state.planets || !state.moon.isVisible ||
                         isSkyAzimuthInFrame(state.moon.position.azimuth));
             trigger.hidden = !available || !rect.width || !rect.height;

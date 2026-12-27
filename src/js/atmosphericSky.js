@@ -452,5 +452,5 @@ const atmosphericSkyAppearance = (() => {
         };
     }
 
-    return {create,optics,getCloudNormalization};
+    return {create,optics,getCloudNormalization,sampleMatchedSolarRgb:matchedSolarRgb};
 })();
