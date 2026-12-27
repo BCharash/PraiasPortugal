@@ -302,8 +302,12 @@ Use existing weather service/request/environment contract tests, celestial detai
 
 The next concrete deliverable should be the recovered-fixture inventory, baseline measurements and a local-only atmospheric contract prototype in the existing lab. That produces a reviewable shared seam before any provider dependency or renderer change is introduced.
 
+## Current implementation Checkpoint 5A
+
+Checkpoint 5 was approved. **Checkpoint 5A — Cloud illumination consistency** investigates the brightness and normalization of the existing cloud renderer alongside the Lab 7C sky and matched solar disk. The [technical report](Praias_Atmospheric_Checkpoint_5A_Report.md) records the Santa Rita Sul reference and proposes a frozen-sprite shared-exposure experiment for review. Production rendering remains as approved in Checkpoint 5.
+
 ## Current implementation Checkpoint 5B
 
-For the December 27 implementation sequence, **Checkpoint 5B — Sunset prediction integration** follows owner acceptance of **Checkpoint 5 — real atmospheric forecast data integration** and precedes the release candidate gate.
+**Checkpoint 5B — Sunset prediction integration** follows owner acceptance of Checkpoint 5A and precedes the release candidate gate.
 
 Reuse the [sunset research baseline](Sunset_Research_Baseline.md), [data and validation plan](Sunset_Research_Data_and_Validation.md) and existing replay diagnostics. Consume shared atmospheric forecast inputs through the approved acquisition and state boundaries, joined by selected location and UTC valid time. Verify source and freshness handling, replay agreement, and independence from sky brightness, twilight compensation, saturation and highlight compression. Keep existing prediction behaviour until a separate 5B implementation and acceptance decision.
