@@ -210,12 +210,13 @@ body[data-live-sky="enabled"] #dashboardPage [data-sky-adaptive-text] {
 
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #liveSkySettings #skySunPositionRow[hidden] { display: none; }
-#atmosphericDisplayControls:not([hidden]) { display: grid; min-inline-size: 0; gap: .8rem; }
+#atmosphericDisplayControls > summary { cursor: pointer; }
 #atmosphericDisplayControls > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: .2rem .65rem;
     align-items: center;
+    margin-block: .8rem;
 }
 #atmosphericDisplayControls :is(label, small) { grid-column: 1 / -1; }
 #atmosphericDisplayControls input[type="range"] { width: 100%; min-width: 0; margin: 0; }

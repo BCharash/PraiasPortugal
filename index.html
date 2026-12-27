@@ -55,7 +55,7 @@
           href="src/css/styles.css?release=cd2d5897707ebf997ddfe8e0a60357169859862cd581ecbea0666920c9728cae">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=4e3f63197810f19f9af65af811bfff38872b26e25ca7044b16917bb4570b31d4">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=a5948407f3ff2462be288139de274c156c2efb9093ea06d5e2d619421de81c3e">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=830b0ea75f5eeb01936f618f0e2f29366c789766db171b973660eeb7576e00b0">
 </head>
 
 
@@ -591,7 +591,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-11.2</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-27.1</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1083,15 +1083,14 @@
             <div class="sky-toggle-row"><label for="skyAnimationToggle" data-i18n="skyAnimation">Animate clouds</label>
                 <input id="skyAnimationToggle" type="checkbox" checked></div>
             <div><label for="skyRenderingEngineSelect" data-i18n="skyRenderingEngine">Sky Rendering Engine</label>
-                <select id="skyRenderingEngineSelect" aria-describedby="skyEngineHelp skyEngineStatus">
+                <select id="skyRenderingEngineSelect" aria-describedby="skyEngineStatus">
                     <option value="classic" data-i18n="skyEngineClassic">Classic</option>
                     <option value="enhanced" data-i18n="skyEngineEnhanced">Enhanced</option>
                     <option value="atmospheric" data-i18n="skyEngineAtmospheric">Atmospheric</option>
                 </select></div>
-            <p id="skyEngineHelp" data-i18n="skyEngineHelp">Atmospheric adds experimental daylight and twilight colours to the Live Sky panel.</p>
             <p id="skyEngineStatus"></p>
-            <fieldset id="atmosphericDisplayControls" hidden>
-                <legend data-i18n="skyEngineAtmospheric">Atmospheric</legend>
+            <details id="atmosphericDisplayControls" hidden>
+                <summary data-i18n="atmosphericAdvancedSettings">Advanced settings</summary>
                 <div>
                     <label for="atmosphericBrightness" data-i18n="atmosphericBrightness">Overall sky brightness</label>
                     <input id="atmosphericBrightness" type="range" min="50" max="200" value="100" aria-describedby="atmosphericBrightnessHelp">
@@ -1116,8 +1115,14 @@
                     <output id="atmosphericSaturationValue" for="atmosphericSaturation">100%</output>
                     <small id="atmosphericSaturationHelp" data-i18n="atmosphericSaturationHelp">Adjusts the strength of the sky colours while preserving luminance.</small>
                 </div>
+                <div>
+                    <label for="atmosphericHighlightCompression" data-i18n="atmosphericHighlightCompression">Sky highlight compression</label>
+                    <input id="atmosphericHighlightCompression" type="range" min="0" max="100" value="20" aria-describedby="atmosphericHighlightCompressionHelp">
+                    <output id="atmosphericHighlightCompressionValue" for="atmosphericHighlightCompression">20%</output>
+                    <small id="atmosphericHighlightCompressionHelp" data-i18n="atmosphericHighlightCompressionHelp">Softens the brightest sky colours. At 0%, this adjustment is off.</small>
+                </div>
                 <button id="atmosphericRestoreDefaults" type="button" data-i18n="atmosphericRestoreDefaults">Restore research defaults</button>
-            </fieldset>
+            </details>
             <div id="classicCloudControls">
                 <div><label for="skyRenderingSelect" data-i18n="skyStyle">Cloud style</label>
                     <select id="skyRenderingSelect">
@@ -1512,15 +1517,16 @@
     <script src="src/js/enhancedSkyClouds.js?release=a933b9dd33aa364d102c8d961afd0fd199c7327d5a835ab0e64893ab6dfbe15e"></script>
     <script src="src/js/atmosphericSkyTable.js?release=d55cff5b00919e309f71d153ceb97162f37a9ccaef08e631e5b97e4a85cfe0ef"></script>
     <script src="src/js/atmosphericSkyLut.js?release=3856793a08a75f262a6ddc839e614438ed1a506b15aafeea2b14d5a09f4bd2ed"></script>
-    <script src="src/js/atmosphericDisplay.js?release=4f14f8d419298958d4d7fa2d56b93dc84df4e3a8861a962856cf68c7d75f6d9d"></script>
-    <script src="src/js/atmosphericSky.js?release=12f44616fb9a01cd713becc3b0766352a8776562e245e51230bc7916aa4a8df1"></script>
+    <script src="src/js/atmosphericDisplay.js?release=0e37c7b81643eb5c868b14c5726cd1e3e098ff9943f8c00d6cc700ccc5b0417d"></script>
+    <script src="src/js/atmosphericSolarReference.js?release=ea2478c5a7aebb0d2819a519f04707bec20fb808195c599a5ee92753c105a9b6"></script>
+    <script src="src/js/atmosphericSky.js?release=6065bc895ee736e99f3e25debe383ce66f57080b75e2031e5385e214b601a2bb"></script>
     <script src="src/js/atmosphericCloudDiffuseTable.js?release=26b28b793aa1446d24fc34eebbd7724411222ac0b62fdcf5eb1c6018c658a8ea"></script>
     <script src="src/js/atmosphericCloudLight.js?release=7242f3176ef8a04bcab0356fdcda08a36828ea0afe5e2f7968d485a4c70892ab"></script>
-    <script src="src/js/atmosphericSolarDisk.js?release=dfc5550cfc331dddbb4b0c9e7827b257746f87b1f5a11254bb50b1088e45efa2"></script>
+    <script src="src/js/atmosphericSolarDisk.js?release=235879605e0d835bd5612469d969ca8a79ffcb79f98dd48e9fa4d65ee5fbd5c9"></script>
     <script src="src/js/liveSkyAppearanceReview.js?release=c8d094c71c02b05276d9e6af5872bf474eb480e7f794ea3736bde40f239511ca"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=71aaf3488cfcd80ca92eeb194956a61f3eb4df6b57b9a4f55c1ed99bdc3c5b4b"></script>
     <script src="src/js/interfaceTranslations.js?release=932703b35ceea6afa55f7f7f05a5362dbf49df5f0bb97f44a980d959764c85c8"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=d7eb5fe2463d1cf0e803f121cc1f67a56fcfd3845d4d662e5bae9c3f16e43d81"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=43241dd77cc9b5fd0f53553571a404c82a939f13b522cda6daf7c91fc814bcd8"></script>
 
 
 </body>

@@ -40,7 +40,8 @@ function harness(initialFailure, crypto = webcrypto) {
             return {ok:true,arrayBuffer:async () => copy.buffer};
         },
         normalizeSignedAngle:normalize,CELESTIAL_AZIMUTH_HALF_RANGE:125});
-    for (const file of ["atmosphericSkyTable","atmosphericSkyLut","atmosphericDisplay","atmosphericSky","liveSky"]) {
+    for (const file of ["atmosphericSkyTable","atmosphericSkyLut","atmosphericDisplay",
+        "atmosphericSolarReference","atmosphericSky","liveSky"]) {
         vm.runInContext(read(`src/js/${file}.js`).toString("utf8"),box,{filename:file});
     }
     const lut = vm.runInContext("atmosphericSkyLut",box);
@@ -84,8 +85,27 @@ async function check() {
     const data = test.lut.getResident();
     assert.equal(test.renderer.getDiagnostics().assetState,"ready");
     assert.ok(test.calls.slice(1).every(([,cache])=>cache==="reload"));
-    assert.equal(JSON.stringify(test.renderer.getSolarEmission()),disk);
+    assert.equal(test.renderer.getSolarEmission().model,"lab07c-matched");
+    assert.equal(test.renderer.getSolarEmission().exposure,test.renderer.getDiagnostics().exposure);
     assert.equal(test.calls.length,3);
+    const tableChecks = [
+        ["clear",0,2604475.0701441793],["haze",0,.6210760032478565],
+        ["clear",90,1829339826.1148682],["haze",90,1514493780.7452555]
+    ];
+    for (const [profile,angle,red] of tableChecks) {
+        test.set(input(angle,profile));
+        assert.equal(test.renderer.getSolarEmission().rgb[0],Math.fround(red));
+    }
+    test.set(input(-.5,"clear"));
+    assert.equal(test.renderer.getSolarEmission().effectiveTransmissionElevation,0);
+    const highlights = [];
+    for (const amount of [0,20,100]) {
+        test.set({...scene,display:{atmosphericHighlightCompression:amount}});
+        highlights.push({mean:test.renderer.getDiagnostics().meanBackdropDisplayY,
+            disk:JSON.stringify(test.renderer.getSolarEmission())});
+    }
+    assert.ok(highlights[0].mean > highlights[1].mean && highlights[1].mean > highlights[2].mean);
+    assert.ok(highlights.every(value=>value.disk===highlights[0].disk));
 
     const {solar,view,azimuth} = manifest.axes;
     let exact = 0;
@@ -146,7 +166,7 @@ async function check() {
     const aodScene = {...scene,profile:null,requestedAod:.02};
     test.set(aodScene);
     assert.equal(test.renderer.getDiagnostics().requestedAod,.02);
-    assert.equal(JSON.stringify(test.renderer.getSolarEmission()),disk);
+    const originalDirect = Array.from(test.renderer.getSolarEmission().rgb);
 
     const unchangedPhysical = test.renderer.tracePixel(7,9).linearRGB;
     const originalPixels = Buffer.from(test.renderer.getBackdrop().pixels);
@@ -157,7 +177,7 @@ async function check() {
     test.set({...aodScene,display:{atmosphericBrightness:145,atmosphericSaturation:80}});
     assert.deepEqual(test.renderer.tracePixel(7,9).linearRGB,unchangedPhysical);
     assert.equal(test.renderer.getDiagnostics().meanPhysicalY,originalDiagnostics.meanPhysicalY);
-    assert.equal(JSON.stringify(test.renderer.getSolarEmission()),disk);
+    assert.deepEqual(Array.from(test.renderer.getSolarEmission().rgb),originalDirect);
     assert.notDeepEqual(Buffer.from(test.renderer.getBackdrop().pixels),originalPixels);
     assert.ok(test.renderer.getDiagnostics().exposure > originalDiagnostics.exposure);
     assert.equal(sampledScenes,0);

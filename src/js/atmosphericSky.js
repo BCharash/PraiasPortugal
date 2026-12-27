@@ -18,7 +18,22 @@ const atmosphericSkyAppearance = (() => {
         return [upper-1,clamp((value-grid[upper-1])/(grid[upper]-grid[upper-1]))];
     }
 
-    let decodedSky, decodedDisk;
+    let decodedSky, decodedDisk, matchedDisk;
+    function matchedSolarRgb(altitude,selection) {
+        if (typeof atmosphericSolarReferenceData === "undefined") return null;
+        if (!matchedDisk) {
+            const bytes = Uint8Array.from(atob(atmosphericSolarReferenceData),value=>value.charCodeAt(0));
+            if (bytes.length !== 3*1801*3*4) return null;
+            const view = new DataView(bytes.buffer);
+            matchedDisk = Float32Array.from({length:bytes.length/4},(_,i)=>view.getFloat32(i*4,true));
+        }
+        const position = clamp(altitude,0,90)*20;
+        const low = Math.floor(position), high = Math.min(1800,low+1);
+        const channel = (profile,c) => mix(matchedDisk[(profile*1801+low)*3+c],
+            matchedDisk[(profile*1801+high)*3+c],position-low);
+        return [0,1,2].map(c=>selection.blend ? mix(channel(selection.index,c),channel(1,c),selection.blend) :
+            channel(selection.index,c));
+    }
     function decodeTable(encoded) {
         const bytes = atob(encoded);
         const values = new Float32Array(bytes.length/2);
@@ -167,6 +182,14 @@ const atmosphericSkyAppearance = (() => {
             const {exposure,achieved} = solvedExposure;
             const {colors,luminances} = visibleScene;
             const saturation = displaySettings.atmosphericSaturation/100;
+            const compression = displaySettings.atmosphericHighlightCompression/100;
+            const directRgb = matchedSolarRgb(altitude,selection);
+            if (directRgb) {
+                const sample = referenceScene.sample;
+                const skyRgb = sample.rgb([0,0,0],sample.row(Math.max(0,solar)),sample.column(0));
+                solarEmission = {rgb:directRgb,skyRgb,luminance:atmosphericDisplay.luminance(...directRgb),
+                    exposure,model:"lab07c-matched",effectiveTransmissionElevation:Math.max(0,solar)};
+            }
             const night = nightRow && altitude < -9 ?
                 Array.from({length:height},(_,y)=>nightRow((y+.5)/height).map(linear)) : null;
             const visibleBeforeNightY = atmosphericDisplay.meanAtExposure(luminances,exposure);
@@ -190,7 +213,7 @@ const atmosphericSkyAppearance = (() => {
                 for (let x=0; x<width; x++) {
                     const ray = y*width+x, first = ray*3;
                     const factor = atmosphericDisplay.map(rgb,colors[first],colors[first+1],colors[first+2],
-                        luminances[ray],exposure,saturation);
+                        luminances[ray],exposure,saturation,compression);
                     if (factor < 1) compressed++;
                     for (let c=0; c<3; c++) {
                         const value = night ? mix(night[y][c],rgb[c],nightWeight) : rgb[c];
@@ -208,6 +231,7 @@ const atmosphericSkyAppearance = (() => {
             dashboardGradient = `linear-gradient(180deg, ${gradient.join(", ")})`;
             const rays = width*height;
             diagnostics = Object.freeze({...appearance,nightWeight,spectralWeight:nightWeight,exposure,
+                disk:directRgb ? "Lab 7C matched radiance and common exposure" : appearance.disk,
                 adaptation:{mode:"lab-b-c",...adaptation,achievedReferenceY:achieved,referencePhysicalY:referenceScene.mean,
                     referenceWidth,referenceHeight,referenceMaxView:90,visibleBeforeNightY,
                     gamutCompressedFraction:compressed/rays},

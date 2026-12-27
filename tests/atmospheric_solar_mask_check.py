@@ -131,7 +131,8 @@ def check_atmospheric_solar_mask(client, wait_for, origin, bootstrap, output):
             document.body.append(mount);
             const ctx=cloud.getContext('2d');
             const disk=createAtmosphericSolarDisk(mount);
-            const gas={rgb:[.8,.4,.1],luminance:.5,exposure:2};
+            const gas={rgb:[2500,1000,-60],skyRgb:[900,500,200],luminance:1243.168,
+                exposure:.0015,model:'lab07c-matched'};
             window.solarMaskFixture={mount,path,marker,disk,gas,pixel(x) {
                 const canvas=mount.querySelector('.atmospheric-solar-disk');
                 return Array.from(canvas.getContext('2d').getImageData(x,16,1,1).data);

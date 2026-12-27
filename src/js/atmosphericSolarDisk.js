@@ -87,13 +87,24 @@ function createAtmosphericSolarDisk(mount) {
         if (previous?.every((value,i)=>value===key[i])) return;
         const pixels = clouds?.canvas && readCloud(clouds,box);
         const background = backgroundSampler(backdrop,box);
+        const matched = input.model === "lab07c-matched";
+        const matchedColors = matched ? [] : null;
+        function matchedColor(alpha) {
+            if (matchedColors[alpha]) return matchedColors[alpha];
+            const rgb = input.skyRgb.map((value,c)=>value+input.rgb[c]*(1-alpha/255));
+            const display = [0,0,0];
+            atmosphericDisplay.map(display,...rgb,atmosphericDisplay.luminance(...rgb),input.exposure,1);
+            return (matchedColors[alpha] = display);
+        }
+        const matchedSky = matched ? matchedColor(255) : null;
         const ground = [16,25,45];
         let visible = 0, transmission = 0, painted = false;
         for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
             const i=(y*size+x)*4;
             const inside = (2*(x+.5)/size-1)**2+(2*(y+.5)/size-1)**2<=1 &&
                 box.top+(y+.5)*height/size<horizon;
-            const coverage = (pixels?.[i+3] ?? 0)/255;
+            const cloudAlpha = pixels?.[i+3] ?? 0;
+            const coverage = cloudAlpha/255;
             const transmitted = 1-coverage;
             result.data[i+3]=0;
             if (!inside) continue;
@@ -102,6 +113,9 @@ function createAtmosphericSolarDisk(mount) {
             if (transmitted<=0) continue;
             const exposed = input.exposure*transmitted;
             const diskGain = exposed/(1+input.luminance*exposed);
+            const exposedDisk = matched ? matchedColor(cloudAlpha) : null;
+            if (matched && !exposedDisk.some((value,c)=>encode[Math.round(clamp(value)*4096)] !==
+                encode[Math.round(clamp(matchedSky[c])*4096)])) continue;
             let changed=false;
             for(let c=0;c<3;c++) {
                 const back = ground[c]+(background(x,y,c)-ground[c])*sceneOpacity;
@@ -110,9 +124,14 @@ function createAtmosphericSolarDisk(mount) {
                 // The observer mask attenuates the gas-only source before
                 // its tone curve. Use the existing display-referred scene's
                 // remaining highlight headroom, then encode to sRGB.
-                const radiance = linear[base]+(1-linear[base])*clamp(input.rgb[c]*diskGain);
+                // In clear air, use the lab's absolute mapped sky+disk colour.
+                // Across cloud edges, retain the sampled display backing and
+                // apply the transmitted disk's mapped difference once.
+                const radiance = matched ? cloudAlpha === 0 ? exposedDisk[c] :
+                    linear[base]+exposedDisk[c]-matchedSky[c]+transmitted*(matchedSky[c]-linear[Math.round(back)]) :
+                    linear[base]+(1-linear[base])*clamp(input.rgb[c]*diskGain);
                 result.data[i+c]=encode[Math.round(clamp(radiance)*4096)];
-                changed ||= result.data[i+c]>base;
+                changed ||= matched ? result.data[i+c]!==base : result.data[i+c]>base;
             }
             if (changed) result.data[i+3]=255;
             painted ||= changed;

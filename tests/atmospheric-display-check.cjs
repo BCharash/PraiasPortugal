@@ -16,6 +16,12 @@ const near = (a,b,tolerance=1e-10) => assert.ok(Math.abs(a-b) <= tolerance,`${a}
 const plain = value => JSON.parse(JSON.stringify(value));
 
 function checkCurve() {
+    for (const compression of [0,.2,1]) {
+        const mapped = [];
+        display.map(mapped,4,4,4,4,1,1,compression);
+        const expected = .8-compression*.55*((.8-.45)/.55)**2;
+        mapped.forEach(channel=>near(channel,expected));
+    }
     const anchors = [[-18,.0001],[-12,.0028],[-6,.034],[-3,.102],[0,.21],[5,.366],[10,.425],[45,.48],[90,.50]];
     for (const [solar,target] of anchors) {
         const zero = {...defaults,atmosphericTwilight:0,atmosphericLateTwilight:0};
@@ -90,7 +96,8 @@ function checkSettings() {
     prefs.appState.settings.skyRenderingEngine = "atmospheric";
     sync();
     assert.equal(nodes.get("atmosphericDisplayControls").hidden,false);
-    const saved = {atmosphericBrightness:150,atmosphericTwilight:0,atmosphericLateTwilight:125,atmosphericSaturation:129};
+    const saved = {atmosphericBrightness:150,atmosphericTwilight:0,atmosphericLateTwilight:125,
+        atmosphericSaturation:129,atmosphericHighlightCompression:85};
     for (const [setting,value] of Object.entries(saved)) {
         const node = nodes.get(setting);
         node.valueAsNumber = value;
@@ -103,6 +110,7 @@ function checkSettings() {
     assert.deepEqual(plain(sync()),saved);
     nodes.get("atmosphericRestoreDefaults").click();
     assert.deepEqual(changes.at(-1),plain(defaults));
+    assert.equal(defaults.atmosphericHighlightCompression,20);
     assert.deepEqual(JSON.parse(stored),{skyRenderingEngine:"atmospheric",skyClouds:false,skySceneOpacity:35,...defaults});
     assert.deepEqual(plain(display.normalize({atmosphericBrightness:201,atmosphericTwilight:-5,
         atmosphericLateTwilight:"29",atmosphericSaturation:NaN})),

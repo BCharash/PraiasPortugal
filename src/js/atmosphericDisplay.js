@@ -4,9 +4,13 @@ const atmosphericDisplay = (() => {
         atmosphericBrightness:[50,200],
         atmosphericTwilight:[0,200],
         atmosphericLateTwilight:[0,200],
-        atmosphericSaturation:[70,130]
+        atmosphericSaturation:[70,130],
+        atmosphericHighlightCompression:[0,100]
     });
-    const defaults = Object.freeze(Object.fromEntries(Object.keys(ranges).map(key=>[key,100])));
+    const defaults = Object.freeze({
+        atmosphericBrightness:100,atmosphericTwilight:100,atmosphericLateTwilight:100,
+        atmosphericSaturation:100,atmosphericHighlightCompression:20
+    });
     const knots = [[-18,.0001],[-12,.0028],[-6,.034],[-3,.102],[0,.21],[5,.366],[10,.425],[45,.48],[90,.50]];
     const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
     const mix = (a,b,t) => a+(b-a)*t;
@@ -63,9 +67,11 @@ const atmosphericDisplay = (() => {
         return {exposure,achieved:meanAtExposure(values,exposure)};
     }
 
-    function map(target,r,g,b,y,exposure,saturation) {
-        const gain = exposure/(1+y*exposure);
-        const level = y*gain;
+    function map(target,r,g,b,y,exposure,saturation,compression=0) {
+        let gain = exposure/(1+y*exposure);
+        const tone = y*gain;
+        const level = tone-compression*.55*Math.max(0,(tone-.45)/.55)**2;
+        if (compression && tone > .45) gain *= level/tone;
         r = (r*gain-level)*saturation;
         g = (g*gain-level)*saturation;
         b = (b*gain-level)*saturation;
