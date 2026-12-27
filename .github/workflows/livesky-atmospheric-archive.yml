@@ -1,0 +1,41 @@
+﻿name: LiveSky atmospheric archive
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 3 * * *'
+
+permissions:
+  contents: write
+
+# Serialize with the existing publisher without changing its workflow.
+concurrency:
+  group: praias-livesky-regional-model
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: github.repository == 'BCharash/PraiasPortugal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Materialize archived cloud hours from existing publications
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/livesky-data
+          publication="$RUNNER_TEMP/livesky-archive"
+          git worktree add --detach "$publication" FETCH_HEAD
+          mkdir -p "$publication/atmospheric-archive"
+          for seed in data/atmospheric-archive/evidence-*.json.gz data/atmospheric-archive/pilot-source-*.json.gz; do
+            if [[ -f "$seed" && ! -f "$publication/atmospheric-archive/${seed##*/}" ]]; then
+              cp "$seed" "$publication/atmospheric-archive/"
+            fi
+          done
+          python3 -B tools/livesky_archive.py --ref FETCH_HEAD --output "$publication/atmospheric-archive"
+          git -C "$publication" add -- atmospheric-archive
+          if ! git -C "$publication" diff --cached --quiet; then
+            git -C "$publication" -c user.name="Praias LiveSky" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh compact atmospheric archive"
+            git -C "$publication" push origin HEAD:refs/heads/livesky-data
+          fi

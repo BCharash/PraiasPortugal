@@ -344,11 +344,38 @@ const sunsetIntegrated = (() => {
             persistenceMinutes:sum(intervals.map(interval=>(interval.endMs-interval.startMs)/minute))};
     }
 
+    function reconstructionWindow(beach,event) {
+        let left=event.sunsetMs, right=left+180*minute;
+        if (sunsetPrediction.sunAt(beach,right,event.zone).altitude>-12) {
+            return {startMs:event.sunsetMs-60*minute,endMs:right,hasNauticalEnd:false};
+        }
+        while (right-left>1000) {
+            const middle=Math.floor((left+right)/2);
+            if (sunsetPrediction.sunAt(beach,middle,event.zone).altitude>-12) left=middle;
+            else right=middle;
+        }
+        return {startMs:event.sunsetMs-60*minute,endMs:Math.round(right),hasNauticalEnd:true};
+    }
+
     function evaluate(inputs) {
         const {beach,event,regionalAt}=inputs;
-        const baseline=sunsetPrediction.evaluate({...inputs,regionalAt:()=>null,reference:null});
+        const reconstruction=inputs.reconstruction;
+        const window=reconstruction?reconstructionWindow(beach,event):null;
+        const times=[];
+        if (window) {
+            for(let time=window.startMs;time<window.endMs;time+=step) times.push(time);
+            times.push(window.endMs);
+        }
+        const rows=window?times.map(instantMs=>{
+            const solar=sunsetPrediction.sunAt(beach,instantMs,event.zone);
+            const cams=reconstruction.aerosolAt(instantMs);
+            const localWeather=reconstruction.weatherAt(instantMs);
+            return {instantMs,sun:{altitude:solar.altitude,azimuth:solar.azimuth},
+                cams,selection:finite(cams.aod)?atmosphericSkyLut.select(cams.aod):null,
+                visibilityMetres:localWeather.visibility?.value??null,localWeather};
+        }):sunsetPrediction.evaluate({...inputs,regionalAt:()=>null,reference:null}).timeline;
         const columnRegistry=new Map();
-        const timeline=baseline.timeline.map(row=>{
+        const timeline=rows.map(row=>{
             const {instantMs,cams,selection}=row;
             const sun={...row.sun,azimuthAt:point=>sunsetPrediction.sunAt(point,instantMs,event.zone).azimuth};
             const candidate=regionalAt(instantMs)?.directionalModel;
@@ -359,13 +386,17 @@ const sunsetIntegrated = (() => {
                 columnRegistry.set(id,{latitude,longitude,supportKm});
             }
             return {instantMs,sun:row.sun,cams,selection,visibilityMetres:row.visibilityMetres,
+                localWeather:row.localWeather,
+                timeStatus:reconstruction?(instantMs>inputs.asOfMs?"forecast-only-or-pending":"elapsed"):undefined,
+                observations:reconstruction?.observationsAt(instantMs),
                 disk:solarDisk(beach,sun,points,selection,inputs.reference),
                 atmosphere:colours(inputs.reference,sun,selection),
                 scenery:scenery(beach,sun,points,selection),
                 directional:model?{provider:model.provider,product:model.product,initializedAtMs:model.initializedAtMs,
                     validTimeMs:model.validTimeMs,receivedAtMs:model.receivedAtMs,
-                    cells:points.map(({id,cover,lowerValidTimeMs,upperValidTimeMs})=>
-                        ({id,cover,lowerValidTimeMs,upperValidTimeMs}))}:null,
+                    publishedAtMs:model.publishedAtMs,sources:model.sources,
+                    cells:points.map(({id,cover,lowerValidTimeMs,upperValidTimeMs,source})=>
+                        ({id,cover,lowerValidTimeMs,upperValidTimeMs,source}))}:null,
                 directionalReason:model?null:regionalAtmosphere.supportsMainland(beach)?
                     "regional-run-or-time-bracket-unavailable":"outside-mainland-icon-domain"};
         });
@@ -382,6 +413,7 @@ const sunsetIntegrated = (() => {
                 [{startMs:left.instantMs,endMs:right.instantMs,state}]:[];
         });
         return {version,event,asOfMs:inputs.asOfMs,timeline,lutVersion:inputs.reference?.manifest.version??null,
+            reconstructionWindow:window??undefined,reconstructionVersion:window?"atmospheric-reconstruction-1.0.0":undefined,
             directionalColumns:Object.fromEntries(columnRegistry),
             evidenceIntervals:{disk:intervals(row=>row.disk.state),sky:intervals(row=>row.atmosphere.state),
                 scenery:intervals(row=>row.scenery.state)},
@@ -397,5 +429,5 @@ const sunsetIntegrated = (() => {
                 totalSamples:timeline.length}};
     }
 
-    return Object.freeze({version,eventAt,evaluate,pool,segments,corridor,solarDisk,colours,scenery,temporal,illumination});
+    return Object.freeze({version,eventAt,reconstructionWindow,evaluate,pool,segments,corridor,solarDisk,colours,scenery,temporal,illumination});
 })();

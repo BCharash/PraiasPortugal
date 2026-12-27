@@ -87,6 +87,7 @@
         const realNow=Date.now;
         const exportUrl=URL.createObjectURL;
         const anchorClick=HTMLAnchorElement.prototype.click;
+        const browserBlob=window.Blob;
         let currentBeach=beach, retrievedAt=inputs.asOfMs, exported;
         window.getApplicationEnvironment=()=>({beach:currentBeach,
             aerosol:{fetchedAtMs:retrievedAt,hours:values}});
@@ -138,6 +139,10 @@
             };
             await record("outdoors","A","0");
             await record("remote","B","");
+            window.Blob=class {
+                constructor(parts) { this.parts=parts; }
+                async text() { return this.parts.join(""); }
+            };
             URL.createObjectURL=blob=>{exported=blob;return "blob:test";};
             HTMLAnchorElement.prototype.click=()=>{};
             [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export JSON").click();
@@ -150,17 +155,46 @@
             currentBeach=ocean;
             Date.now=()=>Date.parse("2026-12-28T00:01:00Z");
             view.update(Date.now(),ocean,false);
-            await waitFor(()=>view.element.textContent.includes("Retrospective assessment"));
+            await waitFor(()=>view.element.textContent.includes("Retrospective reconstruction"));
             assert("First opening after sunset during subsequent night generates an assessment",
                 view.element.textContent.includes("Solar disk visibility") && !localStorage.getItem(afterSunsetKey));
             currentBeach=beach;
             view.update(event.sunsetMs-minute,beach,false,{simulated:true});
             assert("Reverse scrubbing restores the correct immutable snapshot",
                 view.element.textContent.includes("Saved prospective forecast") && localStorage.getItem(key)===frozen);
+            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Show retrospective reconstruction").click();
+            await waitFor(()=>view.element.textContent.includes("includes outdoor observations"));
+            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export JSON").click();
+            const reconstruction=JSON.parse(await exported.text());
+            const rebuilt=reconstruction.assessment.prediction;
+            assert("A separate reconstruction exports beside the original immutable forecast",
+                JSON.stringify(reconstruction.snapshot)===frozen && rebuilt.timeline[0].instantMs===event.sunsetMs-60*minute &&
+                rebuilt.timeline.at(-1).instantMs===rebuilt.reconstructionWindow.endMs &&
+                Math.abs(rebuilt.timeline.at(-1).sun.altitude+12)<.01);
+            assert("Retrospective uses the archived publication with native validity beyond live expiry",
+                rebuilt.timeline.some(row=>row.directional?.sources?.some(source=>source.source.commit)));
+            assert("Only matched outdoor reports appear as observed evidence",
+                rebuilt.timeline.flatMap(row=>row.observations).every(row=>row.source==="outdoor-observation") &&
+                rebuilt.timeline.some(row=>row.observations.length) &&
+                reconstruction.assessment.provenance.outdoorSampleCount===1);
+            Date.now=()=>event.sunsetMs+minute;
+            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Refresh reconstruction").click();
+            await waitFor(()=>view.element.textContent.includes("Times still ahead"));
+            assert("Twilight keeps future times visibly pending or forecast-only",localStorage.getItem(key)===frozen);
+            const gap=atmosphericArchive.localInputs(beach,{beach,weather:{fetchedAtMs:Date.now(),
+                utcOffsetSeconds:0,hourly:{time:["2026-12-27T16:00","2026-12-27T18:00"],
+                    visibility:[10000,5000],relative_humidity_2m:[60,80]}}},event.sunsetMs-60*minute,event.sunsetMs+60*minute,Date.now());
+            assert("Missing native weather hour cannot be interpolated across",
+                gap.weatherAt(Date.parse("2026-12-27T17:00:00Z")).visibility===null);
+            const spring=atmosphericArchive.hourlyWeather({timezone:"Atlantic/Azores",
+                hourly:{time:["2026-03-29T00:00","2026-03-29T01:00","2026-03-29T02:00"],visibility:[100,200,300]}});
+            assert("Azores DST source conversion rejects a nonexistent civil hour",
+                spring.length===2 && spring[1][0]-spring[0][0]===3600000);
         } finally {
             Date.now=realNow;
             URL.createObjectURL=exportUrl;
             HTMLAnchorElement.prototype.click=anchorClick;
+            window.Blob=browserBlob;
             view.element.remove();
             localStorage.removeItem(key);
             localStorage.removeItem(key+"/observations");
@@ -176,6 +210,51 @@
             return response.json();
         };
         const reports=[];
+        const measuredLoad=performance.now();
+        const pilotStart=Date.parse("2026-12-28T16:20:00Z");
+        const pilotEnd=Date.parse("2026-12-28T18:25:00Z");
+        const pilotAsOf=Date.parse("2026-12-27T23:00:00Z");
+        const pilotArchive=await atmosphericArchive.load(beach,pilotStart,pilotEnd,pilotAsOf);
+        assert("Shared archive data remains immutable in memory",pilotArchive.runs.length>0 &&
+            pilotArchive.runs.every(run=>Object.isFrozen(run) && Object.isFrozen(run.columns[0][3][0])));
+        const pilotModel=atmosphericArchive.regionalAt(pilotArchive,beach,pilotStart,pilotAsOf)?.directionalModel;
+        assert("Published pilot supplement merges the 48 returned cells with its matching archived run",
+            pilotModel?.points.length===73 && pilotModel.points.filter(point=>point.source?.tranche).length===48);
+        const coldLoadMs=performance.now()-measuredLoad;
+        const coverage=liveskyPilotGeometry.assess("2026-12-28",time=>
+            atmosphericArchive.regionalAt(pilotArchive,beach,time,pilotAsOf)?.directionalModel?.points??[]);
+        assert("Both pilot beaches exceed 90% weighted disk geography with unchanged support",
+            coverage.every(row=>row.diskFraction>=.90 && row.sceneSupported>3000 && row.upstreamSupported>30000));
+        const pilotSite={id:"7ef7a620-c8ea-45c1-8c77-3dfcb77968a4",latitude:39.17118,longitude:-9.35859};
+        const siteArchive=await atmosphericArchive.load(pilotSite,pilotStart,pilotEnd,pilotAsOf);
+        const localPilot=atmosphericArchive.localInputs(pilotSite,{},pilotStart,pilotEnd,pilotAsOf,siteArchive);
+        assert("Pilot event-time AOD and reused local weather are available without dashboard requests",
+            localPilot.aerosolAt(pilotStart).aod>0 && localPilot.weatherAt(pilotStart).visibility?.value>0);
+        const physics={id:"fb020fed-222e-42cf-9c3d-df36f239c1b4",latitude:39.13865,longitude:-9.37952};
+        const complete=[];
+        for (const site of [pilotSite,physics]) {
+            const event=eventAt(site,pilotStart);
+            const {startMs,endMs}=sunsetIntegrated.reconstructionWindow(site,event);
+            const opened=Date.parse("2026-12-29T01:00:00Z");
+            const archived=await atmosphericArchive.load(site,startMs,endMs,opened);
+            const local=atmosphericArchive.localInputs(site,{},startMs,endMs,opened,archived);
+            const reconstructed=evaluate({beach:site,event,asOfMs:opened,reference,
+                regionalAt:time=>atmosphericArchive.regionalAt(archived,site,time,opened),
+                reconstruction:{...local,observationsAt:()=>[]}});
+            const supported=reconstructed.timeline.filter(row=>row.selection && row.directional &&
+                Object.values(row.localWeather).every(field=>field!==null)).length;
+            complete.push({site:site.id,rows:reconstructed.timeline.length,supported});
+        }
+        assert("Both complete pilot timelines reconstruct after midnight with no live payload",
+            complete.every(result=>result.rows===26 && result.supported===result.rows));
+        reports.push({archive:"Pilot",coldLoadMs,mergedReturnedCells:pilotModel.points.length,pilotCells:48,coverage,complete});
+        const scanTime=Date.parse("2026-12-19T16:10:00Z");
+        const skyArchive=await atmosphericArchive.load(beach,scanTime-10*minute,scanTime+10*minute,scanTime+30*minute);
+        const scan=atmosphericArchive.satelliteAt(skyArchive,beach,scanTime);
+        assert("Archived KNMI sample carries scan time and only retrieval-derived cloud evidence",
+            scan?.observedAtMs===scanTime && scan.samples.length>0 && scan.receivedAtMs===null &&
+            !atmosphericArchive.satelliteAt(skyArchive,azores,scanTime) &&
+            !atmosphericArchive.satelliteAt(skyArchive,beach,scanTime+40*minute));
         const flores=await load("flores");
         if (flores) {
             const saved=flores.snapshot.prediction;
@@ -189,6 +268,13 @@
                 row=>row.atmosphere?.west.luminance,{log:true});
             const crossing=(glow.intervals[0].endMs-saved.event.sunsetMs)/minute;
             assert("Flores archived half-peak crossing",close(crossing,6.10413,.0001));
+            const island=flores.snapshot.location;
+            const from=saved.event.sunsetMs-60*minute, to=saved.nauticalEndMs;
+            const archive=await atmosphericArchive.load(island,from,to,saved.event.sunsetMs+4*3600000);
+            const restored=atmosphericArchive.localInputs(island,{},from,to,saved.event.sunsetMs+4*3600000,archive);
+            assert("Closed-app Flores AOD uses archived native brackets without an active response",
+                restored.aerosolAt(saved.event.sunsetMs).aod>.30 &&
+                restored.weatherAt(saved.event.sunsetMs).visibility===null && !archive.runs.length);
             reports.push({archive:"Flores",unsupportedAod:23,visibleUnknownDisk:10,directionalSamples:0,crossing});
         }
         const mainland=await load("mainland");
@@ -196,6 +282,13 @@
             const {observer,asOfMs,sources:{regionalBundle,localWeather}}=mainland;
             const recorded=mainland.events[0];
             const event=eventAt(observer,recorded.sunsetMs);
+            const archived=await atmosphericArchive.load(observer,event.sunsetMs-60*minute,recorded.nauticalEndMs,
+                event.sunsetMs+12*3600000);
+            const local=atmosphericArchive.localInputs(observer,{},event.sunsetMs-60*minute,recorded.nauticalEndMs,
+                event.sunsetMs+12*3600000,archived).weatherAt(event.sunsetMs);
+            assert("Closed-app mainland retains event-time visibility, humidity and local cover",
+                local.visibility?.value>0 && Number.isFinite(local.relative_humidity_2m?.value) &&
+                Number.isFinite(local.cloud_cover_low?.value));
             const regionalAt=time=>regionalAtmosphere.forLocation(regionalBundle,observer,asOfMs,time);
             const candidate=evaluate({beach:observer,event,asOfMs,regionalAt,reference,weather:localWeather});
             const baseline=sunsetDiagnostics.evaluate(observer,asOfMs,recorded.sunsetMs,time=>({...regionalAt(time),

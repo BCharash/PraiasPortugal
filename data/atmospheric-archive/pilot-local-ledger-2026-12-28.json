@@ -1,0 +1,1 @@
+[{"kind":"local-weather","charged":1,"status":"received","reservedAtMs":1798410013989,"receivedAtMs":1798410014297,"responseBytes":1441,"uniqueReturned":1},{"kind":"local-aerosol","charged":2,"status":"received","reservedAtMs":1798410013989,"receivedAtMs":1798410014967,"responseBytes":1969,"uniqueReturned":2}]
