@@ -78,11 +78,12 @@ const atmosphericSkyAppearance = (() => {
     }
 
     function create(mount, onAssetSettled = () => {}) {
-        let frame, frameKey, context, pixels, diagnostics, solarEmission, trace;
+        let frame, frameKey, context, pixels, diagnostics, solarEmission, trace, backdrop;
         let currentInput, assetRequest, assetError;
         let referenceScene, visibleScene, solvedExposure, dashboardGradient, diskKey;
         function hideBackdrop() {
             frame = null;
+            backdrop = null;
             trace = null;
             dashboardGradient = null;
             mount?.removeAttribute("data-atmospheric-sky");
@@ -121,6 +122,7 @@ const atmosphericSkyAppearance = (() => {
             context.canvas.hidden = false;
             mount.setAttribute("data-atmospheric-sky","");
             frame = pixels.data;
+            backdrop = {canvas:context.canvas,pixels:frame};
         }
 
         function sampleGrid(sample,azimuth,maxView,columns,rows,includeRGB) {
@@ -391,7 +393,7 @@ const atmosphericSkyAppearance = (() => {
         return {update, clear, gradientStops, hasFrame:() => Boolean(frame),
             getDashboardGradient:() => dashboardGradient,
             getSolarEmission:() => solarEmission,
-            getBackdrop:() => frame && {canvas:context.canvas,pixels:frame},
+            getBackdrop:() => backdrop ?? null,
             tracePixel:(x,y) => trace?.(x,y),
             getDiagnostics:() => diagnostics};
     }

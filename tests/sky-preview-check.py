@@ -24,6 +24,7 @@ from sky_engine_check import check_sky_engines
 from atmospheric_sky_check import check_atmospheric_sky
 from atmospheric_twilight_check import check_atmospheric_twilight
 from atmospheric_phone_review import check_atmospheric_phone_review
+from atmospheric_solar_mask_check import check_atmospheric_solar_mask
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -34,6 +35,8 @@ parser.add_argument('--engine-review-dir', type=pathlib.Path,
                     help='Save matched Sky Rendering Engine screenshots and frame timings')
 parser.add_argument('--atmospheric-review-dir', type=pathlib.Path,
                     help='Run the Atmospheric colour acceptance cases and save matched screenshots')
+parser.add_argument('--solar-mask-review-dir', type=pathlib.Path,
+                    help='Check the Atmospheric solar mask and save DPR 1/2/3 screenshots')
 parser.add_argument('--dashboard-only', action='store_true', help='Run dashboard cleanup fixture and responsive checks')
 parser.add_argument('--foreground-production-dir', help='Verify Live Sky foregrounds through production entry points')
 parser.add_argument('--foreground-contrast-dir', help='Write the isolated foreground contrast laboratory gallery')
@@ -303,6 +306,10 @@ try:
             return originalFetch(input,options);
         };
     '''.replace('WEATHER_FIXTURE',json.dumps(weather_fixture)).replace('MARINE_FIXTURE',json.dumps(marine_fixture))
+    if args.solar_mask_review_dir:
+        check_atmospheric_solar_mask(client, wait_for, f"http://127.0.0.1:{server.server_port}",
+                                    bootstrap,args.solar_mask_review_dir)
+        raise SystemExit(0)
     if args.foreground_production_dir:
         import runpy
         runpy.run_path(str(ROOT/'tests/production-foreground-check.py'))['check_production_foreground'](

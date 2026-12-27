@@ -21,12 +21,15 @@ function createAtmosphericSolarDisk(mount) {
     });
     let diagnostics = null;
     let previous;
+    let obscured = false;
 
     function clear() {
         output.hidden = true;
         previous = null;
         diagnostics = null;
-        mount.removeAttribute("data-atmospheric-sun");
+        obscured = false;
+        mount.removeAttribute("data-atmospheric-sun-obscured");
+        mount.removeAttribute("data-atmospheric-sun-disk-visible");
     }
 
     function region(source,box) {
@@ -69,10 +72,9 @@ function createAtmosphericSolarDisk(mount) {
         if (!result || !sample || !input) {clear();return;}
         const disk = mount.querySelector(".sun-position");
         if (!disk) {clear();return;}
-        mount.setAttribute("data-atmospheric-sun","");
         if (disk.closest("[data-solar-parked]")) {
-            output.hidden = true;
-            diagnostics = {physicalVisible:false,reason:"below-horizon"};
+            clear();
+            diagnostics = {physicalVisible:false,reason:"below-horizon",markerState:"parked"};
             return;
         }
         const box = disk.getBoundingClientRect();
@@ -80,13 +82,13 @@ function createAtmosphericSolarDisk(mount) {
         const clip = mount.querySelector("#celestialAboveHorizonClip rect");
         const horizon = clip && new DOMPoint(0,Number(clip.getAttribute("height"))).matrixTransform(disk.getScreenCTM()).y;
         const width = box.width, height = box.height;
-        if (!(width>0 && height>0) || horizon<=box.top) {output.hidden=true;return;}
-        const key = [input,clouds,box.left-origin.left,box.top-origin.top,width,height,horizon-box.top,sceneOpacity];
+        if (!(width>0 && height>0) || horizon<=box.top) {clear();return;}
+        const key = [input,clouds,box.left-origin.left,box.top-origin.top,width,height,horizon-box.top,sceneOpacity,backdrop];
         if (previous?.every((value,i)=>value===key[i])) return;
         const pixels = clouds?.canvas && readCloud(clouds,box);
         const background = backgroundSampler(backdrop,box);
         const ground = [16,25,45];
-        let visible = 0, transmission = 0;
+        let visible = 0, transmission = 0, painted = false;
         for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
             const i=(y*size+x)*4;
             const inside = (2*(x+.5)/size-1)**2+(2*(y+.5)/size-1)**2<=1 &&
@@ -113,6 +115,7 @@ function createAtmosphericSolarDisk(mount) {
                 changed ||= result.data[i+c]>base;
             }
             if (changed) result.data[i+3]=255;
+            painted ||= changed;
         }
         previous = key;
         context.putImageData(result,0,0);
@@ -122,9 +125,17 @@ function createAtmosphericSolarDisk(mount) {
             width:`${width}px`,height:`${height}px`
         });
         output.hidden = false;
+        const meanVisualTransmission = visible ? transmission/visible : null;
+        // Keep the thin outline while the emitting disk is materially visible.
+        // A small hysteresis band avoids swapping outlines at near-opaque edges.
+        obscured = meanVisualTransmission !== null &&
+            meanVisualTransmission <= (obscured ? 3 : 1)/255;
+        mount.toggleAttribute("data-atmospheric-sun-obscured",obscured);
+        mount.toggleAttribute("data-atmospheric-sun-disk-visible",painted);
         diagnostics = {physicalVisible:visible>0 && transmission>0,
+            paintedDiskVisible:painted,markerState:obscured ? "obscured" : "visible",
             coverageSource:clouds?.canvas ? "rendered cloud coverage proxy" : "no cloud silhouette supplied",
-            meanVisualTransmission:visible ? transmission/visible : null,
+            meanVisualTransmission,
             gasDiskRadiance:input};
     }
 

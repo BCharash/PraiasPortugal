@@ -902,6 +902,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         lastSolarPaint = -Infinity;
         solarCloudFrame = null;
         solarLayer?.clear();
+        celestialSky?.removeAttribute("data-atmospheric-sun");
         solarObserver.disconnect();
         enhancedClouds?.destroy(); enhancedClouds = null;
         directionalCache = null;
@@ -1034,6 +1035,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         },
         setOptions(next) {
             options = next;
+            celestialSky?.toggleAttribute("data-atmospheric-sun",
+                options.skyEnabled && options.skyAtmosphere !== false && options.skyRenderingEngine === "atmospheric");
             if (!options.skyEnabled) {
                 stop();
                 reportRendering(null, "sky-disabled");

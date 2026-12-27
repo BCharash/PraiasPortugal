@@ -60,16 +60,32 @@ body[data-sky-review-isolation~="blending"] #celestialSky {
     --live-sky-scene-opacity: 1;
 }
 body[data-sky-review-isolation~="blending"] #celestialSky * { mix-blend-mode: normal !important; }
+#celestialSky[data-atmospheric-sun] { --atmospheric-solar-outline: 1px; }
+#celestialSky[data-atmospheric-sun][data-atmospheric-sun-obscured] { --atmospheric-solar-outline: 2px; }
 #celestialSky[data-atmospheric-sun] .sun-position {
     fill: rgb(255 235 161 / .04);
     stroke: rgb(255 235 161 / .34);
-    stroke-width: 1;
+    stroke-width: var(--atmospheric-solar-outline);
+    vector-effect: non-scaling-stroke;
 }
-#celestialSky[data-atmospheric-sun] .sun-rays { opacity: .20; }
-#celestialSky[data-atmospheric-sun] .sun-glow { display: none; }
-body[data-sky-sun-position="false"] #celestialSky[data-atmospheric-sun] :is(.sun-position,.sun-rays) {
+#celestialSky[data-atmospheric-sun]:not([data-atmospheric-sun-disk-visible]) .sun-position,
+#celestialSky[data-atmospheric-sun][data-atmospheric-sun-obscured] .sun-position { fill: none; }
+#celestialSky[data-atmospheric-sun] :is(.sun-rays,.sun-glow) { display: none; }
+body[data-sky-sun-position="false"] #celestialSky[data-atmospheric-sun] .sun-position {
     visibility: hidden;
 }
+/* Match the marker's outer stroke and leave a one CSS pixel raster edge guard. */
+#celestialSky[data-atmospheric-sun] .atmospheric-solar-cutout {
+    stroke-width: calc(var(--atmospheric-solar-outline) + 2px);
+}
+body[data-sky-sun-position="false"] #celestialSky[data-atmospheric-sun] .atmospheric-solar-cutout {
+    stroke-width: 2px;
+}
+body:not([data-sky-sun-position="false"]) #celestialSky[data-atmospheric-sun] .atmospheric-solar-trajectory,
+#celestialSky[data-atmospheric-sun][data-atmospheric-sun-disk-visible] .atmospheric-solar-trajectory {
+    mask: url("#atmosphericSolarTrajectoryMask");
+}
+#celestialSky[data-atmospheric-sun][data-sunset-playback] .atmospheric-solar-trajectory { display: none; }
 .atmospheric-solar-disk {
     position: absolute;
     z-index: 1;

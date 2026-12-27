@@ -184,6 +184,7 @@ function stepCelestialSimulator(minutes = null) {
 function stopCelestialSimulatorRun() {
 
     celestialSimulatorRunning = false;
+    document.getElementById("celestialSky")?.removeAttribute("data-sunset-playback");
 
     if (celestialSimulatorTimer) {
         clearInterval(celestialSimulatorTimer);
@@ -277,6 +278,7 @@ function playCelestialSimulatorEvent(event, status) {
     };
     status.textContent = `Playing ${eventLabel.toLowerCase()} at 4× speed.`;
     celestialSimulatorRunning = true;
+    graphic.parentElement.toggleAttribute("data-sunset-playback",event === "sunset");
     celestialSimulatorTimer = setInterval(frame, 250);
     frame();
 }

@@ -1038,3 +1038,7 @@ The existing Atmospheric engine now samples the three operational Lab 7C profile
 ## 124. Checkpoint 2 implementation status
 
 The owner approved Checkpoint 1 after manual review. Atmospheric now uses the provisional lab-based B–C display curve, a common exposure and persisted calibration controls. See [the Checkpoint 2 report](Praias_Atmospheric_Checkpoint_2_Report.md) for numerical verification and desktop and iPhone acceptance steps. Visual approval and authorization for Checkpoint 3 are pending.
+
+## 125. Checkpoint 3 implementation status
+
+The owner approved Checkpoint 2 after initial visual testing. Atmospheric now masks the solar trajectory at the projected disk, retains the canvas emission, and gives cloud-obscured positions a transparent outline one CSS pixel thicker. The [Checkpoint 3 report](Praias_Atmospheric_Checkpoint_3_Report.md) records DPR 1–3 pixel evidence, the legacy fixture limitation and the desktop and iPhone acceptance procedure. Visual acceptance and authorization for Checkpoint 4 are pending.

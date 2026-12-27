@@ -1,0 +1,24 @@
+# Praias Atmospheric Checkpoint 3
+
+The owner approved Checkpoint 2 following initial visual testing. Checkpoint 3 is implemented against `64a2c64` and awaits visual acceptance. Checkpoint 4 awaits explicit authorization.
+
+## Solar marker and trajectory
+
+- The existing 32×32 disk canvas still supplies the visible sun with the same projected size, position, gas extinction, cloud transmission and horizon clipping. Backdrop repainting now invalidates the disk’s background sample so it uses the current sky colours. Atmospheric suppresses the previously faint SVG rays and keeps the existing glow hidden.
+- The position marker uses a 1 CSS pixel outline in the visible and partially obscured cases and a 2 CSS pixel outline when nearly fully obscured. It enters the obscured state at mean visual transmission of 1/255 or less and returns to the thin outline above 3/255. The narrow hysteresis band avoids flicker near an opaque cloud edge. The obscured marker has a transparent interior. The parked marker keeps its existing projected position and opacity.
+- A solar-only SVG mask shares the marker’s projected centre and radius. It composes with the existing return-track mask and covers the outline plus a one CSS pixel antialias guard. Hiding the position marker removes the cutout when the canvas disk is also absent. The moon, planets, stars, clouds and sky remain outside this mask.
+- The baseline had no explicit trajectory suppression in the simulator’s **Play sunset** handler. Atmospheric now hides the trajectory for that event and restores it when playback finishes or is cancelled. Classic, Enhanced, and the sky view with Atmospheric daylight and twilight rendering switched off keep their previous presentation.
+
+## Verification
+
+- Real Chromium screenshot comparisons passed for clear, partial and fully obscured test scenes at DPR 1, 2 and 3. All nine cases had zero changed trajectory pixels inside the marker and outline and zero changed trajectory pixels beyond the antialias guard. The unmasked control exposed 153–1,142 trajectory pixels inside the outline across those cases. The fixture hid only the emission canvas during pixel comparison so that the bright disk could not conceal a mask defect.
+- Production Chromium checks passed for forward and reverse simulator scrubbing, the parked state, emulated portrait and landscape geometry, Sun and marker visibility settings, engine switching, and sunset playback suppression and restoration. The cloud fixture verified clear, partial, fully obscured and near-opaque hysteresis states. The exposed side of the partial disk matched the clear disk’s colour.
+- State and weather contracts, contrast, celestial details, adaptation and LUT numerical tests passed. The isolated Lab 7C twilight replay passed with a maximum one-level RGB delta across 0° and zero across −12° in its sampled frames. The wider Chromium run passed engine persistence and fallback, forecast scrubbing and acquisition parity, and the existing cloud-light assertions. It stopped in the legacy optical review because the low-afternoon fixture expected an E3 backdrop canvas. The same failure reproduced with the Checkpoint 2 production files served from Git. Actual iPhone Safari verification remains open.
+
+## Manual acceptance
+
+1. Open `index.html?dev` with Live Server and select **Atmospheric**. For a clear view, temporarily turn **Show clouds** off. On **Praia de Santa Rita Sul**, choose simulator date **2026-06-21** and time **1659**. Step forward and back, then resize the window or rotate the iPhone. Check that the arc stops cleanly at the disk while remaining visible outside it.
+2. Turn clouds back on and scrub to a partly or fully covered sun when the forecast offers one. Check that the exposed portion still renders as a bright disk and that a fully obscured sun has the thicker outline with cloud detail visible inside. Toggle **Show faint Sun position marker** and use **Export Sky diagnostics JSON** if you capture a discrepancy.
+3. Use **Play sunset**. Check that the path disappears for playback and returns afterward. Compare briefly with Classic or Enhanced to confirm their marker and path presentation.
+
+Production changes are in `src/js/celestialFormatter.js`, `src/js/atmosphericSolarDisk.js`, `src/js/atmosphericSky.js`, `src/js/liveSky.js`, `src/js/conditions.js`, `src/css/live-sky.css` and the matching release URLs in `index.html`. The new browser regression is `tests/atmospheric_solar_mask_check.py`, invoked through `tests/sky-preview-check.py --solar-mask-review-dir`. The mask adds no network requests or per-frame geometry recalculation. The LUT, adaptation settings, cloud-light and sunset prediction code remain at the approved baseline.

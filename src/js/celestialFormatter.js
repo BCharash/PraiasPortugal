@@ -475,17 +475,19 @@ function renderCelestialGraphic(
                 ${starMarkers ? `<g class="bright-star-field" aria-hidden="true" pointer-events="none"
                     clip-path="url(#celestialAboveHorizonClip)">${starMarkers}</g>` : ""}
 
-                <path
-                    data-dashboard-reading="sunPath"
-                    d="${sunPath}"
-                    mask="url(#celestialReturnTrackMask)"
-                    fill="none"
-                    stroke="#ffd34d"
-                    stroke-width="2"
-                    stroke-dasharray="7 7"
-                    stroke-linecap="round"
-                    opacity="0.30"
-                />
+                <g class="atmospheric-solar-trajectory">
+                    <path
+                        data-dashboard-reading="sunPath"
+                        d="${sunPath}"
+                        mask="url(#celestialReturnTrackMask)"
+                        fill="none"
+                        stroke="#ffd34d"
+                        stroke-width="2"
+                        stroke-dasharray="7 7"
+                        stroke-linecap="round"
+                        opacity="0.30"
+                    />
+                </g>
 
 
                 <!-- Fixed geometric horizon: solid blue-green guide. -->
@@ -516,6 +518,12 @@ function renderCelestialGraphic(
                     <mask id="celestialReturnTrackMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">
                         <rect width="${width}" height="${height}" fill="white"/>
                         ${trackCutouts}
+                    </mask>
+                    <mask id="atmosphericSolarTrajectoryMask" maskUnits="userSpaceOnUse"
+                        x="0" y="0" width="${width}" height="${height}">
+                        <rect width="${width}" height="${height}" fill="white"/>
+                        <circle class="atmospheric-solar-cutout" cx="${x}" cy="${y}" r="${SUN_DISC_RADIUS}"
+                            fill="black" stroke="black" vector-effect="non-scaling-stroke"/>
                     </mask>
                     <clipPath id="celestialAboveHorizonClip">
                         <rect
