@@ -412,6 +412,11 @@ function initializeCelestialSimulator(weather = null) {
                 <span>State: <strong>--</strong></span>
             </div>
             <p data-sim-rendering-status></p>
+            <label data-sim-cloud-exposure-control hidden>
+                Cloud exposure matching
+                <input type="range" min="0" max="100" step="5" value="0" data-sim-cloud-exposure>
+                <output data-sim-cloud-exposure-value>0%</output>
+            </label>
             <button type="button" data-sim-sky-report>Show Sky diagnostics</button>
             <button type="button" data-sim-sky-export>Export Sky diagnostics JSON</button>
             <section data-sim-sky-comparison hidden>
@@ -434,6 +439,18 @@ function initializeCelestialSimulator(weather = null) {
         if (typeof updateLiveSkyRenderingStatus === "function") updateLiveSkyRenderingStatus();
 
         const eventStatus = root.querySelector("[data-sim-event-status]");
+        if (new URLSearchParams(location.search).has("dev")) {
+            const control = root.querySelector("[data-sim-cloud-exposure-control]");
+            const input = control.querySelector("input");
+            const output = control.querySelector("output");
+            control.hidden = false;
+            input.value = liveSkyController?.getCloudExposureMatching() ?? 0;
+            output.value = `${input.value}%`;
+            input.addEventListener("input",() => {
+                output.value = `${input.value}%`;
+                liveSkyController?.setCloudExposureMatching(input.value);
+            });
+        }
         if (typeof installLiveSkyAppearanceReview === "function") installLiveSkyAppearanceReview(root);
         root.querySelector("[data-sim-research-export]").addEventListener("click", () => {
             const date = root.querySelector("[data-sim-date]").value;

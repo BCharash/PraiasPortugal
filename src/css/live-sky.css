@@ -62,6 +62,7 @@ body[data-sky-review-isolation~="blending"] #celestialSky {
 body[data-sky-review-isolation~="blending"] #celestialSky * { mix-blend-mode: normal !important; }
 #celestialSky[data-atmospheric-sun] { --atmospheric-solar-outline: 1px; }
 #celestialSky[data-atmospheric-sun][data-atmospheric-sun-obscured] { --atmospheric-solar-outline: 2px; }
+#celestialSky[data-atmospheric-sun]:has([data-solar-parked]) { --atmospheric-solar-outline: 3px; }
 #celestialSky[data-atmospheric-sun] .sun-position {
     fill: rgb(255 235 161 / .04);
     stroke: rgb(255 235 161 / .34);

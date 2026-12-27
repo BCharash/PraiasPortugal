@@ -71,6 +71,9 @@ function lighting(altitude,kind,depth){
  return {ambient,direct,active,haze,aerial:[mix(32,190,day)+32*gold,mix(43,208,day)+8*gold,mix(71,225,day)-12*gold]};
 }
 const linearChannel = value => value<=.04045 ? value/12.92 : ((value+.055)/1.055)**2.4;
+const linearByte = Float64Array.from({length:256},(_,i)=>linearChannel(i/255));
+const encode = value => 255*(value<=.0031308 ? 12.92*value : 1.055*value**(1/2.4)-.055);
+const lumaWeights=[.2126,.7152,.0722];
 let cloudDisplay;
 function diffuseDisplay(physical,light) {
     // Relative boundary flux to linear display RGB. The atlas supplies a
@@ -103,6 +106,8 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
   light.direct=physical.sunlight.map(channel=>maximum>0?255*Math.sqrt(channel/maximum):0);
  }
  const transport=light&&physical?.diffuse ? diffuseDisplay(physical,light) : null;
+ const match=transport&&options?.match;
+ const mapped=match ? [0,0,0] : null;
  // For low solar angles, the sixth precomputed underside map contributes to lighting.
  const advancedWeights=light?solarWeights(azimuth,light.q.local,relativeAz,flip):null;
  for(let i=0;i<N;i++){
@@ -126,10 +131,38 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
     const directResponse=kind==="cirrocumulus"?mix(normalResponse,1,.48):normalResponse;
     const response=kind==="nimbostratus"?.56:kind==="cumulonimbus"?.78:1;
     for(let j=0;j<3;j++){
-     const incoming=transport.direct[j]*directResponse+
-         mix(transport.lower[j],transport.upper[j],topWeight)*ambientStrength;
+     const direct=transport.direct[j]*directResponse;
+     const indirect=mix(transport.lower[j],transport.upper[j],topWeight)*ambientStrength;
+     const incoming=direct+indirect;
      const outgoing=transport.foreground[j]+physical.observer[j]*incoming*response;
      out[p+j]=cloudDisplay[Math.round(clamp(outgoing)*4096)];
+     if(match){
+      const {normalization,sky,terms}=match;
+      const beam=direct*normalization.directScale[j]*response;
+      const ambient=indirect*normalization.diffuseScale*response;
+      const reflected=physical.observer[j]*(beam+ambient);
+      const foreground=sky[j]*(1-physical.observer[j]);
+      mapped[j]=reflected+foreground;
+      if(alpha>16){
+       const weight=lumaWeights[j];
+       terms.direct+=weight*beam;terms.diffuse+=weight*ambient;
+       terms.reflected+=weight*reflected;terms.foreground+=weight*foreground;
+       terms.legacy+=weight*linearByte[out[p+j]];
+      }
+     }
+    }
+    if(match){
+     const {exposure,saturation,compression}=match.display;
+     const y=atmosphericDisplay.luminance(...mapped);
+     const gamut=atmosphericDisplay.map(mapped,...mapped,y,exposure,saturation,compression);
+     for(let j=0;j<3;j++) out[p+j]=encode(clamp(mapped[j]));
+     if(alpha>16){
+      match.count++;
+      match.terms.experimental+=atmosphericDisplay.luminance(linearByte[out[p]],linearByte[out[p+1]],linearByte[out[p+2]]);
+      if(gamut<1) match.gamut++;
+      if(mapped.some(value=>value<0||value>1)) match.clipped++;
+      if(out[p]===255||out[p+1]===255||out[p+2]===255) match.saturated++;
+     }
     }
     out[p+3]=alpha;
     continue;
@@ -152,6 +185,58 @@ function shadePixels(entry,altitude,azimuth,relativeAz,depth,flip,fixed,options=
 }
 function makeRenderer(atlas,createCanvas){
  const cache=new Map(), lightCache=new Map();
+ let blendTable, blendWeight;
+ function paint(canvas,pixels){
+  const ctx=canvas.getContext("2d"), image=ctx.createImageData(canvas.width,canvas.height);
+  image.data.set(pixels);ctx.putImageData(image,0,0);
+ }
+ function matched(record,display){
+  const {entry,alt,az,rel,depth,flip,fixed,shadeOptions,geometry}=record;
+  const physical=shadeOptions?.physicalLight;
+  if(!physical?.diffuse || !display) return null;
+  if(record.match?.display===display) return record.match;
+  const normalization=atmosphericSkyAppearance.getCloudNormalization();
+  if(!normalization) return null;
+  const {distanceKm,bearing,heightKm}=geometry, arc=distanceKm/6371, radius=6371+heightKm;
+  const elevation=Math.atan2(radius*Math.cos(arc)-6371,radius*Math.sin(arc))*180/Math.PI;
+  const match={display,normalization,sky:display.skyAt(elevation,bearing),
+   terms:{direct:0,diffuse:0,reflected:0,foreground:0,legacy:0,experimental:0},
+   count:0,gamut:0,clipped:0,saturated:0};
+  const pixels=shadePixels(entry,alt,az,rel,depth,flip,fixed,{...shadeOptions,match});
+  return record.match={display,pixels,report:{...geometry,elevation,physical,
+   skyRadiance:match.sky, samples:match.count,
+   mean:Object.fromEntries(Object.entries(match.terms).map(([key,value])=>[key,match.count?value/match.count:null])),
+   gamutCompressedPixels:match.gamut,clippedPixels:match.clipped,saturatedPixels:match.saturated}};
+ }
+ function displaySprite(record,display,weight){
+  const endpoint=weight>0 && matched(record,display);
+  if(!endpoint) return record.canvas;
+  if(record.variant?.endpoint===endpoint && record.variant.weight===weight) return record.variant.canvas;
+  const canvas=record.variant?.canvas ?? createCanvas(record.entry.width,record.entry.height);
+  let pixels=endpoint.pixels;
+  if(weight<1){
+   if(blendWeight!==weight){
+    blendWeight=weight;
+    blendTable=Uint8ClampedArray.from({length:65536},(_,index)=>
+     encode(mix(linearByte[index>>8],linearByte[index&255],weight)));
+   }
+   const legacy=record.legacy, experimental=endpoint.pixels;
+   pixels=new Uint8ClampedArray(legacy.length);
+   for(let p=0;p<legacy.length;p+=4){
+    for(let j=0;j<3;j++) pixels[p+j]=blendTable[(legacy[p+j]<<8)|experimental[p+j]];
+    pixels[p+3]=legacy[p+3];
+   }
+  }
+  paint(canvas,pixels);
+  record.variant={endpoint,weight,canvas};
+  return canvas;
+ }
+ let representatives = new Map();
+ function inspect(display){
+  return [...representatives].sort(([a],[b])=>a-b).map(([layer,{record,projection}])=>
+   ({layer,projection,...(matched(record,display)?.report ??
+    {...record.geometry,physical:record.shadeOptions?.physicalLight})}));
+ }
  function sprite(item,sun,fixed,options){
   const entry=atlas.get(item.name);
   // Quantize lighting only, not cloud shape or position; cache bounded.
@@ -165,7 +250,7 @@ function makeRenderer(atlas,createCanvas){
   const lightDepth=aod===null?depth:Math.round(item.depth/5)*5;
   const key=[item.name,alt,fixed?"fixed":az,fixed?0:rel,depth,fixed?0:Number(item.flip),enhanced?height:0,enhanced?options.haze:0,enhanced?options.incoming:0,aod,lightBearing,lightDepth].join("/");
   if(cache.has(key)){const hit=cache.get(key);cache.delete(key);cache.set(key,hit);return hit;}
-  const c=createCanvas(entry.width,entry.height),ctx=c.getContext("2d"),im=ctx.createImageData(entry.width,entry.height);
+  const canvas=createCanvas(entry.width,entry.height);
   if(aod!==null){
    const lightKey=[alt,az,lightBearing,lightDepth,height,aod].join("/");
    if(!lightCache.has(lightKey)){
@@ -174,17 +259,29 @@ function makeRenderer(atlas,createCanvas){
    }
    shadeOptions.physicalLight=lightCache.get(lightKey);
   }
-  im.data.set(shadePixels(entry,alt,az,rel,depth,item.flip,fixed,shadeOptions));ctx.putImageData(im,0,0);
-  cache.set(key,c);while(cache.size>160)cache.delete(cache.keys().next().value);return c;
+  const legacy=shadePixels(entry,alt,az,rel,depth,item.flip,fixed,shadeOptions);
+  paint(canvas,legacy);
+  const geometry={name:item.name,heightKm:height,bearing:lightBearing,distanceKm:lightDepth,
+   solarElevation:alt,solarAzimuth:az};
+  const record={canvas,legacy:aod!==null ? legacy : null,
+   entry,alt,az,rel,depth,flip:item.flip,fixed,shadeOptions,geometry};
+  cache.set(key,record);while(cache.size>160)cache.delete(cache.keys().next().value);return record;
  }
  function draw(canvas,items,sun,fixed,options={}){
   const ctx=canvas.getContext("2d"),w=canvas.width,h=options.skyHeight??canvas.height;ctx.clearRect(0,0,w,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   const bounds = Number.isFinite(sun.cloudAod) ? [] : null;
+  representatives=new Map();
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
-  for(const item of items){const im=sprite(item,sun,fixed,options),width=w*item.width;
+  for(const item of items){const record=sprite(item,sun,fixed,options);
+   const im=displaySprite(record,options.cloudDisplay,options.cloudExposureWeight),width=w*item.width;
    // Perspective: apparent cloud height proportional to width; flattened bank and cirrus.
    const height=item.heightFraction!==undefined?h*item.heightFraction:width*im.height/im.width*item.aspect*(!item.expanded?(item.kind==="cirrus"?.60:item.layer===3?.48:item.kind==="bank"?.80:1.04):item.layer===3?.48:["cirrus","cirrus_fibrous","cirrostratus","cirrocumulus"].includes(item.kind)?.72:["bank","stratus","altostratus","nimbostratus","stratocumulus"].includes(item.kind)?.86:["congestus","cumulonimbus"].includes(item.kind)?1.20:1.04);
    const x=w*item.x-width/2,y=h*item.y-height/2;
+   const layer=record.geometry.heightKm>=6 ? 0 : record.geometry.heightKm>=2.5 ? 1 : 2;
+   if(bounds && item.opacity>0 && !representatives.has(layer)) {
+    representatives.set(layer,{record,projection:{x,y,width,height,opacity:item.opacity,
+     deformation:options.deform ? item.deformation : null,flip:item.flip}});
+   }
    ctx.save();ctx.globalAlpha=item.opacity;
    // Continuous one-piece deformation: a single filtered texture draw.
    // No horizontal strip boundaries, duplicated translucent edges or gaps.
@@ -206,7 +303,7 @@ function makeRenderer(atlas,createCanvas){
   ctx.restore();
   return bounds;
  }
- return {draw,cacheSize:()=>cache.size};
+ return {draw,inspect,cacheSize:()=>cache.size};
 }
 root.CloudRender={scene,solarWeights,shadePixels,makeRenderer};
 })(typeof window!=="undefined"?window:globalThis);

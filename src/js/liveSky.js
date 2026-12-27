@@ -324,6 +324,13 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         return null;
     }
     let renderer = null, unsubscribe = null, state = null, options = {};
+    const cloudExposureDeveloper = new URLSearchParams(location.search).has("dev");
+    const cloudExposureKey = "praiasDevCloudExposureMatching";
+    const normalizeCloudExposure = value => Math.max(0,Math.min(100,Math.round((Number(value)||0)/5)*5));
+    let cloudExposureMatching = 0;
+    if (cloudExposureDeveloper) {
+        try { cloudExposureMatching = normalizeCloudExposure(localStorage.getItem(cloudExposureKey)); } catch {}
+    }
     let renderingStatus;
     function reportRendering(effectiveEngine, reason = null) {
         const selectedEngine = options.skyRenderingEngine || "classic";
@@ -591,7 +598,14 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     function refreshSkyDisplay() {
         refreshAtmosphericAppearance();
+        updateCloudDisplay();
         if (appearanceState) publishSkyGradient();
+    }
+
+    function updateCloudDisplay() {
+        const enabled = cloudExposureDeveloper && options.skyRenderingEngine === "atmospheric";
+        enhancedClouds?.setCloudDisplay(enabled ? atmosphericAppearance?.getCloudDisplay() : null,
+            enabled ? cloudExposureMatching : 0);
     }
 
     function backdropStops(pane, x) {
@@ -1014,12 +1028,21 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     styleReport(solarGraphic),styleReport(document.getElementById("conditionsWidget"))],
                 isolation:document.body.dataset.skyReviewIsolation ?? "",
                 cloudLayout:renderer?.root.dataset.skyLayout,
+                cloudExposure:cloudExposureDeveloper && options.skyRenderingEngine === "atmospheric" ?
+                    enhancedClouds?.getCloudDisplayDiagnostics() ?? {percent:cloudExposureMatching} : null,
                 solar:solarLayer?.getDiagnostics() ?? null
             };
         },
         cancelForecastPreview:resetPreview,
         checkPreviewDeadline,
         onTooltipVisibilityChange: schedulePreviewReset,
+        getCloudExposureMatching:() => cloudExposureMatching,
+        setCloudExposureMatching(value) {
+            if (!cloudExposureDeveloper) return;
+            cloudExposureMatching = normalizeCloudExposure(value);
+            try { localStorage.setItem(cloudExposureKey,String(cloudExposureMatching)); } catch {}
+            updateCloudDisplay();
+        },
         setAtmosphericDisplay(settings) {
             options = {...options,...settings};
             if (options.skyRenderingEngine !== "atmospheric" || !appearanceState || displayFrame) return;

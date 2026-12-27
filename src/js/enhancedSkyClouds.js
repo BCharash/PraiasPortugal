@@ -27,7 +27,8 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
     const scenes = new Map();
     let active, sunlight, speed = 0, location, latitude, frame = 0, last = 0;
     let failed = null, destroyed = false;
-    let reported, lastHorizonReport = -Infinity, paintedPlan;
+    let reported, lastHorizonReport = -Infinity, paintedPlan, cloudDisplay, cloudExposureMatching = 0;
+    let displayFrame = 0, lastPaint;
 
     function reportHorizon(result) {
         const key = result && [result.validTimeMs,result.kind,result.clouds,result.profileClouds].join("/");
@@ -82,9 +83,16 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         }
     }
 
-    function draw(now) {
-        frame = 0;
+    function draw(now, displayOnly = false) {
+        if (!displayOnly) frame = 0;
         if (!active || failed || destroyed || document.hidden) return;
+        if (displayOnly) {
+            if (lastPaint && !canvas.hidden && lastPaint.sunlight === sunlight) {
+                const bounds = paint(lastPaint.items);
+                if (sunlight.cloudAod != null) onCloudFrame({canvas,bounds});
+            }
+            return;
+        }
         if (last && now - last < 32) { schedule(); return; }
         const motion = !reducedMotion.matches && speed > 0;
         if (last && motion) {
@@ -120,13 +128,12 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         if (canvas.height !== height) canvas.height = height;
         let bounds;
         try {
-            bounds = renderer.draw(canvas, items, sunlight, false, {
-                enhanced:true, haze:30, incoming:100, motion:true, deform:true
-            });
+            bounds = paint(items);
         } catch {
             fallback("draw-failed");
             return;
         }
+        lastPaint = {items,sunlight};
         showEnhanced(true);
         onRenderingStatus(null);
         if (sunlight.cloudAod != null) onCloudFrame({canvas,bounds});
@@ -144,6 +151,13 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         if (motion && (active.scene.activeTransition() || active.horizon.activeTransition() ||
             moving(active.scene) || moving(active.horizon))) schedule();
         else last = 0;
+    }
+
+    function paint(items) {
+        return renderer.draw(canvas,items,sunlight,false,{
+            enhanced:true,haze:30,incoming:100,motion:true,deform:true,
+            cloudDisplay,cloudExposureWeight:cloudExposureMatching/100
+        });
     }
 
     function refresh() {
@@ -200,6 +214,25 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
     }
 
     return {
+        setCloudDisplay(display,percent) {
+            if (cloudDisplay === display && cloudExposureMatching === percent) return;
+            const repaint = cloudExposureMatching || percent;
+            cloudDisplay = display;
+            cloudExposureMatching = percent;
+            if (repaint && !displayFrame) {
+                displayFrame = requestAnimationFrame(now => {
+                    displayFrame = 0;
+                    draw(now,true);
+                });
+            }
+        },
+        getCloudDisplayDiagnostics() {
+            return {percent:cloudExposureMatching,sceneExposure:cloudDisplay?.exposure ?? null,
+                normalization:cloudDisplay ? atmosphericSkyAppearance.getCloudNormalization() : null,
+                foregroundMethod:"infinite clear-sky ray times one minus E3 observer transmission (approximate)",
+                luminanceBasis:"sprite texels with alpha > 16 before canvas compositing",
+                representatives:canvas.hidden ? [] : renderer.inspect(cloudDisplay)};
+        },
         update(beach, weather, sun, options) {
             if (failed && (!options.retryResources || pending.size)) {
                 onRenderingStatus(failed);
@@ -291,6 +324,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         },
         destroy() {
             destroyed = true;
+            cancelAnimationFrame(displayFrame);
             stopFrame();
             resize.disconnect();
             document.removeEventListener("visibilitychange", refresh);

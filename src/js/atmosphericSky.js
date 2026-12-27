@@ -94,8 +94,9 @@ const atmosphericSkyAppearance = (() => {
     function create(mount, onAssetSettled = () => {}) {
         let frame, frameKey, context, pixels, diagnostics, solarEmission, trace, backdrop;
         let currentInput, assetRequest, assetError;
-        let referenceScene, visibleScene, solvedExposure, dashboardGradient, diskKey;
+        let referenceScene, visibleScene, solvedExposure, dashboardGradient, diskKey, cloudDisplay;
         function hideBackdrop() {
+            cloudDisplay = null;
             frame = null;
             backdrop = null;
             trace = null;
@@ -179,6 +180,15 @@ const atmosphericSkyAppearance = (() => {
                     ...atmosphericDisplay.exposureFor(referenceScene.luminances,adaptation.target)};
             }
             const {exposure,achieved} = solvedExposure;
+            const sample = referenceScene.sample;
+            if (cloudDisplay?.sample !== sample || cloudDisplay.exposure !== exposure ||
+                cloudDisplay.saturation !== displaySettings.atmosphericSaturation/100 ||
+                cloudDisplay.compression !== displaySettings.atmosphericHighlightCompression/100) {
+                cloudDisplay = {sample,exposure,saturation:displaySettings.atmosphericSaturation/100,
+                    compression:displaySettings.atmosphericHighlightCompression/100,
+                    skyAt:(elevation,bearing) => sample.rgb([0,0,0],sample.row(Math.max(0,elevation)),
+                        sample.column(normalizeSignedAngle(bearing-azimuth)))};
+            }
             const {colors,luminances} = visibleScene;
             const saturation = displaySettings.atmosphericSaturation/100;
             const compression = displaySettings.atmosphericHighlightCompression/100;
@@ -299,6 +309,7 @@ const atmosphericSkyAppearance = (() => {
                 lutVersion:reference?.manifest.version ?? null,assetState:reference ? "ready" : fallbackReason ? "failed" : "loading",
                 fallbackReason};
             if (!reference && !fallbackReason && altitude > -18) requestReference();
+            if (!reference) cloudDisplay = null;
             if (altitude <= -18 || (!reference && (!fallbackReason || weight <= 0))) {
                 const night = altitude <= -18;
                 const meanNightY = night ? Array.from({length:height},(_,y) => {
@@ -417,10 +428,29 @@ const atmosphericSkyAppearance = (() => {
         return {update, clear, gradientStops, hasFrame:() => Boolean(frame),
             getDashboardGradient:() => dashboardGradient,
             getSolarEmission:() => solarEmission,
+            getCloudDisplay:() => cloudDisplay,
             getBackdrop:() => backdrop ?? null,
             tracePixel:(x,y) => trace?.(x,y),
             getDiagnostics:() => diagnostics};
     }
 
-    return {create,optics};
+    let cloudNormalization;
+    function getCloudNormalization() {
+        if (cloudNormalization) return cloudNormalization;
+        const solar = matchedSolarRgb(90,{index:0,blend:0});
+        if (!solar) return null;
+        const transmission = elevation => atmosphericCloudLight.calculate(elevation,0,0,0,0,.06).sunlight;
+        const zenith = transmission(90), daylight = transmission(45);
+        const maximum = Math.max(...daylight);
+        const diskSolidAngle = 2*Math.PI*(1-Math.cos(.266*Math.PI/180));
+        const solarFlux = solar.map((value,i)=>value/zenith[i]*diskSolidAngle);
+        return cloudNormalization = {
+            method:"relative Lab 7C zenith / E3 clear 45 degree bridge", diskSolidAngle,solarFlux,
+            directScale:solarFlux.map((value,i)=>value/Math.PI*daylight[i]/
+                (Math.sqrt(maximum)*linear(Math.sqrt(daylight[i]/maximum)))),
+            diffuseScale:atmosphericDisplay.luminance(...solarFlux)/9
+        };
+    }
+
+    return {create,optics,getCloudNormalization};
 })();
