@@ -74,6 +74,8 @@ def check_atmospheric_twilight(client, wait_for, origin, bootstrap, output, enfo
             (output/(name+".png")).write_bytes(base64.b64decode(shot))
 
         mode("atmospheric")
+        run("twilightSet(5,false)")
+        wait_for(client,"getLiveSkyAppearanceDiagnostics()?.assetState==='ready'")
         wait_for(client,"serviceProbe.regionalRequests===1")
         counts = run("[serviceProbe.weatherRequests,serviceProbe.marineRequests,serviceProbe.regionalRequests]")
         snapshots = {}

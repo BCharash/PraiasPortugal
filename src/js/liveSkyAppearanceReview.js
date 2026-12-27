@@ -71,6 +71,16 @@ function installLiveSkyAppearanceReview(root) {
         showLiveSkyAppearanceReview(root);
     };
     root.querySelector("[data-sim-sky-report]").addEventListener("click",()=>showLiveSkyAppearanceReview(root));
+    root.querySelector("[data-sim-sky-export]").addEventListener("click",() => {
+        const report = window.getLiveSkyDeviceDiagnostics?.();
+        if (!report) return;
+        const url = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `praias-sky-${new Date().toISOString().replaceAll(":","-")}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url),1000);
+    });
     panel.querySelector("[data-sky-review-live]").addEventListener("click",()=>
         document.getElementById("celestialSky").scrollIntoView({block:"start"}));
     panel.querySelector("[data-sky-review-close]").addEventListener("click",()=>{

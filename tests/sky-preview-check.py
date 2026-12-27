@@ -1208,9 +1208,21 @@ try:
     print('PASS: normal app startup/navigation unaffected', flush=True)
     check_sky_engines(client, wait_for, origin, bootstrap, args)
     if args.atmospheric_review_dir:
-        check_atmospheric_sky(client, wait_for, origin, bootstrap, args.atmospheric_review_dir)
+        # Preserve the frozen E3 colour and iPhone replays through the actual
+        # asset-failure path. The twilight run uses the production reference.
+        fallback_bootstrap = bootstrap + """
+            (() => {
+                const fetchAsset = window.fetch;
+                window.fetch = (input, options) => {
+                    const url = new URL(input instanceof Request ? input.url : input,document.baseURI);
+                    return url.pathname.endsWith('/assets/atmospheric/lab07c-a1-v1.json') ?
+                        Promise.resolve(new Response(null,{status:404})) : fetchAsset(input,options);
+                };
+            })();
+        """
+        check_atmospheric_sky(client, wait_for, origin, fallback_bootstrap, args.atmospheric_review_dir/"legacy-optics")
         check_atmospheric_twilight(client, wait_for, origin, bootstrap, args.atmospheric_review_dir/"twilight")
-        check_atmospheric_phone_review(client, wait_for, origin, bootstrap, args.atmospheric_review_dir/"iphone-exact")
+        check_atmospheric_phone_review(client, wait_for, origin, fallback_bootstrap, args.atmospheric_review_dir/"iphone-exact")
     check_live_preview(client, wait_for, origin, bootstrap, args)
 
 finally:

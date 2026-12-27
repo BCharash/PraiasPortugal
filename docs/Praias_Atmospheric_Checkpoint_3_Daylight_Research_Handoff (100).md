@@ -1030,3 +1030,7 @@ Master archive consolidates 12 original result ZIPs with 874 CSV members and 21,
 ## 122. New implementation contract — 27 December 2026
 
 Owner directs evolution of existing Atmospheric engine, no fourth engine. Preserve bright canvas solar disk; obscured outline +1 CSS pixel and transparent interior with solar trajectory masked inside circumference; retain sunset animation suppression. New independent implementation checkpoint sequence 0–8 in Praias_Atmospheric_Implementation_Contract.md supersedes old implementation sequence, not historical research or atmospheric data contract. Release target checkpoint 6; outdoor calibration and new cloud physics follow. Source ZIP, prior contract, LUT axes and actual adaptation lab code inspected. Proposed B–C intermediate curve specified; no production changes or tests performed in this preparation. Existing cloud illumination and gas disk retained as compatibility bridge; no claim of full physical consistency.
+
+## 123. Checkpoint 1 implementation status
+
+The existing Atmospheric engine now samples the three operational Lab 7C profiles. Numerical and JavaScript regression evidence, the fixed display preview and the Live Server visual acceptance procedure are recorded in [the Checkpoint 1 report](Praias_Atmospheric_Checkpoint_1_Report.md). Visual acceptance and authorization for Checkpoint 2 are pending.

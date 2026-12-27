@@ -1,1 +1,3 @@
 data/releases/** -text
+assets/atmospheric/*.bin -text
+assets/atmospheric/*.json text eol=lf

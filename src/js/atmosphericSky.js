@@ -1,6 +1,13 @@
-// Display approximation of the Phase II-E3 gas/aerosol single-scattering sky.
+// Lab 7C backdrop with the Phase II-E3 gas disk and asset-failure backdrop.
 const atmosphericSkyAppearance = (() => {
     const exposure = 18;
+    // Fixed preview exposure for the Lab 7C radiance scale. Scene adaptation
+    // and display settings are a separate checkpoint.
+    const referenceExposure = .0003;
+    const linearByte = Float64Array.from({length:256},(_,byte) => {
+        const channel = byte/255;
+        return channel <= .04045 ? channel/12.92 : ((channel+.055)/1.055)**2.4;
+    });
     const width = 49, height = 33;
     const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
     const mix = (a,b,t) => a+(b-a)*t;
@@ -15,7 +22,7 @@ const atmosphericSkyAppearance = (() => {
         return [upper-1,clamp((value-grid[upper-1])/(grid[upper]-grid[upper-1]))];
     }
 
-    let decoded;
+    let decodedSky, decodedDisk;
     function decodeTable(encoded) {
         const bytes = atob(encoded);
         const values = new Float32Array(bytes.length/2);
@@ -74,26 +81,105 @@ const atmosphericSkyAppearance = (() => {
             cloudSource:Number.isFinite(cover) ? "forecast-cover-display-blend" : "unresolved"};
     }
 
-    function create(mount) {
+    function create(mount, onAssetSettled = () => {}) {
         let frame, frameKey, context, pixels, diagnostics, solarEmission, trace;
-        function clear() {
+        let currentInput, assetRequest, assetError;
+        function hideBackdrop() {
             frame = null;
-            frameKey = null;
-            diagnostics = null;
+            trace = null;
             mount?.removeAttribute("data-atmospheric-sky");
             if (context) context.canvas.hidden = true;
+        }
+
+        function clear() {
+            hideBackdrop();
+            frameKey = null;
+            diagnostics = null;
             solarEmission = null;
-            trace = null;
+            currentInput = null;
+            assetError = null;
+        }
+
+        function requestReference() {
+            if (assetRequest) return;
+            assetRequest = atmosphericSkyLut.load().then(() => {
+                assetError = null;
+            }, error => {
+                assetError = error.name === "AbortError" ? "asset-timeout" : error.message;
+            }).finally(() => {
+                assetRequest = null;
+                if (!currentInput) {
+                    assetError = null;
+                    return;
+                }
+                frameKey = null;
+                onAssetSettled();
+            });
+        }
+
+        function showBackdrop() {
+            context.putImageData(pixels,0,0);
+            context.canvas.hidden = false;
+            mount.setAttribute("data-atmospheric-sky","");
+            frame = pixels.data;
+        }
+
+        function renderReference(reference, selection, input, appearance) {
+            const {altitude,azimuth,maxView,nightRow} = input;
+            const sample = atmosphericSkyLut.sampler(reference,Math.min(90,altitude),selection);
+            const nightWeight = nightRow ? smooth(-18,0,altitude) : 1;
+            const underlayWeight = nightRow ? 1-smooth(-6,0,altitude) : 0;
+            const viewAt = y => maxView*(1-(y+.5)/height);
+            const bearingAt = x => normalizeSignedAngle(180+CELESTIAL_AZIMUTH_HALF_RANGE*(2*(x+.5)/width-1)-azimuth);
+            const columns = Array.from({length:width},(_,x) => sample.column(bearingAt(x)));
+            const rgb = new Float64Array(3);
+            const luminance = color => .2126*color[0]+.7152*color[1]+.0722*color[2];
+            // Fade radiance above the night underlay, so the very low fixed-
+            // exposure twilight values can approach the palette from above.
+            const encoded = (value,y,night) => {
+                const underlay = night*underlayWeight;
+                return underlay+(1-underlay)*encode(value*referenceExposure/(1+y*referenceExposure))*nightWeight;
+            };
+            let index = 0, physicalY = 0, displayY = 0;
+            for (let y=0; y<height; y++) {
+                const row = sample.row(viewAt(y));
+                const night = nightRow?.((y+.5)/height) ?? [0,0,0];
+                for (const column of columns) {
+                    sample.rgb(rgb,row,column);
+                    const Y = luminance(rgb);
+                    physicalY += Y;
+                    for (let c=0; c<3; c++) pixels.data[index+c] = 255*encoded(rgb[c],Y,night[c]);
+                    displayY += .2126*linearByte[pixels.data[index]]+.7152*linearByte[pixels.data[index+1]]+
+                        .0722*linearByte[pixels.data[index+2]];
+                    pixels.data[index+3] = 255;
+                    index += 4;
+                }
+            }
+            const rays = width*height;
+            diagnostics = Object.freeze({...appearance,nightWeight,underlayWeight,spectralWeight:nightWeight,
+                meanPhysicalY:physicalY/rays,meanBackdropDisplayY:displayY/rays,
+                projection:{azimuthSpan:2*CELESTIAL_AZIMUTH_HALF_RANGE,centerAzimuth:180,maxView,width,height}});
+            trace = (x,y) => {
+                const viewAltitude = viewAt(y), bearingOffset = bearingAt(x);
+                const linearRGB = sample.rgb([0,0,0],sample.row(viewAltitude),columns[x]);
+                return {x,y,viewAltitude,bearingOffset,linearRGB,physicalY:luminance(linearRGB),
+                    viewClamped:viewAltitude < reference.manifest.axes.view.at(-1) ||
+                        viewAltitude > reference.manifest.axes.view[0]};
+            };
+            showBackdrop();
         }
 
         function update(input) {
             if (!mount || !input || typeof atmosphericSkyTable === "undefined" ||
                 !Number.isFinite(input.altitude) || !Number.isFinite(input.azimuth)) {
-                if (frameKey) clear();
+                if (currentInput) clear();
                 return;
             }
-            const {altitude, azimuth, maxView, weather, baseGradient, baseRow, nightRow} = input;
-            const key = [altitude,azimuth,maxView,weather.cover,weather.visibility,weather.weatherCode,baseGradient].join("/");
+            currentInput = input;
+            const {altitude,azimuth,maxView,weather,baseGradient,baseRow,nightRow,referenceNightGradient,
+                profile,requestedAod} = input;
+            const key = [altitude,azimuth,maxView,weather.cover,weather.visibility,weather.weatherCode,baseGradient,
+                referenceNightGradient,profile,requestedAod].join("/");
             if (key === frameKey) return;
             const parameters = optics(weather);
             const nightWeight = smooth(-18,1,altitude);
@@ -104,16 +190,36 @@ const atmosphericSkyAppearance = (() => {
             const duskNightWeight = smooth(-18,1,-6);
             const duskFraction = nightRow ? nightWeight/duskNightWeight : 1;
             frameKey = key;
-            const appearance = {...parameters,solarElevation:altitude,solarAzimuth:azimuth,
+            const legacyAppearance = {...parameters,solarElevation:altitude,solarAzimuth:azimuth,
                 exposure,spectralBands:21,spectralWeight:weight,nightWeight,duskFraction,
                 model:"E3 spherical gas/aerosol single scatter",disk:"tangent extinction at display horizon"};
-            diagnostics = Object.freeze(appearance);
-            if (!(weight > 0)) {
-                frame = null;
-                trace = null;
-                mount.removeAttribute("data-atmospheric-sky");
-                solarEmission = null;
-                if (context) context.canvas.hidden = true;
+            const {solar,view,bearing,aod} = atmosphericSkyTable;
+            const sun = bracket(solar,altitude), aerosol = bracket(aod,parameters.aod);
+            solarEmission = null;
+            if (weight > 0) {
+                decodedDisk ??= decodeTable(atmosphericSkyTable.disk);
+                solarEmission = diskEmission(...axisInterpolation(decodedDisk,3,sun,aerosol));
+            }
+
+            const lut = typeof atmosphericSkyLut === "undefined" ? null : atmosphericSkyLut;
+            const reference = lut?.getResident();
+            const selection = lut?.select(requestedAod ?? parameters.aod,profile);
+            const fallbackReason = reference ? null : lut ? assetError : "asset-loader-unavailable";
+            const referenceAppearance = {...parameters,...selection,solarElevation:altitude,solarAzimuth:azimuth,
+                requestedAodSource:selection?.profileMode === "manual" ? "manual-profile" :
+                    requestedAod === undefined ? parameters.aerosolSource : "dev-aod-override",
+                solarOutOfRange:altitude < -18 || altitude > 90,
+                effectiveSolarElevation:altitude < -18 ? null : Math.min(90,altitude),
+                model:"Lab 7C multiple-scattering sky",
+                exposure:referenceExposure,spectralBands:81,disk:legacyAppearance.disk,
+                lutVersion:reference?.manifest.version ?? null,assetState:reference ? "ready" : fallbackReason ? "failed" : "loading",
+                fallbackReason};
+            if (!reference && !fallbackReason && altitude > -18) requestReference();
+            if (altitude <= -18 || (!reference && (!fallbackReason || weight <= 0))) {
+                diagnostics = Object.freeze({...referenceAppearance,...(fallbackReason && legacyAppearance),
+                    assetState:altitude <= -18 && !reference && !assetRequest && !fallbackReason ? "idle" : referenceAppearance.assetState,
+                    spectralWeight:0,nightWeight:0});
+                hideBackdrop();
                 return;
             }
             if (!context) {
@@ -127,14 +233,15 @@ const atmosphericSkyAppearance = (() => {
                 pixels = context.createImageData(width,height);
                 mount.prepend(canvas);
             }
-            decoded ??= {
-                sky:decodeTable(atmosphericSkyTable.sky),
-                disk:decodeTable(atmosphericSkyTable.disk)
-            };
-            const {solar,view,bearing,aod} = atmosphericSkyTable;
-            const sun = bracket(solar,altitude), aerosol = bracket(aod,parameters.aod);
-            const plane = axisInterpolation(decoded.sky,view.length*bearing.length*3,sun,aerosol);
-            diagnostics = Object.freeze({...appearance,relativeZenithY:plane[(view.length-1)*bearing.length*3+1]});
+            if (reference) {
+                renderReference(reference,selection,{...input,nightRow:input.referenceNightRow},referenceAppearance);
+                return;
+            }
+
+            decodedSky ??= decodeTable(atmosphericSkyTable.sky);
+            const plane = axisInterpolation(decodedSky,view.length*bearing.length*3,sun,aerosol);
+            diagnostics = Object.freeze({...referenceAppearance,...legacyAppearance,
+                relativeZenithY:plane[(view.length-1)*bearing.length*3+1]});
             const columns = Array.from({length:width}, (_,x) => {
                 const direction = 180+CELESTIAL_AZIMUTH_HALF_RANGE*(2*(x+.5)/width-1);
                 return bracket(bearing,Math.abs(normalizeSignedAngle(direction-azimuth)));
@@ -194,11 +301,7 @@ const atmosphericSkyAppearance = (() => {
                     pixels.data[index++] = 255;
                 }
             }
-            context.putImageData(pixels,0,0);
-            context.canvas.hidden = false;
-            mount.setAttribute("data-atmospheric-sky","");
-            frame = pixels.data;
-            solarEmission = diskEmission(...axisInterpolation(decoded.disk,3,sun,aerosol));
+            showBackdrop();
         }
 
         function gradientStops(x) {

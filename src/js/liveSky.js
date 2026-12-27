@@ -510,7 +510,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     const celestialSky = document.getElementById("celestialSky");
     const atmosphericAppearance = typeof atmosphericSkyAppearance === "undefined" ? null :
-        atmosphericSkyAppearance.create(celestialSky);
+        atmosphericSkyAppearance.create(celestialSky,refreshAtmosphericAppearance);
     const solarGraphic = document.getElementById("celestialGraphic");
     let solarLayer, solarFrame = 0, solarCloudFrame = null, lastSolarPaint = -Infinity;
     function paintSolar(now) {
@@ -566,16 +566,22 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         const extra = parseFloat(celestialSky.style.getPropertyValue("--sky-extra-height")) || 0;
         const scale = getSkyPixelsPerDegree(next.beach.latitude,graphicHeight-extra);
         const baseGradient = renderer.root.style.getPropertyValue("--sky-gradient");
-        const backing = solarElevation < -6 ? renderer.getTwilightBacking() : null;
-        const baseStops = skyGradientStops(backing?.dusk ?? baseGradient);
+        const backing = solarElevation < 0 ? renderer.getTwilightBacking() : null;
+        const legacyTwilight = solarElevation < -6;
+        const baseStops = skyGradientStops(legacyTwilight ? backing.dusk : baseGradient);
         const nightStops = backing && skyGradientStops(backing.night);
         if (!baseStops.length || (nightStops && !nightStops.length)) {
             atmosphericAppearance.update(null);
             return;
         }
+        const query = new URLSearchParams(location.search);
+        const dev = query.has("dev");
+        const aod = dev && query.get("skyAod")?.trim() ? Number(query.get("skyAod")) : NaN;
+        const nightRow = nightStops && (position => sampleSkyGradient(nightStops,position));
         atmosphericAppearance.update({altitude:solarElevation,azimuth:solarAzimuth,
             baseGradient,baseRow:position => sampleSkyGradient(baseStops,position),
-            nightRow:nightStops && (position => sampleSkyGradient(nightStops,position)),
+            nightRow:legacyTwilight && nightRow,referenceNightRow:nightRow,referenceNightGradient:backing?.night,
+            profile:dev ? query.get("skyProfile") : null,requestedAod:Number.isFinite(aod) ? aod : undefined,
             maxView:scale > 0 ? Math.min(90,skyHeight/scale) : 90,
             weather:appearanceWeather(next,forecast)});
         scheduleSolar();

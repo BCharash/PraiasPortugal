@@ -11,6 +11,8 @@ def check_atmospheric_sky(client, wait_for, origin, bootstrap, output):
         run(f"skyRenderingEngineSelect.value='{engine}';"
             "skyRenderingEngineSelect.dispatchEvent(new Event('change'))")
         wait_for(client,f"getLiveSkyRenderingDiagnostics().effectiveEngine==='{engine}'")
+        if engine == "atmospheric":
+            wait_for(client, """['failed','idle'].includes(getLiveSkyAppearanceDiagnostics()?.assetState)""")
 
     fixture = """
         payload.hourly.time = Array.from({length:48}, (_,i) =>
@@ -145,7 +147,11 @@ def check_atmospheric_sky(client, wait_for, origin, bootstrap, output):
                 if engine != "atmospheric":
                     assert not run("opticalBackdrop()")
             appearance = run("getLiveSkyAppearanceDiagnostics()")
-            assert appearance["spectralBands"] == 21 and appearance["exposure"] == 18, appearance
+            if name in ("night","twilight-minus-18"):
+                assert appearance["assetState"] in ("failed","idle") and appearance["spectralWeight"] == 0, appearance
+            else:
+                assert appearance["fallbackReason"] == "manifest-http-404", appearance
+                assert appearance["spectralBands"] == 21 and appearance["exposure"] == 18, appearance
             assert bool(run("opticalBackdrop()")) == (name not in ("night","twilight-minus-18")), name
             assert run("""(() => {
                 const sun=document.querySelector('.sun-position');

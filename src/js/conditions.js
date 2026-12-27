@@ -411,6 +411,7 @@ function initializeCelestialSimulator(weather = null) {
             </div>
             <p data-sim-rendering-status></p>
             <button type="button" data-sim-sky-report>Show Sky diagnostics</button>
+            <button type="button" data-sim-sky-export>Export Sky diagnostics JSON</button>
             <section data-sim-sky-comparison hidden>
                 <p>These samples follow the selected hour when you open or refresh them. The live Sky View above shows the final composite.</p>
                 <button type="button" data-sky-review-live>View live composite</button>
@@ -423,7 +424,7 @@ function initializeCelestialSimulator(weather = null) {
                     <label><input type="checkbox" data-sky-review-layer="filters"> Filters</label>
                     <label><input type="checkbox" data-sky-review-layer="blending"> CSS blending and scene opacity</label>
                 </fieldset>
-                <p>The canvas already contains a legacy palette contribution. The CSS controls leave those pixels intact.</p>
+                <p>The CSS controls leave colours painted into the backdrop canvas intact.</p>
                 <div data-sky-review-samples></div>
             </section>
             <textarea data-sim-sky-report-output aria-label="Sky diagnostics" rows="8" readonly hidden></textarea>
