@@ -27,6 +27,7 @@ let nextSolarBoundaryMs = Infinity;
 //--------------------------------------------------
 
 let celestialSimulatorRunning = false;
+let celestialSimulatorAdjusted = new URLSearchParams(location.search).has("celestialSim");
 let celestialSimulatorTimer = null;
 let celestialSimulatorWeather = null;
 
@@ -136,6 +137,7 @@ function setCelestialSimulatorTime(date, updateUrl = true) {
         return;
 
     window.celestialSimulatorTime = environmentContext.civilDate(date.getTime());
+    celestialSimulatorAdjusted = true;
     liveSkyController?.cancelForecastPreview?.();
 
     if (updateUrl)
@@ -259,6 +261,7 @@ function playCelestialSimulatorEvent(event, status) {
     const end = Math.max(contacts.upper, contacts.lower) + 120000;
     const eventLabel = `${event[0].toUpperCase()}${event.slice(1)} on ${formatSimulatorDate(date)}`;
     const started = performance.now();
+    celestialSimulatorAdjusted = true;
     liveSkyController?.cancelForecastPreview?.();
     const frame = () => {
         if (currentDashboardData?.beach?.id !== data.beach.id) {
@@ -729,7 +732,10 @@ function renderConditionsCelestial(data, simulationClock = null) {
             starLayer.replaceChildren(...stars);
         }
     }
-    celestialPopoverController?.update(celestial, context.beach);
+    celestialPopoverController?.update(celestial, context.beach, {
+        simulated:!!usePreview || hasCelestialSimulatorParameter() && celestialSimulatorAdjusted,
+        civilTime:usePreview?null:window.celestialSimulatorTime?.toISOString().slice(0,19)
+    });
     return celestial;
 }
 

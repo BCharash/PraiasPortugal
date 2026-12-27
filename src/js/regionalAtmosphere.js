@@ -108,7 +108,8 @@ const regionalAtmosphere = (() => {
                     return [layer, finite(a) && finite(b) && a >= 0 && b >= 0 && a <= 100 && b <= 100 ?
                         a+(b-a)*weight : null];
                 }));
-                return [{latitude:column.latitude, longitude:column.longitude, supportKm:column.supportKm, cover}];
+                return [{latitude:column.latitude, longitude:column.longitude, supportKm:column.supportKm, cover,
+                    lowerValidTimeMs:left.validTimeMs,upperValidTimeMs:right.validTimeMs}];
             });
             if (points.some(point => Object.values(point.cover).some(finite))) {
                 directionalModel = freeze({...shared, product:model.product, kind:"model", validTimeMs:valid, points});

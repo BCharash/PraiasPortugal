@@ -5,13 +5,17 @@ function createSunsetPredictionView(onResize) {
     const body=document.createElement("div");
     element.append(summary,body);
     const storagePrefix="praiasSunsetPrediction/";
-    let current, renderedKey, pending, preview, status, assetFailure=false;
+    let current, renderedKey, pending, status;
     const text=(en,pt)=>current?.portuguese?pt:en;
     function read(key) {
         try { return JSON.parse(localStorage.getItem(storagePrefix+key)); } catch { return null; }
     }
     function write(key,value) {
         try { localStorage.setItem(storagePrefix+key,JSON.stringify(value)); return true; } catch { return false; }
+    }
+    function withStorageLock(key,action) {
+        if (location.protocol==="file:" || !navigator.locks) return Promise.resolve(action());
+        return navigator.locks.request(storagePrefix+key,action).catch(action);
     }
     function node(tag,label,parent=body) {
         const result=document.createElement(tag);
@@ -43,8 +47,8 @@ function createSunsetPredictionView(onResize) {
     }
     function timeline(prediction) {
         for(const [label,metric] of [
-            [text("Clear-air sky light","Luz em céu limpo"),row=>row.atmosphere?.west.luminance],
-            [text("Direct cloud illumination","Iluminação direta das nuvens"),row=>row.directional?.relativeDirectPotential]
+            [text("Clear-air sky light","Luz em céu limpo"),row=>row.atmosphere?.directionalContrast?.westY],
+            [text("Potential direct cloud illumination","Potencial de iluminação direta das nuvens"),row=>row.scenery?.directPotential]
         ]) {
             node("small",label);
             const plot=node("div","",body);
@@ -58,24 +62,40 @@ function createSunsetPredictionView(onResize) {
                 cell.className=Number.isFinite(intensity)?"sunset-light":"sunset-unknown";
                 if(Number.isFinite(intensity)) cell.style.setProperty("--sunset-light",Math.max(3,100*intensity/max)+"%");
                 cell.toggleAttribute("data-sunset",row.instantMs===prediction.event.sunsetMs);
-                cell.title=`${format(row.instantMs)} · ${Number.isFinite(intensity)?intensity.toPrecision(3):text("Unknown","Desconhecido")}`;
+                cell.title=Number.isFinite(intensity)?format(row.instantMs):
+                    `${format(row.instantMs)} · ${text("Unknown","Desconhecido")}`;
             }
         }
         node("small",`${format(prediction.timeline[0].instantMs)} · ${format(prediction.event.sunsetMs)} ☉ · ${format(prediction.timeline.at(-1).instantMs)}`);
     }
+    const ratings=Array.from({length:5},(_,i)=>[String(i),String(i),String(i)]);
     const observationFields=[
-        ["diskVisible","Solar disk visible","Disco solar visível"],
-        ["cloudIllumination","Cloud illumination","Iluminação das nuvens"],
-        ["sunsetColour","Sunset colour","Cor do pôr do sol"],
-        ["afterglow","Afterglow","Luz residual"],
-        ["overall","Overall quality","Qualidade geral"]
+        ["disk","Solar disk","Disco solar",[
+            ["fully-visible","Fully visible","Totalmente visível"],["partial","Partially obscured","Parcialmente oculto"],
+            ["obscured","Obscured","Oculto"],["below-horizon","Below horizon","Abaixo do horizonte"]]],
+        ["skyIntensity","Sky colour intensity","Intensidade da cor do céu",ratings],
+        ["skyExtent","Sky colour extent","Extensão da cor do céu",ratings],
+        ["hue","Hue (optional)","Tonalidade (opcional)"],
+        ["cloudComplexity","Cloud scenery complexity","Complexidade das nuvens",ratings],
+        ["cloudLayering","Cloud layering","Camadas de nuvens",[
+            ["single","Single","Uma"],["multiple","Multiple","Várias"],["uncertain","Uncertain","Incerto"]]],
+        ["cloudIllumination","Cloud illumination","Iluminação das nuvens",ratings],
+        ["cloudOktas","Cloud cover in oktas (optional)","Nebulosidade em oitavos (opcional)",
+            Array.from({length:9},(_,i)=>[String(i),String(i),String(i)])],
+        ["afterglow","Afterglow intensity","Intensidade da luz residual",ratings],
+        ["overall","Overall impression (optional)","Impressão geral (opcional)",ratings],
+        ["observerId","Observer identifier (optional)","Identificador do observador (opcional)"],
+        ["setting","Observation setting","Local da observação",[
+            ["outdoors","Outdoors","Ao ar livre"],["remote","Remote app assessment","Avaliação pela aplicação"]]]
     ];
-    function research(snapshot,prediction) {
+    function research(record) {
         const details=node("details");
         details.className="sunset-research";
         node("summary",text("Developer research and observations","Investigação e observações"),details);
         details.ontoggle=onResize;
-        const legacy=snapshot?.legacy??preview?.legacy;
+        const prediction=record?.prediction;
+        const snapshot=record?.kind==="prospective"?record:null;
+        const legacy=record?.legacy;
         node("p",legacy ?
             `${text("Existing scorer","Pontuação anterior")} · ${text("Disk","Disco")} ${legacy.disk?.toFixed(0)??"—"} · ${text("Colour","Cor")} ${legacy.colour?.toFixed(0)??"—"} · ${text("Afterglow","Luz residual")} ${legacy.afterglow?.toFixed(0)??"—"}` :
             text("Existing scorer unavailable.","Pontuação anterior indisponível."),details);
@@ -85,25 +105,27 @@ function createSunsetPredictionView(onResize) {
         node("summary",text("Physical traces and directional coverage","Dados físicos e cobertura direcional"),traces);
         const trace=node("pre","",traces);
         traces.ontoggle=()=>{
-            if(traces.open && !trace.textContent) trace.textContent=JSON.stringify(prediction?.timeline??[],null,2);
+            if(traces.open && !trace.textContent) trace.textContent=JSON.stringify(prediction??null,null,2);
             onResize();
         };
         const key=current.event.id;
         const observationKey=key+"/observations";
-        const readObservations=()=>read(observationKey)??[];
+        const baselineKey=key.replace(sunsetIntegrated.version,sunsetPrediction.version);
+        const readOwnObservations=()=>read(observationKey)??[];
+        const readObservations=()=>[...(read(baselineKey+"/observations")??[]),...readOwnObservations()];
         const form=node("form","",details);
         form.className="sunset-observation";
-        const controls=observationFields.map(([name,en,pt],index)=>{
+        const controls=observationFields.map(([name,en,pt,choices])=>{
             const label=node("label",text(en,pt),form);
-            const select=node("select","",label);
-            const choices=[[ "",text("Unknown","Desconhecido")],...(index===0?
-                [["true",text("Yes","Sim")],["false",text("No","Não")]]:
-                Array.from({length:5},(_,i)=>[String(i),String(i)]))];
-            for(const [value,title] of choices) node("option",title,select).value=value;
-            return [name,select];
+            const control=node(choices?"select":"input","",label);
+            if (choices) {
+                node("option",name==="setting"?text("Choose a setting","Escolher local"):text("Not observed","Não observado"),control).value="";
+                for (const [value,english,portuguese] of choices) node("option",text(english,portuguese),control).value=value;
+            } else control.type="text";
+            return [name,control];
         });
-        node("small",text("Intensity and quality: 0 none / very poor, 4 very strong / excellent.",
-            "Intensidade e qualidade: 0 nula / muito fraca, 4 muito forte / excelente."),form);
+        node("small",text("Leave any unobserved field blank. Do not look directly at the Sun.",
+            "Deixe em branco o que não observou. Não olhe diretamente para o Sol."),form);
         const comments=node("textarea","",node("label",text("Optional comments","Comentários opcionais"),form));
         comments.rows=2;
         const count=node("p","",form);
@@ -111,31 +133,52 @@ function createSunsetPredictionView(onResize) {
         showCount();
         const feedback=node("p","",form);
         feedback.setAttribute("role","status");
-        button(text("Save observation now","Guardar observação agora"),form,()=>{
+        button(text("Save observation now","Guardar observação agora"),form,async ()=>{
             const utcMs=Date.now();
             const beach=current.beach;
-            if(sunsetPrediction.eventAt(beach,utcMs)?.id!==key) {
+            if(sunsetIntegrated.eventAt(beach,utcMs)?.id!==key) {
                 feedback.textContent=text("Select the current sunset event to record an observation.",
                     "Selecione o evento de pôr do sol atual para registar uma observação.");
                 return;
             }
-            const readings=Object.fromEntries(controls.map(([name,control])=>[name,control.value===""?null:
-                name==="diskVisible"?control.value==="true":Number(control.value)]));
-            if(Object.values(readings).every(value=>value===null)&&!comments.value.trim()) return;
-            const rows=snapshot?.prediction.timeline??[];
+            const readings=Object.fromEntries(controls.map(([name,control])=>{
+                const value=control.value.trim();
+                return [name,value===""?null:/^[0-8]$/.test(value) && !["hue","observerId"].includes(name)?Number(value):value];
+            }));
+            const {setting,observerId,...observation}=readings;
+            if (!setting) {
+                feedback.textContent=text("Choose outdoors or remote assessment.","Escolha observação ao ar livre ou avaliação remota.");
+                return;
+            }
+            const rows=prediction?.timeline??[];
             const row=rows.length&&utcMs>=rows[0].instantMs&&utcMs<=rows.at(-1).instantMs?closest(rows,utcMs):null;
             const {id,name,latitude,longitude}=beach;
-            const record={utcMs,location:{id,name,latitude,longitude,timeZone:current.event.zone},
-                eventId:key,predictionVersion:snapshot?.prediction.version??null,
+            const env=getApplicationEnvironment();
+            const observedInputs=env.beach?.id===id?{
+                cams:sampleHourlyAerosol(env.aerosol,utcMs,utcMs),
+                visibilityMetres:sunsetResearch.visibilityAt(env.weather,beach,utcMs)
+            }:null;
+            const observationRecord={utcMs,location:{id,name,latitude,longitude,timeZone:current.event.zone},
+                eventId:key,setting,observerId,predictionVersion:prediction?.version??null,
+                modelVersions:{lut:prediction?.lutVersion??null,regional:row?.directional?.product??null,
+                    baseline:sunsetDiagnostics.version},
+                snapshotId:snapshot?.id??null,assessmentKind:record?.kind??null,
+                evidenceStates:row?{disk:row.disk.state,sky:row.atmosphere.state,cloud:row.scenery.state,
+                    atmosphereAfterglow:prediction.afterglow.atmosphere.state,
+                    cloudAfterglow:prediction.afterglow.cloudDiffuse.state}:null,
                 forecastCapturedAtMs:snapshot?.prediction.asOfMs??null,
                 forecastInitializedAtMs:row?.directional?.initializedAtMs??null,forecastValidTimeMs:row?.instantMs??null,
                 directionalValidTimeMs:row?.directional?.validTimeMs??null,
-                solarElevation:sunsetPrediction.sunAt(beach,utcMs,current.event.zone).altitude,
+                solarGeometry:sunsetPrediction.sunAt(beach,utcMs,current.event.zone),
                 atmosphericInputs:row?{cams:row.cams,profile:row.selection,visibilityMetres:row.visibilityMetres}:null,
-                observation:readings,comments:comments.value.trim()||null,
+                observationTimeWeatherInputs:observedInputs,
+                observation,comments:comments.value.trim()||null,
                 display:{...atmosphericDisplay.normalize(appState.settings),engine:appState.settings.skyRenderingEngine,
+                    skyEnabled:appState.settings.skyEnabled,skyClouds:appState.settings.skyClouds,
                     cloudExposureMatching:liveSkyController?.getCloudExposureMatching()??0}};
-            if(!write(observationKey,[...readObservations(),record])) {
+            const persisted=await withStorageLock(observationKey,()=>
+                write(observationKey,[...readOwnObservations(),observationRecord]));
+            if(!persisted) {
                 feedback.textContent=text("Could not save locally.","Não foi possível guardar localmente.");
                 return;
             }
@@ -145,7 +188,7 @@ function createSunsetPredictionView(onResize) {
                 text("Observation saved without a prospective forecast.","Observação guardada sem previsão prospetiva.");
         });
         button(text("Export JSON","Exportar JSON"),details,()=>download({
-            schemaVersion:1,event:current.event,snapshot,candidate:snapshot?null:prediction,observations:readObservations()
+            schemaVersion:2,event:current.event,snapshot,assessment:snapshot?null:record,baselineSnapshot:read(baselineKey),observations:readObservations()
         }));
     }
     function render(record) {
@@ -157,32 +200,40 @@ function createSunsetPredictionView(onResize) {
         if(status) node("p",status);
         const prediction=record?.prediction;
         if(prediction) {
-            const windows=prediction.windows;
-            const unknown=text("Unknown","Desconhecido");
-            const windowText=value=>value?`${format(value.startMs)}–${format(value.endMs)}`:unknown;
-            const row=(name,value)=>node("p",`${name} · ${value}`);
-            row(text("Overall sunset quality","Qualidade geral do pôr do sol"),text("Uncalibrated","Não calibrada"));
-            const diskRows=prediction.timeline.filter(sample=>sample.disk.visibleFraction>0 &&
-                sample.instantMs>=event.sunsetMs-15*60000);
-            const path=diskRows.filter(sample=>sample.directional?.diskPathCoverage>0);
-            row(text("Solar disk visibility","Visibilidade do disco solar"),unknown+(path.length ?
-                ` · ${text("partial ICON path evidence","dados parciais ICON no trajeto")}`:""));
-            row(text("Clear-air disk window","Período do disco em céu limpo"),windowText(windows.disk));
-            row(text("Sunset colour potential","Potencial de cor do pôr do sol"),windowText(windows.colour));
-            const lit=prediction.timeline.filter(sample=>sample.directional?.relativeDirectPotential>0).length;
-            row(text("Illuminated cloud potential","Potencial de nuvens iluminadas"),lit ?
-                windowText(windows.cloud)+` · ${text("sampled sectors","setores amostrados")}` : unknown);
-            const glow=prediction.afterglow;
-            row(text("Clear-air afterglow","Luz residual em céu limpo"),glow ?
-                `${windowText(windows.afterglow)} · Y ${glow.relativePeakLuminance.toPrecision(2)} · ${glow.durationMinutes===null?
-                    unknown:`${glow.durationMinutes} min`}` : unknown);
+            const rows=prediction.timeline;
+            const row=(name,value)=>{
+                const line=node("p");
+                node("strong",name,line);
+                line.append(" · "+value);
+            };
+            const hasDirectional=prediction.support.directionalSamples>0;
+            const visible=rows.filter(sample=>sample.disk.visibleFraction>0);
+            const cloudEvidence=visible.some(sample=>sample.disk.cloudObstruction==="intersecting-cloud-cover");
+            const clearPaths=visible.some(sample=>sample.disk.cloudObstruction==="clear-in-model");
+            row(text("Solar disk visibility","Visibilidade do disco solar"),cloudEvidence?
+                text("Cloud cover intersects some viewing paths. Visibility is uncertain.",
+                    "Há nebulosidade em alguns trajetos de observação. A visibilidade é incerta."):
+                clearPaths?text("Some sampled viewing paths are clear in the forecast.",
+                    "Alguns trajetos de observação estão desimpedidos na previsão."):
+                text("Solar geometry available. Cloud obstruction remains uncertain.",
+                    "Geometria solar disponível. A ocultação por nuvens é incerta."));
+            const hasAtmosphere=prediction.support.atmosphericSamples>0;
+            const outside=rows.some(sample=>sample.selection?.unsupported);
+            row(text("Sky colours","Cores do céu"),hasAtmosphere?
+                outside?text("Clear-air colour potential uses the edge of the aerosol model.",
+                    "O potencial de cor em céu limpo usa o limite do modelo de aerossóis."):
+                    text("Clear-air colour potential available.","Potencial de cor em céu limpo disponível."):
+                text("Event-time aerosol data unavailable.","Dados de aerossóis indisponíveis para o evento."));
+            row(text("Cloud scenery","Cenário de nuvens"),hasDirectional?
+                text("Forecast samples cover parts of the sky.","A previsão cobre partes do céu."):
+                text("Directional cloud forecast unavailable.","Previsão direcional de nuvens indisponível."));
+            row(text("Afterglow","Luz residual"),hasAtmosphere?
+                text("Clear-air light after sunset can be estimated. Visible duration is uncertain.",
+                    "É possível estimar a luz em céu limpo após o pôr do sol. A duração visível é incerta."):
+                text("Available data are insufficient to estimate the glow.","Dados insuficientes para estimar a luz residual."));
             timeline(prediction);
-            row(text("Forecast confidence","Confiança da previsão"),
-                text("Uncalibrated","Não calibrada")+` · ICON ${prediction.confidence.directionalSamples}/${prediction.confidence.totalSamples}`);
-            node("small",text("Clear-air indicators and sparse model support. Cloud opacity, terrain and visible afterglow remain uncertain.",
-                "Indicadores em céu limpo e cobertura limitada do modelo. A opacidade das nuvens, o relevo e a luz residual visível são incertos."));
-            research(record===preview?null:record,prediction);
-        } else if(!pending) research(null,null);
+            research(record);
+        } else if(!pending) research(null);
         const researchPanel=body.querySelector(".sunset-research");
         if(researchPanel && opened) researchPanel.open=true;
         onResize();
@@ -197,7 +248,7 @@ function createSunsetPredictionView(onResize) {
         const saved=read(event.id);
         const env=getApplicationEnvironment();
         const regionalStatus=getRegionalModelFeedStatus();
-        const requestKey=[event.id,current.portuguese,env.aerosol?.fetchedAtMs,env.status?.fetchedAtMs,
+        const requestKey=[event.id,current.portuguese,current.simulated,Date.now()>=event.sunsetMs,env.aerosol?.fetchedAtMs,env.status?.fetchedAtMs,
             regionalStatus,env.atmosphere?.inputs.directionalModel?.initializedAtMs].join("/");
         if(saved) {
             const key=`saved/${event.id}/${current.portuguese}`;
@@ -211,13 +262,13 @@ function createSunsetPredictionView(onResize) {
         if(pending || requestKey===renderedKey) return;
         renderedKey=requestKey;
         const asOfMs=Date.now();
-        if(asOfMs>=event.sunsetMs) {
-            status=text("No forecast was saved before this sunset.","Não foi guardada uma previsão antes deste pôr do sol.");
-            render(null);
+        if(env.beach?.id!==beach.id || env.beach.latitude!==beach.latitude || env.beach.longitude!==beach.longitude) {
+            renderedKey=null;
             return;
         }
-        if(env.beach?.id!==beach.id || env.beach.latitude!==beach.latitude || env.beach.longitude!==beach.longitude) return;
-        if(regionalStatus==="idle" && regionalAtmosphere.supportsMainland(beach) &&
+        const simulated=current.simulated;
+        const prospective=!simulated && asOfMs<event.sunsetMs;
+        if(prospective && regionalStatus==="idle" && regionalAtmosphere.supportsMainland(beach) &&
             event.sunsetMs-asOfMs>15000 && !env.atmosphere?.inputs.directionalModel) {
             status=text("Checking shared directional forecast…","A consultar a previsão direcional partilhada…");
             render(null);
@@ -226,9 +277,9 @@ function createSunsetPredictionView(onResize) {
         pending=true;
         status=text("Loading physical forecast…","A carregar a previsão física…");
         render(null);
-        const reference=assetFailure?null:await atmosphericSkyLut.load().catch(()=>{assetFailure=true;return null;});
+        const reference=await atmosphericSkyLut.load().catch(()=>null);
         pending=false;
-        if(current.event?.id!==event.id || !element.open) {
+        if(current.event?.id!==event.id || simulated!==current.simulated || !element.open) {
             renderedKey=null;
             refresh();
             return;
@@ -237,19 +288,27 @@ function createSunsetPredictionView(onResize) {
             const data=getRegionalAtmosphere(beach,asOfMs,time);
             return data?.directionalModel?.receivedAtMs>asOfMs ? null : data;
         };
-        const prediction=sunsetPrediction.evaluate({beach,event,asOfMs,aerosol:env.aerosol,weather:env.weather,regionalAt,reference});
+        const prediction=sunsetIntegrated.evaluate({beach,event,asOfMs,aerosol:env.aerosol,weather:env.weather,regionalAt,reference});
         const legacy=sunsetDiagnostics.evaluate(beach,asOfMs,event.sunsetMs,time=>({...regionalAt(time),
             visibility:sunsetResearch.visibilityAt(env.weather,beach,time)}));
-        preview={prediction,legacy,location:{id:beach.id,name:beach.name,latitude:beach.latitude,
-            longitude:beach.longitude,timeZone:event.zone}};
-        const useful=prediction.confidence.atmosphericSamples>0 || prediction.confidence.directionalSamples>0;
-        if(useful && Date.now()<event.sunsetMs && (read(event.id) || write(event.id,preview))) {
+        const canSave=prospective && Date.now()<event.sunsetMs &&
+            (prediction.support.atmosphericSamples>0 || prediction.support.directionalSamples>0);
+        const kind=canSave?"prospective":simulated || asOfMs<event.sunsetMs?"preview":"retrospective";
+        const record={id:event.id+"/"+asOfMs,kind,prediction,legacy,location:{id:beach.id,name:beach.name,
+            latitude:beach.latitude,longitude:beach.longitude,timeZone:event.zone}};
+        const savedNow=canSave && await withStorageLock(event.id,()=>
+            read(event.id) || Date.now()<event.sunsetMs && write(event.id,record));
+        if (current.event?.id!==event.id || simulated!==current.simulated || !element.open) return;
+        if (savedNow) {
             renderedKey=null;
             refresh();
-        } else {
-            status=text("Preview only. No prospective snapshot saved.","Pré-visualização. Sem previsão prospetiva guardada.");
-            render(preview);
+            return;
         }
+        if (record.kind==="prospective") record.kind="preview";
+        status=record.kind==="retrospective"?
+            text("Retrospective assessment using available event-time data.","Avaliação retrospetiva com os dados disponíveis para o evento."):
+            text("Preview only. No prospective snapshot saved.","Pré-visualização sem previsão prospetiva guardada.");
+        render(record);
     }
     element.ontoggle=()=>{
         syncLiveSkyRegionalFeed();
@@ -259,8 +318,13 @@ function createSunsetPredictionView(onResize) {
     subscribeApplicationEnvironment(()=>{
         if(element.isConnected && !element.closest("[hidden]")) refresh();
     });
-    return {element,update(instantMs,beach,portuguese) {
-        current={beach,portuguese,event:sunsetPrediction.eventAt(beach,instantMs)};
+    return {element,update(instantMs,beach,portuguese,{simulated=false,civilTime=null}={}) {
+        if (simulated && civilTime && beach?.territory==="azores") {
+            const civil=environmentContext.parseCivil(civilTime);
+            const offset=environmentContext.clock(instantMs,"Atlantic/Azores").utcOffsetSeconds;
+            if (civil) instantMs=civil.getTime()-offset*1000;
+        }
+        current={beach,portuguese,simulated,event:sunsetIntegrated.eventAt(beach,instantMs)};
         summary.textContent=text("Sunset prediction","Previsão do pôr do sol");
         refresh();
     }};

@@ -332,7 +332,7 @@ function initializeCelestialPopovers() {
         bodies[planet.id] = {...planet, trigger, choice, selector:`.planet-position-${planet.id}`};
     }
 
-    let state, observer, active, mode, lastReading, planetPanel, sunsetPanel;
+    let state, observer, active, mode, lastReading, planetPanel, sunsetPanel, sunsetClock;
     const sunsetDeveloper=new URLSearchParams(location.search).has("dev");
     let hoverDelay = 0, frame = 0;
     const portuguese = () => appState.settings.language === "pt";
@@ -407,7 +407,10 @@ function initializeCelestialPopovers() {
                 }
                 lastReading = key;
             }
-            if(active==="sun" && sunsetPanel) sunsetPanel.prediction.update(instantMs,observer,portuguese());
+            if(active==="sun" && sunsetPanel) {
+                const time=sunsetClock?.simulated?instantMs:Date.now();
+                sunsetPanel.prediction.update(time,observer,portuguese(),sunsetClock);
+            }
         }
         positionPanel();
     };
@@ -520,9 +523,10 @@ function initializeCelestialPopovers() {
 
     celestialPopoverController = {
         dismiss,
-        update(celestial, location) {
+        update(celestial, location, predictionClock) {
             state = celestial;
             observer = location;
+            sunsetClock = predictionClock;
             schedule();
         },
         translate() {

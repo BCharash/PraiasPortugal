@@ -126,7 +126,7 @@ const atmosphericSkyLut = (() => {
         return [last,0,(adjacent-axis[last])/(axis[0]+360-axis[last])];
     }
 
-    function sampler(data, solar, selection) {
+    function sampler(data, solar, selection, {linearSolar = false} = {}) {
         const {values,manifest:{axes}} = data;
         const [s0,s1,st] = bracket(axes.solar,solar,1);
         const firstProfile = selection.index*solarCount*stride;
@@ -139,6 +139,7 @@ const atmosphericSkyLut = (() => {
             const a = mix(mix(values[first+p],values[first+q],at),mix(values[first+r],values[first+s],at),vt);
             if (st === 0) return a;
             const b = mix(mix(values[tail+p],values[tail+q],at),mix(values[tail+r],values[tail+s],at),vt);
+            if (linearSolar) return mix(a,b,st);
             if (a === b) return a;
             return Math.exp(mix(Math.log(Math.max(1e-20,a)),Math.log(Math.max(1e-20,b)),st));
         }
