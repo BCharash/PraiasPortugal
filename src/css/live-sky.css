@@ -194,6 +194,17 @@ body[data-live-sky="enabled"] #dashboardPage [data-sky-adaptive-text] {
 
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #liveSkySettings #skySunPositionRow[hidden] { display: none; }
+#atmosphericDisplayControls:not([hidden]) { display: grid; min-inline-size: 0; gap: .8rem; }
+#atmosphericDisplayControls > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .2rem .65rem;
+    align-items: center;
+}
+#atmosphericDisplayControls :is(label, small) { grid-column: 1 / -1; }
+#atmosphericDisplayControls input[type="range"] { width: 100%; min-width: 0; margin: 0; }
+#atmosphericDisplayControls output { font-variant-numeric: tabular-nums; min-width: 5ch; text-align: end; }
+#atmosphericRestoreDefaults { justify-self: start; }
 #liveSkySettings .sky-major-separator {
     border: 0;
     border-top: 2px solid currentColor;

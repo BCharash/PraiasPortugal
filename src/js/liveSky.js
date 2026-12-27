@@ -330,7 +330,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         if (renderingStatus?.selectedEngine === selectedEngine &&
             renderingStatus.effectiveEngine === effectiveEngine && renderingStatus.reason === reason) return;
         renderingStatus = Object.freeze({selectedEngine, effectiveEngine, reason});
-        refreshAtmosphericAppearance();
+        refreshSkyDisplay();
         onRenderingStatus();
     }
 
@@ -510,9 +510,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     const celestialSky = document.getElementById("celestialSky");
     const atmosphericAppearance = typeof atmosphericSkyAppearance === "undefined" ? null :
-        atmosphericSkyAppearance.create(celestialSky,refreshAtmosphericAppearance);
+        atmosphericSkyAppearance.create(celestialSky,refreshSkyDisplay);
     const solarGraphic = document.getElementById("celestialGraphic");
-    let solarLayer, solarFrame = 0, solarCloudFrame = null, lastSolarPaint = -Infinity;
+    let solarLayer, solarFrame = 0, solarCloudFrame = null, lastSolarPaint = -Infinity, displayFrame = 0;
     function paintSolar(now) {
         solarFrame = 0;
         const gas = options.skySun !== false && atmosphericAppearance?.getSolarEmission();
@@ -582,10 +582,14 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             baseGradient,baseRow:position => sampleSkyGradient(baseStops,position),
             nightRow:legacyTwilight && nightRow,referenceNightRow:nightRow,referenceNightGradient:backing?.night,
             profile:dev ? query.get("skyProfile") : null,requestedAod:Number.isFinite(aod) ? aod : undefined,
+            display:options,
             maxView:scale > 0 ? Math.min(90,skyHeight/scale) : 90,
             weather:appearanceWeather(next,forecast)});
         scheduleSolar();
-        scheduleContrast();
+    }
+    function refreshSkyDisplay() {
+        refreshAtmosphericAppearance();
+        if (appearanceState) publishSkyGradient();
     }
 
     function backdropStops(pane, x) {
@@ -830,10 +834,15 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
         scheduleContrast();
     }
+    function publishSkyGradient() {
+        setGradient(options.skyAtmosphere === false
+            ? "linear-gradient(180deg, #10192d 0%, #10192d 100%)"
+            : atmosphericAppearance?.getDashboardGradient() ?? renderer.root.style.getPropertyValue("--sky-gradient"));
+    }
     const contrastObserver = new ResizeObserver(entries => {
         if (entries.some(entry => entry.target === celestialSky)) {
             appearanceProjection = null;
-            refreshAtmosphericAppearance();
+            refreshSkyDisplay();
         }
         scheduleContrast();
     });
@@ -869,10 +878,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const forecast = preview?.weather ?? (simulationClock ? next.weather : null);
             appearanceState = {next,forecast};
             updateCloudEngine(next,forecast);
-            refreshAtmosphericAppearance();
-            setGradient(options.skyAtmosphere === false
-                ? "linear-gradient(180deg, #10192d 0%, #10192d 100%)"
-                : renderer.root.style.getPropertyValue("--sky-gradient"));
+            refreshSkyDisplay();
         } else {
             appearanceState = null;
             atmosphericAppearance?.clear();
@@ -890,6 +896,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         appearanceProjection = null;
         atmosphericAppearance?.clear();
         if (solarFrame) cancelAnimationFrame(solarFrame);
+        if (displayFrame) cancelAnimationFrame(displayFrame);
+        displayFrame = 0;
         solarFrame = 0;
         lastSolarPaint = -Infinity;
         solarCloudFrame = null;
@@ -986,10 +994,11 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 weather:resolved ? appearanceWeather(resolved.next,resolved.forecast) : null,
                 appearance:atmosphericAppearance?.getDiagnostics() ?? null,
                 backdrop:canvasReport,
-                application:{source:"legacy skyBackground palette at the display instant",gradient:shared,
+                application:{source:atmosphericAppearance?.getDashboardGradient() ?
+                    "row-mean adapted Atmospheric backdrop" : "legacy skyBackground palette at the display instant",gradient:shared,
                     normalizedSamples:[1/6,.5,5/6].map(fraction=>measure(applicationAt(fraction))),
                     layer:styleReport(document.body,"::before")},
-                dashboardTile:{source:"legacy application gradient plus computed tile and ancestor fills",
+                dashboardTile:{source:"application gradient plus computed tile and ancestor fills",
                     fills:tileLayers,layer:styleReport(tile),
                     sample:measure(tileAt(tileBox ? (tileBox.top+tileBox.height/2)/innerHeight : .5))},
                 layers:[styleReport(document.body),styleReport(document.getElementById("dashboardPage")),
@@ -1008,6 +1017,14 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         cancelForecastPreview:resetPreview,
         checkPreviewDeadline,
         onTooltipVisibilityChange: schedulePreviewReset,
+        setAtmosphericDisplay(settings) {
+            options = {...options,...settings};
+            if (options.skyRenderingEngine !== "atmospheric" || !appearanceState || displayFrame) return;
+            displayFrame = requestAnimationFrame(() => {
+                displayFrame = 0;
+                refreshSkyDisplay();
+            });
+        },
         setTextAppearance(settings) {
             if (!options) return;
             options = {...options, dashboardTextMode:settings.dashboardTextMode,

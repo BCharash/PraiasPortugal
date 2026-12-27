@@ -1034,3 +1034,7 @@ Owner directs evolution of existing Atmospheric engine, no fourth engine. Preser
 ## 123. Checkpoint 1 implementation status
 
 The existing Atmospheric engine now samples the three operational Lab 7C profiles. Numerical and JavaScript regression evidence, the fixed display preview and the Live Server visual acceptance procedure are recorded in [the Checkpoint 1 report](Praias_Atmospheric_Checkpoint_1_Report.md). Visual acceptance and authorization for Checkpoint 2 are pending.
+
+## 124. Checkpoint 2 implementation status
+
+The owner approved Checkpoint 1 after manual review. Atmospheric now uses the provisional lab-based B–C display curve, a common exposure and persisted calibration controls. See [the Checkpoint 2 report](Praias_Atmospheric_Checkpoint_2_Report.md) for numerical verification and desktop and iPhone acceptance steps. Visual approval and authorization for Checkpoint 3 are pending.

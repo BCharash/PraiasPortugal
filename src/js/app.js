@@ -245,6 +245,7 @@ function syncSkyControls() {
     if (classic) classic.hidden = appState.settings.skyRenderingEngine !== "classic";
     const positionRow = document.getElementById("skySunPositionRow");
     if (positionRow) positionRow.hidden = appState.settings.skyRenderingEngine !== "atmospheric";
+    syncAtmosphericDisplayControls();
     for (const [id,[key,type]] of Object.entries(skyControlMap)) {
         const node=document.getElementById(id);
         if (node) node[type === "checked" ? "checked" : "value"]=appState.settings[key];
@@ -256,6 +257,37 @@ function syncSkyControls() {
     const sceneOpacity=document.getElementById("skySceneOpacityValue");
     if (sceneOpacity) sceneOpacity.value=`${appState.settings.skySceneOpacity}%`;
     if (opacity) opacity.value=`${appState.settings.skyPanelOpacity}%`;
+}
+function syncAtmosphericDisplayControls() {
+    const values = atmosphericDisplay.normalize(appState.settings);
+    Object.assign(appState.settings,values);
+    const controls = document.getElementById("atmosphericDisplayControls");
+    if (controls) controls.hidden = appState.settings.skyRenderingEngine !== "atmospheric";
+    for (const [key,value] of Object.entries(values)) {
+        const slider = document.getElementById(key);
+        const output = document.getElementById(key+"Value");
+        if (slider) slider.value = value;
+        if (output) output.value = `${value}%`;
+    }
+    return values;
+}
+function initializeAtmosphericDisplayControls() {
+    const apply = () => {
+        const values = syncAtmosphericDisplayControls();
+        saveSettings();
+        liveSkyController?.setAtmosphericDisplay(values);
+    };
+    for (const key of Object.keys(atmosphericDisplay.defaults)) {
+        const slider = document.getElementById(key);
+        slider?.addEventListener("input",() => {
+            appState.settings[key] = slider.valueAsNumber;
+            apply();
+        });
+    }
+    document.getElementById("atmosphericRestoreDefaults")?.addEventListener("click",() => {
+        Object.assign(appState.settings,atmosphericDisplay.defaults);
+        apply();
+    });
 }
 function updateLiveSkyDetails(state,inputs) {
     if (!state && currentDashboardData) state = {weather:currentDashboardData.weather,status:currentDashboardData.weatherStatus};
@@ -341,6 +373,7 @@ function initializeLiveSky() {
         });
     }
     initializeDashboardAppearance();
+    initializeAtmosphericDisplayControls();
     const updateRainDiagnostics = () => {
         for (const id of ["rainDiagnosticWindSpeed","rainDiagnosticWindDirection","rainDiagnosticViewAzimuth",
             "rainDiagnosticWindInfluence","rainDiagnosticMaxInclination"]) {
@@ -582,6 +615,15 @@ const translations = {
         skyEngineEnhanced: "Enhanced",
         skyEngineAtmospheric: "Atmospheric",
         skyEngineHelp: "Atmospheric adds experimental daylight and twilight colours to the Live Sky panel.",
+        atmosphericBrightness: "Overall sky brightness",
+        atmosphericBrightnessHelp: "Adjusts how bright the sky appears throughout the day.",
+        atmosphericTwilight: "Twilight compensation",
+        atmosphericTwilightHelp: "Adjusts how slowly the sky fades as the sun approaches and passes the horizon.",
+        atmosphericLateTwilight: "Late twilight compensation",
+        atmosphericLateTwilightHelp: "Adjusts sky brightness as nautical twilight ends.",
+        atmosphericSaturation: "Colour saturation",
+        atmosphericSaturationHelp: "Adjusts the strength of the sky colours while preserving luminance.",
+        atmosphericRestoreDefaults: "Restore research defaults",
         skyEngineEffective: "Effective engine: {engine}",
         skyEngineInactive: "Inactive",
         "skyEngineReason-clouds-hidden": "Clouds are hidden",
@@ -1187,6 +1229,15 @@ const translations = {
         skyEngineEnhanced: "Avançado",
         skyEngineAtmospheric: "Atmosférico",
         skyEngineHelp: "O modo Atmosférico acrescenta cores experimentais de dia e de crepúsculo à vista do céu.",
+        atmosphericBrightness: "Luminosidade do céu",
+        atmosphericBrightnessHelp: "Ajusta a luminosidade aparente do céu ao longo do dia.",
+        atmosphericTwilight: "Compensação do crepúsculo",
+        atmosphericTwilightHelp: "Ajusta a rapidez com que o céu escurece quando o Sol se aproxima do horizonte e desce abaixo dele.",
+        atmosphericLateTwilight: "Compensação do crepúsculo tardio",
+        atmosphericLateTwilightHelp: "Ajusta a luminosidade do céu no final do crepúsculo náutico.",
+        atmosphericSaturation: "Saturação das cores",
+        atmosphericSaturationHelp: "Ajusta a intensidade das cores do céu, preservando a luminância.",
+        atmosphericRestoreDefaults: "Repor valores predefinidos de investigação",
         skyEngineEffective: "Motor em uso: {engine}",
         skyEngineInactive: "Inativo",
         "skyEngineReason-clouds-hidden": "Nuvens ocultas",

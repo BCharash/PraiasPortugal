@@ -53,7 +53,7 @@ function showLiveSkyAppearanceReview(root) {
             finalComposite:"The live Sky View above is the final composite. Canvas readback excludes CSS and other layers."};
     }
     if (report?.application?.gradient)
-        samples.append(label("Shared application background · legacy gradient",swatch(report.application.gradient)));
+        samples.append(label("Shared application background",swatch(report.application.gradient)));
     if (report?.dashboardTile?.sample)
         samples.append(label("Dashboard tile · calculated composite",swatch(rgb(report.dashboardTile.sample.rgb))));
     output.value=JSON.stringify(report ?? null,null,2);

@@ -1,14 +1,10 @@
 // Lab 7C backdrop with the Phase II-E3 gas disk and asset-failure backdrop.
 const atmosphericSkyAppearance = (() => {
     const exposure = 18;
-    // Fixed preview exposure for the Lab 7C radiance scale. Scene adaptation
-    // and display settings are a separate checkpoint.
-    const referenceExposure = .0003;
-    const linearByte = Float64Array.from({length:256},(_,byte) => {
-        const channel = byte/255;
-        return channel <= .04045 ? channel/12.92 : ((channel+.055)/1.055)**2.4;
-    });
+    const linear = channel => channel <= .04045 ? channel/12.92 : ((channel+.055)/1.055)**2.4;
+    const linearByte = Float64Array.from({length:256},(_,byte) => linear(byte/255));
     const width = 49, height = 33;
+    const referenceWidth = 100, referenceHeight = 36;
     const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
     const mix = (a,b,t) => a+(b-a)*t;
     function smooth(from,to,value) {
@@ -84,9 +80,11 @@ const atmosphericSkyAppearance = (() => {
     function create(mount, onAssetSettled = () => {}) {
         let frame, frameKey, context, pixels, diagnostics, solarEmission, trace;
         let currentInput, assetRequest, assetError;
+        let referenceScene, visibleScene, solvedExposure, dashboardGradient, diskKey;
         function hideBackdrop() {
             frame = null;
             trace = null;
+            dashboardGradient = null;
             mount?.removeAttribute("data-atmospheric-sky");
             if (context) context.canvas.hidden = true;
         }
@@ -96,6 +94,7 @@ const atmosphericSkyAppearance = (() => {
             frameKey = null;
             diagnostics = null;
             solarEmission = null;
+            diskKey = null;
             currentInput = null;
             assetError = null;
         }
@@ -124,45 +123,99 @@ const atmosphericSkyAppearance = (() => {
             frame = pixels.data;
         }
 
+        function sampleGrid(sample,azimuth,maxView,columns,rows,includeRGB) {
+            const luminances = new Float64Array(columns*rows);
+            const colors = includeRGB ? new Float64Array(columns*rows*3) : null;
+            const bearings = Array.from({length:columns},(_,x) =>
+                sample.column(180+CELESTIAL_AZIMUTH_HALF_RANGE*(2*(x+.5)/columns-1)-azimuth));
+            const rgb = new Float64Array(3);
+            let total = 0, index = 0;
+            for (let y=0; y<rows; y++) {
+                const row = sample.row(maxView*(1-(y+.5)/rows));
+                for (const bearing of bearings) {
+                    sample.rgb(rgb,row,bearing);
+                    const Y = atmosphericDisplay.luminance(rgb[0],rgb[1],rgb[2]);
+                    total += luminances[index] = Y;
+                    if (colors) colors.set(rgb,index*3);
+                    index++;
+                }
+            }
+            return {colors,luminances,mean:total/luminances.length};
+        }
+
         function renderReference(reference, selection, input, appearance) {
             const {altitude,azimuth,maxView,nightRow} = input;
-            const sample = atmosphericSkyLut.sampler(reference,Math.min(90,altitude),selection);
-            const nightWeight = nightRow ? smooth(-18,0,altitude) : 1;
-            const underlayWeight = nightRow ? 1-smooth(-6,0,altitude) : 0;
+            const solar = Math.min(90,altitude);
+            const sceneKey = [solar,azimuth,selection.index,selection.blend].join("/");
+            if (referenceScene?.key !== sceneKey) {
+                const sample = atmosphericSkyLut.sampler(reference,solar,selection);
+                const grid = sampleGrid(sample,azimuth,90,referenceWidth,referenceHeight,false);
+                referenceScene = {key:sceneKey,sample,...grid};
+                visibleScene = null;
+                solvedExposure = null;
+            }
+            if (visibleScene?.maxView !== maxView)
+                visibleScene = {maxView,...sampleGrid(referenceScene.sample,azimuth,maxView,width,height,true)};
+            const {displaySettings} = appearance;
+            const adaptation = atmosphericDisplay.target(solar,displaySettings);
+            if (solvedExposure?.target !== adaptation.target) {
+                solvedExposure = {target:adaptation.target,
+                    ...atmosphericDisplay.exposureFor(referenceScene.luminances,adaptation.target)};
+            }
+            const {exposure,achieved} = solvedExposure;
+            const {colors,luminances} = visibleScene;
+            const saturation = displaySettings.atmosphericSaturation/100;
+            const night = nightRow && altitude < -9 ?
+                Array.from({length:height},(_,y)=>nightRow((y+.5)/height).map(linear)) : null;
+            const visibleBeforeNightY = atmosphericDisplay.meanAtExposure(luminances,exposure);
+            let nightWeight = 1;
+            if (night) {
+                const paletteY = night.reduce((sum,rgb)=>sum+atmosphericDisplay.luminance(...rgb),0)/height;
+                // Feather out the whole sky as it approaches the night palette's
+                // mean. A simple crossfade can dip below that palette and then
+                // brighten toward full night.
+                const floor = paletteY > 0 ? smooth(1,1.25,visibleBeforeNightY/paletteY) : 1;
+                nightWeight = smooth(-18,-12,altitude)*mix(floor,1,smooth(-12,-9,altitude));
+            }
             const viewAt = y => maxView*(1-(y+.5)/height);
             const bearingAt = x => normalizeSignedAngle(180+CELESTIAL_AZIMUTH_HALF_RANGE*(2*(x+.5)/width-1)-azimuth);
-            const columns = Array.from({length:width},(_,x) => sample.column(bearingAt(x)));
             const rgb = new Float64Array(3);
-            const luminance = color => .2126*color[0]+.7152*color[1]+.0722*color[2];
-            // Fade radiance above the night underlay, so the very low fixed-
-            // exposure twilight values can approach the palette from above.
-            const encoded = (value,y,night) => {
-                const underlay = night*underlayWeight;
-                return underlay+(1-underlay)*encode(value*referenceExposure/(1+y*referenceExposure))*nightWeight;
-            };
-            let index = 0, physicalY = 0, displayY = 0;
+            const gradient = [];
+            let index = 0, displayY = 0, compressed = 0;
             for (let y=0; y<height; y++) {
-                const row = sample.row(viewAt(y));
-                const night = nightRow?.((y+.5)/height) ?? [0,0,0];
-                for (const column of columns) {
-                    sample.rgb(rgb,row,column);
-                    const Y = luminance(rgb);
-                    physicalY += Y;
-                    for (let c=0; c<3; c++) pixels.data[index+c] = 255*encoded(rgb[c],Y,night[c]);
-                    displayY += .2126*linearByte[pixels.data[index]]+.7152*linearByte[pixels.data[index+1]]+
-                        .0722*linearByte[pixels.data[index+2]];
+                const position = (y+.5)/height;
+                const row = [0,0,0];
+                for (let x=0; x<width; x++) {
+                    const ray = y*width+x, first = ray*3;
+                    const factor = atmosphericDisplay.map(rgb,colors[first],colors[first+1],colors[first+2],
+                        luminances[ray],exposure,saturation);
+                    if (factor < 1) compressed++;
+                    for (let c=0; c<3; c++) {
+                        const value = night ? mix(night[y][c],rgb[c],nightWeight) : rgb[c];
+                        pixels.data[index+c] = 255*encode(value);
+                        row[c] += pixels.data[index+c];
+                    }
+                    displayY += atmosphericDisplay.luminance(linearByte[pixels.data[index]],
+                        linearByte[pixels.data[index+1]],linearByte[pixels.data[index+2]]);
                     pixels.data[index+3] = 255;
                     index += 4;
                 }
+                const hex = row.map(value=>Math.round(value/width).toString(16).padStart(2,"0")).join("");
+                gradient.push(`#${hex} ${(position*100).toFixed(3)}%`);
             }
+            dashboardGradient = `linear-gradient(180deg, ${gradient.join(", ")})`;
             const rays = width*height;
-            diagnostics = Object.freeze({...appearance,nightWeight,underlayWeight,spectralWeight:nightWeight,
-                meanPhysicalY:physicalY/rays,meanBackdropDisplayY:displayY/rays,
+            diagnostics = Object.freeze({...appearance,nightWeight,spectralWeight:nightWeight,exposure,
+                adaptation:{mode:"lab-b-c",...adaptation,achievedReferenceY:achieved,referencePhysicalY:referenceScene.mean,
+                    referenceWidth,referenceHeight,referenceMaxView:90,visibleBeforeNightY,
+                    gamutCompressedFraction:compressed/rays},
+                meanPhysicalY:visibleScene.mean,meanBackdropDisplayY:displayY/rays,
                 projection:{azimuthSpan:2*CELESTIAL_AZIMUTH_HALF_RANGE,centerAzimuth:180,maxView,width,height}});
             trace = (x,y) => {
                 const viewAltitude = viewAt(y), bearingOffset = bearingAt(x);
-                const linearRGB = sample.rgb([0,0,0],sample.row(viewAltitude),columns[x]);
-                return {x,y,viewAltitude,bearingOffset,linearRGB,physicalY:luminance(linearRGB),
+                const ray = y*width+x;
+                const linearRGB = Array.from(colors.subarray(ray*3,ray*3+3));
+                return {x,y,viewAltitude,bearingOffset,linearRGB,physicalY:luminances[ray],
                     viewClamped:viewAltitude < reference.manifest.axes.view.at(-1) ||
                         viewAltitude > reference.manifest.axes.view[0]};
             };
@@ -177,9 +230,10 @@ const atmosphericSkyAppearance = (() => {
             }
             currentInput = input;
             const {altitude,azimuth,maxView,weather,baseGradient,baseRow,nightRow,referenceNightGradient,
-                profile,requestedAod} = input;
+                profile,requestedAod,display} = input;
+            const displaySettings = atmosphericDisplay.normalize(display);
             const key = [altitude,azimuth,maxView,weather.cover,weather.visibility,weather.weatherCode,baseGradient,
-                referenceNightGradient,profile,requestedAod].join("/");
+                referenceNightGradient,profile,requestedAod,...Object.values(displaySettings)].join("/");
             if (key === frameKey) return;
             const parameters = optics(weather);
             const nightWeight = smooth(-18,1,altitude);
@@ -194,11 +248,15 @@ const atmosphericSkyAppearance = (() => {
                 exposure,spectralBands:21,spectralWeight:weight,nightWeight,duskFraction,
                 model:"E3 spherical gas/aerosol single scatter",disk:"tangent extinction at display horizon"};
             const {solar,view,bearing,aod} = atmosphericSkyTable;
-            const sun = bracket(solar,altitude), aerosol = bracket(aod,parameters.aod);
-            solarEmission = null;
-            if (weight > 0) {
-                decodedDisk ??= decodeTable(atmosphericSkyTable.disk);
-                solarEmission = diskEmission(...axisInterpolation(decodedDisk,3,sun,aerosol));
+            const nextDiskKey = weight > 0 ? `${altitude}/${parameters.aod}` : null;
+            if (nextDiskKey !== diskKey) {
+                diskKey = nextDiskKey;
+                solarEmission = null;
+                if (diskKey !== null) {
+                    decodedDisk ??= decodeTable(atmosphericSkyTable.disk);
+                    solarEmission = diskEmission(...axisInterpolation(decodedDisk,3,
+                        bracket(solar,altitude),bracket(aod,parameters.aod)));
+                }
             }
 
             const lut = typeof atmosphericSkyLut === "undefined" ? null : atmosphericSkyLut;
@@ -211,13 +269,19 @@ const atmosphericSkyAppearance = (() => {
                 solarOutOfRange:altitude < -18 || altitude > 90,
                 effectiveSolarElevation:altitude < -18 ? null : Math.min(90,altitude),
                 model:"Lab 7C multiple-scattering sky",
-                exposure:referenceExposure,spectralBands:81,disk:legacyAppearance.disk,
+                exposure:null,displaySettings,spectralBands:81,disk:legacyAppearance.disk,
                 lutVersion:reference?.manifest.version ?? null,assetState:reference ? "ready" : fallbackReason ? "failed" : "loading",
                 fallbackReason};
             if (!reference && !fallbackReason && altitude > -18) requestReference();
             if (altitude <= -18 || (!reference && (!fallbackReason || weight <= 0))) {
+                const night = altitude <= -18;
+                const meanNightY = night ? Array.from({length:height},(_,y) => {
+                    const rgb = (input.referenceNightRow ?? baseRow)((y+.5)/height).map(linear);
+                    return atmosphericDisplay.luminance(...rgb);
+                }).reduce((sum,value)=>sum+value,0)/height : null;
                 diagnostics = Object.freeze({...referenceAppearance,...(fallbackReason && legacyAppearance),
-                    assetState:altitude <= -18 && !reference && !assetRequest && !fallbackReason ? "idle" : referenceAppearance.assetState,
+                    assetState:night && !reference && !assetRequest && !fallbackReason ? "idle" : referenceAppearance.assetState,
+                    adaptation:night ? {mode:"night-palette"} : null,meanBackdropDisplayY:meanNightY,
                     spectralWeight:0,nightWeight:0});
                 hideBackdrop();
                 return;
@@ -239,8 +303,11 @@ const atmosphericSkyAppearance = (() => {
             }
 
             decodedSky ??= decodeTable(atmosphericSkyTable.sky);
+            dashboardGradient = null;
+            const sun = bracket(solar,altitude), aerosol = bracket(aod,parameters.aod);
             const plane = axisInterpolation(decodedSky,view.length*bearing.length*3,sun,aerosol);
             diagnostics = Object.freeze({...referenceAppearance,...legacyAppearance,
+                adaptation:{mode:"legacy-fixed-exposure"},
                 relativeZenithY:plane[(view.length-1)*bearing.length*3+1]});
             const columns = Array.from({length:width}, (_,x) => {
                 const direction = 180+CELESTIAL_AZIMUTH_HALF_RANGE*(2*(x+.5)/width-1);
@@ -322,6 +389,7 @@ const atmosphericSkyAppearance = (() => {
         }
 
         return {update, clear, gradientStops, hasFrame:() => Boolean(frame),
+            getDashboardGradient:() => dashboardGradient,
             getSolarEmission:() => solarEmission,
             getBackdrop:() => frame && {canvas:context.canvas,pixels:frame},
             tracePixel:(x,y) => trace?.(x,y),

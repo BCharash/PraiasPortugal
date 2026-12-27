@@ -40,7 +40,7 @@ function harness(initialFailure, crypto = webcrypto) {
             return {ok:true,arrayBuffer:async () => copy.buffer};
         },
         normalizeSignedAngle:normalize,CELESTIAL_AZIMUTH_HALF_RANGE:125});
-    for (const file of ["atmosphericSkyTable","atmosphericSkyLut","atmosphericSky"]) {
+    for (const file of ["atmosphericSkyTable","atmosphericSkyLut","atmosphericDisplay","atmosphericSky","liveSky"]) {
         vm.runInContext(read(`src/js/${file}.js`).toString("utf8"),box,{filename:file});
     }
     const lut = vm.runInContext("atmosphericSkyLut",box);
@@ -52,7 +52,7 @@ function harness(initialFailure, crypto = webcrypto) {
         settle?.();
     });
     const set = input => { lastInput = input; renderer.update(input); };
-    return {lut,renderer,set,calls,paints:()=>paints,mode:value=>{responseMode=value;},
+    return {lut,renderer,set,calls,box,paints:()=>paints,mode:value=>{responseMode=value;},
         settled:()=>new Promise(resolve=>{settle=resolve;})};
 }
 
@@ -148,6 +148,26 @@ async function check() {
     assert.equal(test.renderer.getDiagnostics().requestedAod,.02);
     assert.equal(JSON.stringify(test.renderer.getSolarEmission()),disk);
 
+    const unchangedPhysical = test.renderer.tracePixel(7,9).linearRGB;
+    const originalPixels = Buffer.from(test.renderer.getBackdrop().pixels);
+    const originalDiagnostics = test.renderer.getDiagnostics();
+    const sampler = test.lut.sampler;
+    let sampledScenes = 0;
+    test.lut.sampler = (...args) => { sampledScenes++; return sampler(...args); };
+    test.set({...aodScene,display:{atmosphericBrightness:145,atmosphericSaturation:80}});
+    assert.deepEqual(test.renderer.tracePixel(7,9).linearRGB,unchangedPhysical);
+    assert.equal(test.renderer.getDiagnostics().meanPhysicalY,originalDiagnostics.meanPhysicalY);
+    assert.equal(JSON.stringify(test.renderer.getSolarEmission()),disk);
+    assert.notDeepEqual(Buffer.from(test.renderer.getBackdrop().pixels),originalPixels);
+    assert.ok(test.renderer.getDiagnostics().exposure > originalDiagnostics.exposure);
+    assert.equal(sampledScenes,0);
+    const stops = vm.runInContext("skyGradientStops",test.box)(test.renderer.getDashboardGradient());
+    assert.equal(stops.length,33);
+    assert.ok(stops.every(stop=>stop.rgb.every(channel=>channel>=0 && channel<=1)));
+    test.set(aodScene);
+    assert.deepEqual(Buffer.from(test.renderer.getBackdrop().pixels),originalPixels);
+    assert.equal(sampledScenes,0);
+
     const physical = {};
     for (const profile of manifest.profiles.map(entry=>entry.id)) {
         const frames = new Map();
@@ -166,6 +186,7 @@ async function check() {
             near(ray.viewAltitude,70*(1-6.5/33));
             near(ray.bearingOffset,normalize(180+125*(2*3.5/49-1)-226));
             assert.ok(result.projection.azimuthSpan===250 && result.meanPhysicalY > 0);
+            near(result.adaptation.achievedReferenceY,result.adaptation.target,1e-8);
             assert.ok(result.meanBackdropDisplayY >= 0 && result.meanBackdropDisplayY <= 1);
             assert.equal(test.renderer.gradientStops(.5).length,35);
             physical[profile][angle] = [result.meanPhysicalY,result.meanBackdropDisplayY];
@@ -175,12 +196,21 @@ async function check() {
             const backdrop = test.renderer.getBackdrop();
             assert.deepEqual(backdrop ? Buffer.from(backdrop.pixels) : null,frames.get(angle));
         }
-        near(physical[profile][-12][1],physical[profile][-9][1],.0001);
-        assert.ok(physical[profile][-6][1] >= physical[profile][-9][1]);
+        assert.ok(physical[profile][-6][1] > physical[profile][-9][1]);
+        assert.ok(physical[profile][-9][1] > physical[profile][-12][1]);
     }
     test.set(input(-18+1e-6));
     assert.ok(test.renderer.getDiagnostics().nightWeight < 1e-10);
     assert.deepEqual(Array.from(test.renderer.getBackdrop().pixels.slice(0,4)),[8,13,20,255]);
+    test.set(input(-18));
+    const nightY = test.renderer.getDiagnostics().meanBackdropDisplayY;
+    assert.equal(test.renderer.getDiagnostics().adaptation.mode,"night-palette");
+    const nightSamples = [-18,-17,-16,-15,-14,-13,-12].map(angle=>{
+        test.set(input(angle));
+        return test.renderer.getDiagnostics().meanBackdropDisplayY;
+    });
+    assert.equal(nightSamples[0],nightY);
+    assert.ok(nightSamples.every((value,i)=>!i || value >= nightSamples[i-1]-.00008),JSON.stringify(nightSamples));
     test.set(input(-19));
     assert.equal(test.renderer.getDiagnostics().solarOutOfRange,true);
     assert.equal(test.renderer.getBackdrop(),null);
