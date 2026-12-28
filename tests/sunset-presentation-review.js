@@ -14,6 +14,11 @@
         document.getElementById("view").append(view.element);
         view.element.open=true;
         view.show(record,record.location,pt);
+        const analysis=view.element.querySelector(".sunset-analysis");
+        const separate=view.element.querySelector(".sunset-research");
+        const structure=!analysis.open && !separate.open && analysis.parentElement===separate.parentElement &&
+            view.element.querySelectorAll(".sunset-overview dt").length===4 &&
+            analysis.querySelectorAll(".sunset-chart").length===4;
         if (!params.has("verify")) return;
 
         let captured, filename;
@@ -29,10 +34,10 @@
             const legacy=payload.legacyReplay;
             const source=fixture.prospectiveForecastRevisions;
             const matches=payload.prospectiveForecastRevisions.every((item,i)=>JSON.stringify(item)===JSON.stringify(source[i]));
-            result.textContent=JSON.stringify({result:buttons.length===1 && reached && rect.height>=44 && matches &&
+            result.textContent=JSON.stringify({result:structure && buttons.length===1 && reached && rect.height>=44 && matches &&
                 payload.prospectiveForecastRevisions.length===source.length && Number.isFinite(legacy?.colour) &&
                 payload.selectedRecordId===record.id?"PASS":"FAIL",width:innerWidth,buttons:buttons.length,reached,
-                exportBytes:captured.size,legacy:{disk:legacy?.disk,colour:legacy?.colour,afterglow:legacy?.afterglow,
+                structure,exportBytes:captured.size,legacy:{disk:legacy?.disk,colour:legacy?.colour,afterglow:legacy?.afterglow,
                     samples:legacy?.samples.length},matches,filename});
         } finally {
             URL.createObjectURL=createUrl;

@@ -126,8 +126,22 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
         }
     }
 
-    function presentation(prediction,parent=body) {
+    function presentation(prediction,expanded) {
         const sections=sunsetInterpretation.describe(prediction,current.portuguese);
+        const overview=node("dl");
+        overview.className="sunset-overview";
+        overview.setAttribute("aria-label",text("Sunset prediction summary","Resumo da previsão do pôr do sol"));
+        for (const result of sections) {
+            const item=node("div","",overview);
+            node("dt",result.title,item);
+            node("dd",result.findings[0]??text("No supported result for this event.",
+                "Sem resultados sustentados para este evento."),item);
+        }
+        const parent=node("details");
+        parent.className="sunset-analysis";
+        node("summary",text("Detailed prediction analysis","Análise detalhada da previsão"),parent);
+        parent.open=expanded;
+        parent.ontoggle=onResize;
         const plots=sunsetInterpretation.charts(prediction,current.portuguese);
         for (const [index,result] of sections.entries()) {
             const section=node("section","",parent);
@@ -289,6 +303,7 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
     }
     function render(record) {
         const opened=body.querySelector(".sunset-research")?.open;
+        const analysisOpened=body.querySelector(".sunset-analysis")?.open===true;
         body.replaceChildren();
         const {event}=current;
         if(!event) { node("p",text("Sunset unavailable.","Pôr do sol indisponível."));return; }
@@ -330,13 +345,13 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
             button(text("Refresh reconstruction","Atualizar reconstrução"),body,()=>refresh(true));
         }
         const prediction=record?.prediction;
-        if(prediction) presentation(prediction);
+        if(prediction) presentation(prediction,analysisOpened);
         if (!pending) {
             const exportEvent=research(record);
             const action=button(text("Export sunset data and traces (JSON)","Exportar dados e séries do pôr do sol (JSON)"),
                 body,exportEvent);
             action.className="sunset-export";
-            body.insertBefore(action,body.querySelector(".sunset-interpretation, .sunset-research"));
+            body.insertBefore(action,body.querySelector(".sunset-analysis, .sunset-research"));
         }
         const researchPanel=body.querySelector(".sunset-research");
         if(researchPanel && opened) researchPanel.open=true;

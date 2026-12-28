@@ -170,6 +170,11 @@
 .planet-telescope canvas[hidden] { display: none; }
 .sunset-prediction { width: min(29rem, 100%); }
 .sunset-prediction p { margin: .4rem 0; }
+.sunset-overview { display: grid; gap: .55rem; margin: .65rem 0; }
+.sunset-overview dt { font-weight: 700; }
+.sunset-overview dd { margin: .1rem 0 0; }
+.sunset-analysis { margin: .45rem 0 .65rem; }
+.sunset-analysis > summary { cursor: pointer; }
 .sunset-interpretation { margin: .8rem 0; border-top: 1px solid #8794ab66; padding-top: .55rem; }
 .sunset-interpretation h3 { margin: 0 0 .4rem; font-size: 1rem; }
 .sunset-limitations { opacity: .88; font-size: .88em; }
