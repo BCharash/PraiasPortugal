@@ -1,4 +1,4 @@
-﻿"""Run one explicitly budgeted tranche of the two-beach ICON developer pilot."""
+"""Run one explicitly budgeted tranche of the two-beach ICON developer pilot."""
 import argparse
 import datetime as dt
 import gzip
@@ -99,32 +99,49 @@ def main():
     if tier != "disk":
         result = json.loads(args.disk_audit.read_bytes()) if args.disk_audit else {}
         disk = result.get("sites", [])
-        if result.get("run") != run or result.get("eventDay") != event_day or result.get("tier") != "disk" or len(disk) != 2 or any(
+        if result.get("run") != run or result.get("eventDay") != event_day or result.get("tier") != "disk" or sorted(row.get("site","") for row in disk) != ["praia-da-fisica","santa-rita-sul"] or any(
                 row.get("diskFraction", 0) < .90 for row in disk):
             parser.error("Both beaches must pass the measured disk coverage gate")
     args.output.mkdir(parents=True, exist_ok=True)
     ledger = args.output / ("pilot-ledger-" + event_day + ".json")
-    lock = ledger.with_suffix(".lock")
+    lock = args.output / ".pilot-directional.lock"
     try:
         reservation = lock.open("x")
     except FileExistsError:
-        parser.error("A reservation is already being written")
+        parser.error("A directional acquisition is already reserved in this archive")
     try:
-        entries = json.loads(ledger.read_bytes()) if ledger.exists() else []
-        if any(entry["tier"] == tier for entry in entries) or sum(entry["charged"] for entry in entries) + len(sites) > 48:
-            parser.error("Event-day cap or one-attempt tranche limit reached")
-        entry = {"tier":tier,"run":run,"eventDay":event_day,"charged":len(sites),"attemptedAtMs":started,
-                 "requested":sites,"status":"reserved"}
-        entries.append(entry)
-        write(ledger,encode(entries))
+        run_tranche(parser,args,ledger,event_day,tier,run,sites,initiated,started)
     finally:
         reservation.close()
         lock.unlink()
-    params = {"latitude":",".join(str(p["latitude"]) for p in sites),
-              "longitude":",".join(str(p["longitude"]) for p in sites),
-              "hourly":",".join("cloud_cover_"+layer for layer in LAYERS),
-              "run":run,"models":"icon_global","timezone":"GMT","forecast_days":2,
-              "cell_selection":"nearest","elevation":",".join("nan" for _ in sites)}
+
+
+def directional_params(run, sites):
+    return {"latitude":",".join(str(p["latitude"]) for p in sites),
+            "longitude":",".join(str(p["longitude"]) for p in sites),
+            "hourly":",".join("cloud_cover_"+layer for layer in LAYERS),
+            "run":run,"models":"icon_global","timezone":"GMT","forecast_days":2,
+            "cell_selection":"nearest","elevation":",".join("nan" for _ in sites)}
+
+
+def run_tranche(parser,args,ledger,event_day,tier,run,sites,initiated,started):
+    entries = json.loads(ledger.read_bytes()) if ledger.exists() else []
+    for other in args.output.glob("pilot-ledger-*.json"):
+        if other != ledger and any(entry["run"] == run for entry in json.loads(other.read_bytes())):
+            parser.error("This ICON run is already reserved for another event day")
+    if any(entry["run"] != run for entry in entries):
+        parser.error("All tranches for an event day must use its reserved ICON run")
+    if any(entry["tier"] == tier for entry in entries) or sum(entry["charged"] for entry in entries) + len(sites) > 48:
+        parser.error("Event-day cap or one-attempt tranche limit reached")
+    required = {"scenery":{"disk"},"upstream":{"disk","scenery"}}.get(tier,set())
+    received_tiers = {entry["tier"] for entry in entries if entry["status"]=="received"}
+    if not required.issubset(received_tiers):
+        parser.error("Required earlier tranches have not been received")
+    entry = {"tier":tier,"run":run,"eventDay":event_day,"charged":len(sites),"attemptedAtMs":started,
+             "requested":sites,"status":"reserved"}
+    entries.append(entry)
+    write(ledger,encode(entries))
+    params = directional_params(run,sites)
     try:
         with urllib.request.urlopen(ENDPOINT+"?"+urllib.parse.urlencode(params),timeout=30) as reply:
             raw = reply.read(1000001)
