@@ -61,7 +61,7 @@ class PilotBudget(unittest.TestCase):
             with patch.object(pilot.urllib.request,"urlopen",side_effect=TimeoutError()) as request:
                 pilot.local_capture(output,"2026-12-28")
                 rows=json.loads((output/"pilot-local-ledger-2026-12-28.json").read_bytes())
-                self.assertEqual(sum(row["charged"] for row in rows),3)
+                self.assertEqual(sum(row["charged"] for row in rows),4)
                 with self.assertRaises(FileExistsError):
                     pilot.local_capture(output,"2026-12-28")
                 self.assertEqual(request.call_count,2)

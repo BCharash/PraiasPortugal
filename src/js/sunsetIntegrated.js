@@ -8,7 +8,8 @@ const sunsetIntegrated = (() => {
     const sum = values => values.reduce((total,value)=>total+value,0);
     const finite = Number.isFinite;
     const evidence = (state,...reasons) => ({state,reasons});
-    const zoneFor = beach => beach.territory === "azores" ? "Atlantic/Azores" : beach.timeZone || "Europe/Lisbon";
+    const zoneFor = beach => beach.territory === "azores" || (beach.latitude>=36 && beach.latitude<=40 &&
+        beach.longitude>=-32 && beach.longitude<=-24.5) ? "Atlantic/Azores" : beach.timeZone || "Europe/Lisbon";
 
     function eventAt(beach,time) {
         if (!beach) return null;
@@ -360,20 +361,20 @@ const sunsetIntegrated = (() => {
     function evaluate(inputs) {
         const {beach,event,regionalAt}=inputs;
         const reconstruction=inputs.reconstruction;
-        const window=reconstruction?reconstructionWindow(beach,event):null;
+        const window=reconstructionWindow(beach,event);
         const times=[];
-        if (window) {
-            for(let time=window.startMs;time<window.endMs;time+=step) times.push(time);
-            times.push(window.endMs);
-        }
-        const rows=window?times.map(instantMs=>{
+        for(let time=window.startMs;time<window.endMs;time+=step) times.push(time);
+        times.push(window.endMs);
+        const rows=times.map(instantMs=>{
             const solar=sunsetPrediction.sunAt(beach,instantMs,event.zone);
-            const cams=reconstruction.aerosolAt(instantMs);
-            const localWeather=reconstruction.weatherAt(instantMs);
+            const cams=inputs.localInputs?.aerosolAt(instantMs)??reconstruction?.aerosolAt(instantMs)??
+                sampleHourlyAerosol(inputs.aerosol,instantMs,inputs.asOfMs);
+            const localWeather=inputs.localInputs?.weatherAt(instantMs)??reconstruction?.weatherAt(instantMs);
             return {instantMs,sun:{altitude:solar.altitude,azimuth:solar.azimuth},
                 cams,selection:finite(cams.aod)?atmosphericSkyLut.select(cams.aod):null,
-                visibilityMetres:localWeather.visibility?.value??null,localWeather};
-        }):sunsetPrediction.evaluate({...inputs,regionalAt:()=>null,reference:null}).timeline;
+                visibilityMetres:localWeather?.visibility?.value??
+                    (localWeather?null:sunsetResearch.visibilityAt(inputs.weather,beach,instantMs)),localWeather};
+        });
         const columnRegistry=new Map();
         const timeline=rows.map(row=>{
             const {instantMs,cams,selection}=row;
@@ -413,7 +414,8 @@ const sunsetIntegrated = (() => {
                 [{startMs:left.instantMs,endMs:right.instantMs,state}]:[];
         });
         return {version,event,asOfMs:inputs.asOfMs,timeline,lutVersion:inputs.reference?.manifest.version??null,
-            reconstructionWindow:window??undefined,reconstructionVersion:window?"atmospheric-reconstruction-1.0.0":undefined,
+            timelineWindow:window,reconstructionWindow:reconstruction?window:undefined,
+            reconstructionVersion:reconstruction?"atmospheric-reconstruction-1.0.0":undefined,
             directionalColumns:Object.fromEntries(columnRegistry),
             evidenceIntervals:{disk:intervals(row=>row.disk.state),sky:intervals(row=>row.atmosphere.state),
                 scenery:intervals(row=>row.scenery.state)},
@@ -429,5 +431,5 @@ const sunsetIntegrated = (() => {
                 totalSamples:timeline.length}};
     }
 
-    return Object.freeze({version,eventAt,reconstructionWindow,evaluate,pool,segments,corridor,solarDisk,colours,scenery,temporal,illumination});
+    return Object.freeze({version,zoneFor,eventAt,reconstructionWindow,evaluate,pool,segments,corridor,solarDisk,colours,scenery,temporal,illumination});
 })();

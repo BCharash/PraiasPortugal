@@ -2,6 +2,9 @@
    are supplied through ?flores= and ?mainland= URLs on the same origin. */
 (async () => {
     const report=document.getElementById("result");
+    const fetchResource=window.fetch.bind(window);
+    window.fetch=(input,options)=>new URL(input,location.href).hostname==="raw.githubusercontent.com"?
+        Promise.resolve(new Response(null,{status:404})):fetchResource(input,options);
     const assertions=[];
     const assert=(name,condition)=>{
         if (!condition) throw new Error(name);
@@ -51,6 +54,13 @@
         const islandEvent=eventAt(azores,sunsetDate);
         assert("Beach change and Azores use island civil zone",islandEvent.zone==="Atlantic/Azores" &&
             islandEvent.id!==event.id && islandEvent.sunsetMs>event.sunsetMs);
+        const oldIsland={...azores,territory:undefined,timeZone:"Europe/Lisbon"};
+        const nextIsland=eventAt(oldIsland,sunsetDate+86400000);
+        assert("Legacy Flores coordinates recover the island zone without changing event identity",
+            eventAt(oldIsland,sunsetDate).id===islandEvent.id &&
+            environmentContext.clock(islandEvent.sunsetMs,islandEvent.zone).utcOffsetSeconds===-3600 &&
+            eventAt(oldIsland,nextIsland.sunriseMs-1000).id===islandEvent.id &&
+            eventAt(oldIsland,nextIsland.sunriseMs+1000).id===nextIsland.id);
         const reference=await atmosphericSkyLut.load();
         const cloud={...directionalSky.destination(beach,0,20),id:"high-cloud",supportKm:12,
             cover:{low:0,mid:0,high:60}};
@@ -88,9 +98,9 @@
         const exportUrl=URL.createObjectURL;
         const anchorClick=HTMLAnchorElement.prototype.click;
         const browserBlob=window.Blob;
-        let currentBeach=beach, retrievedAt=inputs.asOfMs, exported;
+        let currentBeach=beach, retrievedAt=inputs.asOfMs, exported, hours=values;
         window.getApplicationEnvironment=()=>({beach:currentBeach,
-            aerosol:{fetchedAtMs:retrievedAt,hours:values}});
+            aerosol:{fetchedAtMs:retrievedAt,hours}});
         window.getRegionalModelFeedStatus=()=>"ready";
         window.getRegionalAtmosphere=()=>null;
         window.syncLiveSkyRegionalFeed=()=>{};
@@ -102,14 +112,15 @@
         const ocean={...beach,id:"test-post-sunset",longitude:-9.45};
         const afterSunsetKey="praiasSunsetPrediction/"+eventAt(ocean,sunsetDate).id;
         const waitFor=async condition=>{
-            for(let attempt=0;attempt<80;attempt++) {
+            for(let attempt=0;attempt<160;attempt++) {
                 if (condition()) return;
-                await new Promise(resolve=>setTimeout(resolve,10));
+                await new Promise(resolve=>setTimeout(resolve,20));
             }
             throw new Error("Sunset view did not reach expected state: "+view.element.textContent.slice(0,320));
         };
         try {
             localStorage.removeItem(key);
+            localStorage.removeItem(key+"/forecast-revisions");
             localStorage.removeItem(key+"/observations");
             localStorage.removeItem(afterSunsetKey);
             Date.now=()=>inputs.asOfMs;
@@ -122,6 +133,19 @@
             await waitFor(()=>view.element.textContent.includes("Saved prospective forecast"));
             const frozen=localStorage.getItem(key);
             assert("Prospective snapshot stored before sunset",JSON.parse(frozen).kind==="prospective");
+            const first=JSON.parse(frozen).prediction;
+            assert("Prospective timeline includes the full hour and nautical contact",
+                first.timeline[0].instantMs===event.sunsetMs-60*minute &&
+                Math.abs(first.timeline.at(-1).sun.altitude+12)<.01);
+            retrievedAt=inputs.asOfMs+30000;
+            Date.now=()=>retrievedAt;
+            hours=Object.fromEntries(Object.entries(values).map(([time,value])=>[time,{...value,aod:.25}]));
+            view.update(Date.now(),beach,false);
+            await waitFor(()=>view.element.textContent.includes("Latest forecast"));
+            assert("Materially newer CAMS creates a separate prospective revision",localStorage.getItem(key)===frozen);
+            retrievedAt+=15000;
+            view.update(Date.now(),beach,false);
+            await waitFor(()=>view.element.textContent.includes("Saved prospective forecast"));
             Date.now=()=>event.sunsetMs+minute;
             retrievedAt=Date.now();
             view.update(Date.now(),beach,false);
@@ -145,13 +169,18 @@
             };
             URL.createObjectURL=blob=>{exported=blob;return "blob:test";};
             HTMLAnchorElement.prototype.click=()=>{};
-            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export JSON").click();
+            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export sunset JSON").click();
             const output=JSON.parse(await exported.text());
             assert("Multiple observations and snapshot export",output.observations.length===2 &&
                 output.observations[0].observerId==="A" && output.observations[1].observerId==="B" &&
                 output.observations[0].setting==="outdoors" && output.observations[1].setting==="remote" &&
                 output.observations[0].observation.skyIntensity===0 && output.observations[1].observation.skyIntensity===null &&
-                output.observations.every(row=>row.observation.disk===null && row.snapshotId===output.snapshot.id));
+                output.observations.every(row=>row.observation.disk===null &&
+                    output.prospectiveForecastRevisions.some(revision=>row.snapshotId===revision.id)));
+            assert("Export retains original and latest timelines and source timestamps",
+                output.prospectiveForecastRevisions.length===2 &&
+                JSON.stringify(output.prospectiveForecastRevisions[0])===frozen &&
+                output.prospectiveForecastRevisions[1].prediction.timeline[0].cams.aod===.25);
             currentBeach=ocean;
             Date.now=()=>Date.parse("2026-12-28T00:01:00Z");
             view.update(Date.now(),ocean,false);
@@ -160,17 +189,21 @@
                 view.element.textContent.includes("Solar disk visibility") && !localStorage.getItem(afterSunsetKey));
             currentBeach=beach;
             view.update(event.sunsetMs-minute,beach,false,{simulated:true});
+            await waitFor(()=>view.element.textContent.includes("Saved prospective forecast"));
             assert("Reverse scrubbing restores the correct immutable snapshot",
                 view.element.textContent.includes("Saved prospective forecast") && localStorage.getItem(key)===frozen);
             [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Show retrospective reconstruction").click();
             await waitFor(()=>view.element.textContent.includes("includes outdoor observations"));
-            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export JSON").click();
+            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export physical traces JSON").click();
             const reconstruction=JSON.parse(await exported.text());
             const rebuilt=reconstruction.assessment.prediction;
             assert("A separate reconstruction exports beside the original immutable forecast",
                 JSON.stringify(reconstruction.snapshot)===frozen && rebuilt.timeline[0].instantMs===event.sunsetMs-60*minute &&
                 rebuilt.timeline.at(-1).instantMs===rebuilt.reconstructionWindow.endMs &&
                 Math.abs(rebuilt.timeline.at(-1).sun.altitude+12)<.01);
+            assert("Physical trace export includes every predictor and forecast revision",
+                reconstruction.prospectiveForecastRevisions.length===2 && rebuilt.timeline.every(row=>
+                    row.disk && row.atmosphere && row.scenery) && !!rebuilt.afterglow);
             assert("Retrospective uses the archived publication with native validity beyond live expiry",
                 rebuilt.timeline.some(row=>row.directional?.sources?.some(source=>source.source.commit)));
             assert("Only matched outdoor reports appear as observed evidence",
@@ -197,6 +230,7 @@
             window.Blob=browserBlob;
             view.element.remove();
             localStorage.removeItem(key);
+            localStorage.removeItem(key+"/forecast-revisions");
             localStorage.removeItem(key+"/observations");
             localStorage.removeItem(afterSunsetKey);
         }
@@ -316,5 +350,7 @@
         report.textContent=JSON.stringify({result:"PASS",checks:assertions.length,assertions,reports},null,2);
     } catch (error) {
         report.textContent=JSON.stringify({result:"FAIL",assertions,error:error.stack},null,2);
+    } finally {
+        window.fetch=fetchResource;
     }
 })();

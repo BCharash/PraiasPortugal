@@ -23,6 +23,7 @@ const sunsetResearch = (() => {
     }
 
     function create({beach, weather = null, bundle = null, asOfMs, selectedDate, days = 1}) {
+        if (beach) beach={...beach,timeZone:sunsetIntegrated.zoneFor(beach)};
         if (!beach || !Number.isFinite(asOfMs) || !/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) return null;
         const startDate = environmentContext.parseCivil(selectedDate+"T12:00:00");
         if (!startDate) return null;

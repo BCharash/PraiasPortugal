@@ -12,6 +12,7 @@ import urllib.error
 
 from livesky_archive import WEATHER_FIELDS, auxiliary, encode, pack, write
 from livesky_model_probe import LAYERS, millis
+from livesky_publish import publish
 
 TIERS = {"disk": 24, "scenery": 12, "upstream": 12}
 ENDPOINT = "https://single-runs-api.open-meteo.com/v1/forecast"
@@ -22,21 +23,40 @@ PILOT_BEACHES = (
 )
 
 
-def local_capture(output, event_day):
+def publish_reservation(publication, ledger):
+    if publication:
+        publish(publication, ledger.relative_to(publication), message=f"Reserve {ledger.name}")
+
+
+def local_capture(output, event_day, publication=None, window=None):
     """Fetch only local fields unavailable from the research exports."""
     event_day = dt.date.fromisoformat(event_day).isoformat()
     ledger = output / f"pilot-local-ledger-{event_day}.json"
     started = int(time.time()*1000)
     tasks = [
-        ("local-weather","https://api.open-meteo.com/v1/forecast",PILOT_BEACHES[1:],
+        ("local-weather","https://api.open-meteo.com/v1/forecast",PILOT_BEACHES,
          WEATHER_FIELDS,{},"Open-Meteo Best Match"),
         ("local-aerosol","https://air-quality-api.open-meteo.com/v1/air-quality",PILOT_BEACHES,
          ("aerosol_optical_depth","dust"),{"domains":"cams_global"},"CAMS AOD 550 nm"),
     ]
+    if window:
+        start, end = window
+        hour = 3600000
+        required = set(range(start//hour*hour, (end+hour-1)//hour*hour+1, hour))
+        existing = [json.loads(gzip.decompress(path.read_bytes())) for path in output.glob("evidence-*.json.gz")]
+        def reusable(kind, site):
+            return any(row["kind"]==kind and row.get("location")==site and required.issubset(
+                frame[0] for frame in row["series"]["frames"]
+                if all(value is not None for value in (frame[1:] if kind=="local-weather" else frame[1:2])))
+                for row in existing)
+        tasks = [(kind,endpoint,[site for site in sites if not reusable(kind,site)],fields,extra,source)
+                 for kind,endpoint,sites,fields,extra,source in tasks]
+    tasks = [task for task in tasks if task[2]]
     entries = [{"kind":task[0],"charged":len(task[2]),"status":"reserved","reservedAtMs":started}
                for task in tasks]
     with ledger.open("xb") as reservation:
         reservation.write(encode(entries))
+    publish_reservation(publication,ledger)
     for (kind,endpoint,sites,fields,extra,source),entry in zip(tasks,entries):
         parameters = {**extra,"timezone":"GMT","start_date":event_day,"end_date":event_day,
                       "hourly":",".join(fields)}
@@ -77,11 +97,13 @@ def main():
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--disk-audit", type=pathlib.Path)
     parser.add_argument("--local-event")
+    parser.add_argument("--publication", type=lambda value:pathlib.Path(value).resolve())
+    parser.add_argument("--window-ms", type=int, nargs=2)
     args = parser.parse_args()
     if args.local_event:
         if args.plan:
             parser.error("Choose either local capture or a directional tranche")
-        local_capture(args.output,args.local_event)
+        local_capture(args.output,args.local_event,args.publication,args.window_ms)
         return
     if not args.plan:
         parser.error("A directional plan is required")
@@ -141,6 +163,7 @@ def run_tranche(parser,args,ledger,event_day,tier,run,sites,initiated,started):
              "requested":sites,"status":"reserved"}
     entries.append(entry)
     write(ledger,encode(entries))
+    publish_reservation(getattr(args,"publication",None),ledger)
     params = directional_params(run,sites)
     try:
         with urllib.request.urlopen(ENDPOINT+"?"+urllib.parse.urlencode(params),timeout=30) as reply:

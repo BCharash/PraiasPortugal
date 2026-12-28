@@ -159,6 +159,9 @@ def build(ref, output, as_of):
                         "encoding": "gzip" if cold else "json", "sha256": digest})
     for path in sorted(output.glob("evidence-*.json.gz")):
         record = json.loads(gzip.decompress(path.read_bytes()))
+        if record.get("provenance",{}).get("eventDay") and record["receivedAtMs"]<as_of-90*DAY:
+            path.unlink()
+            continue
         entries.append({key:record[key] for key in ("kind","location","bounds","observedAtMs","receivedAtMs",
                          "firstValidTimeMs","lastValidTimeMs") if key in record} |
                        {"path":path.name,"encoding":"gzip"})
