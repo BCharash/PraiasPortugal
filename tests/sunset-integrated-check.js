@@ -18,6 +18,46 @@
     const event=eventAt(beach,sunsetDate);
     const next=eventAt(beach,sunsetDate+86400000);
     try {
+        const fixtureRow=(index,cloud,clear,gap,heat)=>({instantMs:event.sunsetMs+index*5*minute,
+            disk:{visibleFraction:index>0?0:1,unsupportedPathFraction:gap?.4:0,
+                rays:[...(cloud?[{path:{cloudEvidenceKm:2,transmission:null}}]:[]),
+                    ...(clear?[{path:{unsupportedKm:0,transmission:1}}]:[])]},
+            atmosphere:heat==null?{}:{warmPotential:[{y0:10,value:heat}],angularExtentSteradians:heat,
+                colourDiversity:heat,directionalContrast:{westY:2,oppositeY:1}},
+            scenery:{}});
+        const describe=(timeline,pt=false)=>sunsetInterpretation.describe({event,timeline},pt);
+        const cloudy=fixtureRow(-1,true,false,true,.2), clearRow=fixtureRow(-2,false,true,false,.1);
+        assert("Clear and cloudy paths are independently interpreted",
+            describe([clearRow])[0].findings.some(line=>line.includes("unobstructed")) &&
+            describe([cloudy])[0].findings.some(line=>line.includes("Cloud crosses")));
+        assert("Mixed path evidence and geographic gaps are separately reported",
+            describe([clearRow,cloudy])[0].findings.length===2 &&
+            describe([clearRow,cloudy])[0].limits.some(line=>line.includes("leave sampled areas")));
+        const missing=describe([fixtureRow(0,false,false,true,null)]);
+        assert("Incomplete inputs do not become clear sky or colour estimates",
+            !missing[0].findings.some(line=>line.includes("unobstructed")) &&
+            missing[1].findings[0].includes("No event-time") && missing[2].findings[0].includes("No cloud"));
+        const retrospective=describe([fixtureRow(0,false,false,true,.2),
+            {...fixtureRow(1,false,false,true,.1)}, {...fixtureRow(2,false,false,false,.8),timeStatus:"forecast-only-or-pending"}]);
+        assert("Retrospective prose disregards pending values and Portuguese is localised",
+            retrospective[1].findings[0].includes("strongest in the samples") &&
+            describe([cloudy],true)[0].findings[0].includes("Há nuvens"));
+        const sceneRow=(index,high,bearing)=>({...fixtureRow(index,false,false,false,.2),scenery:{
+            state:"conditional",layeringPotential:high>=20?2:1,records:[{bearing,area:1}],
+            byLayer:[{layer:"low",coverPercent:25},{layer:"mid",coverPercent:0},{layer:"high",coverPercent:high}],
+            horizonGapBearingPairs:index===0?[[270,285]]:[],directPotential:index===0?.1:0
+        }});
+        const sceneSummary=describe([sceneRow(-1,5,0),sceneRow(0,35,270)])[2];
+        assert("Cloud prose describes sampled changes, layering and supported horizon openings",
+            ["increases","More than one layer","west horizon","shifts from the north"].every(fragment=>
+                sceneSummary.findings.some(line=>line.includes(fragment))) && sceneSummary.limits[0].includes("parts of the sky"));
+        const afterRows=[fixtureRow(0,false,false,false,.4),fixtureRow(1,false,false,false,.1)];
+        const interpreted=sunsetInterpretation.describe({event,timeline:afterRows,afterglow:{
+            atmosphere:temporal(afterRows,row=>row.atmosphere.warmPotential[0].value)
+        }})[3];
+        assert("Afterglow interprets an interpolated crossing and preserves the perceptual limitation",
+            interpreted.findings.some(line=>line.includes("drops below half")) &&
+            interpreted.limits.some(line=>line.includes("will be visible remains uncertain")));
         const clear={id:"clear",...beach,supportKm:12,cover:{low:0,mid:0,high:0}};
         const partial={...clear,opticalDepth:{low:0,mid:Math.log(2),high:0}};
         const opaque={...clear,opticalDepth:{low:0,mid:Infinity,high:0}};
@@ -169,7 +209,7 @@
             };
             URL.createObjectURL=blob=>{exported=blob;return "blob:test";};
             HTMLAnchorElement.prototype.click=()=>{};
-            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export sunset JSON").click();
+            view.element.querySelector(".sunset-export").click();
             const output=JSON.parse(await exported.text());
             assert("Multiple observations and snapshot export",output.observations.length===2 &&
                 output.observations[0].observerId==="A" && output.observations[1].observerId==="B" &&
@@ -194,14 +234,18 @@
                 view.element.textContent.includes("Saved prospective forecast") && localStorage.getItem(key)===frozen);
             [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Show retrospective reconstruction").click();
             await waitFor(()=>view.element.textContent.includes("includes outdoor observations"));
-            [...view.element.querySelectorAll("button")].find(button=>button.textContent==="Export physical traces JSON").click();
+            view.element.querySelector(".sunset-export").click();
             const reconstruction=JSON.parse(await exported.text());
             const rebuilt=reconstruction.assessment.prediction;
             assert("A separate reconstruction exports beside the original immutable forecast",
-                JSON.stringify(reconstruction.snapshot)===frozen && rebuilt.timeline[0].instantMs===event.sunsetMs-60*minute &&
+                JSON.stringify(reconstruction.prospectiveForecastRevisions[0])===frozen &&
+                reconstruction.originalForecastId===reconstruction.prospectiveForecastRevisions[0].id &&
+                rebuilt.timeline[0].instantMs===event.sunsetMs-60*minute &&
                 rebuilt.timeline.at(-1).instantMs===rebuilt.reconstructionWindow.endMs &&
                 Math.abs(rebuilt.timeline.at(-1).sun.altitude+12)<.01);
             assert("Physical trace export includes every predictor and forecast revision",
+                reconstruction.schemaVersion===5 && !Object.hasOwn(reconstruction,"selectedPrediction") &&
+                !Object.hasOwn(reconstruction,"snapshot") && reconstruction.selectedRecordId===reconstruction.assessment.id &&
                 reconstruction.prospectiveForecastRevisions.length===2 && rebuilt.timeline.every(row=>
                     row.disk && row.atmosphere && row.scenery) && !!rebuilt.afterglow);
             assert("Retrospective uses the archived publication with native validity beyond live expiry",

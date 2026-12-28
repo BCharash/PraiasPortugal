@@ -168,13 +168,28 @@
     border-radius: .3rem;
 }
 .planet-telescope canvas[hidden] { display: none; }
-.sunset-prediction { width: min(22rem, 100%); }
+.sunset-prediction { width: min(29rem, 100%); }
 .sunset-prediction p { margin: .4rem 0; }
-.sunset-timeline { display: flex; height: 2rem; gap: 1px; align-items: end; border-bottom: 1px solid currentColor; }
-.sunset-timeline span { flex: 1; min-width: 1px; }
+.sunset-interpretation { margin: .8rem 0; border-top: 1px solid #8794ab66; padding-top: .55rem; }
+.sunset-interpretation h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.sunset-limitations { opacity: .88; font-size: .88em; }
+.sunset-chart { margin: .55rem 0 .25rem; }
+.sunset-chart-track {
+    display: grid;
+    grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr);
+    align-items: center;
+    gap: .45rem;
+    margin: .2rem 0;
+}
+.sunset-chart-track small { line-height: 1.15; }
+.sunset-timeline { position: relative; height: .85rem; border-bottom: 1px solid currentColor; overflow: hidden; }
+.sunset-timeline span { position: absolute; bottom: 0; }
 .sunset-light { height: var(--sunset-light); background: #f4bc62; }
-.sunset-unknown { height: 3px; background: currentColor; opacity: .35; }
-.sunset-timeline [data-sunset] { outline: 1px solid currentColor; }
+.sunset-unknown { height: 100%; background: repeating-linear-gradient(130deg, transparent 0 3px, currentColor 3px 4px); opacity: .28; }
+.sunset-pending.sunset-light { background: repeating-linear-gradient(130deg, transparent 0 3px, #f4bc62 3px 5px); }
+.sunset-timeline i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed currentColor; pointer-events: none; }
+.sunset-chart-times { display: block; margin: .35rem 0; }
+.sunset-export { min-height: 44px; margin: .35rem 0; max-width: 100%; white-space: normal; }
 .sunset-research pre { max-height: 9rem; overflow: auto; font-size: .75rem; }
 .sunset-observation { display: grid; gap: .3rem; }
 .sunset-observation label { display: flex; justify-content: space-between; gap: .4rem; align-items: center; }

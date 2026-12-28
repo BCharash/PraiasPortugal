@@ -65,7 +65,8 @@ const sunsetDiagnostics = (() => {
             const sun = solarAt(instantMs);
             if (sun.altitude < -12) break;
             const {directionalModel:model, visibility} = inputsAt(instantMs) ?? {};
-            const plan = model && directionalSky.derive(beach,model,{instantMs,asOfMs,solar:bearings});
+            const plan = model && directionalSky.derive(beach,model,{instantMs,asOfMs,solar:bearings,
+                replay:model.mode==="replay"});
             if (!plan) continue;
             const diskSamplesTrace = onTrace ? [] : null;
             const disk = diskPath(beach,model.points,sun,diskSamplesTrace);
@@ -123,5 +124,22 @@ const sunsetDiagnostics = (() => {
             assumptions:["Sea-level horizon","Representative cloud heights","Illustrative cloud and air transmission"],
             viewingWindows:{disk:bestWindow(diskSamples,"disk"),colour:colourWindow,afterglow:glowWindow},samples};
     }
-    return Object.freeze({version:"experimental-1.0.0", evaluate,diskPath});
+    // Archive rows do not carry the renderer's live-freshness contract. Replay
+    // uses only captured columns and temperatures/visibility from the same time.
+    function replay(beach,prediction) {
+        const {event,timeline,directionalColumns}=prediction;
+        const rows=new Map(timeline.map(row=>[row.instantMs,row]));
+        return evaluate({...beach,timeZone:event.zone},prediction.asOfMs,event.sunsetMs,time=>{
+            const row=rows.get(time), source=row?.directional;
+            if (!source) return null;
+            const points=source.cells.flatMap(cell=>{
+                const column=directionalColumns[cell.id];
+                return column?[{...column,cover:cell.cover}]:[];
+            });
+            return {visibility:row.visibilityMetres,directionalModel:{...source,schemaVersion:1,
+                mode:"replay",kind:"model",validTimeMs:time,points}};
+        });
+    }
+
+    return Object.freeze({version:"experimental-1.0.0", evaluate,replay,diskPath});
 })();
