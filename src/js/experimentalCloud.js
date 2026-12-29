@@ -1,6 +1,6 @@
 /* Phase 1 cloud evidence. Distances are km, times are UTC epoch ms. */
 const experimentalCloud = (() => {
-    const version = "cloud-evidence-2";
+    const version = "cloud-evidence-3";
     const finite = Number.isFinite;
     const number = value => finite(value) ? value : null;
     const fraction = value => finite(value) && value >= 0 && value <= 1 ? value : null;
@@ -121,14 +121,18 @@ const experimentalCloud = (() => {
             provenance:pixel?.provenance ?? null};
     }
 
-    function snapshot(inputs, {bands, geometry, satellitePixel, satellitePixels, satellitePolicy, status} = {}) {
+    function snapshot(inputs, {bands, geometry, satellitePixel, satellitePixels, satellitePolicy, status,
+        gridEvidence, gridPolicy, gridStatus} = {}) {
         const base = forecast(inputs,bands);
         const policy = {...satellitePolicy,asOfMs:inputs.asOfMs,validTimeMs:inputs.validTimeMs,geometry};
         const observations = satellitePixels ?? (satellitePixel ? [satellitePixel] : []);
         const satelliteObservations = observations.map(pixel=>satellite(pixel,policy));
+        const satelliteGrid = gridEvidence?.view({validTimeMs:inputs.validTimeMs,asOfMs:inputs.asOfMs,
+            maxAgeMs:gridPolicy?.maxAgeMs,fieldMaxAgeMs:gridPolicy?.fieldMaxAgeMs}) ?? null;
         return {...base,satellite:satelliteObservations[0] ?? satellite(null,policy),satelliteObservations,
-            satelliteStatus:status ?? null,
-            evidenceMode:satelliteObservations.some(pixel=>pixel.usable)?"forecast-with-satellite":"forecast-only"};
+            satelliteStatus:status ?? null,satelliteGrid,satelliteGridStatus:gridStatus ?? null,
+            evidenceMode:satelliteGrid?.usable || satelliteObservations.some(pixel=>pixel.usable) ?
+                "forecast-with-satellite":"forecast-only"};
     }
 
     // The existing spherical path splitter supplies finite length, including at

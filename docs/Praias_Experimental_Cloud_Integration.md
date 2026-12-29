@@ -83,3 +83,99 @@ The producer owns the geometry, blending, transport, optical and illumination al
 `experimentalCloud.diagnose(inputs, solar, {wavelengthNm})` forwards a positive explicit wavelength. With no selection it forwards the one wavelength present in the eligible forecast columns, if unique. Mixed wavelengths need an explicit selection. Mismatches remain unresolved and no spectral conversion is performed. The two Santa Rita Sul export fixtures preserve the required captured fields. They replay the same instant, with an unsupported centre ray and no retrieved layer depth. Positive-depth tests add labelled synthetic supported evidence and also check explicit wavelength mismatch and mixed-wavelength selection.
 
 Deterministic fixtures passed for Phase 1 optics, both Santa Rita Sul replays, wavelength propagation, renderer override validation, endpoint failure and malformed or stale inputs, reversible placement, and forecast-only fallback. Edge passed the default sunset contract (59 checks), developer sunset contract (61 checks), Atmospheric state contract, and Live Sky in-place switching, JSON export, mock processed delivery and rendering override/fallback checks. No external service was called. Physical iPhone and real endpoint comparisons remain field acceptance tests.
+
+## Phase 2B regional gridded satellite handoff — 29 December 2026
+
+Local build **2026-12-29.3**. The regional interface is additional to the Phase 2A JSON point endpoint. Both can run concurrently in experimental Atmospheric mode. The 256-sample renderer plan budget is still applied after the research algorithm selects a plan. The evidence grid has its own limits.
+
+### Activate and register a decoder
+
+Open the local app with `?dev`, choose **Atmospheric**, then **Advanced settings → Cloud rendering comparison → Experimental rendering**. Register the regional feed in the developer console. This example assumes the research decoder is already loaded by the test harness.
+
+```js
+configureExperimentalCloud({
+  satelliteGrid: {
+    manifestUrl: "/regional/manifest.json",
+    decoders: {"research-encoding-v1": researchDecoder},
+    maxAgeMs: 120000,
+    refreshMs: 60000,
+    fieldMaxAgeMs: {opticalThickness: 60000}
+  }
+});
+```
+
+These example intervals are test settings. The research producer supplies its freshness policy. Set `satelliteGrid: null` to clear the regional cache and disable its requests. `satelliteEndpoint` continues to configure the JSON point endpoint independently. Use HTTPS or loopback HTTP. Cross-origin resources require CORS. Requests use no credentials and disallow redirects. The manifest request carries no beach coordinates and requires HTTP cache revalidation. Serve the decoder payload as binary bytes. If applying HTTP content encoding, the decoder receives the bytes after the browser removes that HTTP encoding.
+
+Register one decoder function per exact encoding identifier used in the manifest. Each decoder can return directly or asynchronously so a supplied implementation can use a worker. It receives:
+
+- `resource` — `"observation"` or `"geometry"`
+- `bytes` — bounded `Uint8Array` with pre-decompression data. Respect `byteOffset` and `byteLength`.
+- `definition` — parsed regional definition below.
+- `observation` — manifest observation metadata for the frame, or `null` for geometry.
+- `signal` — abort signal. Stop work promptly on cancellation, including delegated worker work.
+
+Return `{fields: {fieldName: {values, validity}}}`. Provide row-major typed arrays with exactly `width * height` values. The type must match the definition. For `per-cell` validity, supply a same-length `Uint8Array` of 0 or 1. For `all-valid`, omit validity or supply `null`. Valid values must be finite. Values under invalid cells are ignored. Return only declared fields belonging to the requested resource. A field can be omitted entirely. Transfer ownership of the returned storage to the evidence layer and do not mutate it after returning. Shared backing buffers are counted once within each resource. This contract specifies decoded data, leaving compression, quantization, packing, and byte order to the registered encoding.
+
+### Manifest and definition contracts
+
+The producer serves separate resources. References may be relative to the manifest URL. Use immutable, versioned URLs for definition, geometry, and compressed observation assets. Change the observation ID and binary URL when its contents change. Change the geometry or definition URL when it changes.
+
+```json
+{
+  "schemaVersion": 1,
+  "definitionUrl": "definition-v1.json",
+  "geometry": {"url": "geometry-v1.bin", "encoding": "research-encoding-v1"},
+  "observation": {
+    "id": "scene-001",
+    "url": "scene-001.bin",
+    "encoding": "research-encoding-v1",
+    "observedAtMs": 1798560000000,
+    "fieldObservedAtMs": {"opticalThickness": 1798559940000},
+    "provenance": {"provider": "research fixture"}
+  }
+}
+```
+
+`geometry`, `fieldObservedAtMs`, and `provenance` are optional. Times are UTC epoch milliseconds. Unspecified dynamic field times inherit the observation time. The app stamps receipt time locally on accepted decode. Static geometry is versioned by URL and has no age policy. If a viewing field changes with every scene, declare that field as an observation field.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "regional-grid-v1",
+  "width": 300,
+  "height": 240,
+  "extent": {"south": 36, "north": 42, "west": -12, "east": -6},
+  "orientation": {"rows": "north-to-south", "columns": "west-to-east"},
+  "fields": {
+    "cloudMask": {"resource": "observation", "type": "uint8", "units": "1", "validity": "per-cell"},
+    "cloudTop": {"resource": "observation", "type": "float32", "units": "m", "validity": "per-cell"},
+    "opticalThickness": {"resource": "observation", "type": "float32", "units": "1", "validity": "per-cell"},
+    "viewingZenith": {"resource": "geometry", "type": "float32", "units": "deg", "validity": "all-valid"}
+  }
+}
+```
+
+The example dimensions are illustrative. Extents are WGS84 latitude/longitude in degrees, inclusive first and last cell centres on regularly spaced axes. Rows may run `north-to-south` or `south-to-north`; columns may run `west-to-east` or `east-to-west`. Extents must have increasing south/north and west/east bounds. For antimeridian coverage, publish separate domains. Supported scalar types are `uint8`, `int8`, `uint16`, `int16`, `uint32`, `int32`, `float32`, and `float64`. The app preserves declared units. Cloud interpretation and conversions belong to the supplied decoder/algorithm. The definition requires `cloudMask`; the decoded mask must contain at least one valid cell and be fresh for the view to be usable. The standard `cloudMask`, `cloudTop`, and `opticalThickness` observation fields have independent validity. Additional fields such as phase, motion components and provenance-related data may be declared by the producer.
+
+### Evidence access, caching and limits
+
+The existing experimental renderer callback receives `evidence.satelliteGrid` alongside the forecast columns, winds, and JSON point observations. Use `grid.usable` and `grid.fieldStatus` to choose usable data. A stale or missing optical field leaves the mask and altitude available if they independently qualify. A field is rejected if its observation is ahead of the display or capture time, its frame was received after capture, or its age against the later of display and capture exceeds its own or the default age limit.
+
+- `grid.identity` is a stable object for the cached decoded frame. Use it for algorithm caching and check the current field freshness before reusing a result.
+- `grid.index(row, column)` and `grid.cellAt({latitude, longitude})` return row-major cell indices or `-1` for invalid/out-of-domain lookups. The geographical lookup uses the nearest centre.
+- `grid.position(index)` returns the raw satellite coordinate. `grid.coordinates(index, {placement, eastKm, northKm})` returns the raw and caller-displaced coordinates and the selected coordinate. Omit placement or select `"raw"` to revert. The original arrays and raw coordinates remain intact. Geometry and parallax derivation belong to the research algorithm.
+- `grid.field(name)` returns the available field's definition, read-only-by-contract typed `values` and optional `validity` arrays, and valid cell count. `grid.value(name, index)` returns a valid scalar or `null`. Stale, absent and wholly invalid fields have no data accessor for that view. Per-field status includes time, age, reason and valid-cell count.
+- `grid.subset({south,north,west,east}, maxCells?)` returns the size and a lazy iterator of raw cell indices whose centres lie in the window. Oversized windows throw; tile them or use indexed access to read a larger region. No cell objects, masks or values are copied.
+- Live Sky JSON contains grid identity, metadata, freshness, memory size and transport status. It omits the typed arrays. Export coordinates and numerical analysis through the supplied algorithm or preserve the original binary asset for offline replay. Current optical ray and sunset scoring still use their established forecast paths.
+
+The feed keeps one regional observation, one definition and one independently cached geometry per configuration in memory. An in-domain beach change reuses the same observation and decoded arrays. Refresh checks run on ordinary scene updates after the configured interval, with one request sequence in flight. On an unchanged frame, the app reads the manifest and reuses both binaries. A changed observation downloads and decodes once; a changed definition invalidates the dependent frame and geometry. Disabling experiment mode pauses requests and retains the regional cache for the session. Removing or replacing its configuration clears it. An out-of-domain view gets no grid and downloads no observation binary for that location. On delivery failure any cached fields remain available within their own freshness limits; unavailable data fall back to forecast or the independent JSON feed.
+
+Limits are **250,000 cells**, **16 field definitions**, **64 KiB** per metadata document, **2 MiB** per compressed binary resource, **16 MiB** for one accepted observation and geometry's summed retained backing storage, and **16,384 cells** per subset. The request sequence times out after **10 seconds**. The decoded budget is checked after the supplied decoder returns. The research decoder must enforce its own temporary-memory and decompression bounds and honour aborts. A replacement can overlap the prior frame's storage while decoding. No per-frame decompression, validation scan, or full-grid object expansion occurs in the app.
+
+### Verification and what research supplies
+
+The deterministic 72,000-cell synthetic gzip fixture used **71,327 compressed observation bytes** and **728 compressed geometry bytes**. Counting unique decoded backing buffers measured **864,000 bytes** for the three observation fields and their validity arrays, **288,000 bytes** for cached viewing geometry, **1,152,000 bytes** combined. A desktop Node/Electron run measured about **11 ms** for the first in-domain load after test transport initialization, **3.8 ms** median for eight changed-frame refreshes using memory-backed responses, and **1.0 ms** median for the injected observation decoder. These figures measure this fixture and desktop runtime, with network latency, external decoder working memory and physical iPhone performance still to measure.
+
+The tests cover all 72,000 cells reaching the research interface, variable dimensions and opposite axis orientation, independent validity/freshness, reversible coordinates, spatial windows, same-domain reuse, skipped unchanged decode, separately cached geometry, safety limits, endpoint/decoder failure, and forecast-only fallback. Existing point observation and optical fixtures continue to pass. The independent research conversation supplies the finalized encoding identifiers and byte specification, bounded production decoder and worker if needed, representative assets, metadata and freshness policy, validated viewing geometry and correction inputs, and the geographical reconstruction, optical, motion and blending algorithms.
+
+Edge passed the default sunset contract (59 checks), developer sunset contract (61 checks), Atmospheric state contract, and Live Sky integration with a 72,000-cell injected decoder. The browser check exercised JSON point coexistence, same-domain reuse across a beach change, metadata-only exports, mode switching, and forecast-only fallback when both satellite feeds were cleared.

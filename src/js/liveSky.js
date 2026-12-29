@@ -292,6 +292,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     let windCache;
     let experimentalInput = null, experimentalBaseline = null, experimentalPaint = null;
     let experimentalAlgorithm, satelliteOptions;
+    const satelliteGridFeed = typeof experimentalSatelliteGrid !== "undefined" ?
+        experimentalSatelliteGrid.feed(()=>{
+            if (state && renderer) update({...state,clock:environmentContext.clock()});
+        }) : null;
     const satelliteFeed = typeof experimentalCloudApplication !== "undefined" ?
         experimentalCloudApplication.satelliteFeed(()=>{
             if (state && renderer) update({...state,clock:environmentContext.clock()});
@@ -394,13 +398,17 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 experimentalInput = {location:next.beach, validTimeMs:next.clock.instantMs, asOfMs, local,
                     regional:next.atmosphere?.inputs.directionalModel, wind};
                 experimentalBaseline = {weather,horizon:directional,mode:preview?"preview":forecast?"simulation":"live"};
-                satelliteOptions = satelliteFeed?.read(next.beach);
+                const pointOptions = satelliteFeed?.read(next.beach);
+                const grid = satelliteGridFeed?.read(next.beach);
+                satelliteOptions = {...pointOptions,gridEvidence:grid?.gridEvidence,gridPolicy:grid?.gridPolicy,
+                    gridStatus:grid?.status};
                 const paintContext = experimentalAlgorithm ? {evidence:experimentalCloud.snapshot(experimentalInput,
                     {...satelliteOptions,bands:sunsetIntegrated.layerBands,geometry:directionalSky}),
                     solar:{altitude:solarElevation,azimuth:solarAzimuth},baseline:{weather,wind,directional}} : null;
                 experimentalPaint = experimentalCloudApplication.rendering(experimentalAlgorithm,paintContext);
             } else {
                 satelliteFeed?.clear();
+                satelliteGridFeed?.pause();
             }
             const cloudAod = engine === "atmospheric" && options.skyAtmosphere !== false &&
                 typeof atmosphericSkyAppearance !== "undefined" && typeof atmosphericCloudLight !== "undefined" ?
@@ -419,6 +427,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             return;
         }
         satelliteFeed?.clear();
+        satelliteGridFeed?.pause();
         enhancedClouds?.destroy();
         enhancedClouds = null;
         reportRendering(reason === "clouds-hidden" ? null : "classic",
@@ -930,6 +939,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             refreshSkyDisplay();
         } else {
             satelliteFeed?.clear();
+            satelliteGridFeed?.pause();
             experimentalInput = experimentalBaseline = experimentalPaint = null;
             appearanceState = null;
             atmosphericAppearance?.clear();
@@ -944,6 +954,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     function stop() {
         unsubscribe?.(); unsubscribe = null;
         satelliteFeed?.clear();
+        satelliteGridFeed?.pause();
         experimentalInput = experimentalBaseline = experimentalPaint = null;
         appearanceState = null;
         appearanceProjection = null;
@@ -976,12 +987,13 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     return {
         getPreview: () => preview,
         getRenderingStatus: () => renderingStatus,
-        configureExperimentalCloud({satelliteEndpoint,algorithm} = {}) {
+        configureExperimentalCloud({satelliteEndpoint,satelliteGrid,algorithm} = {}) {
             if (!cloudExposureDeveloper) return false;
             if (algorithm!==undefined && algorithm!==null && typeof algorithm!=="function") {
                 throw new TypeError("Expected a synchronous experimental cloud algorithm");
             }
             if (satelliteEndpoint!==undefined) satelliteFeed.configure(satelliteEndpoint);
+            if (satelliteGrid!==undefined) satelliteGridFeed.configure(satelliteGrid);
             if (algorithm!==undefined) {
                 experimentalAlgorithm = algorithm;
                 if (state && renderer) update(state);
