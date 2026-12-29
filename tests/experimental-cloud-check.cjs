@@ -1,4 +1,4 @@
-﻿const assert = require("node:assert/strict");
+const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
@@ -80,3 +80,103 @@ assert.equal(report.recordId,"original");
 assert.deepEqual(json(report.timeline[0].path.transmission),[1,1]);
 assert.equal(JSON.stringify(selected),original);
 console.log("PASS experimental cloud fixtures");
+
+const captured = require("./fixtures/praias-live-sky-cloud-1798562112000.json");
+const established = require("./fixtures/praias-sky-2026-12-29T18-17-58.984Z.json");
+assert.equal(established.beach.name,"Praia de Santa Rita Sul");
+assert.equal(established.displayInstantMs,captured.evidence.validTimeMs);
+assert.equal(established.rendering.effectiveEngine,"atmospheric");
+assert.equal(typeof established.solar.meanVisualTransmission,"number");
+const captureInputs = {
+    location:established.beach, validTimeMs:established.displayInstantMs, asOfMs:captured.evidence.asOfMs,
+    regional:{...captured.evidence.columns[0].provenance,points:captured.evidence.columns.map(column=>({
+        ...column.position,id:column.id,supportKm:column.supportKm,
+        cover:Object.fromEntries(column.layers.map(layer=>[layer.id,layer.occupancy===null?null:layer.occupancy*100]))
+    }))}
+};
+const capturedSolar = {azimuth:captured.path.azimuth,altitude:captured.path.elevation};
+const originalPath = cloud.diagnose(captureInputs,capturedSolar).path;
+assert.equal(originalPath.state,captured.path.state);
+assert.deepEqual(json(originalPath.transmission),captured.path.transmission);
+assert.equal(originalPath.wavelengthNm,null);
+const supplemented = structuredClone(captureInputs);
+for (const point of supplemented.regional.points) {
+    // Synthetic regression augmentation. The real capture had no layer COT.
+    point.optical = {low:depth(2),mid:depth(2),high:depth(2)};
+}
+assert.deepEqual(json(cloud.diagnose(supplemented,capturedSolar).path.transmission),[0,1]);
+supplemented.regional.points.push({...column({low:100,mid:100,high:100},
+    {low:depth(2),mid:depth(2),high:depth(2)}),latitude:established.beach.latitude,longitude:established.beach.longitude});
+const augmented = cloud.diagnose(supplemented,capturedSolar).path;
+assert.equal(augmented.wavelengthNm,550);
+assert.ok(augmented.intersections.some(part=>part.slantOpticalDepth?.[1]>0));
+const wrongBand = cloud.diagnose(supplemented,capturedSolar,{wavelengthNm:650}).path;
+assert.equal(wrongBand.wavelengthNm,650);
+assert.ok(wrongBand.intersections.some(part=>part.reason==="wavelength-mismatch-or-unselected"));
+supplemented.regional.points[0].optical.high = {...depth(2),wavelengthNm:650};
+assert.equal(cloud.diagnose(supplemented,capturedSolar).path.wavelengthNm,null);
+assert.equal(cloud.diagnose(supplemented,capturedSolar,{wavelengthNm:550}).path.wavelengthNm,550);
+const directDepth = cloud.diagnose({...base,regional:regional(column({...clear,low:100},{low:depth(2)}))},
+    {azimuth:270,altitude:90}).path;
+close(directDepth.transmission[0],Math.exp(-2));
+close(directDepth.transmission[1],Math.exp(-2));
+assert.equal(cloud.compareSunset(selected,selected.prediction.timeline[0]).experimental.coverage,1);
+console.log("PASS Santa Rita Sul replays and diagnose wavelength regressions");
+
+async function checkApplication() {
+    Object.assign(context,{URL,AbortController,setTimeout,clearTimeout,location:{href:"http://localhost:8000/"}});
+    vm.runInContext(fs.readFileSync(path.join(__dirname,"../src/js/experimentalCloudApplication.js"),"utf8"),context);
+    const app = vm.runInContext("experimentalCloudApplication",context);
+    let stamp=asOfMs, requests=0, statusCode=200;
+    let payload={schemaVersion:1,location:origin,observations:[pixel]};
+    let changed;
+    const update=()=>changed?.();
+    const feed=app.satelliteFeed(update,{now:()=>stamp,request:async (url,options)=>{
+        requests++;
+        assert.equal(url.searchParams.get("lat"),String(origin.latitude));
+        assert.equal(options.credentials,"omit");
+        return {ok:statusCode===200,text:async()=>JSON.stringify(payload)};
+    }});
+    const settled=()=>new Promise(resolve=>{changed=resolve;});
+    assert.equal(feed.read(origin).status,"endpoint-unconfigured");
+    assert.equal(requests,0);
+    feed.configure({url:"/processed.json",maxAgeMs:2000,refreshMs:1000,placement:"corrected"});
+    assert.equal(feed.read(origin).status,"endpoint-loading");
+    assert.equal(feed.read(origin).status,"endpoint-loading");
+    await settled();
+    const result=feed.read(origin);
+    assert.equal(result.status,"endpoint-ready");
+    assert.equal(requests,1);
+    const live=cloud.snapshot({...base,regional:regional(column())},{...config,...result});
+    assert.equal(live.evidenceMode,"forecast-with-satellite");
+    assert.equal(live.satellite.placement,"corrected");
+    assert.equal(live.satellite.validity.opticalDepth,false);
+    assert.equal(live.columns.length,1);
+    assert.equal(cloud.snapshot({...base,asOfMs:stamp+1000},{...config,...result}).evidenceMode,"forecast-only");
+    stamp+=1001;
+    statusCode=503;
+    feed.read(origin);
+    await settled();
+    assert.equal(feed.read(origin).status,"endpoint-unavailable");
+    assert.equal(cloud.snapshot(base,{...config,...feed.read(origin)}).evidenceMode,"forecast-only");
+    stamp+=1001;
+    statusCode=200;
+    payload={...payload,location:{...origin,longitude:0}};
+    feed.read(origin);
+    await settled();
+    assert.equal(feed.read(origin).status,"endpoint-invalid-payload");
+    feed.configure(null);
+    assert.equal(feed.read(origin).status,"endpoint-unconfigured");
+    assert.equal(app.rendering(null,null).status,"algorithm-unconfigured");
+    assert.equal(app.rendering(()=>{throw Error("fixture");},{}).status,"algorithm-failed");
+    const plan = {mode:"live",solar:{},validTimeMs:stamp,knownAt:()=> "unknown",samples:[]};
+    const output=app.rendering(()=>({directional:plan,wind:{at:()=>({e:1,n:2})},solarTransmission:0,
+        opacityScale:{high:0,low:2},illumination:{mid:{directScale:0.5}}}),{baseline:{}});
+    assert.deepEqual(json(output.applied),["placement","motion","transparency","solar-disk","illumination"]);
+    assert.equal(output.solarTransmission,0);
+    assert.equal(output.opacity.high,0);
+    assert.equal(output.opacity.low,undefined);
+    assert.equal(output.illumination.mid.diffuseScale,1);
+    console.log("PASS application adapters, renderer fallback and satellite delivery fixtures");
+}
+checkApplication().catch(error=>{console.error(error);process.exitCode=1;});

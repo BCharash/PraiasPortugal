@@ -225,6 +225,54 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
             label.append(" ",text("Include experimental cloud diagnostics in export",
                 "Incluir diagnóstico experimental de nuvens na exportação"));
             toggle.onchange = ()=>{ experimentalEnabled=toggle.checked; };
+            const comparison = node("details","",details);
+            comparison.className = "sunset-cloud-comparison";
+            node("summary",text("Compare established and experimental cloud evidence",
+                "Comparar dados de nuvens habituais e experimentais"),comparison);
+            node("p",text("The established path samples the visible solar disk. The experiment traces the geometric Sun centre.",
+                "O percurso habitual amostra o disco solar visível. O ensaio segue o centro geométrico do Sol."),comparison);
+            const selector = node("select","",node("label",text("Forecast time ","Hora da previsão "),comparison));
+            const rows = prediction.timeline;
+            rows.forEach((row,index)=>{node("option",format(row.instantMs),selector).value=index;});
+            const beforeSunset = rows.reduce((index,row,i)=>row.disk?.rays?.length?i:index,0);
+            selector.value=beforeSunset;
+            const output = node("div","",comparison);
+            const missing = text("Unavailable","Indisponível");
+            const percent = value=>Number.isFinite(value)?(value*100).toFixed(0)+"%":missing;
+            const reasonLabels = {
+                "regional-forecast-unavailable":text("Regional forecast unavailable","Previsão regional indisponível"),
+                "missing-spatial-support":text("Forecast does not cover part of the ray","A previsão não cobre parte do percurso"),
+                "missing-conditional-optics":text("Cloud optical depth unavailable","Espessura óptica da nuvem indisponível"),
+                "wavelength-mismatch-or-unselected":text("No matching wavelength selected","Sem comprimento de onda correspondente"),
+                "earth-blocked":text("Sun centre below the geometric horizon","Centro do Sol abaixo do horizonte geométrico"),
+                "missing-geometry":text("Ray geometry unavailable","Geometria do percurso indisponível"),
+                "sea-horizon-occultation":text("Solar disk below the sea horizon","Disco solar abaixo do horizonte marítimo"),
+                "cloud-transmission-unresolved":text("Cloud transmission unresolved","Transmissão pelas nuvens indeterminada"),
+                "missing-aod":text("Aerosol optical depth unavailable","Espessura óptica dos aerossóis indisponível"),
+                "aod-outside-lut":text("Aerosol optical depth outside the reference range","Espessura óptica dos aerossóis fora do intervalo de referência")
+            };
+            const showComparison = ()=>{
+                if (!comparison.open || !rows[selector.value]) return;
+                const {established,experimental} = experimentalCloud.compareSunset(record,rows[selector.value]);
+                output.replaceChildren();
+                for (const [title,value] of [[text("Established","Habitual"),established],[text("Experimental","Experimental"),experimental]]) {
+                    node("strong",title,output);
+                    const range = value.transmission?.map(percent);
+                    const transmission = range ? range[0]===range[1]?range[0]:range.join(" – ") : missing;
+                    node("p",text("Solar transmission ","Transmissão solar ")+transmission+
+                        " · "+text("Path coverage ","Cobertura do percurso ")+percent(value.coverage),output);
+                    node("p",text("Directional evidence ","Dados direcionais ")+(value.source || missing),output);
+                    if (value===experimental && value.missingOpticsKm>0) {
+                        node("p",text("Supported path with unresolved optics ","Percurso coberto com propriedades ópticas indeterminadas ")+
+                            value.missingOpticsKm.toFixed(1)+" km",output);
+                    }
+                    const reasons = [...value.reasons,...(value.state==="earth-blocked" || value.state==="missing-geometry"?[value.state]:[])];
+                    if (reasons.length) node("small",reasons.map(reason=>reasonLabels[reason]??reason).join(" · "),output);
+                }
+                onResize();
+            };
+            comparison.ontoggle = showComparison;
+            selector.onchange = showComparison;
         }
         const exportData=()=>({
             schemaVersion:5,event:current.event,

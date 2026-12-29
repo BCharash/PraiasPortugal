@@ -1,6 +1,6 @@
 /* Phase 1 cloud evidence. Distances are km, times are UTC epoch ms. */
 const experimentalCloud = (() => {
-    const version = "cloud-evidence-1";
+    const version = "cloud-evidence-2";
     const finite = Number.isFinite;
     const number = value => finite(value) ? value : null;
     const fraction = value => finite(value) && value >= 0 && value <= 1 ? value : null;
@@ -121,17 +121,22 @@ const experimentalCloud = (() => {
             provenance:pixel?.provenance ?? null};
     }
 
-    function snapshot(inputs, {bands, geometry, satellitePixel, satellitePolicy} = {}) {
+    function snapshot(inputs, {bands, geometry, satellitePixel, satellitePixels, satellitePolicy, status} = {}) {
         const base = forecast(inputs,bands);
-        return {...base,satellite:satellite(satellitePixel,
-            {...satellitePolicy,asOfMs:inputs.asOfMs,validTimeMs:inputs.validTimeMs,geometry})};
+        const policy = {...satellitePolicy,asOfMs:inputs.asOfMs,validTimeMs:inputs.validTimeMs,geometry};
+        const observations = satellitePixels ?? (satellitePixel ? [satellitePixel] : []);
+        const satelliteObservations = observations.map(pixel=>satellite(pixel,policy));
+        return {...base,satellite:satelliteObservations[0] ?? satellite(null,policy),satelliteObservations,
+            satelliteStatus:status ?? null,
+            evidenceMode:satelliteObservations.some(pixel=>pixel.usable)?"forecast-with-satellite":"forecast-only"};
     }
 
     // The existing spherical path splitter supplies finite length, including at
     // zero elevation. Only regional samples with spatial support enter the path.
     function ray(snapshot, {origin=snapshot.origin, azimuth, elevation, heightKm=0,
         limitKm=Infinity, wavelengthNm=null, domain="observer-to-sun"}, {segments, geometry}) {
-        const settings = {origin,azimuth,elevation,heightKm,limitKm:number(limitKm),wavelengthNm,domain};
+        const settings = {origin,azimuth,elevation,heightKm,limitKm:number(limitKm),wavelengthNm,domain,
+            evidenceSource:"regional-forecast"};
         if (!coordinate(origin) || ![azimuth,elevation,heightKm].every(finite) ||
             Math.abs(elevation)>90 || heightKm<0 || !(limitKm>0)) {
             return {...settings,state:"missing-geometry",transmission:null,intersections:[]};
@@ -164,7 +169,7 @@ const experimentalCloud = (() => {
             } else unresolved=true;
             return {...part,position:target,columnId:nearest?.id ?? null,supportDistanceKm:number(distanceKm),
                 slantOpticalDepth,reason:!layer?"missing-spatial-support":
-                    !slantOpticalDepth?"missing-conditional-optics":null};
+                    !slantOpticalDepth?(layer.opticalDepth ? "wavelength-mismatch-or-unselected" : "missing-conditional-optics"):null};
         });
         return {...settings,state:unresolved?"unresolved":"bounded",
             transmission:[unresolved?0:Math.exp(-upperTau),Math.exp(-lowerTau)],intersections};
@@ -180,23 +185,54 @@ const experimentalCloud = (() => {
     function diagnose(inputs, solar, satelliteOptions = {}) {
         const geometry = directionalSky;
         const evidence = snapshot(inputs,{...satelliteOptions,bands:sunsetIntegrated.layerBands,geometry});
-        const path = ray(evidence,{azimuth:solar.azimuth,elevation:solar.altitude},
+        // Preserve the supplied spectral basis. A mixed set requires explicit
+        // selection because this model has no spectral conversion.
+        const wavelengths = new Set(evidence.columns.flatMap(column=>column.layers
+            .map(layer=>layer.opticalDepth?.wavelengthNm).filter(finite)));
+        const requested = satelliteOptions.wavelengthNm;
+        const wavelengthNm = finite(requested) && requested>0 ? requested :
+            wavelengths.size===1 ? wavelengths.values().next().value : null;
+        const path = ray(evidence,{azimuth:solar.azimuth,elevation:solar.altitude,wavelengthNm},
             {geometry,segments:sunsetIntegrated.segments});
         return {evidence, path, illumination:illumination(path)};
+    }
+
+    function sunsetSample(record, row) {
+        const {prediction,location} = record;
+        const regional = row.directional ? {...row.directional,points:(row.directional.cells ?? []).map(cell=>
+            ({...prediction.directionalColumns?.[cell.id],...cell}))} : null;
+        return diagnose({location,validTimeMs:row.instantMs,asOfMs:prediction.asOfMs,
+            local:archivedColumn(row.localWeather),regional},row.sun);
+    }
+
+    function compareSunset(record,row) {
+        const {evidence,path} = sunsetSample(record,row);
+        const rays = row.disk?.rays ?? [];
+        const weight = rays.reduce((total,ray)=>total+ray.weight,0);
+        const established = {transmission:weight>0 ? [0,1].map(fallback=>rays.reduce((total,ray)=>
+            total+ray.weight*(ray.path.transmission ?? fallback),0)/weight) : null,
+            coverage:finite(row.disk?.unsupportedPathFraction) ? 1-row.disk.unsupportedPathFraction : null,
+            source:row.directional ? [row.directional.provider,row.directional.product].filter(Boolean).join(" ") : null,
+            reasons:row.disk?.reasons ?? []};
+        const required = path.intersections.reduce((total,part)=>total+part.weightKm,0);
+        const supported = path.intersections.reduce((total,part)=>total+(part.columnId!==null?part.weightKm:0),0);
+        const missingOpticsKm = path.intersections.reduce((total,part)=>total+
+            (part.reason && part.columnId!==null?part.weightKm:0),0);
+        const supportedIds = new Set(path.intersections.map(part=>part.columnId));
+        const source = [...new Set(evidence.columns.filter(column=>supportedIds.has(column.id)).map(column=>
+            [column.provenance.provider,column.provenance.product].filter(Boolean).join(" ")).filter(Boolean))].join(", ");
+        return {established,experimental:{transmission:path.transmission,coverage:required?supported/required:null,
+            missingOpticsKm,source,wavelengthNm:path.wavelengthNm,state:path.state,
+            reasons:[...new Set([evidence.fallbackReason,...path.intersections.map(part=>part.reason)].filter(Boolean))]}};
     }
 
     function sunsetReport(record) {
         if (!record?.prediction) return null;
         const {prediction,location,id,kind} = record;
         return {version,recordId:id,recordKind:kind,baselineVersion:prediction.version,
-            timeline:prediction.timeline.map(row=>{
-                const regional = row.directional ? {...row.directional,points:(row.directional.cells ?? []).map(cell=>
-                    ({...prediction.directionalColumns?.[cell.id],...cell}))} : null;
-                return diagnose({location,validTimeMs:row.instantMs,asOfMs:prediction.asOfMs,
-                    local:archivedColumn(row.localWeather),regional},row.sun);
-            })};
+            timeline:prediction.timeline.map(row=>sunsetSample(record,row))};
     }
 
     return Object.freeze({version,weatherColumn,archivedColumn,renderCoverage,forecast,satellite,
-        snapshot,ray,illumination,diagnose,sunsetReport});
+        snapshot,ray,illumination,diagnose,compareSunset,sunsetReport});
 })();

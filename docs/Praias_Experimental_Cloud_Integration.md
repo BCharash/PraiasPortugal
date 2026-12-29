@@ -37,3 +37,49 @@ Local build **2026-12-29.1**. Phase 1 is an opt-in comparison and export path. T
 ### Remaining science and validation
 
 Continue the last open research checkpoint. Use the existing matched forecast and satellite archives for prospective holdout design and field-level validation. Resolve layer overlap and hidden layers, retrieval and forecast optical-depth semantics, cloud base and thickness, wavelength and phase, foreground versus upstream slant paths, near-horizon spatial support, and separation of direct attenuation from cloud scattering. Establish provider-specific geolocation and parallax semantics before selecting corrected placement. Validate motion and optical evolution by height and lead, then compare paired forecasts against independent outdoor observations. Physical iPhone performance, visual comparisons and calibration are open acceptance gates. Phase 1 adds no provider request, scheduled job, field collection service or deployment step.
+
+## Phase 2A application handoff — 29 December 2026
+
+Local build **2026-12-29.2**. The steps below supersede the Phase 1 Live Sky activation wording above. The three engine choices and default rendering are preserved. Phase 2A adds integration contracts for externally developed results.
+
+### Activate and compare
+
+1. Open the local app with `?dev`. Select **Atmospheric**, enable its clouds, and open **Advanced settings → Cloud rendering comparison**.
+2. Select **Experimental rendering** or **Established rendering** in place. The status shows whether experimental rendering inputs were applied. With no registered algorithm, the established cloud paint is used in both modes. The experimental mode enables **Export cloud diagnostics (JSON)**. The export records the renderer inputs, applied override names, endpoint status, per-observation validation, and the forecast-based optical ray.
+3. For sunset, open **Sun details → Sunset prediction → Developer research and observations → Compare established and experimental cloud evidence**. Select a timeline sample. The comparison shows the established visible-disk range and the experimental geometric-centre range, model path coverage, the supported path length with unavailable optics, source and fallback reasons. A below-horizon centre can be blocked while some of the disk is visible. The optional JSON member is still enabled with **Include experimental cloud diagnostics in export**. Both views use the selected saved forecast revision. The comparison performs no new satellite lookup against historical or prospective records.
+
+### Application API for research deliverables
+
+Use the developer-page API `configureExperimentalCloud({satelliteEndpoint, algorithm})`. Either property can be supplied independently. Set a property to `null` to clear it. Configuration is session-only. Without developer mode the call returns false. The endpoint and algorithm are optional and independent of each other.
+
+**Processed satellite producer.** Supply the endpoint URL, explicit `maxAgeMs`, `refreshMs`, and optional `placement: "raw" | "corrected"`. Use HTTPS, or HTTP on loopback for local fixtures. The app adds `lat` and `lon` query parameters for the selected location. Respond with CORS permission for the app origin on a cross-origin endpoint. The app sends no credentials and declines redirects. It makes requests only with experimental Atmospheric clouds active, deduplicates in-flight requests and checks the refresh interval on ordinary scene updates. Switching off, relocating, or disabling the endpoint abandons pending requests.
+
+Return a JSON object with `schemaVersion: 1`, `location: {latitude, longitude}` echoing the requested coordinates, and `observations` with at most 256 records. Keep the response below 256 KiB for ASCII JSON. Each observation can supply the fields below.
+
+| Field | Contract |
+|---|---|
+| `position`, `observedAtMs`, `mask` | Raw latitude/longitude, UTC epoch milliseconds, and `"clear"` or `"cloudy"` |
+| `topKm`, `opticalDepth`, `phase` | Cloud-top altitude in km, conditional column optical depth `{lower, upper, wavelengthNm}`, optional phase |
+| `motion` | Optional `{eastKmPerSecond, northKmPerSecond, source}` |
+| `validity` | Explicit boolean bits `mask`, `top`, `opticalDepth`, `phase`, `motion` |
+| `parallax`, `provenance` | Optional `{eastKm, northKm, method}` and producer-supplied source/product/retrieval metadata |
+
+The application stamps receipt time locally. The existing offline satellite decoder validates per-field evidence, capture/display freshness, and the corrected coordinate. Failed delivery, invalid envelope or stale/invalid observations produce forecast-only evidence. The result retains forecast layers and winds alongside any observations. Satellite column optical depth is neither assigned to forecast layers nor used to fill the forecast ray implicitly. The research producer supplies its retrieval semantics, validity mapping, correction convention and age policy.
+
+**Rendering algorithm producer.** Supply a synchronous function `({evidence, solar, baseline}) => overrides`. The app passes a normalized cloud evidence snapshot, solar altitude/azimuth in degrees, and the existing weather, wind and directional inputs. Treat inputs as read-only. Return only the overrides supported by the validated algorithm. Missing, invalid and failed outputs use established inputs.
+
+| Override | Contract |
+|---|---|
+| `directional` | CP8 horizon plan as returned by `directionalSky.derive()`, with at most 256 samples. Supply `mode`, `kind`, `provider`, `product`, `validTimeMs`, `solar`, `knownAt(eastKm,northKm)`, and samples with bearing, distanceKm, top/base elevation, top/base km, cover, footprintKm and angularWidth. Angles are degrees and cover is a fraction. The existing horizon planner handles temporal revisions. |
+| `wind` | CP8 profile with `at(latitude, longitude, heightKm)` returning `{e,n,source}` in km/s. Invalid samples fall back to forecast wind. |
+| `opacityScale` | Optional unit-interval multiplier by `low`, `mid`, or `high` for current sprite opacity. |
+| `solarTransmission` | Optional unit-interval cloud-only transmission for the visible solar disk. It substitutes for the silhouette attenuation term and preserves the existing gas scattering and exposure path. |
+| `illumination` | Optional per-layer `{directScale, diffuseScale}` unit-interval factors on the existing cloud-light calculation. Omitted factors retain the established value. |
+
+The producer owns the geometry, blending, transport, optical and illumination algorithms. The browser applies supplied results through the current horizon projection, motion, sprite and atmospheric scattering paths. Keep frame-independent calculation bounded. The app runs the supplied function when scene inputs update.
+
+### Optical replay and verification
+
+`experimentalCloud.diagnose(inputs, solar, {wavelengthNm})` forwards a positive explicit wavelength. With no selection it forwards the one wavelength present in the eligible forecast columns, if unique. Mixed wavelengths need an explicit selection. Mismatches remain unresolved and no spectral conversion is performed. The two Santa Rita Sul export fixtures preserve the required captured fields. They replay the same instant, with an unsupported centre ray and no retrieved layer depth. Positive-depth tests add labelled synthetic supported evidence and also check explicit wavelength mismatch and mixed-wavelength selection.
+
+Deterministic fixtures passed for Phase 1 optics, both Santa Rita Sul replays, wavelength propagation, renderer override validation, endpoint failure and malformed or stale inputs, reversible placement, and forecast-only fallback. Edge passed the default sunset contract (59 checks), developer sunset contract (61 checks), Atmospheric state contract, and Live Sky in-place switching, JSON export, mock processed delivery and rendering override/fallback checks. No external service was called. Physical iPhone and real endpoint comparisons remain field acceptance tests.

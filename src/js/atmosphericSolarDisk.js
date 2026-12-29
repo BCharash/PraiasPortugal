@@ -68,7 +68,7 @@ function createAtmosphericSolarDisk(mount) {
         };
     }
 
-    function update(input,clouds,sceneOpacity,backdrop = null) {
+    function update(input,clouds,sceneOpacity,backdrop = null,cloudTransmission) {
         if (!result || !sample || !input) {clear();return;}
         const disk = mount.querySelector(".sun-position");
         if (!disk) {clear();return;}
@@ -83,7 +83,7 @@ function createAtmosphericSolarDisk(mount) {
         const horizon = clip && new DOMPoint(0,Number(clip.getAttribute("height"))).matrixTransform(disk.getScreenCTM()).y;
         const width = box.width, height = box.height;
         if (!(width>0 && height>0) || horizon<=box.top) {clear();return;}
-        const key = [input,clouds,box.left-origin.left,box.top-origin.top,width,height,horizon-box.top,sceneOpacity,backdrop];
+        const key = [input,clouds,box.left-origin.left,box.top-origin.top,width,height,horizon-box.top,sceneOpacity,backdrop,cloudTransmission];
         if (previous?.every((value,i)=>value===key[i])) return;
         const pixels = clouds?.canvas && readCloud(clouds,box);
         const background = backgroundSampler(backdrop,box);
@@ -105,7 +105,7 @@ function createAtmosphericSolarDisk(mount) {
                 box.top+(y+.5)*height/size<horizon;
             const cloudAlpha = pixels?.[i+3] ?? 0;
             const coverage = cloudAlpha/255;
-            const transmitted = 1-coverage;
+            const transmitted = cloudTransmission ?? 1-coverage;
             result.data[i+3]=0;
             if (!inside) continue;
             visible++;
@@ -113,7 +113,7 @@ function createAtmosphericSolarDisk(mount) {
             if (transmitted<=0) continue;
             const exposed = input.exposure*transmitted;
             const diskGain = exposed/(1+input.luminance*exposed);
-            const exposedDisk = matched ? matchedColor(cloudAlpha) : null;
+            const exposedDisk = matched ? matchedColor(cloudTransmission===undefined ? cloudAlpha : Math.round(255*(1-transmitted))) : null;
             if (matched && !exposedDisk.some((value,c)=>encode[Math.round(clamp(value)*4096)] !==
                 encode[Math.round(clamp(matchedSky[c])*4096)])) continue;
             let changed=false;
@@ -153,7 +153,7 @@ function createAtmosphericSolarDisk(mount) {
         mount.toggleAttribute("data-atmospheric-sun-disk-visible",painted);
         diagnostics = {physicalVisible:visible>0 && transmission>0,
             paintedDiskVisible:painted,markerState:obscured ? "obscured" : "visible",
-            coverageSource:clouds?.canvas ? "rendered cloud coverage proxy" : "no cloud silhouette supplied",
+            coverageSource:cloudTransmission!==undefined ? "experimental cloud transmission" : clouds?.canvas ? "rendered cloud coverage proxy" : "no cloud silhouette supplied",
             meanVisualTransmission,
             gasDiskRadiance:input};
     }

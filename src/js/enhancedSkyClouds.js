@@ -156,7 +156,8 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
     function paint(items) {
         return renderer.draw(canvas,items,sunlight,false,{
             enhanced:true,haze:30,incoming:100,motion:true,deform:true,
-            cloudDisplay,cloudExposureWeight:cloudExposureMatching/100
+            cloudDisplay,cloudExposureWeight:cloudExposureMatching/100,
+            opacity:active.opacity,illumination:active.illumination
         });
     }
 
@@ -297,6 +298,13 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
                 });
                 entry.horizon.setWind(entry.remoteWind);
             }
+            if (entry.experimentalPlacement !== !!options.experimentalPlacement) {
+                entry.experimentalPlacement = !!options.experimentalPlacement;
+                entry.directional = null;
+                entry.horizon = new CloudMotion.Scene({max:64});
+            }
+            entry.opacity = options.opacity;
+            entry.illumination = options.illumination;
             updateHorizon(entry, options.directional, speed && !reducedMotion.matches);
             const families = CloudFamilies.infer(weather ?? {}).layers;
             const target = JSON.stringify([layers, families]);

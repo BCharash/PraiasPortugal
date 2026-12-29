@@ -248,7 +248,8 @@ function makeRenderer(atlas,createCanvas){
   const aod=enhanced&&Number.isFinite(sun.cloudAod)?sun.cloudAod:null;
   const lightBearing=aod===null?rel:Math.round((item.bearing??55+item.x*250)/5)*5;
   const lightDepth=aod===null?depth:Math.round(item.depth/5)*5;
-  const key=[item.name,alt,fixed?"fixed":az,fixed?0:rel,depth,fixed?0:Number(item.flip),enhanced?height:0,enhanced?options.haze:0,enhanced?options.incoming:0,aod,lightBearing,lightDepth].join("/");
+  const illumination=options.illumination?.[height>=6?"high":height>=2.5?"mid":"low"];
+  const key=[item.name,alt,fixed?"fixed":az,fixed?0:rel,depth,fixed?0:Number(item.flip),enhanced?height:0,enhanced?options.haze:0,enhanced?options.incoming:0,aod,lightBearing,lightDepth,illumination?.directScale,illumination?.diffuseScale].join("/");
   if(cache.has(key)){const hit=cache.get(key);cache.delete(key);cache.set(key,hit);return hit;}
   const canvas=createCanvas(entry.width,entry.height);
   if(aod!==null){
@@ -257,7 +258,14 @@ function makeRenderer(atlas,createCanvas){
     lightCache.set(lightKey,atmosphericCloudLight.calculate(alt,az,lightBearing,lightDepth,height,aod));
     if(lightCache.size>160)lightCache.delete(lightCache.keys().next().value);
    }
-   shadeOptions.physicalLight=lightCache.get(lightKey);
+   const physical=lightCache.get(lightKey);
+   shadeOptions.physicalLight=illumination ? {...physical,
+    sunlight:physical.sunlight.map(value=>value*illumination.directScale),
+    diffuse:physical.diffuse ? {
+     upper:physical.diffuse.upper.map(value=>value*illumination.diffuseScale),
+     lower:physical.diffuse.lower.map(value=>value*illumination.diffuseScale)
+    } : null
+   } : physical;
   }
   const legacy=shadePixels(entry,alt,az,rel,depth,item.flip,fixed,shadeOptions);
   paint(canvas,legacy);
@@ -278,15 +286,16 @@ function makeRenderer(atlas,createCanvas){
    const height=item.heightFraction!==undefined?h*item.heightFraction:width*im.height/im.width*item.aspect*(!item.expanded?(item.kind==="cirrus"?.60:item.layer===3?.48:item.kind==="bank"?.80:1.04):item.layer===3?.48:["cirrus","cirrus_fibrous","cirrostratus","cirrocumulus"].includes(item.kind)?.72:["bank","stratus","altostratus","nimbostratus","stratocumulus"].includes(item.kind)?.86:["congestus","cumulonimbus"].includes(item.kind)?1.20:1.04);
    const x=w*item.x-width/2,y=h*item.y-height/2;
    const layer=record.geometry.heightKm>=6 ? 0 : record.geometry.heightKm>=2.5 ? 1 : 2;
-   if(bounds && item.opacity>0 && !representatives.has(layer)) {
-    representatives.set(layer,{record,projection:{x,y,width,height,opacity:item.opacity,
+   const opacity=item.opacity*(options.opacity?.[["high","mid","low"][layer]]??1);
+   if(bounds && opacity>0 && !representatives.has(layer)) {
+    representatives.set(layer,{record,projection:{x,y,width,height,opacity,
      deformation:options.deform ? item.deformation : null,flip:item.flip}});
    }
-   ctx.save();ctx.globalAlpha=item.opacity;
+   ctx.save();ctx.globalAlpha=opacity;
    // Continuous one-piece deformation: a single filtered texture draw.
    // No horizontal strip boundaries, duplicated translucent edges or gaps.
    const d=options.deform?item.deformation:null;
-   if(bounds && item.opacity>0){
+   if(bounds && opacity>0){
     const heightRadius=height*(d?.height??1)/2;
     const widthRadius=width*(d?.stretch??1)/2+Math.abs(d?.shear??0)*heightRadius;
     bounds.push([w*item.x-widthRadius,h*item.y-heightRadius,w*item.x+widthRadius,h*item.y+heightRadius]);

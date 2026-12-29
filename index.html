@@ -591,7 +591,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-29.1</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-29.2</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1127,7 +1127,12 @@
                     <output id="cloudExposureMatchingValue" for="cloudExposureMatching">0%</output>
                 </div>
                 <div id="experimentalCloudRow" hidden>
-                    <label class="sky-toggle-row"><span data-i18n="experimentalCloud">Experimental shared cloud evidence</span><input id="experimentalCloudToggle" type="checkbox"></label>
+                    <label for="experimentalCloudMode" data-i18n="experimentalCloud">Cloud rendering comparison</label>
+                    <select id="experimentalCloudMode">
+                        <option value="established" data-i18n="experimentalCloudEstablished">Established rendering</option>
+                        <option value="experimental" data-i18n="experimentalCloudTrial">Experimental rendering</option>
+                    </select>
+                    <small id="experimentalCloudModeStatus" role="status"></small>
                     <button id="experimentalCloudExport" type="button" disabled data-i18n="experimentalCloudExport">Export cloud diagnostics (JSON)</button>
                     <small id="experimentalCloudStatus" role="status"></small>
                 </div>
@@ -1518,7 +1523,7 @@
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
     <script src="src/js/cloud-rendering-v7/cloudFamilies.js?release=edf69e904776b9d64e4960f9d80bcd53dbb98b3920fe02316c0ae24b0a900832"></script>
     <script src="src/js/cloud-rendering-v7/sunsetAppearance.js?release=fb31927ba8db0d316f3a16fb1d808e1924457a9fc0e42aae56b400b46ba6a52a"></script>
-    <script src="src/js/cloud-rendering-v7/renderer.js?release=8bcb2c2ab143b610960be33115a463474b7e71dbbd4c5d70ec0b38ff3d051835"></script>
+    <script src="src/js/cloud-rendering-v7/renderer.js?release=32fac52ce9ab36fd3c6b90279a17e9ccfc25b6bed219e010e1a87915b0af9ec7"></script>
     <script src="src/js/cloud-rendering-v7/motionScene.js?release=ad0b6d4816da32693e8dcdada31a85dd857023530526475fc6783d1f50dffcfc"></script>
     <script src="src/js/directionalSky.js?release=420d46de56bdb1d0cd75f5402707c08f15b9ad8b52e032793e0698b8e3d321f1"></script>
     <script src="src/js/cloudWind.js?release=c1ad2f1cd8616a16fedd65f761eff087e1911a2148586144e47d6e7126c0127b"></script>
@@ -1528,9 +1533,10 @@
     <script src="src/js/sunsetIntegrated.js?release=482d350e6a5bb623b3a726be1960ba009b121c77d9adb3574f39c37ea5165dcd"></script>
     <script src="src/js/atmosphericArchive.js?release=f52e3df700b4568250c896860924a2a1c2030048f9b1fbadf195b992cc8318c9"></script>
     <script src="src/js/sunsetInterpretation.js?release=a91231df450b585fae11ced3dcb2dc4c22e5f108f3ab65265eef1b492e3a1354"></script>
-    <script src="src/js/experimentalCloud.js?release=1512bf8530694d7bb237c7c0a94069abfd568741990fbf85e695872eeee55a4d"></script>
-    <script src="src/js/sunsetPredictionView.js?release=fbdce9e74053a1664a74878d653fe0cec4abe2b8d95a7da8334c6ba7c66775ef"></script>
-    <script src="src/js/enhancedSkyClouds.js?release=e23b429c76286361a3047017a1b50ce7efca634616f89319e21d22489ab32002"></script>
+    <script src="src/js/experimentalCloudApplication.js?release=cdcaaaf7fc308187bb148fbdf8f7ad6d1e89408ff56d592043ceeb8d9097944a"></script>
+    <script src="src/js/experimentalCloud.js?release=d8a2b8422820fe828857cd9f204e1ab641f6346dc60f3ce38c6ec544d0341768"></script>
+    <script src="src/js/sunsetPredictionView.js?release=e95d40321cba7dbf0880c47fa2ee20b2be3aa5ee47011fa83938aaccd532c7cf"></script>
+    <script src="src/js/enhancedSkyClouds.js?release=513e93f500c4a8c801533ad1834227521ffbe08404073d31cea1ffdcc1f8ce48"></script>
     <script src="src/js/atmosphericSkyTable.js?release=d55cff5b00919e309f71d153ceb97162f37a9ccaef08e631e5b97e4a85cfe0ef"></script>
     <script src="src/js/atmosphericSkyLut.js?release=5dd93e2cb53f41c7f63d851b46c1bf31802d50468d7f47473c73b425b0b4995a"></script>
     <script src="src/js/atmosphericDisplay.js?release=0e37c7b81643eb5c868b14c5726cd1e3e098ff9943f8c00d6cc700ccc5b0417d"></script>
@@ -1538,11 +1544,11 @@
     <script src="src/js/atmosphericSky.js?release=42e3d3a5fe84e56cb7d8fa6dd4904cc30d0e7dcbb0287b1333adcea63a9363af"></script>
     <script src="src/js/atmosphericCloudDiffuseTable.js?release=26b28b793aa1446d24fc34eebbd7724411222ac0b62fdcf5eb1c6018c658a8ea"></script>
     <script src="src/js/atmosphericCloudLight.js?release=7242f3176ef8a04bcab0356fdcda08a36828ea0afe5e2f7968d485a4c70892ab"></script>
-    <script src="src/js/atmosphericSolarDisk.js?release=235879605e0d835bd5612469d969ca8a79ffcb79f98dd48e9fa4d65ee5fbd5c9"></script>
+    <script src="src/js/atmosphericSolarDisk.js?release=70ef636471932b07f09d6a9e381b717c33a8a382ca5e4e99fc5d33079ef0b12b"></script>
     <script src="src/js/liveSkyAppearanceReview.js?release=c8d094c71c02b05276d9e6af5872bf474eb480e7f794ea3736bde40f239511ca"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=af49dce9e0b59ec5c8f05fe379cce05fbec45498c9372653d1fb567dede485bd"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=3d68c5c963ff935c7dc98680f41c55c1dce215d5936ba3b9ca1c31888d7312ee"></script>
     <script src="src/js/interfaceTranslations.js?release=932703b35ceea6afa55f7f7f05a5362dbf49df5f0bb97f44a980d959764c85c8"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=009ee781cca27d9d21cbc286f1af279a50cbc274e75495d4167d8030e08e77fa"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=e7a9c9a38845a38fe03bbc90427a0977516d2b0be0a3b1ee232664d740bdcf27"></script>
 
 
 </body>

@@ -225,6 +225,12 @@
             assert("Experimental export is off by default",output.experimentalCloud===undefined && !phaseOne?.checked);
             if (new URLSearchParams(location.search).has("dev")) {
                 assert("Developer mode exposes the shared cloud export switch",!!phaseOne);
+                const comparison=view.element.querySelector(".sunset-cloud-comparison");
+                comparison.open=true;
+                await waitFor(()=>comparison.textContent.includes("Path coverage"));
+                assert("Developer comparison displays evidence and fallback reasons",
+                    comparison.textContent.includes("Solar transmission") &&
+                    comparison.textContent.includes("Regional forecast unavailable"));
                 phaseOne.click();
                 view.element.querySelector(".sunset-export").click();
                 const trial=JSON.parse(await exported.text());
