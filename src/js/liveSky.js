@@ -290,6 +290,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     let enhancedClouds;
     let directionalCache;
     let windCache;
+    let experimentalInput = null, experimentalBaseline = null;
 
     function windFor(next, asOfMs) {
         const inputs = next.atmosphere?.inputs;
@@ -354,6 +355,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
 
     function updateCloudEngine(next, forecast) {
+        experimentalInput = experimentalBaseline = null;
         const engine = options.skyRenderingEngine;
         const reason = options.skyClouds === false ? "clouds-hidden" :
             options.rainDiagnostics?.enabled ? "rain-diagnostics" : null;
@@ -367,12 +369,32 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 scheduleSolar();
             });
             const {solarElevation, solarAzimuth} = renderer.getInputs();
-            const weather = forecast ? {
+            let weather = forecast ? {
                 cloudCoverLow:forecast.cloudCoverLow, cloudCoverMid:forecast.cloudCoverMid,
                 cloudCoverHigh:forecast.cloudCoverHigh, weatherCode:forecast.weatherCode,
                 windSpeed:forecast.windSpeed, windDirection:forecast.windDirection
             } : next.atmosphere?.inputs.localWeather?.values;
             const asOfMs = state.clock.instantMs;
+            const wind = windFor(next,asOfMs), directional = horizonFor(next,asOfMs);
+            if (engine === "atmospheric" && cloudExposureDeveloper && options.experimentalCloud) {
+                const localWeather = next.atmosphere?.inputs.localWeather;
+                const source = localWeather?.sources.clouds;
+                const local = experimentalCloud.weatherColumn(forecast ?? weather,{
+                    source, issuedAtMs:null, receivedAtMs:localWeather?.fetchedAtMs ?? null,
+                    requestedTimeMs:next.clock.instantMs,
+                    validTimeMs:forecast ? Date.parse(next.clock.civilTime.slice(0,13)+":00:00Z") -
+                        next.clock.utcOffsetSeconds*1000 : localWeather?.validTimeMs ?? null,
+                    kind:forecast ? "display-hourly" : "current-model"
+                },source?.grid?.latitude!=null && source?.grid?.longitude!=null ? source.grid : undefined);
+                experimentalInput = {location:next.beach, validTimeMs:next.clock.instantMs, asOfMs, local,
+                    regional:next.atmosphere?.inputs.directionalModel, wind};
+                experimentalBaseline = {weather,horizon:directional,mode:preview?"preview":forecast?"simulation":"live"};
+                if (local) {
+                    const evidence = experimentalCloud.forecast({...experimentalInput,regional:null,wind:null},
+                        sunsetIntegrated.layerBands);
+                    weather = {...weather,...experimentalCloud.renderCoverage(evidence.local)};
+                }
+            }
             const cloudAod = engine === "atmospheric" && options.skyAtmosphere !== false &&
                 typeof atmosphericSkyAppearance !== "undefined" && typeof atmosphericCloudLight !== "undefined" ?
                 atmosphericSkyAppearance.optics(appearanceWeather(next,forecast)).cloudLightingAod : null;
@@ -381,7 +403,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 altitude:options.skyAtmosphere === false ? -18 : solarElevation,
                 azimuth:solarAzimuth,cloudAod
             }, {preview:!!forecast, animate:options.skyAnimation,
-                wind:windFor(next,asOfMs), directional:horizonFor(next,asOfMs),
+                wind, directional,
                 retryResources:engine === "atmospheric"});
             // A mode switch may keep the existing canvas and its last frame.
             if (renderer.root.hasAttribute("data-enhanced-clouds")) reportRendering(engine);
@@ -896,6 +918,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             updateCloudEngine(next,forecast);
             refreshSkyDisplay();
         } else {
+            experimentalInput = experimentalBaseline = null;
             appearanceState = null;
             atmosphericAppearance?.clear();
             enhancedClouds?.destroy();
@@ -908,6 +931,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     function stop() {
         unsubscribe?.(); unsubscribe = null;
+        experimentalInput = experimentalBaseline = null;
         appearanceState = null;
         appearanceProjection = null;
         atmosphericAppearance?.clear();
@@ -939,6 +963,13 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     return {
         getPreview: () => preview,
         getRenderingStatus: () => renderingStatus,
+        getExperimentalCloudDiagnostics() {
+            if (!experimentalInput || renderingStatus?.effectiveEngine !== "atmospheric") return null;
+            const {solarElevation,solarAzimuth} = renderer.getInputs();
+            return {kind:"praias-live-sky-cloud-comparison",version:experimentalCloud.version,
+                baseline:{rendering:renderingStatus,...experimentalBaseline},
+                ...experimentalCloud.diagnose(experimentalInput,{altitude:solarElevation,azimuth:solarAzimuth})};
+        },
         getAppearanceDiagnostics: () => atmosphericAppearance?.getDiagnostics() ?? null,
         getSolarDiagnostics: () => solarLayer?.getDiagnostics() ?? null,
         getDeviceDiagnostics() {

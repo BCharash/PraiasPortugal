@@ -431,5 +431,5 @@ const sunsetIntegrated = (() => {
                 totalSamples:timeline.length}};
     }
 
-    return Object.freeze({version,zoneFor,eventAt,reconstructionWindow,evaluate,pool,segments,corridor,solarDisk,colours,scenery,temporal,illumination});
+    return Object.freeze({version,layerBands:Object.freeze(layers.map(layer=>Object.freeze([...layer]))),zoneFor,eventAt,reconstructionWindow,evaluate,pool,segments,corridor,solarDisk,colours,scenery,temporal,illumination});
 })();

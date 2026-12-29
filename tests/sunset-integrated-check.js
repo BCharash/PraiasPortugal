@@ -1,4 +1,4 @@
-﻿/* Run sunset-integrated-check.html from an HTTP server. Optional archive paths
+/* Run sunset-integrated-check.html from an HTTP server. Optional archive paths
    are supplied through ?flores= and ?mainland= URLs on the same origin. */
 (async () => {
     const report=document.getElementById("result");
@@ -221,6 +221,18 @@
                 output.prospectiveForecastRevisions.length===2 &&
                 JSON.stringify(output.prospectiveForecastRevisions[0])===frozen &&
                 output.prospectiveForecastRevisions[1].prediction.timeline[0].cams.aod===.25);
+            const phaseOne=view.element.querySelector(".sunset-experimental-cloud");
+            assert("Experimental export is off by default",output.experimentalCloud===undefined && !phaseOne?.checked);
+            if (new URLSearchParams(location.search).has("dev")) {
+                assert("Developer mode exposes the shared cloud export switch",!!phaseOne);
+                phaseOne.click();
+                view.element.querySelector(".sunset-export").click();
+                const trial=JSON.parse(await exported.text());
+                assert("Experimental export uses the selected revision without mutating saved forecasts",
+                    trial.experimentalCloud.recordId===trial.selectedRecordId &&
+                    trial.experimentalCloud.timeline.length>0 &&
+                    JSON.stringify(trial.prospectiveForecastRevisions[0])===frozen);
+            } else assert("Ordinary sunset view hides the experimental controls",!phaseOne);
             currentBeach=ocean;
             Date.now=()=>Date.parse("2026-12-28T00:01:00Z");
             view.update(Date.now(),ocean,false);

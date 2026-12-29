@@ -134,6 +134,7 @@ function subscribeApplicationEnvironment(listener) {
 
 // Main-app sky options are persisted with existing settings; no lab adapter.
 let liveSkyController = null;
+let experimentalCloudEnabled = false;
 window.getLiveSkyRenderingDiagnostics = () => liveSkyController?.getRenderingStatus() ?? null;
 window.getLiveSkyAppearanceDiagnostics = () => liveSkyController?.getAppearanceDiagnostics() ?? null;
 window.getLiveSkySolarDiagnostics = () => liveSkyController?.getSolarDiagnostics() ?? null;
@@ -272,6 +273,8 @@ function syncAtmosphericDisplayControls() {
     if (controls) controls.hidden = appState.settings.skyRenderingEngine !== "atmospheric";
     const cloudExposureRow = document.getElementById("cloudExposureMatchingRow");
     cloudExposureRow.hidden = controls.hidden || !new URLSearchParams(location.search).has("dev");
+    const experimentalRow = document.getElementById("experimentalCloudRow");
+    if (experimentalRow) experimentalRow.hidden = cloudExposureRow.hidden;
     const cloudExposure = liveSkyController?.getCloudExposureMatching() ?? 0;
     document.getElementById("cloudExposureMatching").value = cloudExposure;
     document.getElementById("cloudExposureMatchingValue").value = `${cloudExposure}%`;
@@ -300,6 +303,26 @@ function initializeAtmosphericDisplayControls() {
         Object.assign(appState.settings,atmosphericDisplay.defaults);
         liveSkyController?.setCloudExposureMatching(0);
         apply();
+    });
+    const toggle = document.getElementById("experimentalCloudToggle");
+    const exportButton = document.getElementById("experimentalCloudExport");
+    toggle?.addEventListener("change",()=>{
+        experimentalCloudEnabled = toggle.checked;
+        exportButton.disabled = !toggle.checked;
+        document.getElementById("experimentalCloudStatus").textContent = "";
+        applyLiveSkySettings();
+    });
+    exportButton?.addEventListener("click",()=>{
+        const report = liveSkyController?.getExperimentalCloudDiagnostics();
+        const status = document.getElementById("experimentalCloudStatus");
+        status.textContent = report ? "" : translate("experimentalCloudUnavailable");
+        if (!report) return;
+        const url = URL.createObjectURL(new Blob([JSON.stringify(report)],{type:"application/json"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "praias-live-sky-cloud-" + report.evidence.validTimeMs + ".json";
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
     document.getElementById("cloudExposureMatching").addEventListener("input",event => {
         liveSkyController?.setCloudExposureMatching(event.target.valueAsNumber);
@@ -351,7 +374,7 @@ function applyLiveSkySettings() {
     document.body.dataset.skySun=String(appState.settings.skySun);
     document.body.dataset.skySunPosition=String(appState.settings.skySunPosition);
     document.body.dataset.skyMoon=String(appState.settings.skyMoon);
-    liveSkyController?.setOptions({...appState.settings, rainDiagnostics});
+    liveSkyController?.setOptions({...appState.settings, rainDiagnostics, experimentalCloud:experimentalCloudEnabled});
     updateLiveSkyRenderingStatus();
     syncLiveSkyRegionalFeed();
 }
@@ -634,6 +657,9 @@ const translations = {
         atmosphericAdvancedSettings: "Advanced settings",
         atmosphericHighlightCompression: "Sky highlight compression",
         cloudExposureMatching: "Cloud exposure matching",
+        experimentalCloud: "Experimental shared cloud evidence",
+        experimentalCloudExport: "Export cloud diagnostics (JSON)",
+        experimentalCloudUnavailable: "Open the dashboard with Atmospheric clouds enabled and try again.",
         atmosphericHighlightCompressionHelp: "Softens the brightest sky colours. At 0%, this adjustment is off.",
         atmosphericBrightness: "Overall sky brightness",
         atmosphericBrightnessHelp: "Adjusts how bright the sky appears throughout the day.",
@@ -1251,6 +1277,9 @@ const translations = {
         atmosphericAdvancedSettings: "Definições avançadas",
         atmosphericHighlightCompression: "Compressão das altas luzes do céu",
         cloudExposureMatching: "Ajuste da exposição das nuvens",
+        experimentalCloud: "Dados experimentais de nuvens",
+        experimentalCloudExport: "Exportar diagnóstico de nuvens (JSON)",
+        experimentalCloudUnavailable: "Abra o painel com as nuvens do modo Atmosférico ativadas e tente novamente.",
         atmosphericHighlightCompressionHelp: "Suaviza as cores mais luminosas do céu. A 0%, este ajuste está desligado.",
         atmosphericBrightness: "Luminosidade do céu",
         atmosphericBrightnessHelp: "Ajusta a luminosidade aparente do céu ao longo do dia.",

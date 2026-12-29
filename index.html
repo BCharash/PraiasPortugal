@@ -591,7 +591,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-28.3</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-29.1</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1126,6 +1126,11 @@
                     <input id="cloudExposureMatching" type="range" min="0" max="100" step="5" value="0">
                     <output id="cloudExposureMatchingValue" for="cloudExposureMatching">0%</output>
                 </div>
+                <div id="experimentalCloudRow" hidden>
+                    <label class="sky-toggle-row"><span data-i18n="experimentalCloud">Experimental shared cloud evidence</span><input id="experimentalCloudToggle" type="checkbox"></label>
+                    <button id="experimentalCloudExport" type="button" disabled data-i18n="experimentalCloudExport">Export cloud diagnostics (JSON)</button>
+                    <small id="experimentalCloudStatus" role="status"></small>
+                </div>
                 <button id="atmosphericRestoreDefaults" type="button" data-i18n="atmosphericRestoreDefaults">Restore research defaults</button>
             </details>
             <div id="classicCloudControls">
@@ -1520,10 +1525,11 @@
     <script src="src/js/sunsetDiagnostics.js?release=ffd3f5428db49de45c7ce229e5fa77662d56c2d12e059d2b4617ea5ee4070a25"></script>
     <script src="src/js/sunsetResearch.js?release=81ed5665eed123492ac19aefc39f951c44e16d9b4b28c3b37d3c14043bd91520"></script>
     <script src="src/js/sunsetPrediction.js?release=8030ef2589a92ab1b2cd098c695e45a49bc89d69645df0034cb9ae861f55a948"></script>
-    <script src="src/js/sunsetIntegrated.js?release=087e3566574aca24b39cbf3b935d79275d39c6724be835ce3171cdd04fcd8d63"></script>
+    <script src="src/js/sunsetIntegrated.js?release=482d350e6a5bb623b3a726be1960ba009b121c77d9adb3574f39c37ea5165dcd"></script>
     <script src="src/js/atmosphericArchive.js?release=f52e3df700b4568250c896860924a2a1c2030048f9b1fbadf195b992cc8318c9"></script>
     <script src="src/js/sunsetInterpretation.js?release=a91231df450b585fae11ced3dcb2dc4c22e5f108f3ab65265eef1b492e3a1354"></script>
-    <script src="src/js/sunsetPredictionView.js?release=bdfa95116012ca1fa52193adedf29d0dfbaf0aab57f4782e69be5ae94c023ff8"></script>
+    <script src="src/js/experimentalCloud.js?release=1512bf8530694d7bb237c7c0a94069abfd568741990fbf85e695872eeee55a4d"></script>
+    <script src="src/js/sunsetPredictionView.js?release=fbdce9e74053a1664a74878d653fe0cec4abe2b8d95a7da8334c6ba7c66775ef"></script>
     <script src="src/js/enhancedSkyClouds.js?release=e23b429c76286361a3047017a1b50ce7efca634616f89319e21d22489ab32002"></script>
     <script src="src/js/atmosphericSkyTable.js?release=d55cff5b00919e309f71d153ceb97162f37a9ccaef08e631e5b97e4a85cfe0ef"></script>
     <script src="src/js/atmosphericSkyLut.js?release=5dd93e2cb53f41c7f63d851b46c1bf31802d50468d7f47473c73b425b0b4995a"></script>
@@ -1534,9 +1540,9 @@
     <script src="src/js/atmosphericCloudLight.js?release=7242f3176ef8a04bcab0356fdcda08a36828ea0afe5e2f7968d485a4c70892ab"></script>
     <script src="src/js/atmosphericSolarDisk.js?release=235879605e0d835bd5612469d969ca8a79ffcb79f98dd48e9fa4d65ee5fbd5c9"></script>
     <script src="src/js/liveSkyAppearanceReview.js?release=c8d094c71c02b05276d9e6af5872bf474eb480e7f794ea3736bde40f239511ca"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=387f49a9bfe6f89fc0191ffa7a3700a22b52bedcfd953f1d37dc090dd08e4877"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=af49dce9e0b59ec5c8f05fe379cce05fbec45498c9372653d1fb567dede485bd"></script>
     <script src="src/js/interfaceTranslations.js?release=932703b35ceea6afa55f7f7f05a5362dbf49df5f0bb97f44a980d959764c85c8"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=e86709adc121dde5bbc39eb73771180a73bb589ff087cf09e469723fd3a4dce1"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=009ee781cca27d9d21cbc286f1af279a50cbc274e75495d4167d8030e08e77fa"></script>
 
 
 </body>

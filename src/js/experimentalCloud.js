@@ -1,0 +1,202 @@
+/* Phase 1 cloud evidence. Distances are km, times are UTC epoch ms. */
+const experimentalCloud = (() => {
+    const version = "cloud-evidence-1";
+    const finite = Number.isFinite;
+    const number = value => finite(value) ? value : null;
+    const fraction = value => finite(value) && value >= 0 && value <= 1 ? value : null;
+    const coordinate = point => finite(point?.latitude) && Math.abs(point.latitude) <= 90 &&
+        finite(point?.longitude) && Math.abs(point.longitude) <= 180 ?
+        {latitude:point.latitude, longitude:point.longitude} : null;
+    const rad = Math.PI / 180;
+
+    // Optical depth is conditional on a fully occupied layer, at the caller's
+    // stated wavelength. Null, zero and positive optical depth are distinct.
+    function opticalDepth(value) {
+        const {lower, upper, wavelengthNm} = value ?? {};
+        return finite(lower) && lower >= 0 && finite(upper) && upper >= lower &&
+            finite(wavelengthNm) && wavelengthNm > 0 ? {lower, upper, wavelengthNm} : null;
+    }
+
+    function motion(value) {
+        return finite(value?.eastKmPerSecond) && finite(value?.northKmPerSecond) ?
+            {eastKmPerSecond:value.eastKmPerSecond, northKmPerSecond:value.northKmPerSecond,
+                source:value.source ?? null} : null;
+    }
+
+    const coverFields = {total:"cloudCover",low:"cloudCoverLow",mid:"cloudCoverMid",high:"cloudCoverHigh"};
+    const archiveFields = {total:"cloud_cover",low:"cloud_cover_low",mid:"cloud_cover_mid",high:"cloud_cover_high"};
+    const percent = value => finite(value) ? fraction(value/100) : null;
+
+    function weatherColumn(values, provenance, position) {
+        if (!values) return null;
+        return {position,provenance,cover:Object.fromEntries(Object.entries(coverFields)
+            .map(([id,field])=>[id,percent(values[field])]))};
+    }
+
+    function archivedColumn(values) {
+        if (!values) return null;
+        return {cover:Object.fromEntries(Object.entries(archiveFields)
+            .map(([id,field])=>[id,percent(values[field]?.value)])),
+            provenance:{kind:"captured-weather",fields:Object.fromEntries(Object.entries(archiveFields)
+                .map(([id,field])=>[id,values[field]?{...values[field],value:undefined}:null]))}};
+    }
+
+    function renderCoverage(column) {
+        return Object.fromEntries(column.layers.map(({id,occupancy})=>
+            [coverFields[id],occupancy===null?null:occupancy*100]));
+    }
+
+    function forecast({location, validTimeMs, asOfMs, local, regional, wind}, bands) {
+        const origin = coordinate(location);
+        function column(point, provenance, isLocal) {
+            const position = coordinate(point);
+            if (!position) return null;
+            return {id:point.id ?? (isLocal ? "local" : position.latitude+"/"+position.longitude),
+                position, supportKm:!isLocal &&
+                finite(point.supportKm) && point.supportKm > 0 ? point.supportKm : null,
+                totalOccupancy:(isLocal ? fraction : percent)(point.cover?.total), provenance,
+                layers:bands.map(([id,baseKm,topKm])=>{
+                    const vector = wind?.at(position.latitude,position.longitude,(baseKm+topKm)/2);
+                    const occupancy = (isLocal ? fraction : percent)(point.cover?.[id]);
+                    const depth = opticalDepth(point.optical?.[id]);
+                    return {id, altitude:{baseKm,topKm,kind:"representative"},
+                        occupancy, opticalDepth:depth, phase:point.phase?.[id] ?? null,
+                        motion:motion(point.motion?.[id]) ?? (vector?.source === "regional-profile" ?
+                            motion({eastKmPerSecond:vector.e,northKmPerSecond:vector.n,source:vector.source}) : null),
+                        uncertainty:[...(occupancy===null?["missing-occupancy"]:[]),
+                            ...(depth===null?["missing-optical-depth"]:[]),"representative-altitude"]};
+                })};
+        }
+        const source = regional ? {provider:regional.provider,product:regional.product,
+            issuedAtMs:number(regional.issuedAtMs), initializedAtMs:number(regional.initializedAtMs),
+            ageAtCaptureMs:finite(regional.initializedAtMs)?asOfMs-regional.initializedAtMs:null,
+            receivedAtMs:number(regional.receivedAtMs), publishedAtMs:number(regional.publishedAtMs),
+            validTimeMs:number(regional.validTimeMs), sources:regional.sources ?? null} : null;
+        const issueTime = source?.issuedAtMs ?? source?.initializedAtMs;
+        const eligible = finite(issueTime) && finite(source.receivedAtMs) &&
+            issueTime <= Math.min(asOfMs,validTimeMs) && source.receivedAtMs <= asOfMs &&
+            (source.publishedAtMs===null || source.publishedAtMs<=asOfMs) &&
+            (source.validTimeMs!==null && source.validTimeMs<=validTimeMs);
+        const columns = eligible ? (regional.points ?? []).map(point=>column(point,
+            {...source,source:point.source ?? null,lowerValidTimeMs:number(point.lowerValidTimeMs),
+                upperValidTimeMs:number(point.upperValidTimeMs)},false)).filter(Boolean) : [];
+        const localPosition = coordinate(local?.position) ?? origin;
+        return {version,origin,validTimeMs,asOfMs,local:local && localPosition ?
+            column({...local, ...localPosition},local.provenance ?? null,true) : null,
+            columns, fallbackReason:columns.length ? null : "regional-forecast-unavailable"};
+    }
+
+    // Explicit placement alternatives. Reverting selects the original coordinates,
+    // with no inverse numerical transformation or assumption about the product.
+    function satellite(pixel, {asOfMs, validTimeMs, maxAgeMs, placement = "raw", geometry}) {
+        const raw = coordinate(pixel?.position);
+        const observedAtMs = number(pixel?.observedAtMs);
+        const ageMs = observedAtMs === null ? null : validTimeMs-observedAtMs;
+        const receivedAtMs = number(pixel?.receivedAtMs);
+        const reason = !pixel ? "missing-satellite" :
+            !raw || observedAtMs===null || !finite(asOfMs) || !finite(validTimeMs) ||
+                !finite(maxAgeMs) || maxAgeMs<0 ? "invalid-satellite" :
+            observedAtMs>asOfMs || ageMs<0 || (receivedAtMs!==null &&
+                (receivedAtMs>asOfMs || receivedAtMs<observedAtMs)) ? "satellite-not-yet-available" :
+            Math.max(ageMs,asOfMs-observedAtMs)>maxAgeMs ? "stale-satellite" : null;
+        const fields = pixel?.validity ?? {};
+        const mask = fields.mask === true && ["clear","cloudy"].includes(pixel.mask) ? pixel.mask : null;
+        const topKm = mask === "cloudy" && fields.top === true &&
+            finite(pixel.topKm) && pixel.topKm >= 0 ? pixel.topKm : null;
+        const offset = pixel?.parallax;
+        const corrected = raw && topKm !== null && finite(offset?.eastKm) && finite(offset?.northKm) &&
+            typeof offset.method === "string" && offset.method ?
+            coordinate(geometry?.destination(raw,offset.eastKm,offset.northKm)) : null;
+        const useCorrection = placement === "corrected" && corrected !== null;
+        const depth = mask === "cloudy" && fields.opticalDepth === true ? opticalDepth(pixel.opticalDepth) : null;
+        return {usable:reason===null && mask!==null, reason:reason ?? (mask===null?"missing-satellite-mask":null),
+            raw, corrected, position:useCorrection ? corrected : raw, placement:useCorrection ? "corrected" : "raw",
+            requestedPlacement:placement, correction:corrected ? {...offset} : null,
+            observedAtMs, receivedAtMs, ageMs, mask, cloudTopKm:topKm, columnOpticalDepth:depth,
+            phase:mask==="cloudy" && fields.phase===true ? pixel.phase ?? null : null,
+            motion:fields.motion===true ? motion(pixel.motion) : null,
+            validity:{mask:mask!==null,top:topKm!==null,opticalDepth:depth!==null,
+                phase:mask==="cloudy" && fields.phase===true && pixel.phase!=null,
+                motion:fields.motion===true && motion(pixel.motion)!==null},
+            provenance:pixel?.provenance ?? null};
+    }
+
+    function snapshot(inputs, {bands, geometry, satellitePixel, satellitePolicy} = {}) {
+        const base = forecast(inputs,bands);
+        return {...base,satellite:satellite(satellitePixel,
+            {...satellitePolicy,asOfMs:inputs.asOfMs,validTimeMs:inputs.validTimeMs,geometry})};
+    }
+
+    // The existing spherical path splitter supplies finite length, including at
+    // zero elevation. Only regional samples with spatial support enter the path.
+    function ray(snapshot, {origin=snapshot.origin, azimuth, elevation, heightKm=0,
+        limitKm=Infinity, wavelengthNm=null, domain="observer-to-sun"}, {segments, geometry}) {
+        const settings = {origin,azimuth,elevation,heightKm,limitKm:number(limitKm),wavelengthNm,domain};
+        if (!coordinate(origin) || ![azimuth,elevation,heightKm].every(finite) ||
+            Math.abs(elevation)>90 || heightKm<0 || !(limitKm>0)) {
+            return {...settings,state:"missing-geometry",transmission:null,intersections:[]};
+        }
+        const path = segments(heightKm,elevation,limitKm);
+        if (path.blocked) return {...settings,state:"earth-blocked",transmission:[0,0],intersections:[]};
+        let lowerTau=0, upperTau=0, unresolved=false;
+        const intersections = path.parts.map(part=>{
+            const target = geometry.destination(origin,part.distanceKm*Math.sin(azimuth*rad),
+                part.distanceKm*Math.cos(azimuth*rad));
+            let nearest=null, distanceKm=Infinity;
+            for (const column of snapshot.columns) {
+                if (column.supportKm===null) continue;
+                const distance = geometry.horizontal(target,column.position).distanceKm;
+                if (distance<=column.supportKm && distance<distanceKm) {
+                    nearest=column;
+                    distanceKm=distance;
+                }
+            }
+            const layer = nearest?.layers.find(layer=>layer.id===part.layer);
+            const depth = wavelengthNm !== null && layer?.opticalDepth?.wavelengthNm===wavelengthNm ?
+                layer.opticalDepth : null;
+            const scale = layer ? part.weightKm/(layer.altitude.topKm-layer.altitude.baseKm) : null;
+            const bounded = layer?.occupancy===0 || depth?.upper===0;
+            const slantOpticalDepth = bounded ? [0,0] : depth ?
+                [layer.occupancy===1 ? depth.lower*scale : 0, depth.upper*scale] : null;
+            if (slantOpticalDepth) {
+                lowerTau+=slantOpticalDepth[0];
+                upperTau+=slantOpticalDepth[1];
+            } else unresolved=true;
+            return {...part,position:target,columnId:nearest?.id ?? null,supportDistanceKm:number(distanceKm),
+                slantOpticalDepth,reason:!layer?"missing-spatial-support":
+                    !slantOpticalDepth?"missing-conditional-optics":null};
+        });
+        return {...settings,state:unresolved?"unresolved":"bounded",
+            transmission:[unresolved?0:Math.exp(-upperTau),Math.exp(-lowerTau)],intersections};
+    }
+
+    function illumination(path, {clearAirDirect=null, diffuse=null} = {}) {
+        return {cloudTransmission:path.transmission,clearAirDirect,
+            direct:finite(clearAirDirect) && path.transmission ?
+                path.transmission.map(value=>clearAirDirect*value) : null,
+            diffuse, scatteredRadiance:null};
+    }
+
+    function diagnose(inputs, solar, satelliteOptions = {}) {
+        const geometry = directionalSky;
+        const evidence = snapshot(inputs,{...satelliteOptions,bands:sunsetIntegrated.layerBands,geometry});
+        const path = ray(evidence,{azimuth:solar.azimuth,elevation:solar.altitude},
+            {geometry,segments:sunsetIntegrated.segments});
+        return {evidence, path, illumination:illumination(path)};
+    }
+
+    function sunsetReport(record) {
+        if (!record?.prediction) return null;
+        const {prediction,location,id,kind} = record;
+        return {version,recordId:id,recordKind:kind,baselineVersion:prediction.version,
+            timeline:prediction.timeline.map(row=>{
+                const regional = row.directional ? {...row.directional,points:(row.directional.cells ?? []).map(cell=>
+                    ({...prediction.directionalColumns?.[cell.id],...cell}))} : null;
+                return diagnose({location,validTimeMs:row.instantMs,asOfMs:prediction.asOfMs,
+                    local:archivedColumn(row.localWeather),regional},row.sun);
+            })};
+    }
+
+    return Object.freeze({version,weatherColumn,archivedColumn,renderCoverage,forecast,satellite,
+        snapshot,ray,illumination,diagnose,sunsetReport});
+})();

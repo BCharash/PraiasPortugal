@@ -7,6 +7,7 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
     const storagePrefix="praiasSunsetPrediction/";
     let current, renderedKey, pending, status, mode, refreshTimer;
     let revisionDatabase;
+    let experimentalEnabled = false;
     const revisionCache=new Map();
     const text=(en,pt)=>current?.portuguese?pt:en;
     function read(key) {
@@ -213,6 +214,18 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
         const baselineKey=key.replace(sunsetIntegrated.version,sunsetPrediction.version);
         const readOwnObservations=()=>read(observationKey)??[];
         const readObservations=()=>reviewRecord?.observations??[...(read(baselineKey+"/observations")??[]),...readOwnObservations()];
+        const dev = !reviewRecord && prediction && typeof experimentalCloud !== "undefined" &&
+            new URLSearchParams(location.search).has("dev");
+        if (dev) {
+            const label = node("label","",details);
+            const toggle = node("input","",label);
+            toggle.type = "checkbox";
+            toggle.className = "sunset-experimental-cloud";
+            toggle.checked = experimentalEnabled;
+            label.append(" ",text("Include experimental cloud diagnostics in export",
+                "Incluir diagnóstico experimental de nuvens na exportação"));
+            toggle.onchange = ()=>{ experimentalEnabled=toggle.checked; };
+        }
         const exportData=()=>({
             schemaVersion:5,event:current.event,
             originalForecastId:snapshot?.id??null,
@@ -223,7 +236,8 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
             interpretation:prediction?sunsetInterpretation.describe(prediction,current.portuguese):null,
             legacyReplay:recovered?.samples.length?recovered:undefined,
             reconstructionRevisions:read(key+"/revisions")??[],
-            baselineSnapshot:read(baselineKey),observations:readObservations()
+            baselineSnapshot:read(baselineKey),observations:readObservations(),
+            experimentalCloud:dev && experimentalEnabled ? experimentalCloud.sunsetReport(record) : undefined
         });
         const form=node("form","",details);
         form.className="sunset-observation";
