@@ -50,7 +50,8 @@ const appState = {
         skySceneOpacity: 0,
         skyGraphOpacity: 85,
         skyRendering: "revised",
-        skyRenderingEngine: "classic"
+        skyRenderingEngine: "classic",
+        atmosphericCloudRendering: "standard"
 
     }
 
@@ -134,15 +135,15 @@ function subscribeApplicationEnvironment(listener) {
 
 // Main-app sky options are persisted with existing settings; no lab adapter.
 let liveSkyController = null;
-let experimentalCloudEnabled = false;
 window.configureExperimentalCloud = config => liveSkyController?.configureExperimentalCloud(config) ?? false;
 function updateExperimentalCloudModeStatus() {
     const node = document.getElementById("experimentalCloudModeStatus");
     if (!node) return;
     const status = liveSkyController?.getExperimentalCloudStatus();
-    const key = !experimentalCloudEnabled ? null : status==="satellite-replay-active" ? "experimentalCloudReplay" :
-        status==="algorithm-active" ? "experimentalCloudApplied" :
-        "experimentalCloudBaseline";
+    const active=appState.settings.skyRenderingEngine==="atmospheric" &&
+        appState.settings.atmosphericCloudRendering==="reconstructed";
+    const key = !active ? null : status==="satellite-replay-active" ? "atmosphericReplayActive" :
+        status==="algorithm-active" ? "atmosphericReconstructionActive" : "atmosphericForecastFallback";
     const value = key ? translate(key) : "";
     if (node.textContent!==value) node.textContent = value;
 }
@@ -256,6 +257,7 @@ function normalizeSkySettings() {
     settings.skySceneOpacity=Number.isFinite(settings.skySceneOpacity) ? Math.max(0,Math.min(100,settings.skySceneOpacity)) : 0;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
     if (!["classic","enhanced","atmospheric"].includes(settings.skyRenderingEngine)) settings.skyRenderingEngine="classic";
+    if (settings.atmosphericCloudRendering!=="reconstructed") settings.atmosphericCloudRendering="standard";
 }
 function syncSkyControls() {
     normalizeSkySettings();
@@ -282,10 +284,18 @@ function syncAtmosphericDisplayControls() {
     Object.assign(appState.settings,values);
     const controls = document.getElementById("atmosphericDisplayControls");
     if (controls) controls.hidden = appState.settings.skyRenderingEngine !== "atmospheric";
+    const selector=document.getElementById("atmosphericCloudRendering");
+    if (selector) selector.hidden=controls.hidden;
+    for (const [id,value] of [["atmosphericCloudStandard","standard"],["atmosphericCloudReconstructed","reconstructed"]]) {
+        const radio=document.getElementById(id);
+        if (radio) radio.checked=(appState.settings.atmosphericCloudRendering??"standard")===value;
+    }
     const cloudExposureRow = document.getElementById("cloudExposureMatchingRow");
     cloudExposureRow.hidden = controls.hidden || !new URLSearchParams(location.search).has("dev");
     const experimentalRow = document.getElementById("experimentalCloudRow");
     if (experimentalRow) experimentalRow.hidden = cloudExposureRow.hidden;
+    const exportButton = document.getElementById("experimentalCloudExport");
+    if (exportButton) exportButton.disabled=appState.settings.atmosphericCloudRendering!=="reconstructed";
     const cloudExposure = liveSkyController?.getCloudExposureMatching() ?? 0;
     document.getElementById("cloudExposureMatching").value = cloudExposure;
     document.getElementById("cloudExposureMatchingValue").value = `${cloudExposure}%`;
@@ -315,13 +325,40 @@ function initializeAtmosphericDisplayControls() {
         liveSkyController?.setCloudExposureMatching(0);
         apply();
     });
-    const mode = document.getElementById("experimentalCloudMode");
+    for (const id of ["atmosphericCloudStandard","atmosphericCloudReconstructed"]) {
+        const radio=document.getElementById(id);
+        radio?.addEventListener("change",()=>{
+            if (!radio.checked) return;
+            appState.settings.atmosphericCloudRendering=radio.value;
+            saveSettings();
+            applyLiveSkySettings();
+        });
+    }
+    const replay = document.getElementById("experimentalCloudReplaySelect");
     const exportButton = document.getElementById("experimentalCloudExport");
-    mode?.addEventListener("change",()=>{
-        experimentalCloudEnabled = mode.value==="experimental";
-        exportButton.disabled = !experimentalCloudEnabled;
-        document.getElementById("experimentalCloudStatus").textContent = "";
-        applyLiveSkySettings();
+    if (replay) replay.disabled=!["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+    replay?.addEventListener("change",async ()=>{
+        const {value}=replay;
+        const status=document.getElementById("experimentalCloudStatus");
+        status.textContent="";
+        if (!value) {
+            liveSkyController?.configureExperimentalCloud({satelliteGrid:null});
+            return;
+        }
+        try {
+            const {decoder,encoding}=await import("./knmiSatelliteGrid.mjs");
+            if (value!==replay.value) return;
+            liveSkyController?.configureExperimentalCloud({satelliteGrid:{
+                manifestUrl:value,decoders:{[encoding]:decoder},maxAgeMs:1200000,refreshMs:300000,
+                replayAtMs:Date.parse(replay.selectedOptions[0].dataset.time)
+            }});
+        } catch {
+            if (value===replay.value) {
+                replay.value="";
+                liveSkyController?.configureExperimentalCloud({satelliteGrid:null});
+                status.textContent=translate("atmosphericReplayUnavailable");
+            }
+        }
     });
     exportButton?.addEventListener("click",()=>{
         const report = liveSkyController?.getExperimentalCloudDiagnostics();
@@ -385,7 +422,7 @@ function applyLiveSkySettings() {
     document.body.dataset.skySun=String(appState.settings.skySun);
     document.body.dataset.skySunPosition=String(appState.settings.skySunPosition);
     document.body.dataset.skyMoon=String(appState.settings.skyMoon);
-    liveSkyController?.setOptions({...appState.settings, rainDiagnostics, experimentalCloud:experimentalCloudEnabled});
+    liveSkyController?.setOptions({...appState.settings, rainDiagnostics});
     updateLiveSkyRenderingStatus();
     updateExperimentalCloudModeStatus();
     syncLiveSkyRegionalFeed();
@@ -424,7 +461,7 @@ function initializeLiveSky() {
         node.addEventListener(node.type === "range" ? "input" : "change",()=>{
             appState.settings[key]=type === "checked" ? node.checked : type === "number" ? Number(node.value) : node.value;
             normalizeSkySettings();saveSettings();applyLiveSkySettings();
-            if (["skyEnabled","skySun","skyMoon","skyAtmosphere","skyPlanets","skyStars","skyStarMagnitude","skyConstellations"].includes(key) && currentDashboardData)
+            if (["skyEnabled","skySun","skyMoon","skyAtmosphere","skyPlanets","skyStars","skyStarMagnitude","skyConstellations","skyRenderingEngine"].includes(key) && currentDashboardData)
                 renderConditionsCelestial(currentDashboardData);
         });
     }

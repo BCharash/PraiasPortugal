@@ -203,7 +203,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
             const kind = ["cirrus_fibrous", "altostratus", "stratocumulus"][layer];
             const variant = Math.floor(sample.bearing * 13 + sample.distanceKm) % CloudFamilies.counts[kind];
             return {e:sample.distanceKm*Math.sin(bearing), n:sample.distanceKm*Math.cos(bearing),
-                h:height, layer, kind, name:`${kind}-${variant}`,
+                h:height, windHeightKm:sample.windHeightKm, layer, kind, name:`${kind}-${variant}`,
                 size:Math.min(sample.footprintKm * 1.8, sample.distanceKm *
                     2 * Math.tan(sample.angularWidth * Math.PI / 360)),
                 verticalHalfKm:(sample.topKm - sample.baseKm)/2,
@@ -289,7 +289,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
                 entry.remoteWind = cloud => {
                     if (wind) {
                         const {latitude, longitude} = directionalSky.destination(beach, cloud.e, cloud.n);
-                        return wind.at(latitude, longitude, cloud.h);
+                        return wind.at(latitude, longitude, cloud.anchor?.windHeightKm ?? cloud.windHeightKm ?? cloud.h);
                     }
                     return {e:0, n:0, source:"unavailable"};
                 };

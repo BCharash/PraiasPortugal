@@ -661,8 +661,10 @@ let planetPlaybackExtraHeight = 0;
 
 function renderConditionsCelestial(data, simulationClock = null) {
     const preview = liveSkyController?.getPreview();
-    const usePreview = preview && preview.beach.id === data?.beach?.id && !simulationClock;
-    const clock = usePreview ? preview.clock : simulationClock;
+    const recorded=liveSkyController?.getCloudReplayScene?.();
+    const useRecorded=recorded && recorded.beach.id===data?.beach?.id;
+    const usePreview = !useRecorded && preview && preview.beach.id === data?.beach?.id && !simulationClock;
+    const clock = useRecorded ? recorded.clock : usePreview ? preview.clock : simulationClock;
     const context = environmentContext.create(data?.beach, data?.weather, clock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
     const starLayer = document.getElementById("celestialStarLayer")?.firstElementChild;
@@ -676,7 +678,7 @@ function renderConditionsCelestial(data, simulationClock = null) {
     }
     const weather = context.celestialWeather;
     if (!usePreview) initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
-    const celestial = getCelestialState(weather, clock ?? context.clock, !usePreview);
+    const celestial = getCelestialState(weather, clock ?? context.clock, !usePreview && !useRecorded);
     if (celestial && (!celestial.sun.isVisible || appState.settings.skyAtmosphere === false) && appState.settings.skyPlanets !== false) {
         celestial.planets = (usePreview && preview.planets) ||
             getSkyPlanets(celestial.moon.instantMs, weather.latitude, weather.longitude);
@@ -733,8 +735,8 @@ function renderConditionsCelestial(data, simulationClock = null) {
         }
     }
     celestialPopoverController?.update(celestial, context.beach, {
-        simulated:!!usePreview || hasCelestialSimulatorParameter() && celestialSimulatorAdjusted,
-        civilTime:usePreview?null:window.celestialSimulatorTime?.toISOString().slice(0,19)
+        simulated:!!usePreview || !!useRecorded || hasCelestialSimulatorParameter() && celestialSimulatorAdjusted,
+        civilTime:usePreview || useRecorded?null:window.celestialSimulatorTime?.toISOString().slice(0,19)
     });
     return celestial;
 }

@@ -292,6 +292,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     let windCache;
     let experimentalInput = null, experimentalBaseline = null, experimentalPaint = null;
     let experimentalAlgorithm, satelliteOptions;
+    let replayAtMs, replayScene;
     const reconstructSatellite = typeof experimentalCloudApplication !== "undefined" ?
         experimentalCloudApplication.satelliteReconstruction() : null;
     const satelliteGridFeed = typeof experimentalSatelliteGrid !== "undefined" ?
@@ -362,7 +363,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         return {cover:weather?.cloudCover,weatherCode:weather?.weatherCode,
             visibility:forecast ? forecast.hourly?.visibility?.[hour] : local?.visibility,
             relativeHumidity:forecast ? forecast.hourly?.relative_humidity_2m?.[hour] : local?.relativeHumidity,
-            aerosol:sampleHourlyAerosol(next.aerosol,next.clock.instantMs,state.clock.instantMs)};
+            aerosol:sampleHourlyAerosol(next.aerosol,next.clock.instantMs,replayScene?.asOfMs ?? state.clock.instantMs)};
     }
 
     function updateCloudEngine(next, forecast) {
@@ -385,9 +386,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 cloudCoverHigh:forecast.cloudCoverHigh, weatherCode:forecast.weatherCode,
                 windSpeed:forecast.windSpeed, windDirection:forecast.windDirection
             } : next.atmosphere?.inputs.localWeather?.values;
-            const asOfMs = state.clock.instantMs;
+            const asOfMs = replayScene?.asOfMs ?? state.clock.instantMs;
             const wind = windFor(next,asOfMs), directional = horizonFor(next,asOfMs);
-            if (engine === "atmospheric" && cloudExposureDeveloper && options.experimentalCloud) {
+            if (engine === "atmospheric" && options.atmosphericCloudRendering==="reconstructed") {
                 const localWeather = next.atmosphere?.inputs.localWeather;
                 const source = localWeather?.sources.clouds;
                 const local = experimentalCloud.weatherColumn(forecast ?? weather,{
@@ -399,7 +400,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 },source?.grid?.latitude!=null && source?.grid?.longitude!=null ? source.grid : undefined);
                 experimentalInput = {location:next.beach, validTimeMs:next.clock.instantMs, asOfMs, local,
                     regional:next.atmosphere?.inputs.directionalModel, wind};
-                experimentalBaseline = {weather,horizon:directional,mode:preview?"preview":forecast?"simulation":"live"};
+                experimentalBaseline = {weather,horizon:directional,wind,
+                    mode:replayScene?"replay":preview?"preview":forecast?"simulation":"live"};
                 const pointOptions = satelliteFeed?.read(next.beach);
                 const grid = satelliteGridFeed?.read(next.beach);
                 satelliteOptions = {...pointOptions,gridEvidence:grid?.gridEvidence,gridPolicy:grid?.gridPolicy,
@@ -420,7 +422,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             enhancedClouds.update(next.beach, weather, {
                 altitude:options.skyAtmosphere === false ? -18 : solarElevation,
                 azimuth:solarAzimuth,cloudAod
-            }, {preview:!!forecast, animate:options.skyAnimation,
+            }, {preview:!!forecast, animate:options.skyAnimation && !replayScene,
                 wind:experimentalPaint?.wind ?? wind, directional:experimentalPaint?.directional ?? directional,
                 experimentalPlacement:!!experimentalPaint?.directional,
                 opacity:experimentalPaint?.opacity, illumination:experimentalPaint?.illumination,
@@ -909,18 +911,40 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     });
     function update(next) {
         if (next?.beach?.id !== state?.beach?.id || next?.beach?.latitude !== state?.beach?.latitude ||
-            next?.beach?.longitude !== state?.beach?.longitude) resetPreview();
+            next?.beach?.longitude !== state?.beach?.longitude) {
+            resetPreview();
+            replayScene=null;
+        }
         state = next;
         if (!renderer) return;
         const visible = !!next?.beach && !!next.clock;
         scene.hidden = !visible;
-        scrubber.hidden = !visible;
+        const replaying=visible && replayAtMs!==undefined && options.skyRenderingEngine==="atmospheric";
+        scrubber.hidden = !visible || replaying;
+        renderer.setMotionEnabled(options.skyAnimation && !replaying);
         renderer.setEnabled(visible);
         renderer.credits.hidden = !visible;
         document.body.dataset.liveSky = visible ? "enabled" : "disabled";
         if (visible) {
-            next = updatePreview(next);
-            const simulationClock = !preview && typeof getCelestialSimulatorClock === "function" ?
+            if (replaying) {
+                if (!replayScene) {
+                    const clock=environmentContext.clock(replayAtMs,next.beach.timeZone || environmentContext.timeZone());
+                    replayScene={asOfMs:next.clock.instantMs,next:{...next,clock,
+                        weather:skyForecastWeather(next.weather,clock)??next.weather}};
+                }
+                next=replayScene.next;
+                const recorded=new Date(replayAtMs);
+                previewTime.hidden=false;
+                previewTime.dateTime=recorded.toISOString();
+                previewTime.textContent=translate("atmosphericReplayTime").replace("{time}",
+                    new Intl.DateTimeFormat(interfaceLocale(options.language),{
+                        timeZone:next.beach.timeZone || environmentContext.timeZone(),dateStyle:"short",timeStyle:"short"
+                    }).format(recorded));
+            } else {
+                replayScene=null;
+                next=updatePreview(next);
+            }
+            const simulationClock = !replaying && !preview && typeof getCelestialSimulatorClock === "function" ?
                 getCelestialSimulatorClock(next.clock) : null;
             if (simulationClock) {
                 const regional = getRegionalAtmosphere(next.beach,next.clock.instantMs,simulationClock.instantMs);
@@ -936,11 +960,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 rainViewAzimuth:options.rainViewAzimuth,
                 rainScale:options.rainScale, rainOffset:options.rainOffset,
                 rainDiagnostics:options.rainDiagnostics});
-            const forecast = preview?.weather ?? (simulationClock ? next.weather : null);
+            const forecast = preview?.weather ?? (simulationClock || replaying ? next.weather : null);
             appearanceState = {next,forecast};
             updateCloudEngine(next,forecast);
             refreshSkyDisplay();
         } else {
+            replayScene=null;
             satelliteFeed?.clear();
             satelliteGridFeed?.pause();
             experimentalInput = experimentalBaseline = experimentalPaint = null;
@@ -989,6 +1014,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
     return {
         getPreview: () => preview,
+        getCloudReplayScene: () => options.skyEnabled && options.skyRenderingEngine==="atmospheric" ?
+            replayScene?.next ?? null : null,
         getRenderingStatus: () => renderingStatus,
         configureExperimentalCloud({satelliteEndpoint,satelliteGrid,algorithm} = {}) {
             if (!cloudExposureDeveloper) return false;
@@ -996,7 +1023,16 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 throw new TypeError("Expected a synchronous experimental cloud algorithm");
             }
             if (satelliteEndpoint!==undefined) satelliteFeed.configure(satelliteEndpoint);
-            if (satelliteGrid!==undefined) satelliteGridFeed.configure(satelliteGrid);
+            if (satelliteGrid!==undefined) {
+                satelliteGridFeed.configure(satelliteGrid);
+                if (replayAtMs!==satelliteGrid?.replayAtMs) {
+                    replayAtMs=satelliteGrid?.replayAtMs;
+                    replayScene=null;
+                    resetPreview();
+                    if (state && renderer) update(state);
+                    onScrub();
+                }
+            }
             if (algorithm!==undefined) {
                 experimentalAlgorithm = algorithm;
                 if (state && renderer) update(state);
@@ -1009,9 +1045,19 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         getExperimentalCloudDiagnostics() {
             if (!experimentalInput || renderingStatus?.effectiveEngine !== "atmospheric") return null;
             const {solarElevation,solarAzimuth} = renderer.getInputs();
+            const plan=experimentalPaint?.directional;
+            const wind=experimentalPaint?.wind ?? experimentalBaseline?.wind;
+            const anchors=plan ? directionalSky.representatives(plan) : [];
+            const windSupported=wind && options.skyAnimation && !replayScene ? anchors.filter(sample=>{
+                const profile=wind.at(sample.latitude,sample.longitude,sample.windHeightKm??(sample.baseKm+sample.topKm)/2);
+                return profile?.source!=="unavailable" && Number.isFinite(profile?.e) && Number.isFinite(profile?.n);
+            }).length : 0;
             return {kind:"praias-live-sky-cloud-comparison",version:experimentalCloud.version,
                 baseline:{rendering:renderingStatus,...experimentalBaseline},
                 renderExperiment:{status:experimentalPaint?.status,applied:experimentalPaint?.applied ?? [],
+                    directionalMotion:replayScene?"stationary-replay":!windSupported?"stationary":
+                        experimentalPaint?.wind?"experimental-profile":"forecast-profile",
+                    directionalWindCoverage:{anchors:anchors.length,supported:windSupported},
                     reconstruction:experimentalPaint?.directional?.kind==="satellite-hybrid" ?
                         {mode:experimentalPaint.directional.mode,observedAtMs:experimentalPaint.directional.observedAtMs,
                             geometry:experimentalPaint.directional.geometry,counts:experimentalPaint.directional.diagnostics} : null},

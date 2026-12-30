@@ -147,6 +147,7 @@ async function run() {
     assert.equal(plan.observedAtMs,view.observedAtMs);
     assert.ok(plan.samples.some(sample=>sample.topElevation<=5));
     const anchor=plan.samples[0];
+    assert.equal(anchor.windHeightKm,Math.max(0,anchor.topKm-.5));
     const lower={...anchor,topKm:anchor.topKm-.1,baseKm:0};
     const upper={...anchor,satellite:false};
     const hybrid=reconstruct({...paintContext,baseline:{directional:{solar:plan.solar,samples:[lower,upper]}}}).directional;

@@ -119,7 +119,7 @@ const directionalSky = (() => {
         const widthAt = bearing => sun.some(azimuth => gap(bearing, azimuth) <= 12) ? 2.5 : 5;
         const diagnostics = {cloud:0, clear:0, unknown:0, belowHorizon:0};
         const window = {start:Math.min(180 - halfRange, ...sun), end:Math.max(180 + halfRange, ...sun)};
-        function add(point, profile, topKm, baseKm, cover, footprintKm) {
+        function add(point, profile, topKm, baseKm, cover, footprintKm, windHeightKm) {
             const {bearing, distanceKm} = profile;
             if (distanceKm < 12 || distanceKm > 450 || bearing < window.start || bearing > window.end) return;
             const topElevation = elevation(distanceKm, topKm);
@@ -130,7 +130,7 @@ const directionalSky = (() => {
             const angularWidth = widthAt(bearing);
             const bin = [angularWidth, Math.floor(bearing / angularWidth), Math.floor(apparentElevation / 2.5)].join("/");
             const sample = {latitude:point.latitude, longitude:point.longitude, bearing, distanceKm, topKm, baseKm,
-                topElevation, baseElevation, apparentElevation, cover, angularWidth, footprintKm};
+                topElevation, baseElevation, apparentElevation, cover, angularWidth, footprintKm,windHeightKm};
             const previous = bins.get(bin);
             if (!previous || distanceKm < previous.distanceKm) bins.set(bin, sample);
         }
@@ -152,7 +152,9 @@ const directionalSky = (() => {
                 diagnostics[status]++;
                 if (status!=="cloud") continue;
                 const point=indexed.position(index), top=height.values[index]/1000;
-                add(point,horizontal(observer,point),top,Math.max(0,top-1),1,footprintKm);
+                // B5C15.7 sampled forecast wind 500 m below retrieved top.
+                // The wind interpolator still requires vertical support.
+                add(point,horizontal(observer,point),top,Math.max(0,top-1),1,footprintKm,Math.max(0,top-.5));
             }
         } else if (satellite) {
             const {longitudes:x, latitudes:y, mask, topMetres} = grid;

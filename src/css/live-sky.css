@@ -212,6 +212,11 @@ body[data-live-sky="enabled"] #dashboardPage [data-sky-adaptive-text] {
 
 #liveSkySettings .sky-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #liveSkySettings #skySunPositionRow[hidden] { display: none; }
+#atmosphericCloudRendering { min-inline-size: 0; margin: .65rem 0; padding: 0; border: 0; }
+#atmosphericCloudRendering[hidden] { display: none; }
+#atmosphericCloudRendering label { display: flex; align-items: center; gap: .55rem; min-height: 44px; margin: 0; }
+#atmosphericCloudRendering input[type="radio"] { flex: 0 0 auto; width: auto; margin: 0; }
+#atmosphericCloudRendering small:empty { display: none; }
 #atmosphericDisplayControls > summary { cursor: pointer; }
 #atmosphericDisplayControls > div {
     display: grid;

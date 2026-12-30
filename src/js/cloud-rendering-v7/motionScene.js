@@ -90,7 +90,7 @@ class Scene{
   // as an explicitly lower-confidence representation match. Never use visual time.
   for(const c of old){
    c.prevE=c.refE;c.prevN=c.refN;
-   const physical=this.windAt({e:c.refE,n:c.refN,h:c.anchor.h},this.snapshotWind??this.wind);
+   const physical=this.windAt({e:c.refE,n:c.refN,h:c.anchor.h,windHeightKm:c.anchor.windHeightKm},this.snapshotWind??this.wind);
    // Treat long scan gaps as uncertain instead of extending an old vector indefinitely.
    const elapsed=Math.min(dt,1200);
    c.refE+=physical.e*elapsed;c.refN+=physical.n*elapsed;

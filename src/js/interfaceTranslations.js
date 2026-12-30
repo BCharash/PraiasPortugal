@@ -3,6 +3,14 @@ const interfaceTranslations = (() => {
     const languages = ["de", "es", "fr", "it", "nl", "pl"];
     const result = {
         en: {
+            atmosphericCloudRendering: "Atmospheric cloud rendering",
+            atmosphericCloudStandard: "Standard", atmosphericCloudReconstructed: "Reconstructed",
+            atmosphericForecastFallback: "Forecast clouds in use. No usable satellite geometry.",
+            atmosphericReconstructionActive: "Satellite cloud geometry in use.",
+            atmosphericReplay: "Local satellite replay", atmosphericReplayOff: "Off",
+            atmosphericReplayActive: "Recorded satellite geometry in use.",
+            atmosphericReplayTime: "Satellite replay · {time}",
+            atmosphericReplayUnavailable: "Could not load the local replay.",
             lastDashboardLocation: "Last dashboard location",
             beachFilterUnknownNote: "When unknown values are allowed, results may include beaches where selected attributes have not been verified.",
             beachFilterContradiction: "These filter choices contradict each other. Change an inclusion or exclusion to see results.",
@@ -13,6 +21,14 @@ const interfaceTranslations = (() => {
             sunPopoverSettings: "Sun details", moonPopoverSettings: "Moon details", planetPopoverSettings: "Planet details"
         },
         pt: {
+            atmosphericCloudRendering: "Representação das nuvens no modo Atmosférico",
+            atmosphericCloudStandard: "Padrão", atmosphericCloudReconstructed: "Reconstruída",
+            atmosphericForecastFallback: "A usar nuvens da previsão. Sem geometria de satélite utilizável.",
+            atmosphericReconstructionActive: "A usar geometria de nuvens de satélite.",
+            atmosphericReplay: "Reprodução local de satélite", atmosphericReplayOff: "Desativada",
+            atmosphericReplayActive: "A usar geometria de satélite arquivada.",
+            atmosphericReplayTime: "Reprodução de satélite · {time}",
+            atmosphericReplayUnavailable: "Não foi possível carregar a reprodução local.",
             lastDashboardLocation: "Última localização do painel",
             beachFilterUnknownNote: "Quando são permitidos valores desconhecidos, os resultados podem incluir praias cujos atributos selecionados ainda não foram confirmados.",
             beachFilterContradiction: "Estas escolhas de filtros são contraditórias. Altere uma inclusão ou exclusão para ver resultados.",
@@ -25,6 +41,16 @@ const interfaceTranslations = (() => {
     };
     for (const language of languages) result[language] = {};
     const rows = `
+atmosphericCloudRendering|Wolkendarstellung im Atmosphärenmodus|Representación de nubes en modo Atmosférico|Rendu des nuages en mode Atmosphérique|Rendering delle nuvole in modalità Atmosferica|Wolkenweergave in atmosferische modus|Renderowanie chmur w trybie atmosferycznym
+atmosphericCloudStandard|Standard|Estándar|Standard|Standard|Standaard|Standardowe
+atmosphericCloudReconstructed|Rekonstruiert|Reconstruida|Reconstruit|Ricostruito|Gereconstrueerd|Rekonstruowane
+atmosphericForecastFallback|Vorhersagewolken aktiv. Keine nutzbare Satellitengeometrie.|Se usan nubes de la previsión. No hay geometría satelital utilizable.|Nuages de prévision utilisés. Aucune géométrie satellitaire exploitable.|Nuvole da previsione in uso. Geometria satellitare non disponibile.|Voorspellingswolken actief. Geen bruikbare satellietgeometrie.|Używane są chmury z prognozy. Brak użytecznej geometrii satelitarnej.
+atmosphericReconstructionActive|Satellitengeometrie der Wolken aktiv.|Se usa la geometría satelital de las nubes.|Géométrie satellitaire des nuages utilisée.|Geometria satellitare delle nuvole in uso.|Satellietgeometrie van wolken actief.|Używana jest satelitarna geometria chmur.
+atmosphericReplay|Lokale Satellitenwiedergabe|Reproducción satelital local|Relecture satellite locale|Riproduzione satellitare locale|Lokale satellietweergave|Lokalne odtwarzanie danych satelitarnych
+atmosphericReplayOff|Aus|Desactivada|Désactivée|Disattivata|Uit|Wyłączone
+atmosphericReplayActive|Archivierte Satellitengeometrie aktiv.|Se usa geometría satelital archivada.|Géométrie satellitaire archivée utilisée.|Geometria satellitare archiviata in uso.|Gearchiveerde satellietgeometrie actief.|Używana jest archiwalna geometria satelitarna.
+atmosphericReplayTime|Satellitenwiedergabe · {time}|Reproducción satelital · {time}|Relecture satellite · {time}|Riproduzione satellitare · {time}|Satellietweergave · {time}|Odtwarzanie danych satelitarnych · {time}
+atmosphericReplayUnavailable|Lokale Wiedergabe konnte nicht geladen werden.|No se pudo cargar la reproducción local.|Impossible de charger la relecture locale.|Impossibile caricare la riproduzione locale.|Lokale weergave kon niet worden geladen.|Nie udało się wczytać lokalnego odtwarzania.
 showMoreLanguages|Weitere Sprachen anzeigen…|Mostrar más idiomas…|Afficher plus de langues…|Mostra altre lingue…|Meer talen tonen…|Pokaż więcej języków…
 showFewerLanguages|Weniger Sprachen anzeigen…|Mostrar menos idiomas…|Afficher moins de langues…|Mostra meno lingue…|Minder talen tonen…|Pokaż mniej języków…
 sunPopoverSettings|Sonnendetails|Detalles del Sol|Détails du Soleil|Dettagli del Sole|Zonnedetails|Szczegóły Słońca
