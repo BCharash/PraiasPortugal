@@ -26,6 +26,13 @@ work. The GPS button accepts a sufficiently different fix as a new observer.
 If a new fix fails, the status explicitly identifies any last accepted GPS
 position that remains on screen. Acquisition is a one-shot action.
 
+### iPhone 12 Pro Max release check
+
+1. In Safari or the installed PWA, deny the first GPS request. Confirm the dashboard shows the permission feedback and keeps the selected location. Allow location access, retry, and confirm the dashboard and Sun popover reflect the accepted GPS location.
+2. Tap GPS again nearby. Confirm the dashboard retains its location for a small adjustment. Repeat after moving far enough for a new fix and check that the location and Sun information update together.
+3. Open the Sun popover, then switch to a favourite beach and back to GPS. The previous popover should dismiss. Reopen it and check the new location and astronomical information, including scrolling at the narrow viewport.
+4. With a lightning snapshot or the existing developer sample, open the lightning map. Background the app, resume, and change between beach and GPS. Confirm the map centres on the displayed location and nearest-event distance and bearing update. A missing or stale feed should show its status.
+
 The celestial context retains the observer identity, coordinates and time zone
 alongside the provider weather data. Provider grid coordinates stay separate.
 Changing observer dismisses the previous celestial popover. In-flight sunset

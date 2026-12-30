@@ -126,9 +126,13 @@ def import_exports(output, paths, satellite, extra_dates=()):
                         "mask":frame["mask"],"topMetresLE":frame["height"]}})
 
 
-def build(ref, output, as_of):
+def build(ref, output, as_of, *, stamp_pilot_publication=False):
     output.mkdir(parents=True, exist_ok=True)
     records = {}
+    manifest_path=output / "manifest.json"
+    prior=json.loads(manifest_path.read_bytes())["entries"] if stamp_pilot_publication and manifest_path.exists() else []
+    pilot_publications={(entry.get("eventDay"),entry["initializedAtMs"],entry["receivedAtMs"]):entry["publishedAtMs"]
+                        for entry in prior if entry.get("region")=="santa-cruz-pilot-v1"}
     # Rebuild the generated index from source commits. The source branch is retained.
     history = git("log", "--format=%H %ct", ref, "--", FEED).decode().splitlines()
     for entry in history:
@@ -142,6 +146,9 @@ def build(ref, output, as_of):
     for path in sorted(output.glob("pilot-source-*.json.gz")):
         record = json.loads(gzip.decompress(path.read_bytes()))
         if as_of - record["receivedAtMs"] <= 90 * DAY:
+            if stamp_pilot_publication:
+                version=(record.get("eventDay"),record["initializedAtMs"],record["receivedAtMs"])
+                record["publishedAtMs"]=pilot_publications.get(version,as_of)
             records[(record["region"], record["initializedAtMs"])] = record
     entries = []
     for record in sorted(records.values(), key=lambda row: row["initializedAtMs"], reverse=True):
@@ -169,7 +176,7 @@ def build(ref, output, as_of):
                                             "hotDays": 30, "retentionDays": 90, "entries": entries}))
     retained = {entry["path"] for entry in entries}
     for path in output.glob("cloud-*.json*"):
-        base = path.name.removeprefix("cloud-").split(".")[0]
+        base = path.name[len("cloud-"):].split(".")[0]
         if len(base) == 64 and all(char in "0123456789abcdef" for char in base) and path.name not in retained:
             path.unlink()
     # Only managed pilot data files are aged out. Ledgers and independent research remain intact.
@@ -189,13 +196,15 @@ def main():
     parser.add_argument("--ref", default="origin/livesky-data")
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--as-of", help="UTC ISO timestamp for a reproducible build")
+    parser.add_argument("--stamp-pilot-publication", action="store_true",
+                        help="Date newly indexed pilot versions at the archive build and retain prior dates")
     parser.add_argument("--import-export", type=pathlib.Path, action="append", default=[])
     parser.add_argument("--import-satellite", type=pathlib.Path)
     parser.add_argument("--include-event-date", action="append", default=[])
     args = parser.parse_args()
     as_of = int((dt.datetime.fromisoformat(args.as_of).timestamp() if args.as_of else time.time()) * 1000)
     import_exports(args.output,args.import_export,args.import_satellite,args.include_event_date)
-    entries = build(args.ref, args.output, as_of)
+    entries = build(args.ref, args.output, as_of, stamp_pilot_publication=args.stamp_pilot_publication)
     print(json.dumps({"runs": len(entries), "bytes": sum((args.output / row["path"]).stat().st_size
                                                          for row in entries)}))
 

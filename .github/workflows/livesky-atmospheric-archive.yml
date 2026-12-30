@@ -33,7 +33,7 @@ jobs:
               cp "$seed" "$publication/atmospheric-archive/"
             fi
           done
-          python3 -B tools/livesky_archive.py --ref FETCH_HEAD --output "$publication/atmospheric-archive"
+          python3 -B tools/livesky_archive.py --ref FETCH_HEAD --output "$publication/atmospheric-archive" --stamp-pilot-publication
           git -C "$publication" add -- atmospheric-archive
           if ! git -C "$publication" diff --cached --quiet; then
             git -C "$publication" -c user.name="Praias LiveSky" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh compact atmospheric archive"

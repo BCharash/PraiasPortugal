@@ -16,7 +16,7 @@ jobs:
   publish:
     if: github.repository == 'BCharash/PraiasPortugal'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 17
     steps:
       - uses: actions/checkout@v4
       - name: Acquire and publish the latest eligible run
@@ -33,3 +33,7 @@ jobs:
             git -C "$publication" switch --orphan "$branch"
           fi
           python3 -B tools/livesky_publish.py "$publication"
+      - name: Reuse the published ICON run for the sunset pilot
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: python3 -B tools/livesky_pilot_schedule.py "$RUNNER_TEMP/livesky-publication"

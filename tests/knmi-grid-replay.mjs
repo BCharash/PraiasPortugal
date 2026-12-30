@@ -8,6 +8,7 @@ import vm from "node:vm";
 import {decoder,encoding} from "../src/js/knmiSatelliteGrid.mjs";
 import {createKnmiReadOnlyGrid} from "../labs/knmi-readonly-grid.mjs";
 import {withKnmiWorkerGrid} from "../labs/knmi-worker-interface.mjs";
+import {verifyKnmiWorker} from "../tools/check-knmi-worker.mjs";
 
 const root=resolve(process.argv[2]??"research-local/knmi");
 const json=name=>JSON.parse(readFileSync(resolve(root,name),"utf8"));
@@ -137,6 +138,25 @@ assert.equal((await worker.fetch(request("frame?observedAtMs="+(storedTime-1)),e
 assert.equal((await worker.fetch(new Request("https://grid.test/diagnostic"),env)).status,204);
 worker.scheduled({},env,{});
 assert.equal(scheduled,1);
+const token="fixture-only-token";
+const protectedEnv={...env,PUBLIC_GRID_ENABLED:"false",GRID_DIAGNOSTIC_ENABLED:"true",DIAGNOSTIC_KEY:token};
+const protectedWorker=withKnmiWorkerGrid({
+    fetch(request) {
+        assert.equal(new URL(request.url).pathname,"/frame");
+        if (!request.headers.has("Authorization")) return new Response(null,{status:401});
+        assert.equal(request.headers.get("Authorization"),"Bearer "+token);
+        return new Response(bytes,{headers:{"X-Observed-At-Ms":String(storedTime),
+            "Content-Type":"application/octet-stream"}});
+    }
+});
+assert.equal((await protectedWorker.fetch(request("manifest"),protectedEnv)).status,401);
+const options={base:"https://grid.test",origin,token,maxAgeMs:1200000,now:()=>storedTime+1000,
+    fetcher:(url,init)=>protectedWorker.fetch(new Request(url,init),protectedEnv)};
+const verification=await verifyKnmiWorker(options);
+assert.equal(verification.protectedBodiesMatch,true);
+assert.equal(verification.anonymousReadsDenied,true);
+assert.ok(verification.validCells.cloudMask>0);
+await assert.rejects(verifyKnmiWorker({...options,maxAgeMs:10}),/freshness/);
 timings.sort((a,b)=>a-b);
 console.log(JSON.stringify({frames:frames.length,cells,medianMs:timings[Math.floor(timings.length/2)],
     maxMs:timings.at(-1),negativeChecks:7,readOnlyService:true}));

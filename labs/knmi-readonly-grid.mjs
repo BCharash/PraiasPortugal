@@ -16,7 +16,10 @@ export function createKnmiReadOnlyGrid({
     enabled=false,origins=[],limit,readLatestTime,readFrame,maxAgeMs,now=Date.now
 }={}) {
     const allowed=new Set(origins);
-    if (enabled && (!allowed.size || typeof limit!=="function" ||
+    if (enabled && (!allowed.size || ![...allowed].every(value=>{
+        const url=new URL(value);
+        return url.protocol==="https:" && url.origin===value;
+    }) || typeof limit!=="function" ||
         typeof readLatestTime!=="function" || typeof readFrame!=="function" ||
         !Number.isSafeInteger(maxAgeMs) || maxAgeMs<=0)) {
         throw new TypeError("Incomplete public grid policy");
@@ -41,7 +44,10 @@ export function createKnmiReadOnlyGrid({
                 return json({schemaVersion:1,definitionUrl:paths.definition,observation:{
                     id:String(observedAtMs),observedAtMs,encoding,responseBinding:"praias-grid-v1",
                     url:paths.frame+"?observedAtMs="+observedAtMs,
-                    provenance:{provider:"KNMI",cotWavelengthNm:null}
+                    provenance:{provider:"KNMI",product:"MTG-CPP",cotWavelengthNm:null,
+                        sourceUrl:"https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0",
+                        licenseUrl:"https://creativecommons.org/licenses/by/4.0/",
+                        processing:"Regional subset, quantized height and optical thickness, planar gzip"}
                 }});
             }
             const requested=Number(url.searchParams.get("observedAtMs"));

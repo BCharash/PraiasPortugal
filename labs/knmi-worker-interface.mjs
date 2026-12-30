@@ -10,7 +10,11 @@ export function withKnmiWorkerGrid(worker) {
         scheduled:(event,env,ctx)=>worker.scheduled(event,env,ctx),
         async fetch(request,env,ctx) {
             if (!new URL(request.url).pathname.startsWith(gridPrefix)) return worker.fetch(request,env,ctx);
-            if (env.PUBLIC_GRID_ENABLED!=="true") return new Response(null,{status:404});
+            if (env.PUBLIC_GRID_ENABLED!=="true") {
+                if (env.GRID_DIAGNOSTIC_ENABLED!=="true") return new Response(null,{status:404});
+                if (!env.DIAGNOSTIC_KEY || request.headers.get("Authorization")!==`Bearer ${env.DIAGNOSTIC_KEY}`)
+                    return new Response(null,{status:401,headers:{"Cache-Control":"no-store"}});
+            }
             if (!env.DB || typeof env.GRID_LIMITER?.limit!=="function") return new Response(null,{status:503});
             try {
                 const serve=createKnmiReadOnlyGrid({
