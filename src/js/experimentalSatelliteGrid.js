@@ -236,6 +236,7 @@ const experimentalSatelliteGrid = (() => {
             const geometryRef = manifest?.geometry;
             if (manifest?.schemaVersion!==1 || typeof manifest.definitionUrl!=="string" ||
                 !label(frame?.id) || !timestamp(frame.observedAtMs) ||
+                frame.responseBinding!==undefined && frame.responseBinding!=="praias-grid-v1" ||
                 frame.fieldObservedAtMs!==undefined && (!frame.fieldObservedAtMs ||
                     typeof frame.fieldObservedAtMs!=="object" || Array.isArray(frame.fieldObservedAtMs) ||
                     !Object.entries(frame.fieldObservedAtMs).every(([name,time])=>fieldName(name) && timestamp(time)))) {
@@ -243,15 +244,13 @@ const experimentalSatelliteGrid = (() => {
             }
             current();
             const definitionUrl = resourceUrl(manifest.definitionUrl,base);
-            if (gridDef?.url!==definitionUrl) {
-                const def = definition(await metadata(definitionUrl));
-                current();
-                gridDef = {url:definitionUrl,def};
-                geometry = null;
-                cached = null;
+            const sameDefinition = gridDef?.url===definitionUrl;
+            const def = sameDefinition ? gridDef.def : definition(await metadata(definitionUrl));
+            current();
+            if (!inside(def.extent,position)) {
+                if (!gridDef) gridDef = {url:definitionUrl,def};
+                return false;
             }
-            const {def} = gridDef;
-            if (!inside(def.extent,position)) return false;
             function reference(ref) {
                 if (typeof ref?.url!=="string" || !label(ref.encoding)) invalid("grid-invalid-manifest");
                 return {url:resourceUrl(ref.url,base),encoding:ref.encoding};
@@ -259,27 +258,40 @@ const experimentalSatelliteGrid = (() => {
             const body = reference(frame);
             const staticBody = geometryRef ? reference(geometryRef) : null;
             const staticKey = staticBody ? JSON.stringify(staticBody) : null;
-            const key = JSON.stringify([definitionUrl,staticKey,body,frame.id,frame.observedAtMs,
+            const key = JSON.stringify([definitionUrl,staticKey,body,frame.id,frame.observedAtMs,frame.responseBinding,
                 Object.entries(frame.fieldObservedAtMs ?? {}).sort(([a],[b])=>a.localeCompare(b))]);
             if (cached?.key===key) return true;
             async function decode(ref,resource) {
                 const decoder = settings.decoders.get(ref.encoding);
                 if (!decoder) invalid("grid-decoder-unavailable");
-                const bytes = await load(ref.url,limits.payloadBytes);
+                const bindResponse=resource==="observation" && frame.responseBinding==="praias-grid-v1";
+                const response=await request(ref.url,{signal,credentials:"omit",redirect:"error",
+                    cache:bindResponse?"no-store":"default"});
+                if (bindResponse && response.ok &&
+                    (response.headers.get("X-Observed-At-Ms")!==String(frame.observedAtMs) ||
+                    response.headers.get("X-Praias-Grid-Id")!==def.id ||
+                    response.headers.get("Content-Encoding"))) {
+                    await response.body?.cancel();
+                    invalid("grid-response-mismatch");
+                }
+                const bytes = await readBytes(response,limits.payloadBytes);
                 current();
                 const result = await decoder({resource,bytes,definition:def,
                     observation:resource==="observation"?frame:null,signal});
                 current();
                 return decoded(def,resource,result);
             }
-            if (geometry?.key!==staticKey) {
-                const data = staticBody ? await decode(staticBody,"geometry") : null;
-                current();
-                geometry = {key:staticKey,data};
-            }
+            const staticData = sameDefinition && geometry?.key===staticKey ? geometry.data :
+                staticBody ? await decode(staticBody,"geometry") : null;
             const data = await decode(body,"observation");
             current();
-            cached = {key,evidence:prepare(def,frame,data,geometry?.data,now())};
+            const receivedAtMs=now();
+            if (frame.responseBinding && (frame.observedAtMs>receivedAtMs ||
+                frame.observedAtMs<(cached?.observedAtMs??0))) invalid("grid-response-mismatch");
+            const evidence=prepare(def,frame,data,staticData,receivedAtMs);
+            gridDef = {url:definitionUrl,def};
+            geometry = {key:staticKey,data:staticData};
+            cached = {key,observedAtMs:frame.observedAtMs,evidence};
             return true;
         }
         function read(position) {

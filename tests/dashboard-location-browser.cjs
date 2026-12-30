@@ -104,6 +104,25 @@ async function main() {
         assert.equal(await evaluate('fixtureGpsCalls + fixturePlaceCalls'),0);
         assert.equal(await evaluate('appState.currentPage'),'dashboard');
         assert.equal(await evaluate('readDashboardOrigin().capturedAt'),gps.capturedAt);
+        await poll('!document.getElementById("sunPopoverTrigger").hidden');
+        await evaluate('document.getElementById("sunPopoverTrigger").click()');
+        await poll('document.querySelector("#celestialPopover:not([hidden]) .sunset-compact")');
+        assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".sunset-compact dt"), item=>item.textContent)'),
+            ['Sun','Sky colours','Clouds','Afterglow']);
+        assert.ok(await evaluate('document.querySelector("#celestialPopover .sunset-compact").previousElementSibling.textContent.trim()'));
+        assert.equal(await evaluate('!!document.querySelector("#celestialPopover .sunset-prediction")'),false);
+        await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');
+        assert.equal(await evaluate('document.getElementById("celestialPopover").hidden'),true);
+        await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+        await evaluate("appState.settings.language='pt';applyLanguage();document.getElementById('sunPopoverTrigger').click()");
+        await poll('document.querySelector(".sunset-compact dt")?.textContent === "Sol"');
+        assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".sunset-compact dt"), item=>item.textContent)'),
+            ['Sol','Cores do céu','Nuvens','Cores após o pôr do sol']);
+        assert.equal(await evaluate(`(() => {const r=document.getElementById('celestialPopover').getBoundingClientRect();
+            return r.width>0 && r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;})()`),true);
+        await send('Emulation.clearDeviceMetricsOverride');
+        await evaluate(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+            appState.settings.language='en';applyLanguage();`);
         const beachId=await evaluate('appState.selectedBeachId');
         const beachName=await evaluate('findBeach(appState.selectedBeachId).name');
         assert.equal(await evaluate('beachSelect.value'),beachId,'GPS startup retains selected beach controls');
@@ -144,7 +163,7 @@ async function main() {
         await evaluate(`document.getElementById('resetBeachFiltersTop').click()`);
         assert.equal(await evaluate(`document.getElementById('beachFilterContradiction').hidden`),true);
         assert.deepEqual(errors,[]);
-        console.log('Browser passed: GPS reload, local names, startup choices, Beaches restoration without reselecting, mobile filter warning/reset and all eight languages.');
+        console.log('Browser passed: normal Sun popover, GPS reload, local names, startup choices, Beaches restoration without reselecting, mobile filter warning/reset and all eight languages.');
         if (process.argv.includes('--contracts')) {
             for (const [file,resultName] of [
                 ['weather-service','serviceContractResult'], ['weather-requests','requestContractResult'],

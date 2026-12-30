@@ -152,6 +152,19 @@ function parseLightningSnapshot(raw, local, received) {
 }
 
 function parseCloudflareLightning(raw, received) {
+    if (raw?.success===true && raw.mode==="live") {
+        const snapshot=raw.snapshot;
+        if (snapshot?.schema!=="praias-ipma-public-experimental-v1" || snapshot.provider!=="IPMA" ||
+            snapshot.coverage!=="unknown" || !Array.isArray(snapshot.events) ||
+            snapshot.event_count!==snapshot.events.length) throw new Error("IPMA snapshot unavailable.");
+        const instantMs=value=>typeof value==="string" &&
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value)?
+            Date.parse(value):NaN;
+        const events=snapshot.events.map(point=>({latitude:point?.latitude,longitude:point?.longitude,
+            instantMs:instantMs(point?.time)}));
+        return {...parseLightningSnapshot({status:"snapshot",sourceUpdatedAtUtc:snapshot.source_updated_utc,
+            checkedAtUtc:snapshot.retrieved_utc,events},true,received),coverage:"unknown"};
+    }
     // Public snapshots use UTC epoch milliseconds in events[].instantMs.
     if (raw?.schema !== "praias-ipma-lightning-v1" || raw.provider !== "IPMA" ||
         raw.simulated !== false) throw new Error("Invalid IPMA snapshot.");
@@ -368,6 +381,7 @@ function updateDashboardLightning(beach) {
             .replace("{app}", format.format(snapshot.received)));
         if (Number.isFinite(snapshot.latest)) status.push(translate("lightningLatestInSnapshot").replace("{time}", format.format(snapshot.latest)));
         else if (liveEvents) status.push(translate("lightningEmptySnapshot"));
+        if (liveEvents && snapshot.coverage==="unknown") status.push(translate("lightningCoverageUnknown"));
     }
     if (lightningError) status.push(translate("lightningLastFailure")
         .replace("{time}", format.format(lightningError.attempt))

@@ -179,3 +179,24 @@ The deterministic 72,000-cell synthetic gzip fixture used **71,327 compressed ob
 The tests cover all 72,000 cells reaching the research interface, variable dimensions and opposite axis orientation, independent validity/freshness, reversible coordinates, spatial windows, same-domain reuse, skipped unchanged decode, separately cached geometry, safety limits, endpoint/decoder failure, and forecast-only fallback. Existing point observation and optical fixtures continue to pass. The independent research conversation supplies the finalized encoding identifiers and byte specification, bounded production decoder and worker if needed, representative assets, metadata and freshness policy, validated viewing geometry and correction inputs, and the geographical reconstruction, optical, motion and blending algorithms.
 
 Edge passed the default sunset contract (59 checks), developer sunset contract (61 checks), Atmospheric state contract, and Live Sky integration with a 72,000-cell injected decoder. The browser check exercised JSON point coexistence, same-domain reuse across a beach change, metadata-only exports, mode switching, and forecast-only fallback when both satellite feeds were cleared.
+
+## Real B5C173 replay and binary response binding, 30 December 2026
+
+`src/js/knmiSatelliteGrid.mjs` adapts the supplied Phase 2B decoder. The replay definition and scheduled source both specify 240 columns by 300 rows, west to east and north to south, with cell centres `-12+(column+.5)/60` and `42-(row+.5)/60`. The byte layout is 72,000 mask bytes and two little-endian uint16 planes, with 10 m per cloud-top count and 0.01 optical thickness per count. The fields retain independent sentinel masks. There is no viewing geometry in the frame and the optical wavelength remains unknown. This comparison covers supplied source and replay bytes. It does not establish the running Worker's live byte contract.
+
+A versioned read-only manifest can set `observation.responseBinding` to `praias-grid-v1`. Its binary response must include `X-Observed-At-Ms` equal to the manifest timestamp, `X-Praias-Grid-Id` equal to the versioned definition ID, and raw gzip bytes without HTTP content encoding. A matching browser CORS policy must expose the identity headers. The supplied binary-only response lacks the grid identity header and definition/manifest routes. These remain service-side work. The currently accepted frame remains available within its field age limits when a replacement fails validation. Static replay manifests can omit the binding.
+
+For a local replay, serve the repository on localhost, extract the package's `knmi-lab` assets under `research-local/knmi/`, open the app with `?dev` and use the existing Experimental Clouds control. Register the decoder with the existing grid feed:
+
+```js
+const {encoding,decoder} = await import("./src/js/knmiSatelliteGrid.mjs");
+configureExperimentalCloud({satelliteGrid:{
+    manifestUrl:"./research-local/knmi/replay/manifest.json",
+    decoders:{[encoding]:decoder},
+    maxAgeMs:1200000, refreshMs:300000
+}});
+```
+
+The example values are local test policy. The historical frame is stale in current mode. Use the offline replay harness to evaluate it at its observation time. Clear the configuration with `configureExperimentalCloud({satelliteGrid:null})`.
+
+`node tests/knmi-grid-replay.mjs` (or pass the extracted lab path) runs 57 real frames and verifies 4,104,000 cells against the original decoder, including hashes of the expanded bytes. It exercises same-domain reuse, format rejection, cancellation, timestamp and grid mismatch, and retained evidence through a failed refresh. Desktop in-memory feed load was about 4 ms median and 45 ms maximum on the measured run. The existing `experimental-satellite-grid-check.cjs` and `experimental-cloud-check.cjs` also passed. Bulk fixtures stay outside Git. Live frame verification, service-side read-only routes, publication policy and device checks remain open.

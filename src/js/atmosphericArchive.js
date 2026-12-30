@@ -211,14 +211,16 @@ const atmosphericArchive = (() => {
         }).sort((a,b)=>a[0]-b[0]);
     }
 
-    function localInputs(beach,env,startMs,endMs,asOfMs,archive={evidence:[]}) {
+    function localInputs(beach,env,startMs,endMs,asOfMs,archive={evidence:[]},{retain=true}={}) {
         const start=Math.floor(startMs/hour)*hour, end=Math.ceil(endMs/hour)*hour;
         const key="praiasAtmosphericArchive/v1/"+identity(beach)+"/"+start;
         let saved=null;
-        try { saved=JSON.parse(localStorage.getItem(key)); } catch {}
+        if (retain) {
+            try { saved=JSON.parse(localStorage.getItem(key)); } catch {}
+        }
         const matches=env.beach && identity(env.beach)===identity(beach);
         const weather=matches?env.weather:null, cams=matches?env.aerosol:null;
-        const weatherStamp=weather?.fetchedAtMs??env.status?.fetchedAtMs;
+        const weatherStamp=weather?.fetchedAtMs??env.status?.lastUpdated??env.status?.fetchedAtMs;
         const keep=frames=>frames.filter(row=>row[0]>=start && row[0]<=end);
         const weatherRows=finite(weatherStamp) && weatherStamp<=asOfMs?keep(hourlyWeather(weather)):[];
         const camsRows=finite(cams?.fetchedAtMs) && cams.fetchedAtMs<=asOfMs?
@@ -237,7 +239,7 @@ const atmosphericArchive = (() => {
         const aerosolSources=ordered([...fromArchive("local-aerosol"),...(saved?.aerosolSources??[saved?.aerosol]),aerosolSource]);
         const summary={schemaVersion:1,timeBasis:"UTC",location:identity(beach),savedAtMs:asOfMs,
             weather:weatherSources[0]??null,aerosol:aerosolSources[0]??null};
-        if (asOfMs-start<30*day && (weatherSource || aerosolSource)) {
+        if (retain && asOfMs-start<30*day && (weatherSource || aerosolSource)) {
             try {
                 localStorage.setItem(key,JSON.stringify({...summary,weatherSources:weatherSources.slice(0,4),
                     aerosolSources:aerosolSources.slice(0,4)}));

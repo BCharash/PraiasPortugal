@@ -40,6 +40,65 @@ const sunsetInterpretation = (() => {
         return results;
     }
 
+    function compact(prediction,portuguese=false) {
+        const t=(en,pt)=>portuguese?pt:en;
+        const missing=t("There isn’t enough information for this forecast.",
+            "Ainda não há informação suficiente para esta previsão.");
+        const rows=(Array.isArray(prediction?.timeline)?prediction.timeline:[])
+            .filter(row=>row && usable(row));
+        const paths=rows.map(pathEvidence).filter(Boolean);
+        const clear=paths.some(path=>path.clear);
+        const cloudy=paths.some(path=>path.cloud);
+        const allCloudy=paths.length && paths.every(path=>path.cloud && !path.gap);
+        const sun=clear && cloudy?t("The Sun may appear between clouds.","O Sol poderá espreitar entre as nuvens."):
+            allCloudy?t("Clouds may hide the setting Sun.","As nuvens poderão ocultar o Sol ao pôr do sol."):
+            clear?t("The setting Sun may be visible before it reaches the horizon.",
+                "O Sol poderá ver-se antes de chegar ao horizonte."):missing;
+
+        const warmth=rows.map(warm).filter(finite);
+        const sky=warmth.some(value=>value>0)?t("Warm tones may develop where the sky is clear.",
+            "Poderão surgir tons quentes nas zonas de céu limpo."):
+            warmth.length?t("Little warming of the sky’s colours is indicated in clear areas.",
+                "Nas zonas de céu limpo, os tons quentes poderão ser pouco percetíveis."):missing;
+
+        const layers=["low","mid","high"];
+        const hasCloud=rows.some(row=>layers.some(layer=>cover(row,layer)>0));
+        const hasLight=rows.some(row=>direct(row)>0 || diffuse(row)>0);
+        const widespread=rows.some(row=>row.scenery?.state==="supported" &&
+            layers.some(layer=>cover(row,layer)===100));
+        const allClear=rows.length && rows.every(row=>row.scenery?.state==="supported" &&
+            layers.every(layer=>cover(row,layer)===0));
+        const localCover=rows.filter(row=>row.instantMs<prediction?.event?.sunsetMs)
+            .flatMap(row=>layers.map(layer=>row.localWeather?.["cloud_cover_"+layer]?.value))
+            .filter(value=>finite(value) && value>=0 && value<=100);
+        const clouds=hasCloud && hasLight?t("Some clouds may catch the evening light.",
+            "Algumas nuvens poderão ganhar cor com a luz do fim do dia."):
+            widespread?t("Cloud cover may be widespread.","A nebulosidade poderá ser extensa."):
+            hasCloud?t("Clouds are expected in parts of the sky.",
+                "Prevê-se a presença de nuvens em algumas zonas do céu."):
+            allClear?t("The sky is expected to be mostly free of clouds.",
+                "Prevê-se um céu quase sem nuvens."):
+            localCover.some(value=>value>0)?t("Some cloud is expected near this beach.",
+                "Prevê-se alguma nebulosidade junto a esta praia."):missing;
+
+        const post=rows.filter(row=>row.instantMs>=prediction?.event?.sunsetMs);
+        const afterglowTraces=["atmosphere","cloudDirect","cloudDiffuse"]
+            .map(field=>prediction?.afterglow?.[field]?.peak?.value);
+        const lingering=afterglowTraces.some(value=>value>0) ||
+            post.some(row=>warm(row)>0 || direct(row)>0 || diffuse(row)>0);
+        const assessed=post.length && post.every(row=>[warm(row),direct(row),diffuse(row)].every(finite));
+        const afterglow=lingering?t("Some colour may linger after sunset.",
+            "Alguma cor poderá manter-se depois do pôr do sol."):
+            assessed?t("Little colour is expected to linger after sunset.",
+                "É provável que reste pouca cor depois do pôr do sol."):missing;
+        return [
+            [t("Sun","Sol"),sun],
+            [t("Sky colours","Cores do céu"),sky],
+            [t("Clouds","Nuvens"),clouds],
+            [t("Afterglow","Cores após o pôr do sol"),afterglow]
+        ];
+    }
+
     function describe(prediction,portuguese=false) {
         const t=(en,pt)=>portuguese?pt:en;
         const fmt=new Intl.DateTimeFormat(portuguese?"pt-PT":"en-GB",{timeZone:prediction.event.zone,
@@ -286,5 +345,5 @@ const sunsetInterpretation = (() => {
         ];
     }
 
-    return Object.freeze({describe,charts});
+    return Object.freeze({describe,charts,compact});
 })();

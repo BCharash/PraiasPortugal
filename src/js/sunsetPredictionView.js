@@ -1,4 +1,4 @@
-function createSunsetPredictionView(onResize, reviewRecord=null) {
+function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}={}) {
     const element=document.createElement("details");
     element.className="planet-telescope sunset-prediction";
     const summary=document.createElement("summary");
@@ -548,6 +548,93 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
             text("Preview only. No prospective snapshot saved.","Pré-visualização sem previsão prospetiva guardada.");
         render(record);
     }
+    function sunsetEvent(instantMs,beach,simulated,civilTime) {
+        if (simulated && civilTime && beach && sunsetIntegrated.zoneFor(beach)==="Atlantic/Azores") {
+            const civil=environmentContext.parseCivil(civilTime);
+            const offset=environmentContext.clock(instantMs,"Atlantic/Azores").utcOffsetSeconds;
+            if (civil) instantMs=civil.getTime()-offset*1000;
+        }
+        return sunsetIntegrated.eventAt(beach,instantMs);
+    }
+
+    if (compact) {
+        const section=document.createElement("section");
+        section.className="sunset-compact";
+        const heading=document.createElement("h3");
+        const readings=document.createElement("dl");
+        section.append(heading,readings);
+        let latestPrediction=null, displayKey, workKey, eventKey;
+        function showCompact(prediction) {
+            const key=[eventKey,current.portuguese,prediction?.asOfMs].join("/");
+            if (key===displayKey) return;
+            displayKey=key;
+            heading.textContent=text("Sunset prediction","Previsão do pôr do sol");
+            readings.replaceChildren();
+            for (const [label,description] of sunsetInterpretation.compact(prediction,current.portuguese)) {
+                node("dt",label,readings);
+                node("dd",description,readings);
+            }
+            onResize();
+        }
+        function refreshCompact() {
+            if (!current || !section.isConnected || section.closest("[hidden]")) return;
+            const {event,beach,simulated}=current;
+            const asOfMs=Date.now();
+            const expired=event && asOfMs>=event.sunsetMs;
+            const env=getApplicationEnvironment();
+            const regional=env.atmosphere?.inputs.directionalModel;
+            const nextEvent=[event?.id,simulated].join("/");
+            if (nextEvent!==eventKey) {
+                eventKey=nextEvent;
+                latestPrediction=null;
+            }
+            showCompact(latestPrediction);
+            const key=[eventKey,Boolean(expired),env.aerosol?.fetchedAtMs,
+                env.weather?.fetchedAtMs,env.status?.lastUpdated,env.status?.freshness,
+                regional?.initializedAtMs,regional?.receivedAtMs,regional?.expiresAtMs].join("/");
+            if (!event || key===workKey) return;
+            workKey=key;
+            // Yield to the popover paint before loading shared static assets or evaluating.
+            setTimeout(async ()=>{
+                const active=()=>key===workKey && section.isConnected && !section.closest("[hidden]");
+                if (!active()) { if (key===workKey) workKey=null; return; }
+                let prediction=expired?latestPrediction:null;
+                if (expired) {
+                    const saved=read(event.id);
+                    if (saved?.kind==="prospective") {
+                        const revisions=await forecastRevisions(event.id);
+                        prediction=(revisions.at(-1)??saved).prediction;
+                    }
+                } else if (env.beach?.id===beach.id && env.beach.latitude===beach.latitude &&
+                    env.beach.longitude===beach.longitude) {
+                    const reference=env.aerosol ? await atmosphericSkyLut.load().catch(()=>null) : null;
+                    if (active() && Date.now()<event.sunsetMs) {
+                        const {startMs,endMs}=sunsetIntegrated.reconstructionWindow(beach,event);
+                        const localInputs=atmosphericArchive.localInputs(beach,env,startMs,endMs,asOfMs,
+                            undefined,{retain:false});
+                        prediction=sunsetIntegrated.evaluate({beach,event,asOfMs,aerosol:env.aerosol,
+                            weather:env.weather,reference,localInputs,
+                            regionalAt:time=>getRegionalAtmosphere(beach,asOfMs,time)});
+                    }
+                }
+                if (active()) {
+                    latestPrediction=prediction;
+                    showCompact(prediction);
+                } else if (key===workKey) workKey=null;
+            },0);
+        }
+        subscribeApplicationEnvironment(refreshCompact);
+        let lastUpdate;
+        return {element:section,update(instantMs,beach,portuguese,{simulated=false,civilTime=null}={}) {
+            const key=[Math.floor(instantMs/60000),beach?.id,beach?.latitude,beach?.longitude,
+                portuguese,simulated].join("/");
+            if (key===lastUpdate && workKey!==null) return;
+            lastUpdate=key;
+            current={beach,portuguese,simulated,event:sunsetEvent(instantMs,beach,simulated,civilTime)};
+            refreshCompact();
+        }};
+    }
+
     if (reviewRecord) return {element,show(record,beach,portuguese) {
         current={beach,portuguese,event:record.prediction.event};
         summary.textContent=text("Sunset prediction","Previsão do pôr do sol");
@@ -566,12 +653,7 @@ function createSunsetPredictionView(onResize, reviewRecord=null) {
         if(element.isConnected && !element.closest("[hidden]")) refresh();
     });
     return {element,update(instantMs,beach,portuguese,{simulated=false,civilTime=null}={}) {
-        if (simulated && civilTime && beach && sunsetIntegrated.zoneFor(beach)==="Atlantic/Azores") {
-            const civil=environmentContext.parseCivil(civilTime);
-            const offset=environmentContext.clock(instantMs,"Atlantic/Azores").utcOffsetSeconds;
-            if (civil) instantMs=civil.getTime()-offset*1000;
-        }
-        const event=sunsetIntegrated.eventAt(beach,instantMs);
+        const event=sunsetEvent(instantMs,beach,simulated,civilTime);
         if (event?.id!==current?.event?.id) mode=null;
         current={beach,portuguese,simulated,event};
         summary.textContent=text("Sunset prediction","Previsão do pôr do sol");

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun popover review</title>
+<link rel="stylesheet" href="../src/css/conditions.css">
+<style>
+body { background:#e4ebf5; color:#10233d; font:16px system-ui; margin:1rem; }
+main { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem; }
+.celestial-popover { position:relative; width:100%; height:100%; font-family:inherit; }
+.celestial-popover > p { margin:.4rem 0; }
+</style>
+<h1>Sun popover review</h1>
+<p>Controlled evidence examples · <a href="?lang=en">English</a> · <a href="?lang=pt" lang="pt-PT">Português</a></p>
+<main></main>
+<pre id="result">Running…</pre>
+<script src="../src/js/sunsetInterpretation.js"></script>
+<script src="../src/js/sunsetPredictionView.js"></script>
+<script>
+const portuguese=new URLSearchParams(location.search).get("lang")==="pt";
+const t=(en,pt)=>portuguese?pt:en;
+document.documentElement.lang=t("en","pt-PT");
+const sunsetMs=Date.now()+3600000;
+const event={id:"review",sunsetMs};
+const beach={id:"review",latitude:39,longitude:-9};
+const env={beach,weather:{},status:{fetchedAtMs:1}};
+const getApplicationEnvironment=()=>env;
+const subscribeApplicationEnvironment=listener=>listener(env);
+const getRegionalAtmosphere=()=>null;
+const atmosphericArchive={localInputs:()=>({})};
+function sample(minute,obstruction,warm,coverage,light) {
+    return {instantMs:sunsetMs+minute*60000,
+        disk:obstruction?{visibleFraction:1,cloudObstruction:obstruction}:null,
+        atmosphere:{warmPotential:[{y0:10,value:warm}]},
+        scenery:{state:"supported",directPotential:light,diffusePotential:light,
+            byLayer:["low","mid","high"].map((layer,index)=>({layer,coverPercent:coverage[index]}))}};
+}
+const examples=[
+    [t("Clear","Limpo"),[sample(-5,"clear-in-model",.1,[0,0,0],0),sample(5,null,.1,[0,0,0],0)]],
+    [t("Partly cloudy","Parcialmente nublado"),[sample(-10,"clear-in-model",.1,[0,0,20],.1),
+        sample(-5,"intersecting-cloud-cover",.1,[0,0,30],.1),sample(5,null,.1,[0,0,30],.1)]],
+    [t("Overcast","Encoberto"),[sample(-5,"optical-obstruction",0,[100,100,100],0),
+        sample(5,null,0,[100,100,100],0)]],
+    [t("Uncertain","Incerto"),[sample(-5,null,null,[null,null,null],null),null]]
+];
+let next=0, evaluations=0;
+const sunsetIntegrated={
+    eventAt:()=>event,reconstructionWindow:()=>({startMs:sunsetMs-3600000,endMs:sunsetMs+3600000}),
+    evaluate:({asOfMs})=>{evaluations++;return {event,asOfMs,timeline:examples[next++][1]};}
+};
+let networkCalls=0;
+window.fetch=()=>{networkCalls++;throw new Error("Unexpected request");};
+const start=performance.now();
+const views=examples.map(([label])=>{
+    const article=document.createElement("article");
+    article.className="celestial-popover";
+    const header=document.createElement("h2");
+    header.textContent=t("Sun","Sol")+" · "+label;
+    const astronomy=document.createElement("p");
+    astronomy.textContent=t("Sunset 17:21","Pôr do sol 17:21");
+    const view=createSunsetPredictionView(()=>{},null,{compact:true});
+    article.append(header,astronomy,view.element);
+    document.querySelector("main").append(article);
+    view.update(Date.now(),beach,portuguese);
+    return view;
+});
+const firstPaintSetupMs=performance.now()-start;
+if (evaluations!==0) throw new Error("Prediction evaluated synchronously");
+setTimeout(()=>{
+    for (const view of views) view.update(Date.now(),beach,portuguese);
+    const groups=views.map(view=>Array.from(view.element.querySelectorAll("dd"),dd=>dd.textContent));
+    const pass=evaluations===4 && networkCalls===0 && groups.every(group=>group.length===4) &&
+        new Set(groups.map(group=>group[0])).size===4 &&
+        new Set(groups[3]).size===1 && groups[2][3]!==groups[3][3] &&
+        document.documentElement.scrollWidth<=window.innerWidth;
+    document.getElementById("result").textContent=JSON.stringify({
+        result:pass?"PASS":"FAIL",width:innerWidth,language:document.documentElement.lang,
+        evaluations,networkCalls,firstPaintSetupMs,groups
+    });
+},100);
+</script>
+</html>

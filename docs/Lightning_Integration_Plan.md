@@ -150,3 +150,9 @@ This is an observational feature, not a certified lightning warning or all-clear
 **Still proposed:** display toggle, optional histogram, map age bands, shared event retention for radar playback and the Atmora embedding approach.
 
 **Still open for public use:** Luso Meteo's policy for routine polling and any applicable attribution for IPMA's underlying data, observed latency for actual mainland detections, offshore coverage and a deployed browser test. The app already distinguishes a fresh response from a failed or stale one. A fresh empty response cannot establish full coverage or an all-clear.
+
+## Scheduled Worker client contract, 30 December 2026
+
+The existing experimental IPMA client parser accepts the supplied public envelope offline. It carries source publication, retrieval, browser receipt and event times separately, reports unknown coverage, and treats an unavailable snapshot distinctly from a valid empty snapshot. The current experimental parser accepts event times with explicit UTC or numeric offsets. Other event time representations remain gated on verification against real nonempty events. LusoMeteo remains the default. The URL builder still sends the browser origin and minute slot. How the provider applies those parameters remains unverified.
+
+Run `node tests/lightning-worker-contract.cjs` for timestamp conversion, coverage, empty and unavailable snapshots, malformed input, and origin/minute regression checks. Successful live acquisition and duplicate-request suppression are operator-reported. Actual lightning cron status, real nonempty event semantics, coverage and permitted redistribution remain open. The public endpoint is still unconfigured in the frontend.

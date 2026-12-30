@@ -397,9 +397,9 @@ function initializeCelestialPopovers() {
                     planetPanel = undefined;
                     const details = active === "sun" ? getSunDetails(state.sun.position, instantMs, observer, item.fields)
                         : getMoonDetails(state.moon, observer, item.fields);
-                    if(active==="sun" && sunsetDeveloper) {
+                    if(active==="sun") {
                         if(!sunsetPanel) sunsetPanel={readings:document.createElement("div"),
-                            prediction:createSunsetPredictionView(schedule)};
+                            prediction:createSunsetPredictionView(schedule,null,{compact:!sunsetDeveloper})};
                         const {readings,prediction}=sunsetPanel;
                         if(readings.parentElement!==content) content.replaceChildren(readings,prediction.element);
                         renderCelestialPopoverReadings(readings,details,item.fields,portuguese(),active);
@@ -423,7 +423,7 @@ function initializeCelestialPopovers() {
             const enabled = appState.settings.skyEnabled !== false && (body !== "sun" || appState.settings.skySun !== false) && (body !== "moon" || appState.settings.skyMoon !== false);
             const available = !enabled ? false : item.id ? visible && state?.planets?.some(planet => planet.id === body)
                 : state?.[body]?.position && Number.isFinite(state.moon?.instantMs) &&
-                    (item.fields.size || (body === "sun" && sunsetDeveloper)) &&
+                    (item.fields.size || body === "sun") &&
                     (body !== "moon" || !state.planets || !state.moon.isVisible ||
                         isSkyAzimuthInFrame(state.moon.position.azimuth));
             trigger.hidden = !available || !rect.width || !rect.height;
