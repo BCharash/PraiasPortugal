@@ -292,12 +292,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     let windCache;
     let experimentalInput = null, experimentalBaseline = null, experimentalPaint = null;
     let experimentalAlgorithm, satelliteOptions;
-    let replayAtMs, replayScene, replayBaseline=null;
+    let replayAtMs, replayScene, replayBaseline=null, configuringSatelliteGrid=false;
     const reconstructSatellite = typeof experimentalCloudApplication !== "undefined" ?
         experimentalCloudApplication.satelliteReconstruction() : null;
     const satelliteGridFeed = typeof experimentalSatelliteGrid !== "undefined" ?
         experimentalSatelliteGrid.feed(()=>{
-            if (state && renderer) update({...state,clock:environmentContext.clock()});
+            if (!configuringSatelliteGrid && state && renderer) update({...state,clock:environmentContext.clock()});
         }) : null;
     const satelliteFeed = typeof experimentalCloudApplication !== "undefined" ?
         experimentalCloudApplication.satelliteFeed(()=>{
@@ -389,7 +389,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 cloudCoverHigh:forecast.cloudCoverHigh, weatherCode:forecast.weatherCode,
                 windSpeed:forecast.windSpeed, windDirection:forecast.windDirection
             } : next.atmosphere?.inputs.localWeather?.values;
-            const asOfMs = replayScene?.asOfMs ?? state.clock.instantMs;
+            const asOfMs = replayScene?.next.clock.instantMs ?? state.clock.instantMs;
             const wind = windFor(next,asOfMs), directional = horizonFor(next,asOfMs);
             if (engine === "atmospheric" && options.atmosphericCloudRendering==="reconstructed" &&
                 (!replayScene || replayScene.next.weather)) {
@@ -426,7 +426,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             enhancedClouds.update(next.beach, weather, {
                 altitude:options.skyAtmosphere === false ? -18 : solarElevation,
                 azimuth:solarAzimuth,cloudAod
-            }, {preview:!!forecast, animate:options.skyAnimation && !replayScene,
+            }, {preview:!!forecast, replayScene, animate:options.skyAnimation && !replayScene,
                 wind:experimentalPaint?.wind ?? wind, directional:experimentalPaint?.directional ?? directional,
                 experimentalPlacement:!!experimentalPaint?.directional,
                 opacity:experimentalPaint?.opacity, illumination:experimentalPaint?.illumination,
@@ -941,7 +941,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     const weather=site?.weather;
                     const valid=["cloudCoverLow","cloudCoverMid","cloudCoverHigh","cloudCover"].every(key=>
                         Number.isFinite(weather?.[key]) && weather[key]>=0 && weather[key]<=100);
-                    replayScene={asOfMs:next.clock.instantMs,aerosol:valid?site.aerosol:null,
+                    replayScene={aerosol:valid?site.aerosol:null,
                         forecastValidAtMs:valid?replayBaseline.forecastValidAtMs:null,next:{...next,clock,aerosol:null,
                             atmosphere:null,weather:valid?{...weather,requestedBeachId:id,requestedLatitude:latitude,
                                 requestedLongitude:longitude,currentTime:clock.civilTime}:null}};
@@ -1038,16 +1038,21 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             }
             if (satelliteEndpoint!==undefined) satelliteFeed.configure(satelliteEndpoint);
             if (satelliteGrid!==undefined) {
-                satelliteGridFeed.configure(satelliteGrid);
-                const nextBaseline=satelliteGrid?.replayAtMs===undefined ? null : baseline;
-                if (replayAtMs!==satelliteGrid?.replayAtMs || replayBaseline!==nextBaseline) {
+                configuringSatelliteGrid=true;
+                try {
+                    satelliteGridFeed.configure(satelliteGrid);
+                } finally {
+                    configuringSatelliteGrid=false;
+                }
+                const replayChanged=replayAtMs!==undefined || satelliteGrid?.replayAtMs!==undefined;
+                if (replayChanged) {
                     replayAtMs=satelliteGrid?.replayAtMs;
-                    replayBaseline=nextBaseline;
+                    replayBaseline=replayAtMs===undefined ? null : baseline;
                     replayScene=null;
                     resetPreview();
-                    if (state && renderer) update(state);
-                    onScrub();
                 }
+                if (state && renderer) update(state);
+                if (replayChanged) onScrub();
             }
             if (algorithm!==undefined) {
                 experimentalAlgorithm = algorithm;

@@ -298,11 +298,16 @@ function updateCelestialSimulatorControls(celestialState = null) {
     const runButton = root.querySelector("[data-sim-run]");
     const stepSelect = root.querySelector("[data-sim-step]");
     const playSelect = root.querySelector("[data-sim-play]");
-    const date = window.celestialSimulatorTime;
+    const replayClock = liveSkyController?.getCloudReplayScene?.()?.clock;
+    const date = replayClock ? environmentContext.parseCivil(replayClock.civilTime) : window.celestialSimulatorTime;
+    if (replayClock && celestialSimulatorRunning) stopCelestialSimulatorRun();
+    for (const control of root.querySelectorAll(
+        "[data-sim-date],[data-sim-time],[data-sim-run],[data-sim-step],[data-sim-play],[data-sim-back],[data-sim-forward],[data-sim-event]"
+    )) control.disabled = !!replayClock;
 
     if (date instanceof Date) {
         dateInput.value = formatSimulatorDate(date);
-        if (document.activeElement !== timeInput)
+        if (replayClock || document.activeElement !== timeInput)
             timeInput.value = formatSimulatorTime(date);
     }
 

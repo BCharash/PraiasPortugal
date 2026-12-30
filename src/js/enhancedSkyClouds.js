@@ -22,7 +22,8 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         return surface;
     };
     const atlas = new Map(), pending = new Map();
-    const renderer = CloudRender.makeRenderer(atlas, canvasOfSize);
+    let renderer = CloudRender.makeRenderer(atlas, canvasOfSize);
+    let replayScene;
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const scenes = new Map();
     let active, sunlight, speed = 0, location, latitude, frame = 0, last = 0;
@@ -59,6 +60,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         canvas.hidden = !visible;
         root.toggleAttribute("data-enhanced-clouds", visible);
         if (!visible) {
+            delete canvas.dataset.replayFrame;
             reportHorizon(null);
             onCloudFrame(null);
         }
@@ -134,6 +136,10 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
             return;
         }
         lastPaint = {items,sunlight};
+        if (replayScene) {
+            canvas.dataset.replayFrame = [replayScene.next.clock.instantMs,
+                active.directional?.kind ?? "baseline"].join("/");
+        }
         showEnhanced(true);
         onRenderingStatus(null);
         if (sunlight.cloudAod != null) onCloudFrame({canvas,bounds});
@@ -237,6 +243,14 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
                 representatives:canvas.hidden ? [] : renderer.inspect(cloudDisplay)};
         },
         update(beach, weather, sun, options) {
+            if (replayScene !== options.replayScene) {
+                replayScene = options.replayScene;
+                stopFrame();
+                showEnhanced(false);
+                scenes.clear();
+                active = lastPaint = paintedPlan = null;
+                renderer = CloudRender.makeRenderer(atlas, canvasOfSize);
+            }
             if (failed && (!options.retryResources || pending.size)) {
                 onRenderingStatus(failed);
                 return;

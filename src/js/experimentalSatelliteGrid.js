@@ -253,6 +253,8 @@ const experimentalSatelliteGrid = (() => {
                     !Object.entries(frame.fieldObservedAtMs).every(([name,time])=>fieldName(name) && timestamp(time)))) {
                 invalid("grid-invalid-manifest");
             }
+            if (settings.replayAtMs!==undefined && frame.observedAtMs!==settings.replayAtMs)
+                invalid("grid-replay-time-mismatch");
             current();
             const definitionUrl = resolve(manifest.definitionUrl);
             const sameDefinition = gridDef?.url===definitionUrl;

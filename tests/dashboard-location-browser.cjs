@@ -109,27 +109,73 @@ async function main() {
             await poll(rendering+'?.reason==="data-unavailable"');
             assert.equal(await evaluate(rendering+'.effectiveEngine'),'classic');
             assert.match(await evaluate("document.getElementById('skyEngineStatus').textContent"),/Cloud data unavailable/);
-            await evaluate(`const replay=document.getElementById('experimentalCloudReplaySelect');
-                replay.selectedIndex=1;replay.dispatchEvent(new Event('change'));`);
-            await poll(rendering+'?.effectiveEngine==="atmospheric"');
-            const scene=await evaluate('JSON.stringify(liveSkyController.getCloudReplayScene())');
-            const clock=await evaluate('liveSkyController.getCloudReplayScene().clock.instantMs');
-            assert.equal(clock,Date.parse('2026-12-30T16:20:00Z'));
-            const sun='JSON.stringify((({solarElevation,solarAzimuth})=>[solarElevation,solarAzimuth])(getLiveSkyAppearanceDiagnostics()))';
-            const position=await evaluate(sun);
-            assert.ok(JSON.parse(position).every(Number.isFinite));
-            await evaluate("document.getElementById('atmosphericCloudReconstructed').click()");
-            await poll("liveSkyController.getExperimentalCloudStatus()==='satellite-replay-active'");
-            assert.equal(await evaluate(rendering+'.effectiveEngine'),'atmospheric');
-            assert.equal(await evaluate('JSON.stringify(liveSkyController.getCloudReplayScene())'),scene);
-            assert.equal(await evaluate(sun),position);
-            await evaluate("document.getElementById('atmosphericCloudStandard').click()");
-            await poll("!document.querySelector('[data-directional-clouds=replay-satellite-hybrid]')");
-            assert.equal(await evaluate(rendering+'.effectiveEngine'),'atmospheric');
+            await evaluate("const replay=document.getElementById('experimentalCloudReplaySelect')");
+            const sceneGetter='liveSkyController.getCloudReplayScene()';
+            const canvas="document.querySelector('.preview-sky-enhanced-clouds')";
+            const appearance='(({solarElevation,solarAzimuth,aerosolForecast})=>({angles:[solarElevation,solarAzimuth],aerosolForecast}))(getLiveSkyAppearanceDiagnostics())';
+            const frames=new Map();
+            for (const [index,date,time] of [[2,'2026-12-27','11:00'],[1,'2026-12-30','16:20'],[2,'2026-12-27','11:00']]) {
+                const stamp=Date.parse(date+'T'+time+':00Z');
+                await evaluate(`replay.selectedIndex=${index};replay.dispatchEvent(new Event('change'))`);
+                const fields={};
+                let baseline, optics;
+                for (const [mode,kind] of [['Standard','baseline'],['Reconstructed','satellite-hybrid']]) {
+                    await evaluate(`document.getElementById('atmosphericCloud${mode}').click()`);
+                    await poll(`${canvas}?.dataset.replayFrame==='${stamp}/${kind}'`);
+                    assert.equal(await evaluate(rendering+'.effectiveEngine'),'atmospheric');
+                    const scene=await evaluate(sceneGetter);
+                    assert.equal(scene.clock.instantMs,stamp);
+                    assert.equal(await evaluate("document.querySelector('[data-sim-date]').value"),date);
+                    assert.equal(await evaluate("document.querySelector('[data-sim-time]').value"),time.replace(':',''));
+                    assert.equal(await evaluate("document.querySelector('[data-sim-run]').disabled"),true);
+                    assert.equal(await evaluate(`${canvas}.closest('[data-cloud-motion-rate]').dataset.cloudMotionRate`),'0');
+                    const sky=await evaluate(appearance);
+                    assert.ok(sky.angles.every(Number.isFinite));
+                    assert.ok(sky.aerosolForecast);
+                    if (mode==='Standard') {
+                        baseline=scene;
+                        optics=sky;
+                    } else {
+                        assert.deepEqual(scene,baseline);
+                        assert.deepEqual(sky,optics);
+                        const report=await evaluate('liveSkyController.getExperimentalCloudDiagnostics()');
+                        assert.equal(report.renderExperiment.reconstruction.observedAtMs,stamp);
+                        assert.equal(report.baseline.forecastValidAtMs,Date.parse('2026-12-30T16:20:00Z'));
+                        assert.ok(report.baseline.aerosol);
+                    }
+                    fields[mode]=await evaluate(`(() => {
+                        const sample=document.createElement('canvas');
+                        sample.width=160;sample.height=90;
+                        const ctx=sample.getContext('2d');
+                        ctx.drawImage(${canvas},0,0,160,90);
+                        return Array.from(ctx.getImageData(0,0,160,90).data).filter((_,i)=>i%4===3);
+                    })()`);
+                }
+                const prior=frames.get(stamp);
+                if (prior) assert.deepEqual(fields,prior.fields);
+                frames.set(stamp,{fields,position:optics.angles});
+            }
+            const difference=(a,b)=>a.filter((alpha,i)=>Math.abs(alpha-b[i])>=8).length/a.length;
+            const [first,second]=frames.values();
+            assert.notDeepEqual(first.position,second.position);
+            const standardDifference=difference(first.fields.Standard,second.fields.Standard);
+            const rebuiltDifference=difference(first.fields.Reconstructed,second.fields.Reconstructed);
+            assert.ok(rebuiltDifference>standardDifference);
+            for (const [stamp,{fields,position}] of frames) {
+                const share=difference(fields.Standard,fields.Reconstructed);
+                assert.ok(share>0);
+                console.log(new Date(stamp).toISOString(), 'sun elevation/azimuth', position,
+                    'cloud alpha changed', (share*100).toFixed(2)+'%');
+            }
+            console.log('Between dates, Standard/Reconstructed alpha changed',
+                [standardDifference,rebuiltDifference].map(share=>(share*100).toFixed(2)+'%').join('/'));
             await evaluate("replay.value='';replay.dispatchEvent(new Event('change'))");
             await poll(rendering+'?.reason==="data-unavailable"');
             assert.equal(await evaluate(rendering+'.effectiveEngine'),'classic');
-            console.log('PASS equal Atmospheric replay baseline and solar position, reconstructed placement and normal fallback');
+            assert.equal(await evaluate(sceneGetter),null);
+            assert.equal(await evaluate("document.querySelector('[data-sim-run]').disabled"),false);
+            assert.equal(await evaluate(`!!${canvas}?.dataset.replayFrame`),false);
+            console.log('PASS synchronized Atmospheric replay, repeatable cloud fields and normal fallback');
             return;
         }
         const gps={version:1,type:'gps',latitude:38.735,longitude:-9.145,placeName:'Saldanha',timeZone:'Europe/Lisbon',capturedAt:Date.now()-86400000};

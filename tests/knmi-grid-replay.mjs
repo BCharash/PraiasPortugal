@@ -80,6 +80,13 @@ for (const condition of ["timestamp","grid","failure"]) {
     assert.equal(result.status,fail?"grid-endpoint-unavailable":"grid-response-mismatch");
     assert.equal(result.gridEvidence,last);
 }
+feed.configure({manifestUrl:"/manifest",refreshMs:1,maxAgeMs:1200000,decoders:{[encoding]:decoder},
+    replayAtMs:observation.observedAtMs+1});
+const requestsBeforeMismatch=observationRequests;
+const wrongReplay=await load();
+assert.equal(wrongReplay.status,"grid-replay-time-mismatch");
+assert.equal(wrongReplay.gridEvidence,undefined);
+assert.equal(observationRequests,requestsBeforeMismatch);
 const input={resource:"observation",bytes,definition};
 const cancelled=new AbortController();
 cancelled.abort();
