@@ -9,6 +9,7 @@ The default catalogue covers **963 selectable beach identities across Portugal**
 Append `?catalogue=mainland` for the 173-beach fallback or `?catalogue=national` for an isolated national preview. [Catalogue implementation and cutover record](docs/Praias_v098_Implementation_Plan.md#exact-release-and-rollback-procedure)
 
 - [Documentation index](docs/README.md)
+- [Research and implementation status](docs/START_HERE.md)
 - [Language, dashboard readings, and Settings](docs/application-navigation.md#dashboard-and-settings)
 - [Design journal](docs/design-journal.md#decision-index)
 - [Current architecture](docs/architecture.md) and [roadmap](docs/architecture-roadmap.md)

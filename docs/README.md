@@ -1,5 +1,7 @@
 # PraiasPortugal documentation
 
+Use [START_HERE](START_HERE.md) for current research and implementation priorities, checkpoint status, and document precedence.
+
 Start with the [design journal](design-journal.md#decision-index) for the decisions behind the app. Use the [architecture](architecture.md), [file map](file-map.md) and [development rules](development-rules.md) when working in the code. The [roadmap](architecture-roadmap.md) gives the next checkpoint for each workstream.
 
 ## Current implementation

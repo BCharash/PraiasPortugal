@@ -8,6 +8,8 @@ Thumbs.db
 # Logs
 # Private maintenance inputs, evidence and local candidates. Never force-add here.
 /catalogue/
+# Local research downloads, datasets and experiment bundles.
+/research-local/
 
 *.log
 /labs/lightning-local-current.json

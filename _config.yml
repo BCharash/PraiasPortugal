@@ -1,2 +1,5 @@
 exclude:
   - catalogue
+  - research-local
+  - docs/research
+  - docs/Lightning_Integration_Consolidated_2026-12-15.md
