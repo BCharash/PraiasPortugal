@@ -215,15 +215,100 @@ The KNMI MTG-CPP catalogue identifies CC BY 4.0, identifies KNMI and the retriev
 
 ### Protected live acceptance procedure
 
-The operator has already demonstrated KNMI acquisition, decoding, compression, D1 storage, protected retrieval and scheduled cloud acquisition. The application has passed offline replay. These are separate acceptance stages. The following actions require the authorized Worker environment and approval.
+The operator has demonstrated scheduled acquisition, decoding, compression, D1 storage and authenticated frame retrieval on **`praias-clouds`**. The steps below test the versioned grid against that same live storage. Use the existing Worker project and source for the deployed version. The wrapper delegates the original `fetch` and `scheduled` handlers.
 
-1. In the cloud Worker's maintenance project, keep the current scheduled Worker module and compose its existing default export with `withKnmiWorkerGrid(existingWorker)`. Copy `labs/knmi-worker-interface.mjs`, `labs/knmi-readonly-grid.mjs` and `src/js/knmiSatelliteGrid.mjs` with their relative paths. Reuse the current `DB` D1 binding and the existing diagnostic secret. Keep its acquisition schedule, schema and KNMI credential in place. No D1 migration is required.
-2. Keep `PUBLIC_ENABLED` and `PUBLIC_GRID_ENABLED` off. For an approved protected verification only, set `GRID_DIAGNOSTIC_ENABLED=true`, set `GRID_ALLOWED_ORIGINS` to the exact HTTPS application origin, and set `GRID_MAX_AGE_MS` to the chosen acceptance age in milliseconds. Add the `GRID_LIMITER` rate-limit binding in its own namespace. Size it for the scoped reads and review the free-tier Worker and D1 metrics. The binding is approximate and Cloudflare-location scoped. [Cloudflare rate-limiter reference](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) · [Worker limits](https://developers.cloudflare.com/workers/platform/limits/)
-3. With the existing diagnostic token available only to the local operator process as `PRAIAS_GRID_DIAGNOSTIC_TOKEN`, run `node tools/check-knmi-worker.mjs <https-worker-url> <https-app-origin> <max-age-ms>`. The verifier makes bounded authenticated GETs and reports only timestamps, format, bytes and valid-cell counts. It checks matching raw gzip bytes from the legacy and versioned routes, timestamp and grid headers, orientation, centre extents, field layout and independent masks. A frame rollover requires another run. Remove the token from the local process after verification. Send only the printed summary. Keep secrets out of the frontend, Git and chat. The binary comparison validates the deployed wire format. Independently confirm the source axes, coverage IDs, units, sentinel handling and unknown optical wavelength from acquisition evidence because the compressed body does not carry the original NetCDF metadata.
-4. Use the existing Phase 2B application adapter with replay until approval of public access. After that separate decision, enable only the versioned public routes with the same origin, freshness and limiter policy and use the explicit experimental configuration. Confirm within-domain reuse, no repeated binary decode, failure retention within field age limits, and unchanged forecast-only operation. Disable `GRID_DIAGNOSTIC_ENABLED` after verification if protected versioned tests are complete. Disabling the grid route rolls back the interface without changing acquisition.
+#### 1. Prepare a protected Worker version
 
-The MTG-CPP catalogue identifies KNMI and CC BY 4.0. For the listed dataset, redistribution requires appropriate credit, a source and licence link, and an indication of changes, while retaining supplied notices. The manifest now carries source and licence links and identifies the Praias regional subset, quantization and transport processing. Confirm the exact WCS coverage matches the catalogue source and show the attribution wherever the public feed is used. [KNMI MTG-CPP catalogue](https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0) · [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+From the PraiasPortugal repository in PowerShell, run the following. Enter the absolute path and current entry module of the existing **cloud** Worker project. The entry can be `src/index.js`, for example. The command creates an entry beside the existing one and leaves the original source intact.
 
-For lightning, separately check the lightning Worker's configured cron and two genuine scheduled invocations in **Settings → Trigger Events → View events** or Workers Logs. Capture UTC invocation times and the outcome that confirms autonomous refresh or deliberate suppression. The supplied source includes a scheduled handler. The operator has demonstrated live IPMA acquisition and duplicate suppression. Those observations do not establish that cron is configured or advancing snapshots unattended. Keep the public flag off and LusoMeteo as default. [Cloudflare cron event history](https://developers.cloudflare.com/workers/configuration/cron-triggers/#view-past-events)
+```powershell
+node --version
+npx wrangler --version
+$praiasRepo = (Get-Location).Path
+$cloudProject = (Resolve-Path -LiteralPath (Read-Host 'Existing praias-clouds project path')).Path
+$originalMain = (Resolve-Path -LiteralPath (Join-Path $cloudProject (Read-Host 'Current Worker main path relative to project'))).Path
+$mainFolder = Split-Path -Parent $originalMain
+$originalFile = Split-Path -Leaf $originalMain
+$protectedMain = Join-Path $mainFolder 'protected-grid-entry.mjs'
+if (Test-Path -LiteralPath $protectedMain) { throw 'Review the existing protected-grid-entry.mjs before continuing.' }
+foreach ($relative in @('labs/knmi-worker-interface.mjs','labs/knmi-readonly-grid.mjs','src/js/knmiSatelliteGrid.mjs')) {
+    $target = Join-Path (Join-Path $mainFolder 'praias-grid') $relative
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+    Copy-Item -LiteralPath (Join-Path $praiasRepo $relative) -Destination $target
+}
+$module = @"
+import existingWorker from "./$originalFile";
+import {withKnmiWorkerGrid} from "./praias-grid/labs/knmi-worker-interface.mjs";
+export default withKnmiWorkerGrid(existingWorker);
+"@
+[IO.File]::WriteAllText($protectedMain,$module)
+Push-Location -LiteralPath $cloudProject
+try { npx wrangler deployments list --name praias-clouds } finally { Pop-Location }
+```
 
-Once the protected satellite checks pass, begin with replayed occupancy and cloud-top geometry at fixed raw coordinates. Validate directional placements and unknown masks at Santa Rita Sul and Praia da Física before adding motion, optical transport or any prospective revision from satellite evidence. Cloud integration proceeds independently of lightning acceptance.
+Use a terminal with Node.js 22 or later and Wrangler 4.36 or later for the rate-limit binding. [Node.js downloads](https://nodejs.org/en/download) · [Cloudflare rate limiter requirements](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+
+Record the active cloud version ID. In the existing Wrangler configuration for that Worker, merge these settings for the environment in use. Set `main` to the new entry relative to the project. The example uses a `src/` entry directory. Replace the namespace placeholder with an unused positive-integer string in this Cloudflare account. Preserve the existing D1 resource ID, project settings, routes, compatibility date and cron configuration.
+
+```jsonc
+{
+  "main": "src/protected-grid-entry.mjs",
+  "vars": {
+    "PUBLIC_ENABLED": "false",
+    "PUBLIC_GRID_ENABLED": "false",
+    "GRID_DIAGNOSTIC_ENABLED": "true",
+    "GRID_ALLOWED_ORIGINS": "https://bcharash.github.io",
+    "GRID_MAX_AGE_MS": "2700000"
+  },
+  "ratelimits": [
+    {
+      "name": "GRID_LIMITER",
+      "namespace_id": "REPLACE_WITH_UNUSED_POSITIVE_INTEGER",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ]
+}
+```
+
+For TOML, merge the strings into `[vars]` and add a `[[ratelimits]]` block with its `[ratelimits.simple]` table. Reuse the current **`DB` D1 binding**, existing `synchronized_frame` and lock tables, and existing server-side **`DIAGNOSTIC_KEY`** and **`KNMI_KEY`** secrets. No migration, new database, secret rotation, route change or cron change is needed. The 45-minute age ceiling and 30 checks per minute are for this protected acceptance procedure. Cloudflare's limiter is approximate and per Cloudflare location. [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/) · [Cloudflare rate limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+
+#### 2. Upload the version and run protected verification
+
+Use the existing project credentials and its production binding configuration. If that project uses a named Wrangler environment, add its existing `--env` argument to both commands. Confirm the dry run resolves to `praias-clouds` with the original D1 binding and both public flags off. Upload a **Version URL** without promoting the version to active traffic. Version URLs address a specific Worker version and can use existing D1. The HTTP routes still enforce the diagnostic secret. If this account has Version URLs disabled or the upload cannot use the existing bindings, pause before making any active deployment. [Cloudflare Version URLs](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/) · [Wrangler Worker commands](https://developers.cloudflare.com/workers/wrangler/commands/workers/)
+
+```powershell
+Push-Location -LiteralPath $cloudProject
+try {
+    npx wrangler deploy --name praias-clouds --dry-run
+    if ($LASTEXITCODE -ne 0) { throw 'Dry run failed.' }
+    npx wrangler versions upload --name praias-clouds
+    if ($LASTEXITCODE -ne 0) { throw 'Version upload failed.' }
+} finally { Pop-Location }
+```
+
+Run the verifier from the PraiasPortugal repository. Paste the uploaded Version URL and type the existing **cloud** diagnostic key into the masked prompt. The token exists only in this operator process and its verifier child process. The verifier makes only GET requests, follows no redirects and reports summary data.
+
+```powershell
+$cloudVersionUrl = Read-Host 'Protected praias-clouds Version URL from Wrangler'
+$cloudKey = Read-Host 'Existing cloud DIAGNOSTIC_KEY' -AsSecureString
+try {
+    $env:PRAIAS_GRID_DIAGNOSTIC_TOKEN = [Net.NetworkCredential]::new('', $cloudKey).Password
+    node tools/check-knmi-worker.mjs $cloudVersionUrl 'https://bcharash.github.io' 2700000
+    if ($LASTEXITCODE -ne 0) { throw 'Protected grid verification did not pass.' }
+} finally {
+    Remove-Item Env:PRAIAS_GRID_DIAGNOSTIC_TOKEN -ErrorAction SilentlyContinue
+    $cloudKey.Dispose()
+}
+```
+
+Accept when Wrangler still lists the original active deployment and the checker reports `anonymousReadsDenied: true`, `protectedBodiesMatch: true`, grid `b5c173-regional-v1`, encoding `praias-b5c173-planar-gzip-v1`, a timestamp within the ceiling, and a nonzero valid cloud-mask count. The checker validates 240 × 300 centres, orientation, descriptors, timestamp and grid headers, raw gzip and independent sentinel masks. A frame rollover requires another run. Share only the summary. Separately verify from the current acquisition source or redacted acquisition metadata that the WCS coverage IDs, axes and scale factors match. The compact wire layout itself cannot establish original NetCDF field metadata or optical wavelength.
+
+The KNMI MTG-CPP catalogue identifies KNMI and CC BY 4.0. For the listed dataset, redistribution requires appropriate credit, the source and licence links, a description of changes and retention of supplied notices. The versioned manifest names the regional subset, quantization and transport processing. Confirm the exact WCS coverage matches that catalogue source. [KNMI MTG-CPP catalogue](https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0) · [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+#### 3. Rollback and lightning
+
+Uploading a version leaves existing traffic and cron on the active version. To close protected verification, stop using its Version URL, remove the temporary diagnostic configuration from your local Worker project, and disable Version URLs for this Worker if they were enabled solely for this check. Cloudflare's Worker-level Version URL setting can also affect other diagnostic URLs. If the uploaded version was accidentally promoted, restore the recorded active version from the existing cloud project with `npx wrangler rollback <previous-version-id> --name praias-clouds`. Keep D1 and the existing trigger unchanged. [Cloudflare version rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
+
+For **`praias-lightning`**, review the configured cron under **Settings → Trigger Events → View events** and inspect two genuine scheduled invocations in Cron Events or Workers Logs. Return the cron expression, UTC timestamps, outcome and evidence of at least one successful refresh without a manual request. A duplicate-suppression outcome corroborates the guard when paired with a scheduled refresh. A handler in source and a manually successful acquisition do not establish unattended operation. Do not send event payloads, keys or diagnostic URLs. LusoMeteo remains the app default and IPMA publication requires a separate decision and reuse confirmation. [Cloudflare cron event history](https://developers.cloudflare.com/workers/configuration/cron-triggers/#view-past-events)
+
+After the protected satellite interface is accepted, start with replayed occupancy and cloud-top geometry at fixed raw coordinates. Validate directional placements and unknown masks at Santa Rita Sul and Praia da Física before adding motion, optical transport or a prospective revision from satellite evidence. Cloud integration proceeds independently of lightning acceptance.
