@@ -79,10 +79,14 @@ function checkSettings() {
     }};
     const key = "praiasDePortugalSettings";
     let stored;
+    let cloudExposure=35;
     const changes = [];
     const prefs = vm.createContext({atmosphericDisplay:display,document,
+        URLSearchParams,location:{search:""},
         appState:{settings:{skyRenderingEngine:"classic",skyClouds:false,skySceneOpacity:35}},
-        liveSkyController:{setAtmosphericDisplay:value=>changes.push(plain(value))},
+        liveSkyController:{setAtmosphericDisplay:value=>changes.push(plain(value)),
+            getCloudExposureMatching:()=>cloudExposure,
+            setCloudExposureMatching:value=>{ cloudExposure=value; }},
         localStorage:{setItem:(name,value)=>{ assert.equal(name,key); stored=value; }},
         readCatalogueStorage:name=>{ assert.equal(name,key); return stored; },SETTINGS_STORAGE_KEY:key});
     vm.runInContext(uiCode+"\n"+storageCode+"\ninitializeAtmosphericDisplayControls()",prefs);
@@ -96,6 +100,11 @@ function checkSettings() {
     prefs.appState.settings.skyRenderingEngine = "atmospheric";
     sync();
     assert.equal(nodes.get("atmosphericDisplayControls").hidden,false);
+    assert.equal(nodes.get("cloudExposureMatchingRow").hidden,true);
+    prefs.location.search="?dev";
+    sync();
+    assert.equal(nodes.get("cloudExposureMatchingRow").hidden,false);
+    assert.equal(nodes.get("cloudExposureMatchingValue").value,"35%");
     const saved = {atmosphericBrightness:150,atmosphericTwilight:0,atmosphericLateTwilight:125,
         atmosphericSaturation:129,atmosphericHighlightCompression:85};
     for (const [setting,value] of Object.entries(saved)) {
@@ -110,6 +119,7 @@ function checkSettings() {
     assert.deepEqual(plain(sync()),saved);
     nodes.get("atmosphericRestoreDefaults").click();
     assert.deepEqual(changes.at(-1),plain(defaults));
+    assert.equal(cloudExposure,0);
     assert.equal(defaults.atmosphericHighlightCompression,20);
     assert.deepEqual(JSON.parse(stored),{skyRenderingEngine:"atmospheric",skyClouds:false,skySceneOpacity:35,...defaults});
     assert.deepEqual(plain(display.normalize({atmosphericBrightness:201,atmosphericTwilight:-5,

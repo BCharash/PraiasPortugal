@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved sunset forecast review</title>
+<style>
+body { max-width:76rem; margin:1rem auto; padding:0 1rem; font:1rem/1.45 system-ui; color:#15253a; }
+table { width:100%; border-collapse:collapse; }
+th,td { text-align:left; vertical-align:top; border-block-end:1px solid #b2c2d3; padding:.45rem; }
+td { width:50%; }
+ul { margin:0; padding-inline-start:1.2rem; }
+pre { overflow:auto; max-height:28rem; }
+</style>
+<h1>Saved sunset forecast review</h1>
+<p>Open original Praias sunset exports from your device. Each saved forecast is reviewed separately.</p>
+<label>Forecast exports <input id="files" type="file" accept=".json,application/json" multiple></label>
+<label>Language <select id="language"><option value="en">English</option><option value="pt">Português</option></select></label>
+<main id="reports" aria-live="polite"></main>
+<script src="../src/js/sunsetInterpretation.js"></script>
+<script>
+const input=document.getElementById("files");
+const language=document.getElementById("language");
+const reports=document.getElementById("reports");
+function node(parent,tag,value="") {
+    const element=document.createElement(tag);
+    element.textContent=value;
+    parent.append(element);
+    return element;
+}
+async function review() {
+    const pt=language.value==="pt";
+    reports.replaceChildren();
+    for (const file of input.files) {
+        try {
+            const data=JSON.parse(await file.text());
+            const records=Array.from(new Map([data.snapshot,...data.prospectiveForecastRevisions??[]]
+                .filter(record=>record?.kind==="prospective" && record.prediction?.timeline?.some(row=>row.scenery))
+                .map(record=>[record.id,record])).values());
+            node(reports,"h2",file.name);
+            if (!records.length) node(reports,"p","This export has no saved forecast from the integrated four-predictor evaluator.");
+            for (const {prediction} of records) {
+                node(reports,"h3",new Date(prediction.asOfMs).toLocaleString(pt?"pt-PT":"en-GB",
+                    {timeZone:prediction.event.zone,dateStyle:"medium",timeStyle:"short"}));
+                const table=node(reports,"table");
+                const head=node(table,"tr");
+                node(head,"th",pt?"Pop-over do Sol":"Ordinary Sun popover");
+                node(head,"th",pt?"Evidência do modo de desenvolvimento":"Developer evidence");
+                const interpreted=sunsetInterpretation.describe(prediction,pt);
+                sunsetInterpretation.compact(prediction,pt).forEach(([title,copy],index)=>{
+                    const row=node(table,"tr");
+                    const ordinary=node(row,"td");
+                    node(ordinary,"strong",title);
+                    node(ordinary,"p",copy);
+                    const evidence=node(node(row,"td"),"ul");
+                    const {findings,limits}=interpreted[index];
+                    for (const line of [...findings,...limits]) node(evidence,"li",line);
+                });
+                const details=node(reports,"details");
+                node(details,"summary",pt?"Série e curvas guardadas":"Saved timeline and traces");
+                details.addEventListener("toggle",()=>{
+                    if (details.open && !details.querySelector("pre")) {
+                        node(details,"pre",JSON.stringify({timeline:prediction.timeline,afterglow:prediction.afterglow},null,2));
+                    }
+                });
+            }
+        } catch (error) {
+            node(reports,"p",file.name+" · "+error.message);
+        }
+    }
+}
+input.addEventListener("change",review);
+language.addEventListener("change",review);
+</script>
+</html>

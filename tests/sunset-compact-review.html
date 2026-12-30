@@ -71,7 +71,7 @@ setTimeout(()=>{
     const groups=views.map(view=>Array.from(view.element.querySelectorAll("dd"),dd=>dd.textContent));
     const pass=evaluations===4 && networkCalls===0 && groups.every(group=>group.length===4) &&
         new Set(groups.map(group=>group[0])).size===4 &&
-        new Set(groups[3]).size===1 && groups[2][3]!==groups[3][3] &&
+        new Set(groups[3]).size===4 && groups[2][3]!==groups[3][3] &&
         document.documentElement.scrollWidth<=window.innerWidth;
     document.getElementById("result").textContent=JSON.stringify({
         result:pass?"PASS":"FAIL",width:innerWidth,language:document.documentElement.lang,

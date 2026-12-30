@@ -6,6 +6,7 @@ import {pathToFileURL} from "node:url";
 import {gunzipSync} from "node:zlib";
 import vm from "node:vm";
 import {decoder,encoding} from "../src/js/knmiSatelliteGrid.mjs";
+import {createKnmiReadOnlyGrid} from "../labs/knmi-readonly-grid.mjs";
 
 const root=resolve(process.argv[2]??"research-local/knmi");
 const json=name=>JSON.parse(readFileSync(resolve(root,name),"utf8"));
@@ -84,6 +85,32 @@ await assert.rejects(decoder({...input,signal:cancelled.signal}),{name:"AbortErr
 await assert.rejects(decoder({...input,bytes:bytes.subarray(0,20)}));
 await assert.rejects(decoder({...input,definition:{width:1,height:1}}),/size limit/);
 await assert.rejects(decoder({...input,resource:"geometry"}),/Unsupported/);
+const origin="https://praias.test";
+const service="https://grid.test/grid/v1/";
+const request=(path,from=origin,method="GET")=>new Request(service+path,{method,headers:{Origin:from}});
+let permitted=true, stored={bytes,observedAtMs:observation.observedAtMs};
+const route=createKnmiReadOnlyGrid({enabled:true,origins:[origin],limit:()=>permitted,
+    readLatestTime:()=>stored.observedAtMs,readFrame:()=>stored,now:()=>now,maxAgeMs:1200000});
+assert.equal((await createKnmiReadOnlyGrid()(request("manifest"))).status,404);
+assert.throws(()=>createKnmiReadOnlyGrid({enabled:true}));
+assert.equal((await route(request("manifest","https://other.test"))).status,403);
+assert.equal((await route(request("manifest",origin,"POST"))).status,405);
+const advertised=await (await route(request("manifest"))).json();
+const frameRequest=new Request(new URL(advertised.observation.url,service),{headers:{Origin:origin}});
+const reply=await route(frameRequest);
+assert.equal(reply.status,200);
+assert.equal(reply.headers.get("Access-Control-Allow-Origin"),origin);
+assert.equal(reply.headers.get("X-Observed-At-Ms"),String(stored.observedAtMs));
+assert.equal(reply.headers.get("X-Praias-Grid-Id"),definition.id);
+assert.equal(reply.headers.get("Content-Encoding"),null);
+assert.deepEqual(new Uint8Array(await reply.arrayBuffer()),new Uint8Array(bytes));
+stored={...stored,observedAtMs:now};
+assert.equal((await route(frameRequest)).status,409);
+permitted=false;
+assert.equal((await route(request("manifest"))).status,429);
+permitted=true;
+now+=1200001;
+assert.equal((await route(request("manifest"))).status,503);
 timings.sort((a,b)=>a-b);
 console.log(JSON.stringify({frames:frames.length,cells,medianMs:timings[Math.floor(timings.length/2)],
-    maxMs:timings.at(-1),negativeChecks:7}));
+    maxMs:timings.at(-1),negativeChecks:7,readOnlyService:true}));

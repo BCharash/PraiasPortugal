@@ -200,3 +200,9 @@ configureExperimentalCloud({satelliteGrid:{
 The example values are local test policy. The historical frame is stale in current mode. Use the offline replay harness to evaluate it at its observation time. Clear the configuration with `configureExperimentalCloud({satelliteGrid:null})`.
 
 `node tests/knmi-grid-replay.mjs` (or pass the extracted lab path) runs 57 real frames and verifies 4,104,000 cells against the original decoder, including hashes of the expanded bytes. It exercises same-domain reuse, format rejection, cancellation, timestamp and grid mismatch, and retained evidence through a failed refresh. Desktop in-memory feed load was about 4 ms median and 45 ms maximum on the measured run. The existing `experimental-satellite-grid-check.cjs` and `experimental-cloud-check.cjs` also passed. Bulk fixtures stay outside Git. Live frame verification, service-side read-only routes, publication policy and device checks remain open.
+
+### Offline read-only service checkpoint
+
+`labs/knmi-readonly-grid.mjs` is a disabled-by-default service adapter for the versioned definition, manifest and frame routes. It takes an explicit origin allowlist, shared limiter, freshness policy and region-scoped storage reads. The manifest refers to the specific observation timestamp. An unavailable matching binary returns a conflict rather than substituting a later observation. The route exposes the observed time and grid identity and returns raw gzip bytes. Replay covered disabled access, disallowed origin, rejected method, rate limiting, stale data and a manifest/frame race as well as binary round-trip.
+
+The adapter remains offline. Production storage wiring, deployed header and byte checks, approved origin and limiter policy, redistribution and attribution, and measured Worker resource use still gate any service activation.

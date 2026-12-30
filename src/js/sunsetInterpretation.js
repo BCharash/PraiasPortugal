@@ -1,4 +1,4 @@
-﻿// Interpret physical evidence without changing either prediction model.
+// Interpret physical evidence without changing either prediction model.
 const sunsetInterpretation = (() => {
     const finite=Number.isFinite, cadence=300000;
     const warm=row=>row.atmosphere?.warmPotential?.find(item=>item.y0===10)?.value;
@@ -40,64 +40,225 @@ const sunsetInterpretation = (() => {
         return results;
     }
 
+    const layers=["low","mid","high"];
+    const compass=[
+        ["north","norte"],["north-east","nordeste"],["east","este"],["south-east","sudeste"],
+        ["south","sul"],["south-west","sudoeste"],["west","oeste"],["north-west","noroeste"]
+    ];
+    const sector=bearing=>Math.round((bearing+360)/45)%8;
+    const angularDistance=(a,b)=>Math.abs(((a-b+540)%360)-180);
+
+    function mainSector(row) {
+        const weight=Array(8).fill(0);
+        for (const cell of row?.scenery?.records??[]) {
+            if (finite(cell.bearing) && cell.area>0) weight[sector(cell.bearing)]+=cell.area;
+        }
+        const maximum=Math.max(...weight);
+        return maximum>0 && weight.filter(value=>value===maximum).length===1?weight.indexOf(maximum):null;
+    }
+
     function compact(prediction,portuguese=false) {
         const t=(en,pt)=>portuguese?pt:en;
-        const missing=t("There isn’t enough information for this forecast.",
-            "Ainda não há informação suficiente para esta previsão.");
+        const sunset=prediction?.event?.sunsetMs;
         const rows=(Array.isArray(prediction?.timeline)?prediction.timeline:[])
-            .filter(row=>row && usable(row));
-        const paths=rows.map(pathEvidence).filter(Boolean);
-        const clear=paths.some(path=>path.clear);
-        const cloudy=paths.some(path=>path.cloud);
-        const allCloudy=paths.length && paths.every(path=>path.cloud && !path.gap);
-        const sun=clear && cloudy?t("The Sun may appear between clouds.","O Sol poderá espreitar entre as nuvens."):
-            allCloudy?t("Clouds may hide the setting Sun.","As nuvens poderão ocultar o Sol ao pôr do sol."):
-            clear?t("The setting Sun may be visible before it reaches the horizon.",
-                "O Sol poderá ver-se antes de chegar ao horizonte."):missing;
+            .filter(row=>finite(row?.instantMs) && usable(row));
+        const pre=rows.filter(row=>row.instantMs<sunset);
+        const post=rows.filter(row=>row.instantMs>=sunset);
+        let clock;
+        const time=instant=>{
+            clock??=new Intl.DateTimeFormat(t("en-GB","pt-PT"),{timeZone:prediction?.event?.zone,
+                hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+            return clock.format(Math.round(instant/cadence)*cadence);
+        };
+        const when=range=>time(range.start)+(time(range.start)===time(range.end)?"":"–"+time(range.end));
+        const paths=pre.filter(row=>pathEvidence(row));
+        const intersecting=bands(pre,row=>pathEvidence(row)?.cloud);
+        const clear=bands(pre,row=>pathEvidence(row)?.clear);
+        const last=paths.at(-1);
+        const nearSunset=last && sunset-last.instantMs<=cadence;
+        const unresolved=paths.some(row=>{
+            const support=pathEvidence(row);
+            return support.unresolved || support.gap;
+        });
+        const horizon=pre.at(-1);
+        const towardSun=pairs=>finite(horizon?.sun?.azimuth) && pairs?.some(pair=>
+            pair.some(bearing=>angularDistance(bearing,horizon.sun.azimuth)<=15));
+        const bank=towardSun(horizon?.scenery?.horizonBankBearingPairs);
+        const opening=towardSun(horizon?.scenery?.horizonGapBearingPairs);
+        const cloudInDirection=finite(horizon?.sun?.azimuth) &&
+            horizon.scenery?.records?.some(cell=>cell.cover>0 && finite(cell.bearing) &&
+                angularDistance(cell.bearing,horizon.sun.azimuth)<=15);
 
-        const warmth=rows.map(warm).filter(finite);
-        const sky=warmth.some(value=>value>0)?t("Warm tones may develop where the sky is clear.",
-            "Poderão surgir tons quentes nas zonas de céu limpo."):
-            warmth.length?t("Little warming of the sky’s colours is indicated in clear areas.",
-                "Nas zonas de céu limpo, os tons quentes poderão ser pouco percetíveis."):missing;
+        let sun;
+        if (intersecting.length) {
+            const sustained=paths.length>1 && intersecting.length===1 && paths.every(row=>pathEvidence(row).cloud);
+            const timing=intersecting.slice(0,2).map(when).join(t(" and "," e "));
+            const alternates=nearSunset && pathEvidence(last).cloud && clear.length && !sustained;
+            const geometry=sustained
+                ?t(`Clouds cross the Sun’s direction throughout the sampled approach, around ${timing}.`,
+                    `Há nuvens na direção do Sol ao longo do período analisado, cerca das ${timing}.`)
+                :alternates?t(`There are clear lines of sight around ${when(clear[0])}, with cloud crossing the Sun’s direction around ${timing}.`,
+                    `Há trajetos desimpedidos por volta das ${when(clear[0])}, com nuvens na direção do Sol por volta das ${timing}.`)
+                :t(`Clouds cross the Sun’s direction around ${timing}${intersecting.length>2?", among other times":""}.`,
+                    `Há nuvens na direção do Sol por volta das ${timing}${intersecting.length>2?", entre outros momentos":""}.`);
+            const limit=nearSunset && pathEvidence(last).cloud
+                ?t("They may hide the Sun before it reaches the sea horizon.",
+                    "Poderão ocultar o Sol antes de este chegar ao horizonte marítimo.")
+                :clear.length?t(`Some lines of sight are clear around ${when(clear[0])}.`,
+                    `Há trajetos desimpedidos por volta das ${when(clear[0])}.`)
+                    :t("How much of the disk the clouds will hide is uncertain.",
+                        "É incerto quanto do disco solar ficará oculto.");
+            sun=geometry+" "+limit;
+        } else if (clear.length) {
+            sun=t(`There are clear lines of sight to the Sun around ${when(clear.at(-1))}.`,
+                `Há trajetos desimpedidos até ao Sol por volta das ${when(clear.at(-1))}.`);
+            if (unresolved) sun+=" "+t("Other lines of sight are still uncertain.",
+                "Noutros trajetos, a visibilidade continua incerta.");
+        } else if (bank || opening) {
+            sun=(bank?t("A bank of cloud is indicated low in the direction of sunset.",
+                "Prevê-se uma faixa de nuvens junto ao horizonte na direção do pôr do sol."):
+                t("There may be an opening low in the direction of sunset.",
+                    "Poderá haver uma abertura junto ao horizonte na direção do pôr do sol."))+
+                " "+t("The Sun’s exact line of sight is uncertain.","A visibilidade do disco solar continua incerta.");
+        } else if (cloudInDirection) {
+            sun=t("Clouds are expected towards sunset, though their position across the Sun’s disk is uncertain.",
+                "Prevê-se a presença de nuvens na direção do pôr do sol, mas é incerto se passarão à frente do disco solar.");
+        } else {
+            sun=t("Cloud cover along the Sun’s line of sight is unknown.",
+                "Faltam dados sobre as nuvens na linha de visão do Sol.");
+        }
 
-        const layers=["low","mid","high"];
-        const hasCloud=rows.some(row=>layers.some(layer=>cover(row,layer)>0));
-        const hasLight=rows.some(row=>direct(row)>0 || diffuse(row)>0);
-        const widespread=rows.some(row=>row.scenery?.state==="supported" &&
-            layers.some(layer=>cover(row,layer)===100));
-        const allClear=rows.length && rows.every(row=>row.scenery?.state==="supported" &&
-            layers.every(layer=>cover(row,layer)===0));
-        const localCover=rows.filter(row=>row.instantMs<prediction?.event?.sunsetMs)
-            .flatMap(row=>layers.map(layer=>row.localWeather?.["cloud_cover_"+layer]?.value))
-            .filter(value=>finite(value) && value>=0 && value<=100);
-        const clouds=hasCloud && hasLight?t("Some clouds may catch the evening light.",
-            "Algumas nuvens poderão ganhar cor com a luz do fim do dia."):
-            widespread?t("Cloud cover may be widespread.","A nebulosidade poderá ser extensa."):
-            hasCloud?t("Clouds are expected in parts of the sky.",
-                "Prevê-se a presença de nuvens em algumas zonas do céu."):
-            allClear?t("The sky is expected to be mostly free of clouds.",
-                "Prevê-se um céu quase sem nuvens."):
-            localCover.some(value=>value>0)?t("Some cloud is expected near this beach.",
-                "Prevê-se alguma nebulosidade junto a esta praia."):missing;
+        // Hemisphere warmth and low-sky brightness describe different quantities.
+        const supportedSky=row=>!row.selection?.unsupported &&
+            !row.atmosphere?.reasons?.includes("solar-elevation-outside-lut");
+        const skyRows=rows.filter(supportedSky);
+        const warmest=peak(skyRows,warm);
+        const warmIndex=skyRows.indexOf(warmest);
+        const earlier=skyRows[warmIndex-1];
+        const later=skyRows[warmIndex+1];
+        const bracketsPeak=earlier && later && finite(warm(earlier)) && finite(warm(later)) &&
+            warmest.instantMs-earlier.instantMs<=cadence && later.instantMs-warmest.instantMs<=cadence &&
+            warm(earlier)<warm(warmest) && warm(later)<warm(warmest);
+        const brighterWest=row=>finite(west(row)) && finite(row.atmosphere?.directionalContrast?.oppositeY) &&
+            west(row)>row.atmosphere.directionalContrast.oppositeY;
+        let sky;
+        if (warmest && warm(warmest)>0) {
+            const start=bracketsPeak
+                ?t(`In clear air, the forecast shows the warmest tones around ${time(warmest.instantMs)}.`,
+                    `Em céu limpo, a previsão indica os tons mais quentes por volta das ${time(warmest.instantMs)}.`)
+                :t("Warm tones are possible in clear parts of the sky.","Poderão surgir tons quentes nas partes do céu que estiverem limpas.");
+            const broader=bracketsPeak && finite(extent(warmest)) && finite(extent(earlier)) &&
+                extent(warmest)>extent(earlier);
+            const visibility=bank || cloudInDirection || pathEvidence(horizon??{})?.cloud
+                ?t("Clouds towards sunset may limit how much colour you see there.",
+                    "As nuvens na direção do pôr do sol poderão esconder parte dessas cores.")
+                :brighterWest(warmest)?t("Low sky towards sunset may look brighter than the opposite side.",
+                    "O céu junto ao horizonte na direção do pôr do sol poderá parecer mais luminoso do que no lado oposto.")
+                    :broader?t("The colour change could spread across more of the clear sky as it develops.",
+                        "A mudança de cor poderá alastrar a uma área maior do céu limpo."):"";
+            sky=[start,visibility].filter(Boolean).join(" ");
+        } else {
+            sky=warmest?t("The clear-air forecast shows little tendency towards warm tones.",
+                "Em céu limpo, a previsão indica pouca tendência para tons quentes."):
+                t("The available data do not establish how the sky’s colours may change.",
+                    "Os dados disponíveis não permitem prever como poderão mudar as cores do céu.");
+        }
 
-        const post=rows.filter(row=>row.instantMs>=prediction?.event?.sunsetMs);
-        const afterglowTraces=["atmosphere","cloudDirect","cloudDiffuse"]
-            .map(field=>prediction?.afterglow?.[field]?.peak?.value);
-        const lingering=afterglowTraces.some(value=>value>0) ||
-            post.some(row=>warm(row)>0 || direct(row)>0 || diffuse(row)>0);
-        const assessed=post.length && post.every(row=>[warm(row),direct(row),diffuse(row)].every(finite));
-        const afterglow=lingering?t("Some colour may linger after sunset.",
-            "Alguma cor poderá manter-se depois do pôr do sol."):
-            assessed?t("Little colour is expected to linger after sunset.",
-                "É provável que reste pouca cor depois do pôr do sol."):missing;
-        return [
-            [t("Sun","Sol"),sun],
-            [t("Sky colours","Cores do céu"),sky],
-            [t("Clouds","Nuvens"),clouds],
-            [t("Afterglow","Cores após o pôr do sol"),afterglow]
-        ];
+        const local=(row,layer)=>row.localWeather?.["cloud_cover_"+layer]?.value;
+        const scenic=pre.filter(row=>layers.some(layer=>finite(cover(row,layer)))).at(-1);
+        const localRow=pre.filter(row=>layers.some(layer=>finite(local(row,layer))) ||
+            finite(row.localWeather?.cloud_cover?.value)).at(-1);
+        const source=scenic??localRow;
+        const layerLabel={low:t("Low cloud","As nuvens baixas"),mid:t("Mid-level cloud","As nuvens médias"),
+            high:t("High cloud","As nuvens altas")};
+        let clouds;
+        if (source) {
+            const get=layer=>scenic?cover(source,layer):local(source,layer);
+            const present=layers.filter(layer=>get(layer)>0);
+            const dominant=present.find(layer=>layers.every(other=>other===layer ||
+                finite(get(other)) && get(other)<get(layer)));
+            const knownClear=layers.every(layer=>get(layer)===0);
+            const direction=mainSector(scenic);
+            const where=direction===null?"":t(`, especially to the ${compass[direction][0]}`,`, sobretudo a ${compass[direction][1]}`);
+            const ground=t(" near the beach"," junto à praia");
+            const bankNearSun=towardSun(scenic?.scenery?.horizonBankBearingPairs);
+            const availableLayers=present.length===1?layerLabel[present[0]]:null;
+            clouds=scenic?.scenery?.state==="supported" && layers.every(layer=>get(layer)===100)
+                ?t("Cloud cover looks extensive at several heights.","Prevê-se nebulosidade extensa a várias altitudes.")
+                :scenic?.scenery?.layeringPotential>=2
+                ?t(`Clouds at several heights may give the sky a layered look${where}.`,
+                    `Nuvens a várias altitudes poderão dar ao céu um aspeto estratificado${where}.`)
+                :dominant?t(`${layerLabel[dominant]} is the main feature${scenic?where:ground}.`,
+                    `${layerLabel[dominant]} predominam${scenic?where:ground}.`)
+                :availableLayers?t(`${availableLayers} may be visible${scenic?where:ground}.`,
+                    `${availableLayers} poderão ver-se${scenic?where:ground}.`)
+                :knownClear?t("The sampled areas look clear of cloud.","Nas zonas analisadas, prevê-se céu limpo.")
+                :scenic && present.length?t("The forecast shows cloud in parts of the sky.",
+                    "Prevê-se nebulosidade em algumas zonas do céu.")
+                :present.length || localRow?.localWeather?.cloud_cover?.value>0
+                    ?t("Clouds are expected in parts of the sky near the beach.",
+                        "Prevê-se nebulosidade em algumas zonas do céu junto à praia.")
+                    :t("The forecast covers only part of the cloud distribution.",
+                        "A previsão abrange apenas parte da distribuição das nuvens.");
+            if (bankNearSun) clouds+=" "+t("A cloud bank may sit low towards sunset.",
+                "Poderá haver uma faixa de nuvens junto ao horizonte na direção do pôr do sol.");
+            else if (scenic && dominant && get(dominant)===100) clouds+=" "+t("That layer looks extensive in the sampled area.",
+                "Essa camada parece extensa na zona analisada.");
+            else if (scenic?.scenery?.records?.some(cell=>cell.direct>0)) clouds+=" "+t(
+                "Some of these clouds may catch direct sunlight.","Algumas destas nuvens poderão receber luz solar direta.");
+            else if (scenic?.scenery?.records?.some(cell=>cell.clearAirDirectPotential>0 &&
+                cell.upstream?.transmission!==0 && cell.foreground?.transmission!==0)) clouds+=" "+t(
+                "Some clouds could catch the low Sun if the light reaches them.",
+                "Algumas nuvens poderão receber a luz rasante do Sol, se esta lá chegar.");
+        } else clouds=t("Cloud heights and their distribution are unknown for this sunset.",
+            "Faltam dados sobre a altura e a distribuição das nuvens para este pôr do sol.");
+
+        const highLight=row=>(row.scenery?.records??[]).filter(cell=>cell.layer==="high" &&
+            cell.earthVisibleSolarFraction>0 && cell.clearAirDirectPotential>0 && cell.upstream?.transmission!==0 &&
+            cell.foreground?.transmission!==0);
+        const afterHigh=post.filter(row=>row.instantMs>sunset).flatMap(highLight);
+        const upwardCloud=afterHigh.some(cell=>cell.upstream?.cloudEvidenceKm>0);
+        const postSky=post.filter(supportedSky);
+        const afterWarm=peak(postSky,warm);
+        const extentPeak=peak(postSky,extent);
+        const extentNext=postSky[postSky.indexOf(extentPeak)+1];
+        const contracting=extentPeak && extentNext && extentNext.instantMs-extentPeak.instantMs<=cadence &&
+            finite(extent(extentNext)) && extent(extentNext)<extent(extentPeak);
+        const fading=afterWarm && bands(postSky,row=>finite(warm(row))).some(range=>
+            range.start<=afterWarm.instantMs && range.end>afterWarm.instantMs) &&
+            postSky.some(row=>row.instantMs>afterWarm.instantMs && finite(warm(row)) && warm(row)<warm(afterWarm));
+        let glow;
+        if (afterHigh.length) {
+            glow=upwardCloud && fading
+                ?t(`High clouds may still catch sunlight after sunset, while the clear-sky warmth is strongest around ${time(afterWarm.instantMs)} and then fades.`,
+                    `As nuvens altas poderão continuar iluminadas depois do pôr do sol, enquanto no céu limpo os tons quentes se destacam por volta das ${time(afterWarm.instantMs)} e depois perdem força.`)
+                :t("High clouds may still catch sunlight after the Sun sets at the beach.",
+                    "As nuvens altas poderão continuar a receber luz solar depois de o Sol se pôr na praia.");
+            if (upwardCloud) glow+=" "+t("Other clouds in the Sun’s path may cut off some of that light.",
+                "Outras nuvens no trajeto da luz poderão reduzir essa iluminação.");
+        } else if (post.some(row=>direct(row)>0 || diffuse(row)>0)) {
+            glow=t("Some clouds could stay lit after sunset, but their visible colour is uncertain.",
+                "Algumas nuvens poderão continuar iluminadas depois do pôr do sol, mas a sua cor é incerta.");
+        }
+        if (afterWarm && warm(afterWarm)>0 &&
+            !upwardCloud && (fading || !glow)) {
+            const colour=fading && contracting
+                ?t(`Clear-sky warmth is strongest around ${time(afterWarm.instantMs)}, then weakens as the area of colour change shrinks.`,
+                    `Os tons quentes em céu limpo destacam-se por volta das ${time(afterWarm.instantMs)} e depois perdem força, à medida que a área onde o céu muda de cor diminui.`)
+                :fading?t(`In clear sky, warm tones are strongest in the forecast around ${time(afterWarm.instantMs)} and then weaken.`,
+                    `Em céu limpo, os tons quentes destacam-se mais por volta das ${time(afterWarm.instantMs)} e depois perdem força.`)
+                :t("The clear-air forecast shows some warm tones after sunset.",
+                    "Em céu limpo, a previsão indica alguns tons quentes depois do pôr do sol.");
+            glow=[glow,colour].filter(Boolean).join(" ");
+        }
+        glow??=afterWarm?t("The clear-air forecast shows little warmth after sunset.",
+            "Em céu limpo, a previsão indica poucos tons quentes depois do pôr do sol."):
+            t("There is no usable forecast of colour or cloud light after sunset.",
+                "Faltam dados para prever a cor do céu ou a iluminação das nuvens depois do pôr do sol.");
+        return [[t("Sun","Sol"),sun],[t("Sky colours","Cores do céu"),sky],[t("Clouds","Nuvens"),clouds],
+            [t("Afterglow","Cores após o pôr do sol"),glow]];
     }
+
 
     function describe(prediction,portuguese=false) {
         const t=(en,pt)=>portuguese?pt:en;
@@ -225,17 +386,9 @@ const sunsetInterpretation = (() => {
         const layered=bands(rows,row=>row.scenery?.layeringPotential>=2);
         if (layered.length) cloud.findings.push(t(`More than one layer has appreciable cover at about ${when(layered)}.`,
             `Mais do que uma camada apresenta cobertura relevante, aproximadamente às ${when(layered)}.`));
-        const compass=t(["north","north-east","east","south-east","south","south-west","west","north-west"],
-            ["norte","nordeste","este","sudeste","sul","sudoeste","oeste","noroeste"]);
-        const sector=bearing=>Math.round(bearing/45)%8;
+        const directions=compass.map(labels=>t(...labels));
         function mainDirection(row) {
-            const weights=Array(8).fill(0);
-            for (const cell of row?.scenery?.records??[]) {
-                if (finite(cell.bearing) && cell.area>0) weights[sector(cell.bearing)]+=cell.area;
-            }
-            const maximum=Math.max(...weights);
-            return maximum>0 && weights.filter(value=>value===maximum).length===1?
-                compass[weights.indexOf(maximum)]:null;
+            return directions[mainSector(row)]??null;
         }
         const firstDirection=mainDirection(sampled[0]), lastDirection=mainDirection(sampled.at(-1));
         if (firstDirection && lastDirection && firstDirection!==lastDirection) {
@@ -249,12 +402,12 @@ const sunsetInterpretation = (() => {
         const gap=sampled.find(row=>row.scenery.horizonGapBearingPairs?.length);
         const bank=sampled.find(row=>row.scenery.horizonBankBearingPairs?.length);
         if (gap) {
-            const direction=compass[sector(gap.scenery.horizonGapBearingPairs[0][0])];
+            const direction=directions[sector(gap.scenery.horizonGapBearingPairs[0][0])];
             cloud.findings.push(t(`A gap is supported near the ${direction} horizon ${moment(gap)}.`,
                 `Há indícios de uma abertura junto ao horizonte a ${direction} ${moment(gap)}.`));
         }
         if (bank) {
-            const direction=compass[sector(bank.scenery.horizonBankBearingPairs[0][0])];
+            const direction=directions[sector(bank.scenery.horizonBankBearingPairs[0][0])];
             cloud.findings.push(t(`Cloud-bank evidence appears near the ${direction} horizon ${moment(bank)}.`,
                 `Há indícios de uma faixa de nuvens junto ao horizonte a ${direction} ${moment(bank)}.`));
         }
