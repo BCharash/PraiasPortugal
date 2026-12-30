@@ -100,11 +100,40 @@ export async function verifyKnmiWorker({base,origin,token,maxAgeMs,fetcher=fetch
         grid:definition.id,compressedBytes:bytes.length,validCells,anonymousReadsDenied:true,protectedBodiesMatch:true};
 }
 
+export async function verifyExistingKnmiFrame({base,token,maxAgeMs,fetcher=fetch,now=Date.now}) {
+    const url=new URL("/frame",base);
+    if (url.protocol!=="https:" || url.username || url.password || !token ||
+        !Number.isSafeInteger(maxAgeMs) || maxAgeMs<=0) throw new Error("Invalid protected frame options");
+    const options={redirect:"error",cache:"no-store"};
+    const anonymous=await fetcher(url,{...options,signal:AbortSignal.timeout(10000)});
+    await anonymous.body?.cancel();
+    if (![401,403,404].includes(anonymous.status)) throw new Error("The existing frame is not protected");
+    const response=await fetcher(url,{...options,headers:{Authorization:`Bearer ${token}`},
+        signal:AbortSignal.timeout(10000)});
+    const stamp=response.headers.get("X-Observed-At-Ms");
+    const observed=Number(stamp);
+    const ageMs=now()-observed;
+    if (!response.ok || response.headers.get("Content-Type")!=="application/octet-stream" ||
+        response.headers.get("Content-Encoding")) throw new Error("Expected protected binary frame. HTTP "+response.status);
+    if (!Number.isSafeInteger(observed) || observed<=0 || String(observed)!==stamp || ageMs<0 || ageMs>maxAgeMs)
+        throw new Error("The existing frame has an invalid or stale timestamp");
+    const bytes=await bounded(response,frameLimit);
+    const {fields}=await decoder({resource:"observation",bytes,definition:{width:240,height:300}});
+    const cloudMaskCells=fields.cloudMask.validity.reduce((sum,value)=>sum+value,0);
+    if (!cloudMaskCells) throw new Error("Live cloud mask has no valid cells");
+    const cloudTopCells=fields.cloudTop.validity.reduce((sum,value)=>sum+value,0);
+    return {observedAt:new Date(observed).toISOString(),ageMs,encoding,compressedBytes:bytes.length,
+        cloudMaskCells,cloudTopCells,anonymousReadsDenied:true};
+}
+
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     try {
-        const [base,origin,age]=process.argv.slice(2);
-        console.log(JSON.stringify(await verifyKnmiWorker({base,origin,maxAgeMs:Number(age),
-            token:process.env.PRAIAS_GRID_DIAGNOSTIC_TOKEN}),null,2));
+        const [first,second,third]=process.argv.slice(2);
+        const token=process.env.PRAIAS_GRID_DIAGNOSTIC_TOKEN;
+        const summary=first==="--legacy"
+            ?await verifyExistingKnmiFrame({base:second,maxAgeMs:Number(third),token})
+            :await verifyKnmiWorker({base:first,origin:second,maxAgeMs:Number(third),token});
+        console.log(JSON.stringify(summary,null,2));
     } catch (error) {
         console.error("KNMI verification failed. "+(error instanceof TypeError ?
             "Check URL, connectivity and credentials." : error.message));

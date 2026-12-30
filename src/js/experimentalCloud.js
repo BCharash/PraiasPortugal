@@ -1,6 +1,6 @@
 /* Phase 1 cloud evidence. Distances are km, times are UTC epoch ms. */
 const experimentalCloud = (() => {
-    const version = "cloud-evidence-3";
+    const version = "cloud-evidence-4";
     const finite = Number.isFinite;
     const number = value => finite(value) ? value : null;
     const fraction = value => finite(value) && value >= 0 && value <= 1 ? value : null;
@@ -121,6 +121,46 @@ const experimentalCloud = (() => {
             provenance:pixel?.provenance ?? null};
     }
 
+    function gridGeometry(grid, origin, geometry) {
+        const observer=coordinate(origin);
+        const maskAt=grid.definition.fields.cloudMask.units==="1" ?
+            index=>grid.value("cloudMask",index) : ()=>null;
+        const topAt=grid.definition.fields.cloudTop?.units==="m" ?
+            index=>grid.value("cloudTop",index) : ()=>null;
+        function cell(index) {
+            const raw=grid.position(index);
+            if (!raw) return null;
+            const mask=maskAt(index);
+            const occupancy=mask===0 || mask===1 ? mask : null;
+            const height=topAt(index);
+            const retrievedTopMetres=finite(height) && height>0 ? height : null;
+            const cloudTopMetres=occupancy===1 ? retrievedTopMetres : null;
+            const relative=observer ? geometry.horizontal(observer,raw) : null;
+            const distanceKm=relative?.distanceKm ?? null;
+            const separated=distanceKm>1e-8;
+            return {index,raw,occupancy,retrievedTopMetres,cloudTopMetres,distanceKm,
+                bearing:separated ? relative.bearing : null,
+                topElevation:cloudTopMetres!==null && distanceKm!==null ?
+                    separated ? geometry.elevation(distanceKm,cloudTopMetres/1000) : 90 : null};
+        }
+        function summarize(bounds,maxCells) {
+            const indices=grid.subset(bounds,maxCells);
+            let known=0, cloudy=0, cloudyWithTop=0;
+            for (const index of indices) {
+                const mask=maskAt(index);
+                if (mask!==0 && mask!==1) continue;
+                known++;
+                if (mask===1) {
+                    cloudy++;
+                    if (topAt(index)>0) cloudyWithTop++;
+                }
+            }
+            return {cells:indices.size,known,cloudy,cloudyWithTop,
+                occupancy:known ? cloudy/known : null};
+        }
+        return Object.freeze({placement:"raw",cell,at:point=>cell(grid.cellAt(point)),summarize});
+    }
+
     function snapshot(inputs, {bands, geometry, satellitePixel, satellitePixels, satellitePolicy, status,
         gridEvidence, gridPolicy, gridStatus} = {}) {
         const base = forecast(inputs,bands);
@@ -131,6 +171,7 @@ const experimentalCloud = (() => {
             maxAgeMs:gridPolicy?.maxAgeMs,fieldMaxAgeMs:gridPolicy?.fieldMaxAgeMs}) ?? null;
         return {...base,satellite:satelliteObservations[0] ?? satellite(null,policy),satelliteObservations,
             satelliteStatus:status ?? null,satelliteGrid,satelliteGridStatus:gridStatus ?? null,
+            satelliteGeometry:satelliteGrid ? gridGeometry(satelliteGrid,inputs.location,geometry) : null,
             evidenceMode:satelliteGrid?.usable || satelliteObservations.some(pixel=>pixel.usable) ?
                 "forecast-with-satellite":"forecast-only"};
     }
@@ -198,7 +239,8 @@ const experimentalCloud = (() => {
             wavelengths.size===1 ? wavelengths.values().next().value : null;
         const path = ray(evidence,{azimuth:solar.azimuth,elevation:solar.altitude,wavelengthNm},
             {geometry,segments:sunsetIntegrated.segments});
-        return {evidence, path, illumination:illumination(path)};
+        const satelliteObserver=evidence.satelliteGeometry?.at(evidence.origin) ?? null;
+        return {evidence, satelliteObserver, path, illumination:illumination(path)};
     }
 
     function sunsetSample(record, row) {

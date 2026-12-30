@@ -43,6 +43,7 @@ for (let i=0;i<cells;i++) {
     arrays[5][i]=i%53?1:0;
     zenith[i]=35+Math.floor(i/width)/32;
 }
+arrays[3][2]=0;
 const encode=list=>gzipSync(Buffer.concat(list.map(array=>Buffer.from(array.buffer))));
 const payload=encode(arrays), staticPayload=encode([zenith]);
 const json=value=>JSON.parse(JSON.stringify(value));
@@ -124,6 +125,20 @@ async function run() {
     assert.equal(view.value("cloudTop",0),null);
     assert.equal(view.value("cloudTop",1),1000);
     assert.equal(view.value("cloudMask",0),0);
+    const observedGeometry=evidence.satelliteGeometry;
+    assert.equal(observedGeometry.placement,"raw");
+    assert.equal(observedGeometry.cell(0).occupancy,0);
+    assert.equal(observedGeometry.cell(0).cloudTopMetres,null);
+    assert.equal(observedGeometry.cell(2).occupancy,null);
+    assert.equal(observedGeometry.cell(2).retrievedTopMetres,1000);
+    assert.equal(observedGeometry.cell(2).cloudTopMetres,null);
+    assert.equal(observedGeometry.cell(114).occupancy,1);
+    assert.equal(observedGeometry.cell(114).cloudTopMetres,null);
+    const cloudy=observedGeometry.at(view.position(87));
+    assert.equal(cloudy.cloudTopMetres,1005);
+    assert.deepEqual(json(cloudy.raw),json(view.position(87)));
+    assert.ok(Number.isFinite(cloudy.bearing) && Number.isFinite(cloudy.topElevation));
+    assert.equal(observedGeometry.at({latitude:44,longitude:-9}),null);
     assert.equal(view.value("viewingZenith",0),35);
     assert.equal(view.decodedBytes,1152000);
     assert.equal(view.index(-1,1),-1);
@@ -138,6 +153,10 @@ async function run() {
     assert.ok(subset.size>0);
     assert.equal([...subset].length,subset.size);
     assert.ok([...subset].includes(cell));
+    const summary=observedGeometry.summarize({south:40.9,north:41.5,west:-11.7,east:-10.8});
+    assert.equal(summary.cells,subset.size);
+    assert.equal(summary.cloudy,[...subset].filter(index=>view.value("cloudMask",index)===1).length);
+    assert.equal(summary.occupancy,summary.cloudy/summary.known);
     assert.equal(view.subset({south:30,north:32,west:-12,east:-6}).size,0);
     assert.throws(()=>view.subset(metadata.extent),/cell budget/);
     assert.equal(snapshot(first,start-1500).satelliteGrid.fieldStatus.cloudMask.reason,"field-not-yet-available");

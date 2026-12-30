@@ -8,7 +8,7 @@ import vm from "node:vm";
 import {decoder,encoding} from "../src/js/knmiSatelliteGrid.mjs";
 import {createKnmiReadOnlyGrid} from "../labs/knmi-readonly-grid.mjs";
 import {withKnmiWorkerGrid} from "../labs/knmi-worker-interface.mjs";
-import {verifyKnmiWorker} from "../tools/check-knmi-worker.mjs";
+import {verifyExistingKnmiFrame,verifyKnmiWorker} from "../tools/check-knmi-worker.mjs";
 
 const root=resolve(process.argv[2]??"research-local/knmi");
 const json=name=>JSON.parse(readFileSync(resolve(root,name),"utf8"));
@@ -156,6 +156,9 @@ const verification=await verifyKnmiWorker(options);
 assert.equal(verification.protectedBodiesMatch,true);
 assert.equal(verification.anonymousReadsDenied,true);
 assert.ok(verification.validCells.cloudMask>0);
+const existing=await verifyExistingKnmiFrame(options);
+assert.equal(existing.observedAt,verification.observedAt);
+assert.equal(existing.cloudMaskCells,verification.validCells.cloudMask);
 await assert.rejects(verifyKnmiWorker({...options,maxAgeMs:10}),/freshness/);
 timings.sort((a,b)=>a-b);
 console.log(JSON.stringify({frames:frames.length,cells,medianMs:timings[Math.floor(timings.length/2)],
