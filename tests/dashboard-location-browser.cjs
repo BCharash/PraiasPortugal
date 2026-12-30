@@ -38,7 +38,8 @@ async function main() {
         if (!file.startsWith(root + path.sep)) {res.writeHead(403);res.end();return;}
         try {
             const body = await fs.readFile(file);
-            const type = {'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css'}[path.extname(file)];
+            const type = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript',
+                '.json':'application/json','.css':'text/css'}[path.extname(file)];
             res.writeHead(200,{'Content-Type':type || 'application/octet-stream'});res.end(body);
         } catch {res.writeHead(404);res.end();}
     });
@@ -97,6 +98,40 @@ async function main() {
         await send('Page.enable');await send('Runtime.enable');
         await send('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture.toString()+')();'});
         await open('/__fixture');
+        if (process.argv.includes('--knmi-replay')) {
+            const gps={version:1,type:'gps',latitude:39.17118,longitude:-9.35859,placeName:'Santa Rita Sul',
+                timeZone:'Europe/Lisbon',capturedAt:Date.now()};
+            await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(gps))});
+                localStorage.setItem('praiasDePortugalSettings',JSON.stringify({startupBeach:'last',startupPage:'dashboard',
+                    language:'en',skyRenderingEngine:'atmospheric'}));`);
+            await open('/?dev',label(gps.placeName));
+            const rendering='getLiveSkyRenderingDiagnostics()';
+            await poll(rendering+'?.reason==="data-unavailable"');
+            assert.equal(await evaluate(rendering+'.effectiveEngine'),'classic');
+            assert.match(await evaluate("document.getElementById('skyEngineStatus').textContent"),/Cloud data unavailable/);
+            await evaluate(`const replay=document.getElementById('experimentalCloudReplaySelect');
+                replay.selectedIndex=1;replay.dispatchEvent(new Event('change'));`);
+            await poll(rendering+'?.effectiveEngine==="atmospheric"');
+            const scene=await evaluate('JSON.stringify(liveSkyController.getCloudReplayScene())');
+            const clock=await evaluate('liveSkyController.getCloudReplayScene().clock.instantMs');
+            assert.equal(clock,Date.parse('2026-12-30T16:20:00Z'));
+            const sun='JSON.stringify((({solarElevation,solarAzimuth})=>[solarElevation,solarAzimuth])(getLiveSkyAppearanceDiagnostics()))';
+            const position=await evaluate(sun);
+            assert.ok(JSON.parse(position).every(Number.isFinite));
+            await evaluate("document.getElementById('atmosphericCloudReconstructed').click()");
+            await poll("liveSkyController.getExperimentalCloudStatus()==='satellite-replay-active'");
+            assert.equal(await evaluate(rendering+'.effectiveEngine'),'atmospheric');
+            assert.equal(await evaluate('JSON.stringify(liveSkyController.getCloudReplayScene())'),scene);
+            assert.equal(await evaluate(sun),position);
+            await evaluate("document.getElementById('atmosphericCloudStandard').click()");
+            await poll("!document.querySelector('[data-directional-clouds=replay-satellite-hybrid]')");
+            assert.equal(await evaluate(rendering+'.effectiveEngine'),'atmospheric');
+            await evaluate("replay.value='';replay.dispatchEvent(new Event('change'))");
+            await poll(rendering+'?.reason==="data-unavailable"');
+            assert.equal(await evaluate(rendering+'.effectiveEngine'),'classic');
+            console.log('PASS equal Atmospheric replay baseline and solar position, reconstructed placement and normal fallback');
+            return;
+        }
         const gps={version:1,type:'gps',latitude:38.735,longitude:-9.145,placeName:'Saldanha',timeZone:'Europe/Lisbon',capturedAt:Date.now()-86400000};
         await evaluate(`localStorage.clear(); localStorage.setItem('praiasDePortugalSelectedBeach','praia-de-carcavelos');
             localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(gps))});

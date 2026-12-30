@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "forecastValidAtMs": 1798647600000,
+  "sites": [
+    {
+      "latitude": 39.17118,
+      "longitude": -9.35859,
+      "weather": {
+        "visibility": 38033.3333,
+        "relativeHumidity": 77,
+        "cloudCover": 71,
+        "cloudCoverLow": 54,
+        "cloudCoverMid": 0,
+        "cloudCoverHigh": 36.6667
+      },
+      "aerosol": {
+        "aod": 0.1367,
+        "dustUgM3": 0,
+        "source": "CAMS AOD 550 nm"
+      },
+      "provenance": {
+        "weather": "evidence-2fa622bde4b121b40375fc14f274fefc6a1e8e1554522d5d71822422147779bf.json.gz",
+        "aerosol": "evidence-b9bcf5f416411dab4a744ab9a52287cad5c430b1289c5b9d3adfb49fc88465ca.json.gz"
+      }
+    },
+    {
+      "latitude": 39.13865,
+      "longitude": -9.37952,
+      "weather": {
+        "visibility": 27633.3333,
+        "relativeHumidity": 77,
+        "cloudCover": 71,
+        "cloudCoverLow": 54,
+        "cloudCoverMid": 0,
+        "cloudCoverHigh": 36.6667
+      },
+      "aerosol": {
+        "aod": 0.1367,
+        "dustUgM3": 0,
+        "source": "CAMS AOD 550 nm"
+      },
+      "provenance": {
+        "weather": "evidence-ee5f0460404d01b07f8b570405122211bda35f2328dfbd21999cc606a3719651.json.gz",
+        "aerosol": "evidence-02b8bcaec94a82f0516f60a12a619faf06fcf1cc399b5821c0ec3e849ce1bad5.json.gz"
+      }
+    }
+  ]
+}

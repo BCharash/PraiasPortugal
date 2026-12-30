@@ -665,7 +665,7 @@ function renderConditionsCelestial(data, simulationClock = null) {
     const useRecorded=recorded && recorded.beach.id===data?.beach?.id;
     const usePreview = !useRecorded && preview && preview.beach.id === data?.beach?.id && !simulationClock;
     const clock = useRecorded ? recorded.clock : usePreview ? preview.clock : simulationClock;
-    const context = environmentContext.create(data?.beach, data?.weather, clock?.instantMs);
+    const context = environmentContext.create(data?.beach, useRecorded ? recorded.weather : data?.weather, clock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
     const starLayer = document.getElementById("celestialStarLayer")?.firstElementChild;
     if (!context) {

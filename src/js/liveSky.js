@@ -292,7 +292,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     let windCache;
     let experimentalInput = null, experimentalBaseline = null, experimentalPaint = null;
     let experimentalAlgorithm, satelliteOptions;
-    let replayAtMs, replayScene;
+    let replayAtMs, replayScene, replayBaseline=null;
     const reconstructSatellite = typeof experimentalCloudApplication !== "undefined" ?
         experimentalCloudApplication.satelliteReconstruction() : null;
     const satelliteGridFeed = typeof experimentalSatelliteGrid !== "undefined" ?
@@ -357,13 +357,16 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     // Both canvas engines consume the same resolved scene. Atmospheric's
     // appearance can extend this path without owning projection or motion.
     function appearanceWeather(next,forecast) {
+        const recorded=replayScene?.next.weather;
+        if (recorded) return {cover:recorded.cloudCover,weatherCode:recorded.weatherCode,
+            visibility:recorded.visibility,relativeHumidity:recorded.relativeHumidity,aerosol:replayScene.aerosol};
         const local = next.atmosphere?.inputs.localWeather?.values;
         const weather = forecast ?? local;
         const hour = forecast?.hourly?.time?.indexOf(next.clock.civilTime.slice(0,13)+":00") ?? -1;
         return {cover:weather?.cloudCover,weatherCode:weather?.weatherCode,
             visibility:forecast ? forecast.hourly?.visibility?.[hour] : local?.visibility,
             relativeHumidity:forecast ? forecast.hourly?.relative_humidity_2m?.[hour] : local?.relativeHumidity,
-            aerosol:sampleHourlyAerosol(next.aerosol,next.clock.instantMs,replayScene?.asOfMs ?? state.clock.instantMs)};
+            aerosol:sampleHourlyAerosol(next.aerosol,next.clock.instantMs,state.clock.instantMs)};
     }
 
     function updateCloudEngine(next, forecast) {
@@ -388,7 +391,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             } : next.atmosphere?.inputs.localWeather?.values;
             const asOfMs = replayScene?.asOfMs ?? state.clock.instantMs;
             const wind = windFor(next,asOfMs), directional = horizonFor(next,asOfMs);
-            if (engine === "atmospheric" && options.atmosphericCloudRendering==="reconstructed") {
+            if (engine === "atmospheric" && options.atmosphericCloudRendering==="reconstructed" &&
+                (!replayScene || replayScene.next.weather)) {
                 const localWeather = next.atmosphere?.inputs.localWeather;
                 const source = localWeather?.sources.clouds;
                 const local = experimentalCloud.weatherColumn(forecast ?? weather,{
@@ -929,8 +933,18 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (replaying) {
                 if (!replayScene) {
                     const clock=environmentContext.clock(replayAtMs,next.beach.timeZone || environmentContext.timeZone());
-                    replayScene={asOfMs:next.clock.instantMs,next:{...next,clock,
-                        weather:skyForecastWeather(next.weather,clock)??next.weather}};
+                    const {id,latitude,longitude}=next.beach;
+                    const site=replayBaseline?.schemaVersion===1 && Number.isFinite(replayBaseline.forecastValidAtMs) &&
+                        Array.isArray(replayBaseline.sites) ?
+                        replayBaseline.sites.find(point=>Math.abs(point.latitude-latitude)<.00001 &&
+                            Math.abs(point.longitude-longitude)<.00001) : null;
+                    const weather=site?.weather;
+                    const valid=["cloudCoverLow","cloudCoverMid","cloudCoverHigh","cloudCover"].every(key=>
+                        Number.isFinite(weather?.[key]) && weather[key]>=0 && weather[key]<=100);
+                    replayScene={asOfMs:next.clock.instantMs,aerosol:valid?site.aerosol:null,
+                        forecastValidAtMs:valid?replayBaseline.forecastValidAtMs:null,next:{...next,clock,aerosol:null,
+                            atmosphere:null,weather:valid?{...weather,requestedBeachId:id,requestedLatitude:latitude,
+                                requestedLongitude:longitude,currentTime:clock.civilTime}:null}};
                 }
                 next=replayScene.next;
                 const recorded=new Date(replayAtMs);
@@ -1017,7 +1031,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         getCloudReplayScene: () => options.skyEnabled && options.skyRenderingEngine==="atmospheric" ?
             replayScene?.next ?? null : null,
         getRenderingStatus: () => renderingStatus,
-        configureExperimentalCloud({satelliteEndpoint,satelliteGrid,algorithm} = {}) {
+        configureExperimentalCloud({satelliteEndpoint,satelliteGrid,algorithm,replayBaseline:baseline} = {}) {
             if (!cloudExposureDeveloper) return false;
             if (algorithm!==undefined && algorithm!==null && typeof algorithm!=="function") {
                 throw new TypeError("Expected a synchronous experimental cloud algorithm");
@@ -1025,8 +1039,10 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (satelliteEndpoint!==undefined) satelliteFeed.configure(satelliteEndpoint);
             if (satelliteGrid!==undefined) {
                 satelliteGridFeed.configure(satelliteGrid);
-                if (replayAtMs!==satelliteGrid?.replayAtMs) {
+                const nextBaseline=satelliteGrid?.replayAtMs===undefined ? null : baseline;
+                if (replayAtMs!==satelliteGrid?.replayAtMs || replayBaseline!==nextBaseline) {
                     replayAtMs=satelliteGrid?.replayAtMs;
+                    replayBaseline=nextBaseline;
                     replayScene=null;
                     resetPreview();
                     if (state && renderer) update(state);
@@ -1053,7 +1069,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 return profile?.source!=="unavailable" && Number.isFinite(profile?.e) && Number.isFinite(profile?.n);
             }).length : 0;
             return {kind:"praias-live-sky-cloud-comparison",version:experimentalCloud.version,
-                baseline:{rendering:renderingStatus,...experimentalBaseline},
+                baseline:{rendering:renderingStatus,...experimentalBaseline,
+                    ...(replayScene?{forecastValidAtMs:replayScene.forecastValidAtMs,aerosol:replayScene.aerosol}:{})},
                 renderExperiment:{status:experimentalPaint?.status,applied:experimentalPaint?.applied ?? [],
                     directionalMotion:replayScene?"stationary-replay":!windSupported?"stationary":
                         experimentalPaint?.wind?"experimental-profile":"forecast-profile",

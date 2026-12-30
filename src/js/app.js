@@ -337,6 +337,7 @@ function initializeAtmosphericDisplayControls() {
     const replay = document.getElementById("experimentalCloudReplaySelect");
     const exportButton = document.getElementById("experimentalCloudExport");
     if (replay) replay.disabled=!["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+    let replayBaselineRequest;
     replay?.addEventListener("change",async ()=>{
         const {value}=replay;
         const status=document.getElementById("experimentalCloudStatus");
@@ -346,9 +347,15 @@ function initializeAtmosphericDisplayControls() {
             return;
         }
         try {
-            const {decoder,encoding}=await import("./knmiSatelliteGrid.mjs");
+            replayBaselineRequest??=fetch("./tests/fixtures/knmi-replay-baseline.json").then(response=>{
+                if (!response.ok) throw new Error("Replay baseline unavailable");
+                return response.json();
+            }).catch(error=>{replayBaselineRequest=null;throw error;});
+            const [{decoder,encoding},replayBaseline]=await Promise.all([
+                import("./knmiSatelliteGrid.mjs"),replayBaselineRequest
+            ]);
             if (value!==replay.value) return;
-            liveSkyController?.configureExperimentalCloud({satelliteGrid:{
+            liveSkyController?.configureExperimentalCloud({replayBaseline,satelliteGrid:{
                 manifestUrl:value,decoders:{[encoding]:decoder},maxAgeMs:1200000,refreshMs:300000,
                 replayAtMs:Date.parse(replay.selectedOptions[0].dataset.time)
             }});
