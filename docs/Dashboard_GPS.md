@@ -18,8 +18,20 @@ Invalid/unreadable origin data falls back to the existing selected-beach path.
 Storage failures leave dashboard operation available for the current session.
 The isolated national preview has its own dashboard-origin storage key.
 
-Weather, air quality, lightning, charts, astronomy and Live Sky share the GPS
-origin. GPS forecasts use the browser's local time zone.
+Weather, air quality, lightning, charts, astronomy, sunset prediction and Live
+Sky share the accepted dashboard origin. GPS forecasts use the browser's local
+time zone. The dashboard retains the accepted coordinates when another fix
+falls within 100 m. That fix does not start weather, geocoding or forecast
+work. The GPS button accepts a sufficiently different fix as a new observer.
+If a new fix fails, the status explicitly identifies any last accepted GPS
+position that remains on screen. Acquisition is a one-shot action.
+
+The celestial context retains the observer identity, coordinates and time zone
+alongside the provider weather data. Provider grid coordinates stay separate.
+Changing observer dismisses the previous celestial popover. In-flight sunset
+work is checked against the active observer before display and prospective
+storage. Lightning keeps the shared regional snapshot and recalculates
+distance, bearing, nearest event and radius filtering for the active observer.
 
 Coastline lookup
 ---------------

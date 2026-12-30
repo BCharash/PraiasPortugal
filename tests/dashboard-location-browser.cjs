@@ -10,9 +10,10 @@ const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
 function fixture() {
     window.fixtureGpsCalls = 0;
     window.fixturePlaceCalls = 0;
+    window.fixtureGpsFix = {latitude:41.153,longitude:-8.62};
     Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(resolve) {
         window.fixtureGpsCalls++;
-        resolve({coords:{latitude:41.153,longitude:-8.62}});
+        resolve({coords:window.fixtureGpsFix});
     }}});
     const fetchResource = window.fetch;
     window.fetch = (input,options) => {
@@ -133,6 +134,18 @@ async function main() {
         await evaluate(`startupBeachSelect.value='last';startupBeachSelect.dispatchEvent(new Event('change'));document.getElementById('dashboardUseLocation').click();`);
         await poll(label('Cedofeita'));
         assert.equal(await evaluate('fixtureGpsCalls'),1);
+        const accepted=await evaluate('getDashboardLocation().id');
+        await evaluate("fixtureGpsFix={latitude:41.1532,longitude:-8.62};document.getElementById('dashboardUseLocation').click()");
+        await poll('fixtureGpsCalls === 2 && !document.getElementById("dashboardUseLocation").disabled');
+        assert.equal(await evaluate('getDashboardLocation().id'),accepted);
+        assert.equal(await evaluate('fixturePlaceCalls'),1);
+        await evaluate("fixtureGpsFix={latitude:41.16,longitude:-8.62};document.getElementById('dashboardUseLocation').click()");
+        await poll('getDashboardLocation().latitude === 41.16 && currentDashboardData.beach.latitude === 41.16');
+        assert.equal(await evaluate(`(() => {
+            const env=getApplicationEnvironment();
+            const observer=environmentContext.create(env.beach,env.weather).beach;
+            return sunsetIntegrated.eventAt(observer,Date.now()).id === sunsetIntegrated.eventAt(env.beach,Date.now()).id;
+        })()`),true);
         await evaluate(`document.getElementById('beachesNavButton').click()`);
         await poll(`currentDashboardData?.beach.id === ${JSON.stringify(beachId)}`);
         assert.equal(await evaluate('readDashboardOrigin().type'),'beach');

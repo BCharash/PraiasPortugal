@@ -35,7 +35,7 @@ const byLayer=["low","mid","high"].map((layer,index)=>({layer,coverPercent:[3,21
 assert.match(result([row(-5,{scenery:{byLayer,layeringPotential:2,records:[{bearing:271,area:1}]}})])[2][1],
     /layered look, especially to the west/);
 assert.match(result([row(-5,{localWeather:{cloud_cover_low:{value:95},cloud_cover_mid:{value:10},
-    cloud_cover_high:{value:0}}})])[2][1],/Low cloud.*near the beach/);
+    cloud_cover_high:{value:0}}})])[2][1],/Low cloud.*nearby/);
 const lit={layer:"high",earthVisibleSolarFraction:.5,clearAirDirectPotential:1,upstream:{cloudEvidenceKm:3,transmission:null}};
 assert.match(result([row(5,{scenery:{records:[lit]}})])[3][1],/High clouds.*Other clouds/);
 assert.doesNotMatch(result([row(5,{scenery:{records:[{...lit,upstream:{transmission:0}}]}})])[3][1],/catch sunlight/);

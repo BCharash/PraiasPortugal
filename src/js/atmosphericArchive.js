@@ -4,6 +4,7 @@ const atmosphericArchive = (() => {
     const published=new URL("https://raw.githubusercontent.com/BCharash/PraiasPortugal/livesky-data/atmospheric-archive/");
     const hour=3600000, day=24*hour;
     const cache=new Map();
+    const manifestRefreshes=new Map();
     const weatherFields=["visibility","relative_humidity_2m","cloud_cover","cloud_cover_low","cloud_cover_mid","cloud_cover_high"];
     const layers=["low","mid","high"];
     const finite=Number.isFinite;
@@ -23,6 +24,7 @@ const atmosphericArchive = (() => {
     async function read(base,path,{gzip=false,fresh=false}={}) {
         const url=new URL(path,base);
         const key=url.href;
+        if (manifestRefreshes.has(key)) return manifestRefreshes.get(key);
         if (!fresh && cache.has(key)) return cache.get(key);
         const controller=new AbortController();
         const timer=setTimeout(()=>controller.abort(),3500);
@@ -33,9 +35,20 @@ const atmosphericArchive = (() => {
             const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
             return freeze(await new Response(stream).json());
         })().finally(()=>clearTimeout(timer));
-        if (!fresh) {
-            cache.set(key,pending);
+        const remember=value=>{
+            cache.set(key,value);
             if (cache.size>32) cache.delete(cache.keys().next().value);
+        };
+        if (fresh) {
+            const refresh=pending.then(value=>{
+                if (value?.schemaVersion===1 && value.timeBasis==="UTC" && Array.isArray(value.entries))
+                    remember(Promise.resolve(value));
+                return value;
+            }).finally(()=>manifestRefreshes.delete(key));
+            manifestRefreshes.set(key,refresh);
+            return refresh;
+        } else {
+            remember(pending);
             pending.catch(()=>{if (cache.get(key)===pending) cache.delete(key);});
         }
         return pending;
@@ -44,7 +57,8 @@ const atmosphericArchive = (() => {
     function validRun(run,entry) {
         return run?.schemaVersion===1 && run.kind===entry.kind && run.region===entry.region &&
             run.initializedAtMs===entry.initializedAtMs && run.receivedAtMs===entry.receivedAtMs &&
-            run.publishedAtMs===entry.publishedAtMs && Array.isArray(run.columns);
+            run.publishedAtMs===entry.publishedAtMs && (entry.eventDay===undefined || run.eventDay===entry.eventDay) &&
+            Array.isArray(run.columns);
     }
 
     async function load(beach,startMs,endMs,asOfMs,{revalidate=false}={}) {
@@ -106,7 +120,11 @@ const atmosphericArchive = (() => {
                 return record.schemaVersion===1 && record.kind===entry.kind?record:null;
             } catch { return null; }
         }));
-        return {schemaVersion:1,timeBasis:"UTC",runs:runs.filter(Boolean),evidence:evidence.filter(Boolean),
+        const pilotStatus=!supportsPilot(beach)?"outside-pilot-area":
+            runs.some(run=>run?.region==="santa-cruz-pilot-v1")?"pilot-available":
+            supplement?"pilot-supplement-unavailable":manifests.some(Boolean)?
+                "no-eligible-pilot-supplement":"archive-manifest-unavailable";
+        return {schemaVersion:1,timeBasis:"UTC",runs:runs.filter(Boolean),evidence:evidence.filter(Boolean),pilotStatus,
             reason:runs.some(Boolean)?null:matches.length?"archived-run-unavailable":manifests.some(Boolean)?
                 "no-archived-run-for-location-and-time":"archive-manifest-unavailable"};
     }

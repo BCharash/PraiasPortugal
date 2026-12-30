@@ -7,6 +7,7 @@ import {gunzipSync} from "node:zlib";
 import vm from "node:vm";
 import {decoder,encoding} from "../src/js/knmiSatelliteGrid.mjs";
 import {createKnmiReadOnlyGrid} from "../labs/knmi-readonly-grid.mjs";
+import {withKnmiWorkerGrid} from "../labs/knmi-worker-interface.mjs";
 
 const root=resolve(process.argv[2]??"research-local/knmi");
 const json=name=>JSON.parse(readFileSync(resolve(root,name),"utf8"));
@@ -111,6 +112,31 @@ assert.equal((await route(request("manifest"))).status,429);
 permitted=true;
 now+=1200001;
 assert.equal((await route(request("manifest"))).status,503);
+const storedTime=Date.now()-1;
+const reads=[];
+let scheduled=0;
+const worker=withKnmiWorkerGrid({fetch:()=>new Response(null,{status:204}),scheduled:()=>scheduled++});
+const env={PUBLIC_GRID_ENABLED:"true",GRID_ALLOWED_ORIGINS:origin,GRID_MAX_AGE_MS:"1200000",
+    GRID_LIMITER:{limit:async ()=>({success:true})},
+    DB:{prepare:sql=>({bind:(...args)=>({first:async ()=>{
+        reads.push(args);
+        assert.equal(args[0],"portugal-mainland");
+        if (sql.includes("body")) {
+            assert.match(sql,/length\(body\) <= 400000/);
+            return args[1]===storedTime?{observed_at:storedTime,body:Array.from(bytes)}:null;
+        }
+        return {observed_at:storedTime};
+    }})})}};
+assert.equal((await worker.fetch(request("manifest"),{})).status,404);
+assert.equal((await worker.fetch(request("manifest"),{...env,GRID_LIMITER:null})).status,503);
+assert.equal(reads.length,0);
+const published=await (await worker.fetch(request("manifest"),env)).json();
+assert.equal(published.observation.observedAtMs,storedTime);
+assert.equal((await worker.fetch(request("frame?observedAtMs="+storedTime),env)).status,200);
+assert.equal((await worker.fetch(request("frame?observedAtMs="+(storedTime-1)),env)).status,409);
+assert.equal((await worker.fetch(new Request("https://grid.test/diagnostic"),env)).status,204);
+worker.scheduled({},env,{});
+assert.equal(scheduled,1);
 timings.sort((a,b)=>a-b);
 console.log(JSON.stringify({frames:frames.length,cells,medianMs:timings[Math.floor(timings.length/2)],
     maxMs:timings.at(-1),negativeChecks:7,readOnlyService:true}));

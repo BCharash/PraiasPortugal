@@ -10,6 +10,7 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
     let experimentalEnabled = false;
     const revisionCache=new Map();
     const text=(en,pt)=>current?.portuguese?pt:en;
+    const sameObserver=(a,b)=>Boolean(a && b && a.id===b.id && a.latitude===b.latitude && a.longitude===b.longitude);
     function read(key) {
         try { return JSON.parse(localStorage.getItem(storagePrefix+key)); } catch { return null; }
     }
@@ -435,20 +436,22 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
         if(pending || !revalidate && requestKey===renderedKey) return;
         renderedKey=requestKey;
         const asOfMs=Date.now();
-        if(asOfMs<event.sunsetMs &&
-            (env.beach?.id!==beach.id || env.beach.latitude!==beach.latitude || env.beach.longitude!==beach.longitude)) {
+        if(!sameObserver(env.beach,beach)) {
             renderedKey=null;
             return;
         }
         const simulated=current.simulated;
         const selectedMode=mode;
+        const active=()=>current.event?.id===event.id && simulated===current.simulated &&
+            selectedMode===mode && element.open && !element.closest("[hidden]") &&
+            sameObserver(getApplicationEnvironment().beach,beach);
         const prospective=!simulated && asOfMs<event.sunsetMs;
         const retrospective=asOfMs>=event.sunsetMs;
         if (saved && mode!=="reconstruction" && (!prospective || mode==="original")) {
             pending=true;
             const revisions=await forecastRevisions(event.id);
             pending=false;
-            if (current.event?.id!==event.id || selectedMode!==mode || !element.open) {
+            if (!active()) {
                 renderedKey=null;
                 refresh();
                 return;
@@ -471,7 +474,7 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
         const [reference,archive]=await Promise.all([atmosphericSkyLut.load().catch(()=>null),
             window?atmosphericArchive.load(beach,window.startMs,window.endMs,asOfMs,{revalidate}):null]);
         pending=false;
-        if(current.event?.id!==event.id || simulated!==current.simulated || selectedMode!==mode || !element.open) {
+        if(!active()) {
             renderedKey=null;
             refresh();
             return;
@@ -484,8 +487,10 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
             row.utcMs>=window.startMs && row.utcMs<=Math.min(window.endMs,asOfMs) &&
             Object.values(row.observation??{}).some(value=>value!==null && value!=="")):[];
         const regionalAt=time=>{
-            if (retrospective || archive?.runs.some(run=>run.region==="santa-cruz-pilot-v1")) {
-                return atmosphericArchive.regionalAt(archive,beach,time,asOfMs);
+            if (retrospective) return atmosphericArchive.regionalAt(archive,beach,time,asOfMs);
+            if (archive?.pilotStatus==="pilot-available") {
+                const archived=atmosphericArchive.regionalAt(archive,beach,time,asOfMs);
+                if (archived) return archived;
             }
             const data=getRegionalAtmosphere(beach,asOfMs,time);
             return data?.directionalModel?.receivedAtMs>asOfMs ? null : data;
@@ -508,19 +513,18 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
             "retrospective-with-observations":"retrospective";
         const record={id:event.id+"/"+asOfMs,kind,prediction,legacy,location:{id:beach.id,name:beach.name,
             latitude:beach.latitude,longitude:beach.longitude,timeZone:event.zone}};
-        record.provenance={local:local.metadata};
+        record.provenance={local:local.metadata,...(archive?{pilotStatus:archive.pilotStatus}:null)};
         const savedNow=canSave && await withStorageLock(event.id,async ()=>{
-            if (Date.now()>=event.sunsetMs) return null;
+            if (!active() || Date.now()>=event.sunsetMs) return null;
             const original=read(event.id);
             if (!original) return write(event.id,record)?record:null;
             const revisions=await forecastRevisions(event.id);
             const latest=revisions.at(-1)??original;
-            if (Date.now()<event.sunsetMs && latest.prediction.asOfMs<asOfMs &&
+            if (active() && Date.now()<event.sunsetMs && latest.prediction.asOfMs<asOfMs &&
                 materialUpdate(latest,record) && await forecastRevisions(event.id,[...revisions,record])) return record;
             return latest;
         });
-        if (current.event?.id!==event.id || simulated!==current.simulated ||
-            selectedMode!==mode || renderedKey!==requestKey || !element.open) return;
+        if (!active() || renderedKey!==requestKey) return;
         if (savedNow) {
             status=text("Saved prospective forecast","Previsão prospetiva guardada");
             render(savedNow);
@@ -576,17 +580,21 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
             }
             onResize();
         }
-        function refreshCompact() {
+        function refreshCompact(env=getApplicationEnvironment()) {
             if (!current || !section.isConnected || section.closest("[hidden]")) return;
             const {event,beach,simulated}=current;
             const asOfMs=Date.now();
             const expired=event && asOfMs>=event.sunsetMs;
-            const env=getApplicationEnvironment();
             const regional=env.atmosphere?.inputs.directionalModel;
             const nextEvent=[event?.id,simulated].join("/");
             if (nextEvent!==eventKey) {
                 eventKey=nextEvent;
                 latestPrediction=null;
+            }
+            if (!sameObserver(env.beach,beach)) {
+                workKey=null;
+                showCompact(null);
+                return;
             }
             showCompact(latestPrediction);
             const key=[eventKey,Boolean(expired),env.aerosol?.fetchedAtMs,
@@ -596,7 +604,8 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
             workKey=key;
             // Yield to the popover paint before loading shared static assets or evaluating.
             setTimeout(async ()=>{
-                const active=()=>key===workKey && section.isConnected && !section.closest("[hidden]");
+                const active=()=>key===workKey && section.isConnected && !section.closest("[hidden]") &&
+                    sameObserver(getApplicationEnvironment().beach,beach);
                 if (!active()) { if (key===workKey) workKey=null; return; }
                 let prediction=expired?latestPrediction:null;
                 if (expired) {
@@ -605,8 +614,7 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
                         const revisions=await forecastRevisions(event.id);
                         prediction=(revisions.at(-1)??saved).prediction;
                     }
-                } else if (env.beach?.id===beach.id && env.beach.latitude===beach.latitude &&
-                    env.beach.longitude===beach.longitude) {
+                } else {
                     const reference=env.aerosol ? await atmosphericSkyLut.load().catch(()=>null) : null;
                     if (active() && Date.now()<event.sunsetMs) {
                         const {startMs,endMs}=sunsetIntegrated.reconstructionWindow(beach,event);

@@ -5,6 +5,7 @@ const dashboardPlaceCache = new Map();
 let dashboardPlaceNextRequest = 0;
 // Marine data is eligible at or within 5 km of the mapped shoreline.
 const DASHBOARD_GPS_COAST_RADIUS_METRES = 5000;
+const DASHBOARD_GPS_MIN_CHANGE_KM = .1;
 // Inspect getDashboardCoastCheck() in the browser console without page messages.
 let dashboardCoastCheck = null;
 function getDashboardCoastCheck() {
@@ -13,6 +14,12 @@ function getDashboardCoastCheck() {
 
 function getDashboardLocation() {
     return dashboardGpsLocation ?? findBeach(appState.selectedBeachId);
+}
+
+function isDashboardObserver(point) {
+    const active=getDashboardLocation();
+    return Boolean(active && point && active.id===point.id && active.latitude===point.latitude &&
+        active.longitude===point.longitude);
 }
 
 function dashboardOriginStorageKey() {
@@ -124,11 +131,26 @@ async function useDashboardGps() {
         if (generation !== dashboardLocationGeneration) return;
         const {latitude, longitude} = position.coords;
         if (!validDashboardCoordinates({latitude, longitude})) throw new Error("Invalid GPS coordinates");
+        if (dashboardGpsLocation && straightLineDistanceKm(dashboardGpsLocation,{latitude,longitude})<
+            DASHBOARD_GPS_MIN_CHANGE_KM) {
+            status.textContent = translate("gpsUnchanged");
+            if (dashboardCoastCheck?.status==="lookup-failed") {
+                const point=dashboardGpsLocation;
+                const eligible=await lookupDashboardCoast(point,generation).catch(()=>false);
+                if (eligible && generation===dashboardLocationGeneration) {
+                    point.marineEligible=true;
+                    await displayBeach(point.id);
+                }
+            }
+            return;
+        }
         await activateDashboardGps(dashboardGpsPoint({latitude, longitude, capturedAt:Date.now(),
             timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone}), generation);
     } catch (error) {
-        if (generation === dashboardLocationGeneration)
-            status.textContent = translate(error.code === 1 ? "gpsDenied" : "gpsUnavailable");
+        if (generation === dashboardLocationGeneration) {
+            const message=translate(error.code === 1 ? "gpsDenied" : "gpsUnavailable");
+            status.textContent = dashboardGpsLocation ? message+" "+translate("gpsLastFix") : message;
+        }
     } finally {
         if (generation === dashboardLocationGeneration) button.disabled = false;
     }

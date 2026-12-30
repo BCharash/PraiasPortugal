@@ -16,7 +16,7 @@ async function main() {
         portugalCoastline:{lookup:async () => { if (result.error) throw Error('Unavailable'); return result; }},
         appState:{selectedBeachId:'beach'}, findBeach:() => beach,
         document:{getElementById:node}, translate:key => key,
-        straightLineDistanceKm:(a,b) => Math.hypot(a.latitude-b.latitude,a.longitude-b.longitude),
+        straightLineDistanceKm:(a,b) => 111*Math.hypot(a.latitude-b.latitude,a.longitude-b.longitude),
         localStorage:{getItem:key => stored.get(key) ?? null, setItem:(key,value) => stored.set(key,value)},
         navigator:{geolocation:{getCurrentPosition(resolve,reject) { gpsCalls++; pendingGps={resolve,reject}; }}},
         fetch:async url => url.includes('nominatim')
@@ -34,6 +34,19 @@ async function main() {
     assert.equal(run('readDashboardOrigin().type'),'gps');
     assert.equal(run('readDashboardOrigin().placeName'),'Lisboa');
     assert.equal(run('readDashboardOrigin().latitude'),38);
+    const activeId=run('getDashboardLocation().id');
+    const displayCount=displays.length;
+    work=run('useDashboardGps()');
+    pendingGps.resolve({coords:{latitude:38.0002,longitude:-9}});
+    await work;
+    assert.equal(run('getDashboardLocation().id'),activeId);
+    assert.equal(displays.length,displayCount);
+    assert.equal(node('dashboardLocationStatus').textContent,'gpsUnchanged');
+    work=run('useDashboardGps()');
+    pendingGps.reject({code:2});
+    await work;
+    assert.equal(run('getDashboardLocation().id'),activeId);
+    assert.equal(node('dashboardLocationStatus').textContent,'gpsUnavailable gpsLastFix');
     const savedGps = stored.get('praiasDePortugalDashboardOrigin');
     const savedCalls = {gps:gpsCalls,place:placeCalls};
     run('clearDashboardGps()');
@@ -74,7 +87,7 @@ async function main() {
     assert.match(run('getDashboardLocation().name'),/40.0000/);
     result = {error:true};
     work = run('useDashboardGps()');
-    pendingGps.resolve({coords:{latitude:40,longitude:-7}});
+    pendingGps.resolve({coords:{latitude:40.1,longitude:-7}});
     await work;
     assert.equal(run('getDashboardLocation().marineEligible'),false);
     assert.equal(node('dashboardLocationStatus').textContent,'');

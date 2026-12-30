@@ -321,7 +321,7 @@ function renderBeachAttributes(beach) {
 function renderCurrentDashboard() {
     publishApplicationEnvironment();
     const data = currentDashboardData;
-    if (!data || getDashboardLocation()?.id !== data.beach.id) return;
+    if (!isDashboardObserver(data?.beach)) return;
     // Reuse the single solar tick even when selection starts in Beaches/Settings.
     startCelestialAutoUpdate();
     if (data.weather) {
@@ -347,8 +347,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
     const generation = ++beachDisplayGeneration;
     previewMarineRequest?.abort();
     previewMarineRequest = null;
-    const current = () => generation === beachDisplayGeneration && getDashboardLocation()?.id === beach.id &&
-        getDashboardLocation()?.latitude === beach.latitude && getDashboardLocation()?.longitude === beach.longitude;
+    const current = () => generation === beachDisplayGeneration && isDashboardObserver(beach);
     const previous = currentDashboardData?.beach.id === beach.id &&
         currentDashboardData.beach.latitude === beach.latitude && currentDashboardData.beach.longitude === beach.longitude
         ? currentDashboardData : null;
@@ -440,7 +439,7 @@ async function displayBeach(beachId, {forceWeather = false, manualRefresh = fals
 async function refreshDashboardAirQuality(data, force = false) {
     if (!data || document.hidden || data.airQualityPending ||
         (!force && Date.now() < data.airQualityNextCheck)) return;
-    const isCurrent = () => currentDashboardData === data && getDashboardLocation()?.id === data.beach.id;
+    const isCurrent = () => currentDashboardData === data && isDashboardObserver(data.beach);
     if (!isCurrent()) return;
     data.airQualityPending = true;
     renderCurrentDashboard();

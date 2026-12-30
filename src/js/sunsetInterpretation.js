@@ -102,8 +102,8 @@ const sunsetInterpretation = (() => {
                 :t(`Clouds cross the Sun’s direction around ${timing}${intersecting.length>2?", among other times":""}.`,
                     `Há nuvens na direção do Sol por volta das ${timing}${intersecting.length>2?", entre outros momentos":""}.`);
             const limit=nearSunset && pathEvidence(last).cloud
-                ?t("They may hide the Sun before it reaches the sea horizon.",
-                    "Poderão ocultar o Sol antes de este chegar ao horizonte marítimo.")
+                ?t("They may hide the Sun before astronomical sunset.",
+                    "Poderão ocultar o Sol antes da hora astronómica do pôr do sol.")
                 :clear.length?t(`Some lines of sight are clear around ${when(clear[0])}.`,
                     `Há trajetos desimpedidos por volta das ${when(clear[0])}.`)
                     :t("How much of the disk the clouds will hide is uncertain.",
@@ -180,7 +180,7 @@ const sunsetInterpretation = (() => {
             const knownClear=layers.every(layer=>get(layer)===0);
             const direction=mainSector(scenic);
             const where=direction===null?"":t(`, especially to the ${compass[direction][0]}`,`, sobretudo a ${compass[direction][1]}`);
-            const ground=t(" near the beach"," junto à praia");
+            const ground=t(" nearby"," nas imediações");
             const bankNearSun=towardSun(scenic?.scenery?.horizonBankBearingPairs);
             const availableLayers=present.length===1?layerLabel[present[0]]:null;
             clouds=scenic?.scenery?.state==="supported" && layers.every(layer=>get(layer)===100)
@@ -196,8 +196,8 @@ const sunsetInterpretation = (() => {
                 :scenic && present.length?t("The forecast shows cloud in parts of the sky.",
                     "Prevê-se nebulosidade em algumas zonas do céu.")
                 :present.length || localRow?.localWeather?.cloud_cover?.value>0
-                    ?t("Clouds are expected in parts of the sky near the beach.",
-                        "Prevê-se nebulosidade em algumas zonas do céu junto à praia.")
+                    ?t("Clouds are expected in parts of the sky nearby.",
+                        "Prevê-se nebulosidade em algumas zonas do céu nas imediações.")
                     :t("The forecast covers only part of the cloud distribution.",
                         "A previsão abrange apenas parte da distribuição das nuvens.");
             if (bankNearSun) clouds+=" "+t("A cloud bank may sit low towards sunset.",
@@ -232,8 +232,8 @@ const sunsetInterpretation = (() => {
             glow=upwardCloud && fading
                 ?t(`High clouds may still catch sunlight after sunset, while the clear-sky warmth is strongest around ${time(afterWarm.instantMs)} and then fades.`,
                     `As nuvens altas poderão continuar iluminadas depois do pôr do sol, enquanto no céu limpo os tons quentes se destacam por volta das ${time(afterWarm.instantMs)} e depois perdem força.`)
-                :t("High clouds may still catch sunlight after the Sun sets at the beach.",
-                    "As nuvens altas poderão continuar a receber luz solar depois de o Sol se pôr na praia.");
+                :t("High clouds may remain illuminated after sunset.",
+                    "As nuvens altas poderão continuar iluminadas depois do pôr do sol.");
             if (upwardCloud) glow+=" "+t("Other clouds in the Sun’s path may cut off some of that light.",
                 "Outras nuvens no trajeto da luz poderão reduzir essa iluminação.");
         } else if (post.some(row=>direct(row)>0 || diffuse(row)>0)) {
@@ -289,11 +289,11 @@ const sunsetInterpretation = (() => {
         if (clear.length) disk.findings.push(t(`The model shows some unobstructed paths at about ${when(clear)}.`,
             `O modelo indica alguns trajetos desimpedidos, aproximadamente às ${when(clear)}.`));
         if (!clouds.length && !clear.length && visible.length) disk.findings.push(t(
-            "The disk stays geometrically above the sea horizon before sunset. The sampled paths do not establish whether clouds block it.",
-            "O disco mantém-se geometricamente acima do horizonte marítimo antes do pôr do sol. Os trajetos amostrados não permitem saber se há nuvens a ocultá-lo."));
+            "The disk stays above the model’s ideal horizon before sunset. The sampled paths do not establish whether clouds block it.",
+            "O disco mantém-se acima do horizonte ideal do modelo antes do pôr do sol. Os trajetos amostrados não permitem saber se há nuvens a ocultá-lo."));
         const submerged=rows.some(row=>row.instantMs>=sunset && row.disk?.visibleFraction===0);
-        if (submerged) disk.findings.push(t(`The disk drops below the modelled sea horizon around ${near(sunset)}.`,
-            `O disco desce abaixo do horizonte marítimo do modelo por volta das ${near(sunset)}.`));
+        if (submerged) disk.findings.push(t(`The disk drops below the model’s ideal horizon around ${near(sunset)}.`,
+            `O disco desce abaixo do horizonte ideal do modelo por volta das ${near(sunset)}.`));
         const transmission=visible.filter(row=>finite(row.disk.clearAirTransmissionRelativeToZenith));
         if (transmission.length>1) {
             const first=transmission[0],last=transmission.at(-1), a=first.disk.clearAirTransmissionRelativeToZenith,

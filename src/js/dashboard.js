@@ -49,7 +49,7 @@ function updateDashboard(dashboardData) {
     updateConditions(dashboardData);
     updateDashboardPanels(dashboardData);
     updateDashboardRefresh(dashboardData);
-    updateDashboardLightning(dashboardData.beach);
+    updateDashboardLightning();
     updateDashboardCharts(dashboardData);
     syncReadingDisclosures();
 

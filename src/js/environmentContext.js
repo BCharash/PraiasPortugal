@@ -64,7 +64,8 @@
             !Number.isFinite(beach.longitude) || Math.abs(beach.longitude)>180 || beach.id == null) return null;
         const matching = weather && weather.requestedBeachId === beach.id &&
             weather.requestedLatitude === beach.latitude && weather.requestedLongitude === beach.longitude;
-        return Object.freeze({beach:Object.freeze({id:beach.id,latitude:beach.latitude,longitude:beach.longitude}),
+        return Object.freeze({beach:Object.freeze({id:beach.id,latitude:beach.latitude,longitude:beach.longitude,
+            name:beach.name,timeZone:beach.timeZone || DEFAULT_ZONE,territory:beach.territory,isGps:beach.isGps}),
             clock:currentClock,
             celestialWeather:{...(matching ? weather : {sunrise:null,sunset:null,moonPhase:null,moonrise:null,moonset:null}),
                 latitude:beach.latitude,longitude:beach.longitude,

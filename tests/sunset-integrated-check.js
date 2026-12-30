@@ -314,6 +314,10 @@
         assert("Shared archive data remains immutable in memory",pilotArchive.runs.length>0 &&
             pilotArchive.runs.every(run=>Object.isFrozen(run) && Object.isFrozen(run.columns[0][3][0])));
         const pilotModel=atmosphericArchive.regionalAt(pilotArchive,beach,pilotStart,pilotAsOf)?.directionalModel;
+        assert("The archive distinguishes a published pilot from an event with no eligible supplement",
+            pilotArchive.pilotStatus==="pilot-available" &&
+            (await atmosphericArchive.load(beach,pilotStart+2*86400000,pilotEnd+2*86400000,
+                pilotAsOf+2*86400000)).pilotStatus==="no-eligible-pilot-supplement");
         assert("Published pilot supplement merges the 48 returned cells with its matching archived run",
             pilotModel?.points.length===73 && pilotModel.points.filter(point=>point.source?.tranche).length===48);
         const coldLoadMs=performance.now()-measuredLoad;
@@ -408,6 +412,19 @@
                 upstreamFullySupported:upstream.filter(path=>path.requiredKm>0 && path.unsupportedKm===0).length,
                 upstreamRequiredKm:totals(upstream.map(path=>path.requiredKm)),
                 upstreamUnsupportedKm:totals(upstream.map(path=>path.unsupportedKm))});
+        }
+        if (location.protocol!=="file:") {
+            const previousFetch=window.fetch;
+            let refreshReads=0;
+            window.fetch=(input,options)=>new URL(input,location.href).hostname==="raw.githubusercontent.com"
+                ? (refreshReads++,Promise.resolve(Response.json({schemaVersion:1,timeBasis:"UTC",entries:[]})))
+                : previousFetch(input,options);
+            try {
+                await Promise.all([beach,physics].map(site=>atmosphericArchive.load(site,pilotStart,pilotEnd,pilotAsOf,
+                    {revalidate:true})));
+                await atmosphericArchive.load(beach,pilotStart,pilotEnd,pilotAsOf);
+                assert("A refreshed archive manifest is shared across locations and subsequent reads",refreshReads===1);
+            } finally { window.fetch=previousFetch; }
         }
         report.textContent=JSON.stringify({result:"PASS",checks:assertions.length,assertions,reports},null,2);
     } catch (error) {

@@ -524,6 +524,8 @@ function initializeCelestialPopovers() {
     celestialPopoverController = {
         dismiss,
         update(celestial, location, predictionClock) {
+            if (observer && (!location || observer.id!==location.id || observer.latitude!==location.latitude ||
+                observer.longitude!==location.longitude)) dismiss();
             state = celestial;
             observer = location;
             sunsetClock = predictionClock;

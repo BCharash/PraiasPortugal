@@ -1140,6 +1140,8 @@ const translations = {
         gpsLocating: "Finding your location…",
         gpsDenied: "Location permission denied. Allow location access in your browser and try again.",
         gpsUnavailable: "Unable to get your location. Please try again.",
+        gpsLastFix: "The dashboard is still showing the last accepted GPS position.",
+        gpsUnchanged: "The new GPS reading is close to the position already shown.",
         catalogueMainlandFallback: "Open the mainland catalogue",
         startupBeachUnavailable: "Saved beach unavailable in this catalogue",
         beachCatalogueAll: "All Portugal",
@@ -1768,6 +1770,8 @@ const translations = {
         gpsLocating: "A obter a sua localização…",
         gpsDenied: "Permissão de localização recusada. Permita o acesso no navegador e tente novamente.",
         gpsUnavailable: "Não foi possível obter a localização. Tente novamente.",
+        gpsLastFix: "O painel continua a mostrar a última posição GPS aceite.",
+        gpsUnchanged: "A nova posição GPS é próxima da posição já apresentada.",
         catalogueMainlandFallback: "Abrir o catálogo do continente",
         startupBeachUnavailable: "Praia guardada indisponível neste catálogo",
         beachCatalogueAll: "Todo o Portugal",
@@ -3086,7 +3090,7 @@ function showSettings() {
 // currently selected identity and never starts a marine or weather request.
 subscribeWeatherUpdates(({beach, weather, status}) => {
     const data = currentDashboardData;
-    if (!data || getDashboardLocation()?.id !== beach.id || data.beach.id !== beach.id ||
+    if (!data || !isDashboardObserver(beach) || data.beach.id !== beach.id ||
         data.beach.latitude !== beach.latitude || data.beach.longitude !== beach.longitude) return;
     if (weather && status.lastUpdated !== data.weatherStatus?.lastUpdated &&
         status.conditionTimeMs === data.weatherStatus?.conditionTimeMs)

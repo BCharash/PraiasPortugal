@@ -73,7 +73,7 @@ function initializeLightningMap() {
     const tileError = document.getElementById("lightningMapTileError");
 
     document.getElementById("lightningShowMap").addEventListener("click", async () => {
-        updateDashboardLightning(currentDashboardData?.beach);
+        updateDashboardLightning();
         if (!lightningMapData?.events.length || dialog.open) return;
         status.textContent = translate("lightningMapLoading");
         container.hidden = tileError.hidden = true;
@@ -208,7 +208,7 @@ async function refreshLightning() {
     let retryAfter = -Infinity;
     let error = {key:"lightningFetchFailed"};
     try {
-        updateDashboardLightning(currentDashboardData?.beach);
+        updateDashboardLightning();
         const cloudflare = !lightningLocalEnabled && appState.settings.lightningFeed === "cloudflare";
         const url = lightningLocalEnabled ? "./labs/lightning-local-current.json" :
             cloudflare ? CLOUDFLARE_LIGHTNING_URL : lusoLightningUrl(window.location.origin, Date.now());
@@ -243,17 +243,8 @@ async function refreshLightning() {
     } finally {
         if (lightningRequest === request) lightningRequest = null;
         scheduleLightningRefresh();
-        updateDashboardLightning(currentDashboardData?.beach);
+        updateDashboardLightning();
     }
-}
-
-function getLightningDistanceKm(beach, event) {
-    const radians = Math.PI / 180;
-    const latitudeDelta = (event.latitude - beach.latitude) * radians;
-    const longitudeDelta = (event.longitude - beach.longitude) * radians;
-    const chord = Math.sin(latitudeDelta / 2) ** 2 + Math.cos(beach.latitude * radians) *
-        Math.cos(event.latitude * radians) * Math.sin(longitudeDelta / 2) ** 2;
-    return 2 * LIGHTNING_EARTH_RADIUS_KM * Math.asin(Math.sqrt(Math.min(1, chord)));
 }
 
 function getLightningSummary(events, beach, radiusKm, minutes, now) {
@@ -265,9 +256,9 @@ function getLightningSummary(events, beach, radiusKm, minutes, now) {
     for (const event of events) {
         const expiry = event.instantMs + windowMs;
         if (event.instantMs > now || expiry <= now) continue;
-        const distanceKm = getLightningDistanceKm(beach, event);
+        const {distanceKm,bearing}=directionalSky.horizontal(beach,event);
         if (distanceKm > radiusKm + 1e-8) continue;
-        const observation = {...event, distanceKm};
+        const observation = {...event, distanceKm,bearing};
         observations.push(observation);
         if (!nearest || distanceKm < nearest.distanceKm) nearest = observation;
         if (!latest || event.instantMs > latest.instantMs) latest = observation;
@@ -294,7 +285,7 @@ function initializeLightning() {
         control.addEventListener("change", () => {
             appState.settings[key] = Number(control.value);
             saveSettings();
-            updateDashboardLightning(currentDashboardData?.beach);
+            updateDashboardLightning();
         });
     }
     const params = new URLSearchParams(location.search);
@@ -319,7 +310,7 @@ function initializeLightning() {
         lightningSnapshot = lightningError = null;
         lightningLastAttempt = lightningRetryAt = -Infinity;
         lightningFailures = 0;
-        updateDashboardLightning(currentDashboardData?.beach);
+        updateDashboardLightning();
         void refreshLightning();
     });
     initializeLightningMap();
@@ -331,7 +322,7 @@ function initializeLightning() {
     if (!dev) return;
     document.getElementById("lightningSampleControls").hidden = false;
     document.getElementById("lightningLoadSample").addEventListener("click", () => {
-        const beach = currentDashboardData?.beach;
+        const beach = getDashboardLocation();
         if (!beach) return;
         const now = Date.now();
         // Place the same sample events on the map throughout beach changes.
@@ -340,16 +331,17 @@ function initializeLightning() {
             longitude:beach.longitude,
             instantMs:now - ageMinutes * LIGHTNING_MINUTE_MS
         }));
-        updateDashboardLightning(beach);
+        updateDashboardLightning();
     });
     document.getElementById("lightningClearSample").addEventListener("click", () => {
         lightningSampleEvents = null;
-        updateDashboardLightning(currentDashboardData?.beach);
+        updateDashboardLightning();
     });
-    updateDashboardLightning(currentDashboardData?.beach);
+    updateDashboardLightning();
 }
 
-function updateDashboardLightning(beach) {
+function updateDashboardLightning() {
+    const beach=getDashboardLocation();
     clearTimeout(lightningExpiryTimer);
     const panel = document.getElementById("dashboardLightning");
     document.getElementById("lightningLoadSample").disabled = !beach;
@@ -366,7 +358,7 @@ function updateDashboardLightning(beach) {
     const current = Boolean(snapshot) && now <= currentUntil;
     const liveEvents = snapshot && now <= freshUntil ? snapshot.events : null;
     const format = new Intl.DateTimeFormat(language, {
-        timeZone:environmentContext.timeZone(), month:"short", day:"numeric",
+        timeZone:beach?.timeZone || environmentContext.timeZone(), month:"short", day:"numeric",
         hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
     });
     const status = [lightningFeedName()];
@@ -398,13 +390,13 @@ function updateDashboardLightning(beach) {
         latitude:beach.latitude, longitude:beach.longitude, radius,
         source:lightningSampleEvents ? translate("lightningSample") : lightningFeedName(),
         events:summary?.observations ?? [],
-        language, timeZone:environmentContext.timeZone()
+        language, timeZone:beach.timeZone || environmentContext.timeZone()
     });
     panel.hidden = !summary?.count;
     if (panel.hidden) {
         panel.open = false;
         if (Number.isFinite(nextFreshness)) lightningExpiryTimer = setTimeout(
-            () => updateDashboardLightning(currentDashboardData?.beach), Math.max(0, nextFreshness - Date.now()));
+            () => updateDashboardLightning(), Math.max(0, nextFreshness - Date.now()));
         return;
     }
     const count = summary.count === 1 ? translate("lightningOneDetection")
@@ -413,12 +405,15 @@ function updateDashboardLightning(beach) {
         .replace("{count}", count).replace("{radius}", radius).replace("{minutes}", minutes);
     const relative = new Intl.RelativeTimeFormat(language, {style:"short", numeric:"always"});
     const number = new Intl.NumberFormat(language, {maximumFractionDigits:1});
+    const directions=language==="pt"?["N","NE","E","SE","S","SO","O","NO"]:
+        ["N","NE","E","SE","S","SW","W","NW"];
     for (const [id, event] of [["lightningNearest", summary.nearest], ["lightningLatest", summary.latest]]) {
         const age = Math.floor((now - event.instantMs) / LIGHTNING_MINUTE_MS);
+        const direction=event.distanceKm>1e-8 ? " "+directions[Math.round(event.bearing/45)%8] : "";
         document.getElementById(id).textContent =
-            `${translate(id)} · ${number.format(event.distanceKm)} km · ${relative.format(-age, "minute")}`;
+            `${translate(id)} · ${number.format(event.distanceKm)} km${direction} · ${relative.format(-age, "minute")}`;
     }
     const nextMinute = now + LIGHTNING_MINUTE_MS - (now - summary.latest.instantMs) % LIGHTNING_MINUTE_MS;
-    lightningExpiryTimer = setTimeout(() => updateDashboardLightning(currentDashboardData?.beach),
+    lightningExpiryTimer = setTimeout(() => updateDashboardLightning(),
         Math.max(0, Math.min(summary.nextExpiry, nextMinute, nextFreshness) - Date.now()));
 }
