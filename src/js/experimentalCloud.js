@@ -167,11 +167,12 @@ const experimentalCloud = (() => {
         const policy = {...satellitePolicy,asOfMs:inputs.asOfMs,validTimeMs:inputs.validTimeMs,geometry};
         const observations = satellitePixels ?? (satellitePixel ? [satellitePixel] : []);
         const satelliteObservations = observations.map(pixel=>satellite(pixel,policy));
-        const satelliteGrid = gridEvidence?.view({validTimeMs:inputs.validTimeMs,asOfMs:inputs.asOfMs,
+        const replayAtMs=gridPolicy?.replayAtMs;
+        const satelliteGrid = gridEvidence?.view({validTimeMs:replayAtMs??inputs.validTimeMs,asOfMs:replayAtMs??inputs.asOfMs,
             maxAgeMs:gridPolicy?.maxAgeMs,fieldMaxAgeMs:gridPolicy?.fieldMaxAgeMs}) ?? null;
         return {...base,satellite:satelliteObservations[0] ?? satellite(null,policy),satelliteObservations,
             satelliteStatus:status ?? null,satelliteGrid,satelliteGridStatus:gridStatus ?? null,
-            satelliteGeometry:satelliteGrid ? gridGeometry(satelliteGrid,inputs.location,geometry) : null,
+            satelliteGeometry:satelliteGrid ? gridGeometry(satelliteGrid,inputs.location,geometry) : null,satelliteReplayAtMs:replayAtMs,
             evidenceMode:satelliteGrid?.usable || satelliteObservations.some(pixel=>pixel.usable) ?
                 "forecast-with-satellite":"forecast-only"};
     }

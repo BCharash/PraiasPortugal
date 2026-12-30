@@ -73,6 +73,35 @@ const experimentalCloudApplication = (() => {
         return {configure,read,clear};
     }
 
+    function satelliteReconstruction() {
+        let cached, previousForecast, merged, revision=0;
+        return ({evidence,baseline,clock})=>{
+            const grid=evidence.satelliteGrid, origin=evidence.origin;
+            if (!grid?.usable || grid.fieldStatus.cloudTop?.reason || !origin) return null;
+            const replay=evidence.satelliteReplayAtMs!==undefined;
+            const instantMs=replay ? evidence.satelliteReplayAtMs : clock.instantMs;
+            const key=[origin.latitude,origin.longitude,replay,
+                Math.floor(instantMs/86400000)].join("/");
+            if (cached?.identity!==grid.identity || cached.key!==key) {
+                const solar=directionalSky.solarBearings(origin,replay ? environmentContext.clock(instantMs) : clock);
+                cached={identity:grid.identity,key,plan:directionalSky.derive(origin,{
+                    schemaVersion:1,kind:"satellite",mode:replay?"replay":"live",
+                    provider:grid.provenance?.provider??"Satellite",product:grid.provenance?.product??grid.definition.id,
+                    validTimeMs:replay?instantMs:grid.observedAtMs,observedAtMs:grid.observedAtMs,
+                    receivedAtMs:grid.receivedAtMs,indexedGrid:grid
+                },{instantMs,asOfMs:evidence.asOfMs,solar,replay})};
+                previousForecast=undefined;
+                merged=undefined;
+            }
+            if (previousForecast!==baseline.directional || merged===undefined) {
+                previousForecast=baseline.directional;
+                merged=directionalSky.mergeSatellite(cached.plan,previousForecast);
+                if (merged) merged.geometryRevision=++revision;
+            }
+            return merged ? {directional:merged} : null;
+        };
+    }
+
     function rendering(algorithm, context) {
         if (!algorithm) return {status:"algorithm-unconfigured"};
         try {
@@ -122,5 +151,5 @@ const experimentalCloudApplication = (() => {
         }
     }
 
-    return Object.freeze({satelliteFeed,rendering});
+    return Object.freeze({satelliteFeed,rendering,satelliteReconstruction});
 })();

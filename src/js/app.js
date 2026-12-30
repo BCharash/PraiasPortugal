@@ -140,7 +140,8 @@ function updateExperimentalCloudModeStatus() {
     const node = document.getElementById("experimentalCloudModeStatus");
     if (!node) return;
     const status = liveSkyController?.getExperimentalCloudStatus();
-    const key = !experimentalCloudEnabled ? null : status==="algorithm-active" ? "experimentalCloudApplied" :
+    const key = !experimentalCloudEnabled ? null : status==="satellite-replay-active" ? "experimentalCloudReplay" :
+        status==="algorithm-active" ? "experimentalCloudApplied" :
         "experimentalCloudBaseline";
     const value = key ? translate(key) : "";
     if (node.textContent!==value) node.textContent = value;
@@ -676,6 +677,7 @@ const translations = {
         experimentalCloudEstablished: "Established rendering",
         experimentalCloudTrial: "Experimental rendering",
         experimentalCloudApplied: "Experimental rendering inputs applied.",
+        experimentalCloudReplay: "Recorded satellite geometry over the current forecast.",
         experimentalCloudBaseline: "Showing established cloud rendering while experimental inputs are unavailable.",
         experimentalCloudExport: "Export cloud diagnostics (JSON)",
         experimentalCloudUnavailable: "Open the dashboard with Atmospheric clouds enabled and try again.",
@@ -1303,6 +1305,7 @@ const translations = {
         experimentalCloudEstablished: "Representação habitual",
         experimentalCloudTrial: "Representação experimental",
         experimentalCloudApplied: "Dados experimentais aplicados à representação das nuvens.",
+        experimentalCloudReplay: "Geometria de satélite arquivada sobre a previsão atual.",
         experimentalCloudBaseline: "A mostrar a representação habitual enquanto os dados experimentais estão indisponíveis.",
         experimentalCloudExport: "Exportar diagnóstico de nuvens (JSON)",
         experimentalCloudUnavailable: "Abra o painel com as nuvens do modo Atmosférico ativadas e tente novamente.",

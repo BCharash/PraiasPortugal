@@ -292,6 +292,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     let windCache;
     let experimentalInput = null, experimentalBaseline = null, experimentalPaint = null;
     let experimentalAlgorithm, satelliteOptions;
+    const reconstructSatellite = typeof experimentalCloudApplication !== "undefined" ?
+        experimentalCloudApplication.satelliteReconstruction() : null;
     const satelliteGridFeed = typeof experimentalSatelliteGrid !== "undefined" ?
         experimentalSatelliteGrid.feed(()=>{
             if (state && renderer) update({...state,clock:environmentContext.clock()});
@@ -402,10 +404,11 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 const grid = satelliteGridFeed?.read(next.beach);
                 satelliteOptions = {...pointOptions,gridEvidence:grid?.gridEvidence,gridPolicy:grid?.gridPolicy,
                     gridStatus:grid?.status};
-                const paintContext = experimentalAlgorithm ? {evidence:experimentalCloud.snapshot(experimentalInput,
+                const algorithm = experimentalAlgorithm ?? (grid?.gridEvidence ? reconstructSatellite : null);
+                const paintContext = algorithm ? {evidence:experimentalCloud.snapshot(experimentalInput,
                     {...satelliteOptions,bands:sunsetIntegrated.layerBands,geometry:directionalSky}),
-                    solar:{altitude:solarElevation,azimuth:solarAzimuth},baseline:{weather,wind,directional}} : null;
-                experimentalPaint = experimentalCloudApplication.rendering(experimentalAlgorithm,paintContext);
+                    clock:next.clock,solar:{altitude:solarElevation,azimuth:solarAzimuth},baseline:{weather,wind,directional}} : null;
+                experimentalPaint = experimentalCloudApplication.rendering(algorithm,paintContext);
             } else {
                 satelliteFeed?.clear();
                 satelliteGridFeed?.pause();
@@ -1000,13 +1003,18 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             }
             return true;
         },
-        getExperimentalCloudStatus: () => renderingStatus?.effectiveEngine==="atmospheric"?experimentalPaint?.status:null,
+        getExperimentalCloudStatus: () => renderingStatus?.effectiveEngine==="atmospheric" ?
+            experimentalPaint?.directional?.kind==="satellite-hybrid" && experimentalPaint.directional.mode==="replay" ?
+                "satellite-replay-active":experimentalPaint?.status : null,
         getExperimentalCloudDiagnostics() {
             if (!experimentalInput || renderingStatus?.effectiveEngine !== "atmospheric") return null;
             const {solarElevation,solarAzimuth} = renderer.getInputs();
             return {kind:"praias-live-sky-cloud-comparison",version:experimentalCloud.version,
                 baseline:{rendering:renderingStatus,...experimentalBaseline},
-                renderExperiment:{status:experimentalPaint?.status,applied:experimentalPaint?.applied ?? []},
+                renderExperiment:{status:experimentalPaint?.status,applied:experimentalPaint?.applied ?? [],
+                    reconstruction:experimentalPaint?.directional?.kind==="satellite-hybrid" ?
+                        {mode:experimentalPaint.directional.mode,observedAtMs:experimentalPaint.directional.observedAtMs,
+                            geometry:experimentalPaint.directional.geometry,counts:experimentalPaint.directional.diagnostics} : null},
                 ...experimentalCloud.diagnose(experimentalInput,{altitude:solarElevation,azimuth:solarAzimuth},satelliteOptions)};
         },
         getAppearanceDiagnostics: () => atmosphericAppearance?.getDiagnostics() ?? null,

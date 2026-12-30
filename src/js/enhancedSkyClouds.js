@@ -179,8 +179,8 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         }
         if (entry.directional === directional) return;
         let prior = entry.directional;
-        if (entry.mode === "preview" && prior?.kind === "model" && directional.kind === "model" &&
-            directional.validTimeMs < prior.validTimeMs && directional.mode === "live") {
+        if (prior?.kind === directional.kind && directional.validTimeMs < prior.validTimeMs &&
+            (directional.mode === "replay" || entry.mode === "preview" && directional.kind === "model")) {
             entry.horizon = new CloudMotion.Scene({max:64});
             prior = null;
         }
@@ -188,12 +188,14 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         if (prior && prior.kind === directional.kind && prior.provider === directional.provider &&
             prior.product === directional.product && prior.mode === directional.mode) {
             revised = prior.validTimeMs === directional.validTimeMs &&
-                (directional.initializedAtMs ?? 0) > (prior.initializedAtMs ?? 0);
+                ((directional.initializedAtMs ?? 0) > (prior.initializedAtMs ?? 0) ||
+                    directional.kind === "satellite-hybrid" && directional.geometryRevision !== prior.geometryRevision);
             if (prior.validTimeMs >= directional.validTimeMs && !revised) return;
         } else if (prior) {
             entry.horizon = new CloudMotion.Scene({max:64});
         }
-        entry.horizon.setWind(entry.remoteWind);
+        entry.horizon.setWind(directional.kind==="satellite-hybrid" && directional.mode==="replay" ?
+            () => ({e:0,n:0,source:"unavailable"}) : entry.remoteWind);
         const anchors = directionalSky.representatives(directional).map(sample => {
             const bearing = sample.bearing * Math.PI / 180;
             const height = (sample.topKm + sample.baseKm) / 2;
@@ -296,7 +298,8 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
                     const physical = entry.remoteWind(cloud);
                     return physical.source === "unavailable" && surface ? {...surface, source:"surface-proxy"} : physical;
                 });
-                entry.horizon.setWind(entry.remoteWind);
+                if (entry.directional?.kind!=="satellite-hybrid" || entry.directional.mode!=="replay")
+                    entry.horizon.setWind(entry.remoteWind);
             }
             if (entry.experimentalPlacement !== !!options.experimentalPlacement) {
                 entry.experimentalPlacement = !!options.experimentalPlacement;

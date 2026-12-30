@@ -202,14 +202,19 @@ const experimentalSatelliteGrid = (() => {
         function configure(value) {
             let next = null;
             if (value) {
-                const {manifestUrl,decoders,maxAgeMs,refreshMs,fieldMaxAgeMs={}} = value;
+                const {manifestUrl,decoders,maxAgeMs,refreshMs,fieldMaxAgeMs={},replayAtMs} = value;
                 if ((typeof manifestUrl!=="string" || !manifestUrl.length || manifestUrl.length>2048) ||
                     !finite(maxAgeMs) || maxAgeMs<=0 || !finite(refreshMs) || refreshMs<=0 ||
                     !decoders || typeof decoders!=="object" || !fieldMaxAgeMs || typeof fieldMaxAgeMs!=="object" ||
                     !Object.entries(fieldMaxAgeMs).every(([name,age])=>fieldName(name) && finite(age) && age>0)) {
                     throw new TypeError("Invalid regional satellite grid policy");
                 }
-                next = {manifestUrl:resourceUrl(manifestUrl,location.href),
+                const resolved=resourceUrl(manifestUrl,location.href);
+                const page=new URL(location.href);
+                if (replayAtMs!==undefined && (!timestamp(replayAtMs) ||
+                    !["localhost","127.0.0.1","[::1]"].includes(page.hostname) ||
+                    new URL(resolved).origin!==page.origin)) throw new TypeError("Replay requires a local timestamped grid");
+                next = {manifestUrl:resolved,replayAtMs,
                     decoders:new Map(Object.entries(decoders).filter(([,fn])=>typeof fn==="function")),
                     maxAgeMs,refreshMs,fieldMaxAgeMs:{...fieldMaxAgeMs}};
             }
@@ -231,6 +236,12 @@ const experimentalSatelliteGrid = (() => {
                 catch {invalid("grid-invalid-metadata");}
             };
             const base = settings.manifestUrl;
+            const resolve=path=>{
+                const url=resourceUrl(path,base);
+                if (settings.replayAtMs!==undefined && new URL(url).origin!==new URL(base).origin)
+                    invalid("grid-replay-origin-mismatch");
+                return url;
+            };
             const manifest = await metadata(base,"no-cache");
             const frame = manifest?.observation;
             const geometryRef = manifest?.geometry;
@@ -243,7 +254,7 @@ const experimentalSatelliteGrid = (() => {
                 invalid("grid-invalid-manifest");
             }
             current();
-            const definitionUrl = resourceUrl(manifest.definitionUrl,base);
+            const definitionUrl = resolve(manifest.definitionUrl);
             const sameDefinition = gridDef?.url===definitionUrl;
             const def = sameDefinition ? gridDef.def : definition(await metadata(definitionUrl));
             current();
@@ -253,7 +264,7 @@ const experimentalSatelliteGrid = (() => {
             }
             function reference(ref) {
                 if (typeof ref?.url!=="string" || !label(ref.encoding)) invalid("grid-invalid-manifest");
-                return {url:resourceUrl(ref.url,base),encoding:ref.encoding};
+                return {url:resolve(ref.url),encoding:ref.encoding};
             }
             const body = reference(frame);
             const staticBody = geometryRef ? reference(geometryRef) : null;
@@ -285,7 +296,7 @@ const experimentalSatelliteGrid = (() => {
                 staticBody ? await decode(staticBody,"geometry") : null;
             const data = await decode(body,"observation");
             current();
-            const receivedAtMs=now();
+            const receivedAtMs=settings.replayAtMs ?? now();
             if (frame.responseBinding && (frame.observedAtMs>receivedAtMs ||
                 frame.observedAtMs<(cached?.observedAtMs??0))) invalid("grid-response-mismatch");
             const evidence=prepare(def,frame,data,staticData,receivedAtMs);

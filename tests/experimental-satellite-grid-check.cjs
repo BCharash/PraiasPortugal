@@ -6,12 +6,13 @@ const {gzipSync,gunzipSync} = require("node:zlib");
 const {performance} = require("node:perf_hooks");
 
 const context = vm.createContext({URL,AbortController,TextDecoder,setTimeout,clearTimeout,
-    location:{href:"http://localhost/"}});
-for (const name of ["directionalSky","sunsetIntegrated","experimentalSatelliteGrid","experimentalCloud"]) {
+    location:{href:"http://localhost/"},
+    environmentContext:{parseCivil:()=>null},getSolarHorizonTimes:()=>null});
+for (const name of ["directionalSky","sunsetIntegrated","experimentalSatelliteGrid","experimentalCloud","experimentalCloudApplication"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname,"../src/js",name+".js"),"utf8"),context);
 }
-const {grid,cloud,geometry,bands} = vm.runInContext(`({grid:experimentalSatelliteGrid,
-    cloud:experimentalCloud,geometry:directionalSky,bands:sunsetIntegrated.layerBands})`,context);
+const {grid,cloud,geometry,bands,app} = vm.runInContext(`({grid:experimentalSatelliteGrid,
+    cloud:experimentalCloud,geometry:directionalSky,bands:sunsetIntegrated.layerBands,app:experimentalCloudApplication})`,context);
 
 const width=300,height=240,cells=width*height;
 const start=Date.parse("2026-12-29T16:00:00Z");
@@ -138,6 +139,23 @@ async function run() {
     assert.equal(cloudy.cloudTopMetres,1005);
     assert.deepEqual(json(cloudy.raw),json(view.position(87)));
     assert.ok(Number.isFinite(cloudy.bearing) && Number.isFinite(cloudy.topElevation));
+    const reconstruct=app.satelliteReconstruction();
+    const paintContext={evidence,baseline:{directional:null},clock:{instantMs:now,civilTime:"2026-12-29T16:00:00",utcOffsetSeconds:0}};
+    const plan=reconstruct(paintContext).directional;
+    assert.ok(plan.samples.length>0 && plan.samples.length<=30);
+    assert.equal(plan, reconstruct(paintContext).directional);
+    assert.equal(plan.observedAtMs,view.observedAtMs);
+    assert.ok(plan.samples.some(sample=>sample.topElevation<=5));
+    const anchor=plan.samples[0];
+    const lower={...anchor,topKm:anchor.topKm-.1,baseKm:0};
+    const upper={...anchor,satellite:false};
+    const hybrid=reconstruct({...paintContext,baseline:{directional:{solar:plan.solar,samples:[lower,upper]}}}).directional;
+    assert.ok(hybrid.samples.includes(lower));
+    assert.ok(!hybrid.samples.includes(upper));
+    assert.equal(hybrid.diagnostics.forecastAnchors,1);
+    assert.equal(app.rendering(reconstruct,paintContext).status,"algorithm-active");
+    assert.equal(reconstruct({...paintContext,evidence:snapshot(first,start-1500)}),null);
+    assert.throws(()=>feed.configure({...settings,manifestUrl:"https://other.example/manifest",replayAtMs:start}),/local/);
     assert.equal(observedGeometry.at({latitude:44,longitude:-9}),null);
     assert.equal(view.value("viewingZenith",0),35);
     assert.equal(view.decodedBytes,1152000);

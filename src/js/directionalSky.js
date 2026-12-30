@@ -99,12 +99,13 @@ const directionalSky = (() => {
             typeof input.product !== "string" || !Number.isFinite(instantMs) ||
             !Number.isFinite(input.validTimeMs) ||
             (replay ? input.mode !== "replay" || input.validTimeMs !== instantMs :
-                input.mode !== "live" || !Number.isFinite(input.expiresAtMs) ||
-                input.validTimeMs > instantMs || input.expiresAtMs <= asOfMs)) return null;
+                input.mode !== "live" || input.validTimeMs > instantMs ||
+                (!input.indexedGrid && (!Number.isFinite(input.expiresAtMs) || input.expiresAtMs <= asOfMs)))) return null;
         const satellite = input.kind === "satellite";
         const model = input.kind === "model";
         const grid = input.grid;
-        if (satellite && (!regularAxis(grid?.longitudes) || !regularAxis(grid?.latitudes) ||
+        const indexed = satellite ? input.indexedGrid : null;
+        if (satellite && !indexed && (!regularAxis(grid?.longitudes) || !regularAxis(grid?.latitudes) ||
             grid.mask?.length !== grid.longitudes.length * grid.latitudes.length ||
             grid.topMetres?.length !== grid.mask.length ||
             !Number.isFinite(input.observedAtMs) || input.observedAtMs > input.validTimeMs)) return null;
@@ -135,7 +136,25 @@ const directionalSky = (() => {
         }
 
         let knownAt = () => "unknown";
-        if (satellite) {
+        if (indexed) {
+            const mask=indexed.field("cloudMask"), height=indexed.field("cloudTop");
+            if (mask?.definition.units!=="1" || height?.definition.units!=="m") return null;
+            const validTop=index=>height.validity[index]===1 &&
+                height.values[index]>0 && height.values[index]<=20000;
+            const state=index=>index<0 || mask.validity[index]!==1 ? "unknown" :
+                mask.values[index]===0 ? "clear" :
+                mask.values[index]===1 && validTop(index) ? "cloud" : "unknown";
+            knownAt=(east,north)=>state(indexed.cellAt(destination(observer,east,north)));
+            const {height:rows,extent}=indexed.definition;
+            const footprintKm=(extent.north-extent.south)/(rows-1)*radiusKm*radians;
+            for(let index=0;index<mask.values.length;index++) {
+                const status=state(index);
+                diagnostics[status]++;
+                if (status!=="cloud") continue;
+                const point=indexed.position(index), top=height.values[index]/1000;
+                add(point,horizontal(observer,point),top,Math.max(0,top-1),1,footprintKm);
+            }
+        } else if (satellite) {
             const {longitudes:x, latitudes:y, mask, topMetres} = grid;
             const validTop = top => Number.isFinite(top) && top > 0 && top <= 20000;
             const state = index => mask[index] === 0 ? "clear" :
@@ -185,5 +204,21 @@ const directionalSky = (() => {
             diagnostics:Object.freeze(diagnostics), knownAt, samples:Object.freeze(samples.map(Object.freeze))});
     }
 
-    return Object.freeze({derive, destination, elevation, horizontal, representatives, solarBearings});
+    function mergeSatellite(observed, forecast) {
+        if (!observed?.samples.length) return null;
+        const satellite=representatives(observed,forecast?.samples.length?22:30);
+        const untouched=forecast?.samples.filter(sample=>{
+            const {bearing,distanceKm,topKm,baseKm}=sample;
+            // Compare only observed anchors in the same angular footprint. In
+            // particular, a retrieved top never clears lower forecast layers.
+            return !satellite.some(top=>gap(bearing,top.bearing)<=Math.min(sample.angularWidth,top.angularWidth)/2 &&
+                Math.abs(distanceKm-top.distanceKm)<=sample.footprintKm &&
+                topKm>=top.topKm && baseKm<=top.topKm);
+        }) ?? [];
+        const background=untouched.length?representatives({...forecast,samples:untouched},8):[];
+        return {...observed,kind:"satellite-hybrid",samples:[...satellite,...background],
+            diagnostics:{...observed.diagnostics,satelliteAnchors:satellite.length,forecastAnchors:background.length}};
+    }
+
+    return Object.freeze({derive, destination, elevation, horizontal, representatives, solarBearings,mergeSatellite});
 })();
