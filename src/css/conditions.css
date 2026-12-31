@@ -532,6 +532,10 @@
     margin: .5rem 0;
     font-size: .875rem;
 }
+#developerPanel,
+#developerPanel * {
+    text-shadow: none;
+}
 #developerPanel summary {
     cursor: pointer;
     padding: .35rem 0;
