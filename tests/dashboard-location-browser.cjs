@@ -312,12 +312,17 @@ async function main() {
             }
             assert.equal(await evaluate('fixtureGridDownloads'),1);
             assert.equal(await evaluate('developerEnabled()'),false);
-            await click('developerMode');
+            const switchState = "document.getElementById('developerModeSwitch').getAttribute('aria-checked')";
+            assert.equal(await evaluate(switchState),'false');
+            await click('developerModeSwitch');
             assert.equal(await evaluate('developerEnabled()'),true);
+            assert.equal(await evaluate(switchState),'true');
+            assert.equal(await evaluate("document.getElementById('developerMode').checked"),true);
+            assert.equal(await evaluate("document.getElementById('developerPanel').hidden"),false);
+            assert.equal(await evaluate("document.getElementById('dashboardPage').hidden"),false);
             await poll("!!document.querySelector('#developerPanel [data-sim-time]')");
             await evaluate(`(() => {
                 const panel=document.getElementById('developerPanel');
-                panel.open=true;
                 const celestial=panel.querySelector('[data-developer-group="celestial"]');
                 const sunset=panel.querySelector('[data-developer-group="sunset"]');
                 celestial.querySelector('summary').click();
@@ -350,6 +355,8 @@ async function main() {
             await evaluate("stepCelestialSimulator(60)");
             await click('developerMode');
             assert.equal(await evaluate('developerEnabled()'),false);
+            assert.equal(await evaluate(switchState),'false');
+            assert.equal(await evaluate("document.getElementById('developerPanel').hidden"),true);
             assert.equal(await evaluate("celestialSimulatorAdjusted"),false);
             assert.equal(await evaluate("appState.settings.atmosphericCloudRendering"),'reconstructed');
             await poll(status+".includes('Live satellite observations in use')");

@@ -104,6 +104,16 @@
     object-fit: contain;
 }
 
+#mainNavigation #developerModeSwitch {
+    margin-inline-start: auto;
+}
+
+#mainNavigation #developerModeSwitch[aria-checked="true"] {
+    color: #bdf5ff;
+    background: #204761;
+    border-color: #35c7e8;
+}
+
 #settingsNavButton > span { font-size: 28px; line-height: 1; font-variant-emoji: text; }
 
 

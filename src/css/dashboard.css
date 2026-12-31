@@ -996,7 +996,7 @@
 #cloudSunCard #liveSkyDetails dl { background: transparent; padding: 6px 0 0; border: 0; border-top: 1px solid #405470; display: grid; grid-template-columns: minmax(0, 1fr); }
 #cloudSunCard .environment-metrics > div { justify-content: flex-start; }
 #cloudSunCard .environment-metrics dd { margin-inline-start: .4em; }
-#mainNavigation #textSizeControl { flex: 0 0 190px; width: 190px; margin-inline-start: auto; }
+#mainNavigation #textSizeControl { flex: 0 0 190px; width: 190px; }
 #textSizeValue { display: inline-block; min-width: 30px; }
 @media (max-width: 679px) {
     #mainNavigation #textSizeControl {

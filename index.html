@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="src/css/base.css?release=208a3c16e61638d83bac68735cc2838b6695b8dffa0c4971377830d6d2779645">
 
     <link rel="stylesheet"
-      href="src/css/layout.css?release=573e322d474142d48c22cfd108fe1ce8d509ccc69ecd27802b57b37e4482bd67">
+      href="src/css/layout.css?release=12ce4aab2e20f83a0247c77b5568291f9b763151c894de3e33b84108cf07da6b">
 
     <link rel="stylesheet"
       href="src/css/components.css?release=8470da615647b6b6608b9959380a71804604051a3a075e45027f71edf04f0ea8">
@@ -48,7 +48,7 @@
       href="src/css/conditions.css?release=46c2b47c46b29d5f0652a0da620de6d34969f274b693464abddabbed0c47ecf9">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=43119ccbf3f403c944af28438f1889b440851e108046fcff5a18b3faea72c0d1">
+      href="src/css/dashboard.css?release=06f1ea138fcdea959cec9e06285162dd725d2e3800f02f747debca211ae4d70b">
 
 
     <link rel="stylesheet"
@@ -98,6 +98,22 @@
                     aria-label="Settings"
                     data-i18n-aria="settings">
                 <span aria-hidden="true">⚙︎</span>
+            </button>
+
+            <button id="developerModeSwitch"
+                    class="navigation-icon-button"
+                    type="button"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Developer Mode"
+                    data-i18n-aria="developerMode"
+                    aria-controls="developerPanel">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 3h6m-5 0v7l-6 8.5a1.5 1.5 0 0 0 1.2 2.5h13.6a1.5 1.5 0 0 0 1.2-2.5L14 10V3M7 15h10"/>
+                    <circle cx="10" cy="18" r=".65" fill="currentColor" stroke="none"/>
+                    <circle cx="14" cy="17" r=".65" fill="currentColor" stroke="none"/>
+                </svg>
             </button>
 
             <div id="textSizeControl">
@@ -194,8 +210,7 @@
             </div>
 
             <p id="developerSceneStatus" role="status" hidden></p>
-            <details id="developerPanel" hidden>
-                <summary data-i18n="developerMode">Developer Mode</summary>
+            <div id="developerPanel" hidden>
                 <div id="developerCelestial"></div>
                 <details id="developerCloud" data-developer-group="cloud">
                     <summary data-i18n="developer-cloud">Cloud rendering</summary>
@@ -220,7 +235,7 @@
                 <div class="developer-actions">
                     <button id="developerReset" type="button" data-i18n="developerReset">Reset experiments</button>
                 </div>
-            </details>
+            </div>
 
             <div id="lightningSampleControls" hidden>
                 <button id="lightningLoadSample" type="button" data-i18n="lightningLoadSample">Load lightning sample</button>
@@ -621,7 +636,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-31.3</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-31.5</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1599,7 +1614,7 @@
     <script src="src/js/liveSkyAppearanceReview.js?release=c8d094c71c02b05276d9e6af5872bf474eb480e7f794ea3736bde40f239511ca"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=af9e10e5a5eba0b815009e69e60cd5b39ce563064991a561b82b93db13947124"></script>
     <script src="src/js/interfaceTranslations.js?release=059ad0d0d5082a434564a8d186939811239e8ece935e8389ca1a531f8b024f11"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=408019f96787a8aaa394f050a571cdeabe354513b3a48a47318fa1b3d3900728"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=13e3e2ce6e4475bb896b889aea14544c17f981281ead0ccd6a019e947b4c83f0"></script>
 
 
 </body>
