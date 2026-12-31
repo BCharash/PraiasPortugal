@@ -277,15 +277,23 @@ function updateExperimentalCloudModeStatus() {
     const node = document.getElementById("experimentalCloudModeStatus");
     if (!node) return;
     const delivery = liveSkyController?.getSatelliteDelivery(getDashboardLocation()) ?? {};
-    const {status, extent, observedAtMs, receivedAtMs, maxAgeMs, replay, inUse, forecastValidAtMs} = delivery;
+    const {status, extent, observedAtMs, lastSuccessfulObservedAtMs, receivedAtMs,
+        maxAgeMs, replay, inUse, forecastValidAtMs} = delivery;
     const age = Number.isFinite(observedAtMs) ? Date.now()-observedAtMs : null;
     const stale = status==="grid-stale" || !replay && age!==null && age>maxAgeMs;
-    const key = inUse ? replay ? "atmosphericReplayActive" : "satelliteLive" :
+    const decodingFailure = ["grid-invalid-metadata","grid-invalid-manifest","grid-invalid-definition",
+        "grid-decoder-unavailable","grid-decode-failed","grid-invalid-decoded-fields",
+        "grid-decoded-size-limit"].includes(status);
+    const failure = status==="grid-observation-unavailable" ? "satelliteAcquisitionUnavailable" :
+        decodingFailure ? "satelliteDecodingFailed" :
+        status && !["grid-unconfigured","grid-outside-domain","grid-stale","grid-ready",
+            "grid-idle","grid-loading"].includes(status) ? "satelliteDeliveryFailed" : null;
+    const key = inUse ? replay ? "atmosphericReplayActive" : "satelliteLive" : failure ?? (
         status==="grid-outside-domain" ? "satelliteOutside" : stale ? "satelliteStale" :
         replay && (status==="grid-ready" || status==="grid-idle") ? "satelliteReplayAvailable" :
         age!==null ? "satelliteAvailable" : status==="grid-loading" ? "satelliteLoading" :
         status==="grid-idle" ? "satelliteUnchecked" :
-        !status || status==="grid-unconfigured" ? "satelliteDisconnected" : "satelliteUnavailable";
+        "satelliteDisconnected");
     const active = appState.settings.skyEnabled && appState.settings.skyClouds!==false &&
         appState.settings.skyRenderingEngine==="atmospheric" &&
         appState.settings.atmosphericCloudRendering==="reconstructed";
@@ -297,9 +305,15 @@ function updateExperimentalCloudModeStatus() {
     const formatAge = minutes=>new Intl.NumberFormat(locale,
         {style:"unit",unit:"minute",unitDisplay:"short"}).format(minutes);
     const report = [];
+    if (failure && inUse) report.push(translate(failure));
+    if (failure && stale) report.push(translate("satelliteStale"));
     if (extent) report.push(translate("satelliteMainland"));
-    if (age!==null) report.push(translate("satelliteObserved")+" "+formatDate(observedAtMs)+" ("+
-        formatAge(Math.max(0,Math.floor(age/60000)))+")");
+    const describeObservation = (label,time)=>translate(label)+" "+formatDate(time)+" ("+
+        formatAge(Math.max(0,Math.floor((Date.now()-time)/60000)))+")";
+    if (age!==null && (observedAtMs!==lastSuccessfulObservedAtMs || !failure && !stale))
+        report.push(describeObservation("satelliteObserved",observedAtMs));
+    if ((failure || stale) && Number.isFinite(lastSuccessfulObservedAtMs))
+        report.push(describeObservation("satelliteLastSuccessful",lastSuccessfulObservedAtMs));
     if (Number.isFinite(receivedAtMs)) report.push(translate("satelliteRetrieved")+" "+formatDate(receivedAtMs));
     if (replay && Number.isFinite(forecastValidAtMs)) report.push(
         translate(forecastValidAtMs===observedAtMs ? "satelliteReplayBaseline" : "satelliteReplaySharedBaseline")+

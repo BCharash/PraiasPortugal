@@ -15,15 +15,13 @@ function fixture(liveSatellite,productionSatellite) {
         window.fixtureGpsCalls++;
         resolve({coords:window.fixtureGpsFix});
     }}});
+    if (productionSatellite && !sessionStorage.getItem('blockProductionSatellite')) return;
     const fetchResource = window.fetch;
     window.fetch = (input,options) => {
         const url = new URL(input,location.href);
         if (productionSatellite) {
-            if (url.hostname==='praias-clouds.devbillec.workers.dev') {
-                window.fixtureGridRequests = (window.fixtureGridRequests ?? 0)+1;
-                if (sessionStorage.getItem('blockProductionSatellite'))
-                    return Promise.reject(new TypeError('Satellite endpoint unavailable for fallback test'));
-            }
+            if (url.hostname==='praias-clouds.devbillec.workers.dev')
+                return Promise.reject(new TypeError('Satellite endpoint unavailable for fallback test'));
             return fetchResource(input,options);
         }
         if (url.origin === location.origin) return fetchResource(input,options);
@@ -298,13 +296,13 @@ async function main() {
                 assert.match(details,/Mainland Portugal coverage.*Observed.*UTC.*Retrieved.*UTC/);
                 await evaluate("sessionStorage.setItem('blockProductionSatellite','true')");
                 await open('/',label(gps.placeName));
-                await poll(status+".includes('temporarily unavailable') && "+status+".includes('Forecast clouds in use')");
+                await poll(status+".includes('Satellite data delivery failed') && "+status+".includes('Forecast clouds in use')");
                 await evaluate("sessionStorage.removeItem('blockProductionSatellite')");
                 const island = {...gps,latitude:37.74,longitude:-25.67,placeName:'Ponta Delgada',timeZone:'Atlantic/Azores'};
                 await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(island))})`);
                 await open('/',label(island.placeName));
                 await poll(status+".includes('outside satellite coverage')");
-                assert.equal(await evaluate('window.fixtureGridRequests ?? 0'),0);
+                assert.equal(await evaluate("performance.getEntriesByType('resource').filter(entry => new URL(entry.name).hostname === 'praias-clouds.devbillec.workers.dev').length"),0);
                 assert.equal(await evaluate('developerEnabled()'),false);
                 console.log(JSON.stringify({productionSatellite:true,published,delivery,details,
                     forecastFallback:true,outsideCoverageWithoutRequest:true}));

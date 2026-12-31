@@ -1,3 +1,5 @@
+"use strict";
+
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -50,14 +52,15 @@ const payload=encode(arrays), staticPayload=encode([zenith]);
 const json=value=>JSON.parse(JSON.stringify(value));
 
 async function run() {
-    let now=start, observed=manifest, def=metadata, frameBytes=payload, fail=false, badDecoded=false;
+    let now=start, observed=manifest, def=metadata, frameBytes=payload, manifestError, badDecoded=false;
     const requests=[], timings=[];
-    const request=async (url,options)=>{
+    const request=async function(url,options) {
+        assert.equal(this,undefined);
         const {pathname,search}=new URL(url);
         requests.push(pathname);
         assert.equal(search,"");
         assert.equal(options.credentials,"omit");
-        if (fail && pathname==="/manifest") return new Response("",{status:503});
+        if (manifestError && pathname==="/manifest") return manifestError();
         if (pathname==="/manifest") return Response.json(observed);
         if (pathname==="/definition") return Response.json(def);
         return new Response(pathname==="/geometry"?staticPayload:frameBytes);
@@ -212,14 +215,23 @@ async function run() {
     assert.equal(geometryDecodes,1);
     assert.equal(observationDecodes,9);
 
-    fail=true;
+    manifestError=()=>new Response(null,{status:503});
     now+=25000;
     const failed=await ready();
-    assert.equal(failed.status,"grid-endpoint-unavailable");
+    assert.equal(failed.status,"grid-observation-unavailable");
+    assert.equal(failed.lastSuccessfulObservedAtMs,observed.observation.observedAtMs);
     assert.equal(snapshot(failed).evidenceMode,"forecast-only");
     assert.equal(snapshot(failed).satelliteGrid.fieldStatus.cloudMask.reason,"stale-field");
 
-    fail=false;
+    const staleTime=observed.observation.observedAtMs+1000;
+    manifestError=()=>new Response(null,{status:410,headers:{"X-Observed-At-Ms":String(staleTime)}});
+    now+=2000;
+    const stale=await ready();
+    assert.equal(stale.status,"grid-stale");
+    assert.equal(stale.observedAtMs,staleTime);
+    assert.equal(stale.lastSuccessfulObservedAtMs,failed.lastSuccessfulObservedAtMs);
+
+    manifestError=undefined;
     def={...metadata,width:400,height:700};
     feed.configure(settings);
     assert.equal((await ready()).status,"grid-invalid-definition");
@@ -227,6 +239,9 @@ async function run() {
     frameBytes=new Uint8Array(grid.limits.payloadBytes+1);
     feed.configure(settings);
     assert.equal((await ready()).status,"grid-payload-size-limit");
+    frameBytes=new Uint8Array([0]);
+    feed.configure(settings);
+    assert.equal((await ready()).status,"grid-decode-failed");
     frameBytes=payload;
     badDecoded=true;
     feed.configure(settings);
