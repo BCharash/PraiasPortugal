@@ -209,34 +209,6 @@
 
             </div>
 
-            <p id="developerSceneStatus" role="status" hidden></p>
-            <div id="developerPanel" hidden>
-                <div id="developerCelestial"></div>
-                <details id="developerCloud" data-developer-group="cloud">
-                    <summary data-i18n="developer-cloud">Cloud rendering</summary>
-                </details>
-                <details id="developerSatellite" data-developer-group="satellite">
-                    <summary data-i18n="developer-satellite">Satellite observations</summary>
-                </details>
-                <details data-developer-group="weather">
-                    <summary data-i18n="developer-weather">Weather diagnostics</summary>
-                    <div class="developer-actions"><button type="button" data-developer-export="weather" data-i18n="developerExportJson">Export JSON</button></div>
-                </details>
-                <details data-developer-group="performance">
-                    <summary data-i18n="developer-performance">Performance diagnostics</summary>
-                    <div class="developer-actions"><button type="button" data-developer-export="performance" data-i18n="developerExportJson">Export JSON</button></div>
-                </details>
-                <details data-developer-group="research">
-                    <summary data-i18n="developer-research">Research export</summary>
-                    <div class="developer-actions">
-                        <button id="developerCapture" type="button" data-developer-export="research" data-i18n="developerCapture">Export research JSON</button>
-                    </div>
-                </details>
-                <div class="developer-actions">
-                    <button id="developerReset" type="button" data-i18n="developerReset">Reset experiments</button>
-                </div>
-            </div>
-
             <div id="lightningSampleControls" hidden>
                 <button id="lightningLoadSample" type="button" data-i18n="lightningLoadSample">Load lightning sample</button>
                 <button id="lightningClearSample" type="button" data-i18n="lightningClearSample" hidden>Clear sample</button>
@@ -391,6 +363,34 @@
 
             <input id="liveSkyScrubber" type="range" min="0" max="24" step="1" value="0"
                    data-i18n-aria="skyPreviewTime" aria-label="Sky preview time" hidden>
+
+            <p id="developerSceneStatus" role="status" hidden></p>
+            <div id="developerPanel" hidden>
+                <div id="developerCelestial"></div>
+                <details id="developerCloud" data-developer-group="cloud">
+                    <summary data-i18n="developer-cloud">Cloud rendering</summary>
+                </details>
+                <details id="developerSatellite" data-developer-group="satellite">
+                    <summary data-i18n="developer-satellite">Satellite observations</summary>
+                </details>
+                <details data-developer-group="weather">
+                    <summary data-i18n="developer-weather">Weather diagnostics</summary>
+                    <div class="developer-actions"><button type="button" data-developer-export="weather" data-i18n="developerExportJson">Export JSON</button></div>
+                </details>
+                <details data-developer-group="performance">
+                    <summary data-i18n="developer-performance">Performance diagnostics</summary>
+                    <div class="developer-actions"><button type="button" data-developer-export="performance" data-i18n="developerExportJson">Export JSON</button></div>
+                </details>
+                <details data-developer-group="research">
+                    <summary data-i18n="developer-research">Research export</summary>
+                    <div class="developer-actions">
+                        <button id="developerCapture" type="button" data-developer-export="research" data-i18n="developerCapture">Export research JSON</button>
+                    </div>
+                </details>
+                <div class="developer-actions">
+                    <button id="developerReset" type="button" data-i18n="developerReset">Reset experiments</button>
+                </div>
+            </div>
 
             <!-- ==================================================
                  Dashboard Data Cards
@@ -636,7 +636,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-31.5</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-31.6</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
