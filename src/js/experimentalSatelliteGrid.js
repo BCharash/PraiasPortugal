@@ -216,9 +216,12 @@ const experimentalSatelliteGrid = (() => {
                 const resolved=resourceUrl(manifestUrl,location.href);
                 const page=new URL(location.href);
                 if (replayAtMs!==undefined && (!timestamp(replayAtMs) ||
-                    !["localhost","127.0.0.1","[::1]"].includes(page.hostname) ||
-                    new URL(resolved).origin!==page.origin)) throw new TypeError("Replay requires a local timestamped grid");
+                    new URL(resolved).origin!==page.origin ||
+                    value.replayRequest!==undefined && typeof value.replayRequest!=="function")) {
+                    throw new TypeError("Replay requires a same-origin timestamped grid");
+                }
                 next = {manifestUrl:resolved,replayAtMs,extent:value.extent,cacheFrames,
+                    request:replayAtMs!==undefined ? value.replayRequest ?? request : request,
                     decoders:new Map(Object.entries(decoders).filter(([,fn])=>typeof fn==="function")),
                     maxAgeMs,refreshMs,fieldMaxAgeMs:{...fieldMaxAgeMs}};
             }
@@ -234,7 +237,7 @@ const experimentalSatelliteGrid = (() => {
             const {signal} = controller;
             const current = ()=>{if (signal.aborted || pending!==controller) invalid("grid-cancelled");};
             const load = async (url,limit,cache="default")=>
-                readBytes(await request(url,{signal,credentials:"omit",redirect:"error",cache}),limit);
+                readBytes(await settings.request(url,{signal,credentials:"omit",redirect:"error",cache}),limit);
             const metadata = async (url,cache)=>{
                 const bytes = await load(url,limits.metadataBytes,cache);
                 try {return JSON.parse(new TextDecoder().decode(bytes));}
@@ -247,7 +250,7 @@ const experimentalSatelliteGrid = (() => {
                     invalid(settings.replayAtMs!==undefined ? "grid-replay-origin-mismatch" : "grid-resource-origin-mismatch");
                 return url;
             };
-            const manifestResponse = await request(base,{signal,credentials:"omit",redirect:"error",cache:"no-cache"});
+            const manifestResponse = await settings.request(base,{signal,credentials:"omit",redirect:"error",cache:"no-cache"});
             current();
             staleObservedAtMs = undefined;
             if (manifestResponse.status===410) {
@@ -293,7 +296,7 @@ const experimentalSatelliteGrid = (() => {
                 const decoder = settings.decoders.get(ref.encoding);
                 if (!decoder) invalid("grid-decoder-unavailable");
                 const bindResponse=resource==="observation" && frame.responseBinding==="praias-grid-v1";
-                const response=await request(ref.url,{signal,credentials:"omit",redirect:"error",
+                const response=await settings.request(ref.url,{signal,credentials:"omit",redirect:"error",
                     cache:bindResponse && !settings.cacheFrames?"no-store":"default"});
                 if (bindResponse && response.ok &&
                     (response.headers.get("X-Observed-At-Ms")!==String(frame.observedAtMs) ||
@@ -362,5 +365,5 @@ const experimentalSatelliteGrid = (() => {
         return {configure,read,pause,inspect,recheck};
     }
 
-    return Object.freeze({feed,limits});
+    return Object.freeze({feed,limits,validateDefinition:definition});
 })();

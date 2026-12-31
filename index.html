@@ -621,7 +621,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-31.2</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2026-12-31.3</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1167,12 +1167,15 @@
                     <button id="cloudExposureMatchingReset" type="button" data-i18n="developerAuto">Automatic</button>
                 </div>
                 <div id="experimentalCloudRow" hidden>
-                    <label for="experimentalCloudReplaySelect" data-i18n="atmosphericReplay">Local satellite replay</label>
+                    <label for="experimentalCloudReplaySelect" data-i18n="satelliteHistoricalReplay">Historical satellite replay</label>
                     <select id="experimentalCloudReplaySelect">
                         <option value="" data-i18n="atmosphericReplayOff">Off</option>
-                        <option value="research-local/knmi-live-preview/manifest.json" data-time="2026-12-30T16:20:00Z">KNMI · 2026-12-30 16:20 UTC</option>
-                        <option value="research-local/knmi/replay/manifest.json" data-time="2026-12-27T11:00:00Z">KNMI · 2026-12-27 11:00 UTC</option>
+                        <option value="./data/knmi-replay/2026-12-30.json">KNMI · 2026-12-30 16:20 UTC</option>
+                        <option value="./data/knmi-replay/2026-12-27.json">KNMI · 2026-12-27 11:00 UTC</option>
+                        <option id="experimentalCloudReplayImported" value="imported" data-i18n="satelliteReplayImported" hidden>Imported recording</option>
                     </select>
+                    <label for="experimentalCloudReplayImport" data-i18n="satelliteReplayImport">Import recording</label>
+                    <input id="experimentalCloudReplayImport" type="file" accept=".json,.gz,application/json,application/gzip" multiple>
                     <button id="experimentalCloudExport" type="button" disabled data-i18n="experimentalCloudExport">Export cloud diagnostics (JSON)</button>
                     <small id="experimentalCloudStatus" role="status"></small>
                 </div>
@@ -1552,7 +1555,7 @@
 
     <script src="src/js/alerts.js?release=3051cf08aa14ec1ac59b42981e559ddb39af9449b43a16afc17137dd8fc06f82"></script>
 
-    <script src="src/js/conditions.js?release=5864e924cf9e36b2312784929b14c8f1cff8065821eca863d2d3bd535edd8408"></script>
+    <script src="src/js/conditions.js?release=b222fc4fdb42fb7dafb10bd72b897e36a0f68621d3f6c9c949c528f27d2a0884"></script>
 
     <script src="src/js/dashboardCharts.js?release=3fa99988bf734c3fa9e80d3e8c807f57fe6fa192dba3d62c0ccc69654ba9a470"></script>
     <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
@@ -1570,9 +1573,9 @@
     <script src="src/js/contrastMath.js?release=b85dcf5a7e69742e3aa5e3747fcca0d41d4455152edbf5ed95911fa9e8770e6f"></script>
     <script src="src/js/cloud-rendering-v7/cloudFamilies.js?release=edf69e904776b9d64e4960f9d80bcd53dbb98b3920fe02316c0ae24b0a900832"></script>
     <script src="src/js/cloud-rendering-v7/sunsetAppearance.js?release=fb31927ba8db0d316f3a16fb1d808e1924457a9fc0e42aae56b400b46ba6a52a"></script>
-    <script src="src/js/cloud-rendering-v7/renderer.js?release=32fac52ce9ab36fd3c6b90279a17e9ccfc25b6bed219e010e1a87915b0af9ec7"></script>
+    <script src="src/js/cloud-rendering-v7/renderer.js?release=67847b5c0620671da0c3615dcc07899a390559297819a9714f6cc5b9f693a41b"></script>
     <script src="src/js/cloud-rendering-v7/motionScene.js?release=f7b6d356a748467ce592cc452f3742e5e450eb2e253faa72254e7da2ec0dc5b7"></script>
-    <script src="src/js/directionalSky.js?release=f188a84d9879e239ae110b5ceab603b5c85ceed6333c61e1d2fc5696a62dbb30"></script>
+    <script src="src/js/directionalSky.js?release=e5cc3e564d1f1bd48c1a93636c256b79b0c89fa740b0074b159894afdc977a84"></script>
     <script src="src/js/cloudWind.js?release=c1ad2f1cd8616a16fedd65f761eff087e1911a2148586144e47d6e7126c0127b"></script>
     <script src="src/js/sunsetDiagnostics.js?release=ffd3f5428db49de45c7ce229e5fa77662d56c2d12e059d2b4617ea5ee4070a25"></script>
     <script src="src/js/sunsetResearch.js?release=81ed5665eed123492ac19aefc39f951c44e16d9b4b28c3b37d3c14043bd91520"></script>
@@ -1580,11 +1583,11 @@
     <script src="src/js/sunsetIntegrated.js?release=482d350e6a5bb623b3a726be1960ba009b121c77d9adb3574f39c37ea5165dcd"></script>
     <script src="src/js/atmosphericArchive.js?release=f678baf3cd0da5622a48edc7b080ef72540b7e9258ff9d6a6244c9143161fa7c"></script>
     <script src="src/js/sunsetInterpretation.js?release=957d5d22eec713555f439ff0322ec039278a3439154fff34568940789190e5f9"></script>
-    <script src="src/js/experimentalSatelliteGrid.js?release=6fe9fc861469ffc0d15f69c4b470df72eb2344bc1e113642745e3b9cb440c5ff"></script>
-    <script src="src/js/experimentalCloudApplication.js?release=3f3dc17fc0d4a32ec77911acc46215b7def2ebeb58c798d504e2fd23c1c61af6"></script>
+    <script src="src/js/experimentalSatelliteGrid.js?release=835abc6e6a31028ea78da44b4917f9289cf4a32ff0f86243c1f47f80397227c7"></script>
+    <script src="src/js/experimentalCloudApplication.js?release=4e820cf46a762061c4d783d5607a21d446b9a0002d010fa0e851d76d0999fe0e"></script>
     <script src="src/js/experimentalCloud.js?release=35166711f0a74b04db289c30daf50b197ad4f994d76efcf41ffb1e749b71dbb2"></script>
     <script src="src/js/sunsetPredictionView.js?release=e10cfed7a3d0e68e7037b2e46b035cc177751f34865911df40eb159e3b97ae63"></script>
-    <script src="src/js/enhancedSkyClouds.js?release=58ad1ed15f7d4072dac4b35b871dcfc8f673c0f98959dc7f21c27932f3f30558"></script>
+    <script src="src/js/enhancedSkyClouds.js?release=80ca4c8a5389f97b7159f0f8dec05aeba1e283c17769c4a24c065207a45728aa"></script>
     <script src="src/js/atmosphericSkyTable.js?release=d55cff5b00919e309f71d153ceb97162f37a9ccaef08e631e5b97e4a85cfe0ef"></script>
     <script src="src/js/atmosphericSkyLut.js?release=5dd93e2cb53f41c7f63d851b46c1bf31802d50468d7f47473c73b425b0b4995a"></script>
     <script src="src/js/atmosphericDisplay.js?release=0e37c7b81643eb5c868b14c5726cd1e3e098ff9943f8c00d6cc700ccc5b0417d"></script>
@@ -1594,9 +1597,9 @@
     <script src="src/js/atmosphericCloudLight.js?release=7242f3176ef8a04bcab0356fdcda08a36828ea0afe5e2f7968d485a4c70892ab"></script>
     <script src="src/js/atmosphericSolarDisk.js?release=70ef636471932b07f09d6a9e381b717c33a8a382ca5e4e99fc5d33079ef0b12b"></script>
     <script src="src/js/liveSkyAppearanceReview.js?release=c8d094c71c02b05276d9e6af5872bf474eb480e7f794ea3736bde40f239511ca"></script>
-    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=87a4b09abdbd9b16e2c76e5008a2e6a71d8ecc011ffd2f7d4d5dccc1898220eb"></script>
-    <script src="src/js/interfaceTranslations.js?release=16720525e7468c6ba87631f80ef836443923595fa1d8cd5042a7a4611bda925c"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=4cf76ed77d7d1549112f6a0678507a730270858bb62d5983e7569a9f16c1a763"></script>
+    <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=af9e10e5a5eba0b815009e69e60cd5b39ce563064991a561b82b93db13947124"></script>
+    <script src="src/js/interfaceTranslations.js?release=059ad0d0d5082a434564a8d186939811239e8ece935e8389ca1a531f8b024f11"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=408019f96787a8aaa394f050a571cdeabe354513b3a48a47318fa1b3d3900728"></script>
 
 
 </body>

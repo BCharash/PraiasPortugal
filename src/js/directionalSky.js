@@ -219,7 +219,8 @@ const directionalSky = (() => {
         }) ?? [];
         const background=untouched.length?representatives({...forecast,samples:untouched},8):[];
         return {...observed,kind:"satellite-hybrid",samples:[...satellite,...background],
-            diagnostics:{...observed.diagnostics,satelliteAnchors:satellite.length,forecastAnchors:background.length}};
+            diagnostics:{...observed.diagnostics,satelliteAnchors:satellite.length,forecastAnchors:background.length,
+                overlappingForecastCandidates:(forecast?.samples.length ?? 0)-untouched.length}};
     }
 
     return Object.freeze({derive, destination, elevation, horizontal, representatives, solarBearings,mergeSatellite});

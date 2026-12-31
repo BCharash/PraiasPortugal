@@ -75,7 +75,7 @@ const experimentalCloudApplication = (() => {
 
     function satelliteReconstruction() {
         let cached, previousForecast, merged, revision=0;
-        return ({evidence,baseline,clock})=>{
+        function reconstruct({evidence,baseline,clock}) {
             const grid=evidence.satelliteGrid, origin=evidence.origin;
             if (!grid?.usable || grid.fieldStatus.cloudTop?.reason || !origin) return null;
             const replay=evidence.satelliteReplayAtMs!==undefined;
@@ -99,7 +99,9 @@ const experimentalCloudApplication = (() => {
                 if (merged) merged.geometryRevision=++revision;
             }
             return merged ? {directional:merged} : null;
-        };
+        }
+        reconstruct.inspect = ()=>({observed:cached?.plan,forecast:previousForecast,hybrid:merged});
+        return reconstruct;
     }
 
     function rendering(algorithm, context) {

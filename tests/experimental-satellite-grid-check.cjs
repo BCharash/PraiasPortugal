@@ -156,7 +156,7 @@ async function run() {
     assert.equal(hybrid.diagnostics.forecastAnchors,1);
     assert.equal(app.rendering(reconstruct,paintContext).status,"algorithm-active");
     assert.equal(reconstruct({...paintContext,evidence:snapshot(first,start-1500)}),null);
-    assert.throws(()=>feed.configure({...settings,manifestUrl:"https://other.example/manifest",replayAtMs:start}),/local/);
+    assert.throws(()=>feed.configure({...settings,manifestUrl:"https://other.example/manifest",replayAtMs:start}),/same-origin/);
     assert.equal(observedGeometry.at({latitude:44,longitude:-9}),null);
     assert.equal(view.value("viewingZenith",0),35);
     assert.equal(view.decodedBytes,1152000);

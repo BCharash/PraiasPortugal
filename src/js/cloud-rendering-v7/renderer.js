@@ -275,6 +275,30 @@ function makeRenderer(atlas,createCanvas){
    entry,alt,az,rel,depth,flip:item.flip,fixed,shadeOptions,geometry};
   cache.set(key,record);while(cache.size>160)cache.delete(cache.keys().next().value);return record;
  }
+ function spriteHeight(item,width,skyHeight,aspect){
+  if(item.heightFraction!==undefined)return skyHeight*item.heightFraction;
+  const shape=!item.expanded?(item.kind==="cirrus"?.60:item.layer===3?.48:item.kind==="bank"?.80:1.04):
+   item.layer===3?.48:["cirrus","cirrus_fibrous","cirrostratus","cirrocumulus"].includes(item.kind)?.72:
+   ["bank","stratus","altostratus","nimbostratus","stratocumulus"].includes(item.kind)?.86:
+   ["congestus","cumulonimbus"].includes(item.kind)?1.20:1.04;
+  return width*aspect*item.aspect*shape;
+ }
+ function footprint(item,width,height,d){
+  const heightRadius=height*(d?.height??1)/2;
+  const widthRadius=width*(d?.stretch??1)/2+Math.abs(d?.shear??0)*heightRadius;
+  return [widthRadius,heightRadius];
+ }
+ function inspectGeometry(canvas,items){
+  return items.map(item=>{
+   const sprite=atlas.get(item.name);
+   const width=canvas.width*item.width,height=spriteHeight(item,width,canvas.height,sprite.height/sprite.width);
+   const [rx,ry]=footprint(item,width,height,item.deformation);
+   const x=canvas.width*item.x,y=canvas.height*item.y;
+   return {id:item.id,sprite:item.name,source:item.anchor?.geometrySource??"procedural-forecast",
+    distanceKm:item.depth,elevation:item.el,heightKm:item.heightKm,opacity:item.opacity,
+    bounds:[Math.max(0,x-rx),Math.max(0,y-ry),Math.min(canvas.width,x+rx),Math.min(canvas.height,y+ry)]};
+  });
+ }
  function draw(canvas,items,sun,fixed,options={}){
   const ctx=canvas.getContext("2d"),w=canvas.width,h=options.skyHeight??canvas.height;ctx.clearRect(0,0,w,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   const bounds = Number.isFinite(sun.cloudAod) ? [] : null;
@@ -283,7 +307,7 @@ function makeRenderer(atlas,createCanvas){
   for(const item of items){const record=sprite(item,sun,fixed,options);
    const im=displaySprite(record,options.cloudDisplay,options.cloudExposureWeight),width=w*item.width;
    // Perspective: apparent cloud height proportional to width; flattened bank and cirrus.
-   const height=item.heightFraction!==undefined?h*item.heightFraction:width*im.height/im.width*item.aspect*(!item.expanded?(item.kind==="cirrus"?.60:item.layer===3?.48:item.kind==="bank"?.80:1.04):item.layer===3?.48:["cirrus","cirrus_fibrous","cirrostratus","cirrocumulus"].includes(item.kind)?.72:["bank","stratus","altostratus","nimbostratus","stratocumulus"].includes(item.kind)?.86:["congestus","cumulonimbus"].includes(item.kind)?1.20:1.04);
+   const height=spriteHeight(item,width,h,im.height/im.width);
    const x=w*item.x-width/2,y=h*item.y-height/2;
    const layer=record.geometry.heightKm>=6 ? 0 : record.geometry.heightKm>=2.5 ? 1 : 2;
    const opacity=item.opacity*(options.opacity?.[["high","mid","low"][layer]]??1);
@@ -312,7 +336,7 @@ function makeRenderer(atlas,createCanvas){
   ctx.restore();
   return bounds;
  }
- return {draw,inspect,cacheSize:()=>cache.size};
+ return {draw,inspect,inspectGeometry,cacheSize:()=>cache.size};
 }
 root.CloudRender={scene,solarWeights,shadePixels,makeRenderer};
 })(typeof window!=="undefined"?window:globalThis);

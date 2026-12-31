@@ -943,19 +943,23 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         if (visible) {
             if (replaying) {
                 if (!replayScene) {
-                    const clock=environmentContext.clock(replayAtMs,next.beach.timeZone || environmentContext.timeZone());
                     const {id,latitude,longitude}=next.beach;
-                    const site=replayBaseline?.schemaVersion===1 && Number.isFinite(replayBaseline.forecastValidAtMs) &&
-                        Array.isArray(replayBaseline.sites) ?
-                        replayBaseline.sites.find(point=>Math.abs(point.latitude-latitude)<.00001 &&
-                            Math.abs(point.longitude-longitude)<.00001) : null;
+                    const sites=replayBaseline?.schemaVersion===1 && Number.isFinite(replayBaseline.forecastValidAtMs) &&
+                        Array.isArray(replayBaseline.sites) ? replayBaseline.sites : [];
+                    const site=replayBaseline?.useRecordedObserver ? sites[0] :
+                        sites.find(point=>Math.abs(point.latitude-latitude)<.00001 &&
+                            Math.abs(point.longitude-longitude)<.00001);
+                    const observer = replayBaseline?.useRecordedObserver && site ? {...next.beach,
+                        latitude:site.latitude,longitude:site.longitude,name:site.name || `${site.latitude}, ${site.longitude}`,
+                        timeZone:site.timeZone} : next.beach;
+                    const clock=environmentContext.clock(replayAtMs,observer.timeZone || environmentContext.timeZone());
                     const weather=site?.weather;
                     const valid=["cloudCoverLow","cloudCoverMid","cloudCoverHigh","cloudCover"].every(key=>
                         Number.isFinite(weather?.[key]) && weather[key]>=0 && weather[key]<=100);
                     replayScene={aerosol:valid?site.aerosol:null,
-                        forecastValidAtMs:valid?replayBaseline.forecastValidAtMs:null,next:{...next,clock,aerosol:null,
-                            atmosphere:null,weather:valid?{...weather,requestedBeachId:id,requestedLatitude:latitude,
-                                requestedLongitude:longitude,currentTime:clock.civilTime}:null}};
+                        forecastValidAtMs:valid?replayBaseline.forecastValidAtMs:null,next:{...next,beach:observer,clock,aerosol:null,
+                            atmosphere:null,weather:valid?{...weather,requestedBeachId:id,requestedLatitude:observer.latitude,
+                                requestedLongitude:observer.longitude,currentTime:clock.civilTime}:null}};
                 }
                 next=replayScene.next;
                 const recorded=new Date(replayAtMs);
@@ -964,7 +968,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 previewTime.textContent=translate("atmosphericReplayTime").replace("{time}",
                     new Intl.DateTimeFormat(interfaceLocale(options.language),{
                         timeZone:next.beach.timeZone || environmentContext.timeZone(),dateStyle:"short",timeStyle:"short"
-                    }).format(recorded));
+                    }).format(recorded)) + " · " + next.beach.name;
             } else {
                 replayScene=null;
                 next=updatePreview(next);
@@ -1072,7 +1076,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             const active = renderingStatus?.effectiveEngine==="atmospheric" &&
                 experimentalPaint?.directional?.kind==="satellite-hybrid";
             const replay = experimentalGridSelected && replayAtMs!==undefined;
-            const delivery = replay ? satelliteGridFeed?.inspect(beach) : liveGridFeed?.inspect(beach);
+            const delivery = replay ? satelliteGridFeed?.inspect(replayScene?.next.beach ?? beach) :
+                liveGridFeed?.inspect(beach);
             return {...delivery,replay,forecastValidAtMs:replay ? replayScene?.forecastValidAtMs : undefined,
                 inUse:active && (replay || !experimentalGridSelected)};
         },
@@ -1110,6 +1115,20 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         getExperimentalCloudStatus: () => renderingStatus?.effectiveEngine==="atmospheric" ?
             experimentalPaint?.directional?.kind==="satellite-hybrid" && experimentalPaint.directional.mode==="replay" ?
                 "satellite-replay-active":experimentalPaint?.status : null,
+        getCloudGeometryAudit() {
+            const plan = experimentalPaint?.directional;
+            const source = plan?.kind==="satellite-hybrid" ? reconstructSatellite?.inspect() : null;
+            const samples = plan ? directionalSky.representatives(plan) : [];
+            const satellite = source?.hybrid?.samples.slice(0,source.hybrid.diagnostics.satelliteAnchors) ?? [];
+            return {scene:replayScene?.next.clock.instantMs ?? state?.clock?.instantMs,
+                observer:replayScene?.next.beach ?? state?.beach,
+                renderMode:options.atmosphericCloudRendering,observedAtMs:plan?.observedAtMs,
+                candidateCounts:source?.observed?.diagnostics,
+                satelliteCandidates:source?.observed?.samples ?? [],
+                selectedSatellite:samples.filter(sample=>satellite.includes(sample)),
+                forecastCandidates:source?.forecast?.samples ?? [],merge:plan?.diagnostics,
+                drawOrder:enhancedClouds?.getCloudGeometry() ?? []};
+        },
         getExperimentalCloudDiagnostics() {
             if (!experimentalInput || renderingStatus?.effectiveEngine !== "atmospheric") return null;
             const {solarElevation,solarAzimuth} = renderer.getInputs();

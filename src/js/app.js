@@ -136,7 +136,7 @@ function subscribeApplicationEnvironment(listener) {
 // Main-app sky options are persisted with existing settings; no lab adapter.
 let liveSkyController = null;
 const developerGroups = ["celestial","sky","cloud","satellite","sunset","weather","performance","research"];
-let developerSessionChoice;
+let developerSessionChoice, replaySelectionVersion=0;
 function developerEnabled() {
     return developerSessionChoice ??
         (new URLSearchParams(location.search).has("dev") || appState.settings.developerMode===true);
@@ -166,7 +166,9 @@ function resetDeveloperExperiments({celestial=true, satellite=true, cloud=true} 
         document.getElementById("celestialSimulator")?.querySelector("[data-sky-review-close]")?.click();
     }
     if (satellite) {
+        replaySelectionVersion++;
         document.getElementById("experimentalCloudReplaySelect").value = "";
+        document.getElementById("experimentalCloudReplayImport").value = "";
         document.getElementById("experimentalCloudStatus").textContent = "";
     }
     liveSkyController?.resetDeveloperExperiments({cloud,satellite});
@@ -242,6 +244,8 @@ function initializeDeveloperControls() {
             atmosphericCloudMode:appState.settings.atmosphericCloudRendering,
             parameters:{cloudExposureMatchingPercent:liveSkyController?.getCloudExposureMatching() || null},
             satellite:liveSkyController?.getSatelliteDelivery(beach),
+            cloudGeometry:group==="research" && developerTool("satellite") ?
+                liveSkyController?.getCloudGeometryAudit() : null,
             reconstruction:group==="research" && developerTool("satellite") ?
                 liveSkyController?.getExperimentalCloudDiagnostics() : null,
             forecast:developerTool("weather") && weather ? {
@@ -270,6 +274,7 @@ function updateExperimentalCloudModeStatus() {
     const stale = status==="grid-stale" || !replay && age!==null && age>maxAgeMs;
     const key = inUse ? replay ? "atmosphericReplayActive" : "satelliteLive" :
         status==="grid-outside-domain" ? "satelliteOutside" : stale ? "satelliteStale" :
+        replay && (status==="grid-ready" || status==="grid-idle") ? "satelliteReplayAvailable" :
         age!==null ? "satelliteAvailable" : status==="grid-loading" ? "satelliteLoading" :
         status==="grid-idle" ? "satelliteUnchecked" :
         !status || status==="grid-unconfigured" ? "satelliteDisconnected" : "satelliteUnavailable";
@@ -505,36 +510,37 @@ function initializeAtmosphericDisplayControls() {
     }
     const replay = document.getElementById("experimentalCloudReplaySelect");
     const exportButton = document.getElementById("experimentalCloudExport");
-    if (replay) replay.disabled=!["localhost","127.0.0.1","[::1]"].includes(location.hostname);
-    let replayBaselineRequest;
-    replay?.addEventListener("change",async ()=>{
-        const {value}=replay;
-        const status=document.getElementById("experimentalCloudStatus");
-        status.textContent="";
-        if (!value) {
-            liveSkyController?.configureExperimentalCloud({satelliteGrid:null});
-            return;
-        }
+    const replayImport = document.getElementById("experimentalCloudReplayImport");
+    const imported = document.getElementById("experimentalCloudReplayImported");
+    const status = document.getElementById("experimentalCloudStatus");
+    let lastImport;
+    async function selectRecording(source) {
+        const version = ++replaySelectionVersion;
+        liveSkyController?.configureExperimentalCloud({satelliteGrid:null});
+        status.textContent = "";
+        if (!source || !developerTool("satellite")) return;
+        status.textContent = translate("satelliteReplayLoading");
         try {
-            replayBaselineRequest??=fetch("./tests/fixtures/knmi-replay-baseline.json").then(response=>{
-                if (!response.ok) throw new Error("Replay baseline unavailable");
-                return response.json();
-            }).catch(error=>{replayBaselineRequest=null;throw error;});
-            const [{decoder,encoding},replayBaseline]=await Promise.all([
-                import("./knmiSatelliteGrid.mjs"),replayBaselineRequest
-            ]);
-            if (value!==replay.value || !developerTool("satellite")) return;
-            liveSkyController?.configureExperimentalCloud({replayBaseline,satelliteGrid:{
-                manifestUrl:value,decoders:{[encoding]:decoder},maxAgeMs:1200000,refreshMs:300000,
-                replayAtMs:Date.parse(replay.selectedOptions[0].dataset.time)
-            }});
+            const {loadKnmiReplay} = await import("./knmiReplay.mjs");
+            const recording = await loadKnmiReplay(source,getDashboardLocation());
+            if (version!==replaySelectionVersion || !developerTool("satellite")) return;
+            liveSkyController?.configureExperimentalCloud(recording);
+            status.textContent = "";
         } catch {
-            if (value===replay.value) {
-                replay.value="";
-                liveSkyController?.configureExperimentalCloud({satelliteGrid:null});
-                status.textContent=translate("atmosphericReplayUnavailable");
-            }
+            if (version!==replaySelectionVersion) return;
+            replay.value = "";
+            status.textContent = translate("atmosphericReplayUnavailable");
         }
+    }
+    replay?.addEventListener("change",()=>selectRecording(replay.value==="imported" ? lastImport : replay.value));
+    replayImport?.addEventListener("change",()=>{
+        const files = Array.from(replayImport.files);
+        if (!files.length) return;
+        replayImport.value = "";
+        lastImport = files.length===1 ? files[0] : files;
+        imported.hidden = false;
+        replay.value = "imported";
+        void selectRecording(lastImport);
     });
     exportButton?.addEventListener("click",()=>{
         const report = liveSkyController?.getExperimentalCloudDiagnostics();

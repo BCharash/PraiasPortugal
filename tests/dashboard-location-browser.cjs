@@ -51,6 +51,32 @@ function fixture(liveSatellite,productionSatellite) {
     };
 }
 
+function summarizeGeometry(standard,reconstructed) {
+    const bands = samples=>[samples.filter(s=>s.distanceKm<12).length,
+        samples.filter(s=>s.distanceKm>=12 && s.distanceKm<30).length,
+        samples.filter(s=>s.distanceKm>=30 && s.distanceKm<80).length,
+        samples.filter(s=>s.distanceKm>=80).length];
+    const local = plan=>plan.drawOrder.filter(item=>item.source==='procedural-forecast');
+    const satellite = reconstructed.drawOrder.filter(item=>item.source==='satellite');
+    const forecastDirectional = plan=>plan.drawOrder.filter(item=>item.source==='directional-forecast');
+    const validBounds = ([a,b,c,d])=>a<c && b<d;
+    const overlap = ([a,b,c,d],[e,f,g,h])=>Math.max(a,e)<Math.min(c,g) && Math.max(b,f)<Math.min(d,h);
+    const exposed = satellite.filter(item=>validBounds(item.bounds));
+    const laterLocal = item=>reconstructed.drawOrder.slice(reconstructed.drawOrder.indexOf(item)+1)
+        .filter(later=>later.source==='procedural-forecast' && validBounds(later.bounds));
+    const localIdentical = JSON.stringify(local(standard))===JSON.stringify(local(reconstructed));
+    return {observedAt:new Date(reconstructed.observedAtMs).toISOString(),
+        gridCells:reconstructed.candidateCounts,merge:reconstructed.merge,
+        candidateBands:bands(reconstructed.satelliteCandidates),selectedBands:bands(reconstructed.selectedSatellite),
+        standardLocalBands:bands(local(standard)),reconstructedLocalBands:bands(local(reconstructed)),localIdentical,
+        standardDirectionalBands:bands(forecastDirectional(standard)),
+        reconstructedDirectionalForecastBands:bands(forecastDirectional(reconstructed)),
+        paintedSatelliteBands:bands(exposed),satelliteDrawn:satellite.length,
+        selectedTopAtMostFive:reconstructed.selectedSatellite.filter(sample=>sample.topElevation<=5).length,
+        paintedSatelliteWithLaterLocalOverlap:exposed.filter(item=>laterLocal(item).some(other=>overlap(item.bounds,other.bounds))).length,
+        localMidpointAtLeast60:local(reconstructed).filter(item=>item.elevation>=60).length};
+}
+
 async function main() {
     const browserPath = process.argv[2];
     assert.ok(browserPath,'Usage: node tests/dashboard-location-browser.cjs <chromium-executable>');
@@ -70,7 +96,9 @@ async function main() {
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
     const localOrigin = 'http://127.0.0.1:' + server.address().port;
     const published = process.argv.includes('--knmi-published');
-    const productionSatellite = published || process.argv.includes('--knmi-production');
+    const geometryAudit = process.argv.includes('--knmi-audit');
+    const importReplay = process.argv.includes('--knmi-import');
+    const productionSatellite = published || geometryAudit || importReplay || process.argv.includes('--knmi-production');
     const origin = productionSatellite ? 'https://bcharash.github.io/PraiasPortugal' : localOrigin;
     const profile = await fs.mkdtemp(path.join(os.tmpdir(),'praias-location-browser-'));
     const env = {...process.env};delete env.ELECTRON_RUN_AS_NODE;
@@ -87,7 +115,7 @@ async function main() {
         const targets=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
         socket=new WebSocket(targets.find(target=>target.type==='page').webSocketDebuggerUrl);
         await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});
-        const pending=new Map(), errors=[];let sequence=0;
+        const pending=new Map(), errors=[], replayRequests=[];let sequence=0;
         socket.onmessage=event=>{
             const message=JSON.parse(event.data);
             if(message.id) pending.get(message.id)?.(message);
@@ -95,6 +123,7 @@ async function main() {
             if(message.method==='Fetch.requestPaused') {
                 const {requestId,request:{url}} = message.params;
                 const route=url.slice(origin.length);
+                if (/knmi-replay\/|knmiReplay\.mjs/.test(route)) replayRequests.push(route);
                 void (async()=>{
                     try {
                         if (published && route!=='/__fixture') {
@@ -149,6 +178,65 @@ async function main() {
             source:'('+fixture.toString()+')('+liveSatellite+','+productionSatellite+');'
         });
         await open('/__fixture');
+        if (importReplay) {
+            const island={version:1,type:'gps',latitude:37.74,longitude:-25.67,placeName:'Ponta Delgada',
+                timeZone:'Atlantic/Azores',capturedAt:Date.now()};
+            await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(island))});
+                localStorage.setItem('praiasDePortugalSettings',JSON.stringify({startupBeach:'last',startupPage:'dashboard',
+                    language:'en',skyRenderingEngine:'atmospheric',atmosphericCloudRendering:'reconstructed'}));`);
+            await open('/',label(island.placeName));
+            assert.deepEqual(replayRequests,[]);
+            await evaluate("document.getElementById('developerMode').click()");
+            assert.deepEqual(replayRequests,[]);
+            await send('DOM.enable');
+            const {root:{nodeId}} = await send('DOM.getDocument');
+            const {nodeId:fileInput} = await send('DOM.querySelector',{nodeId,selector:'#experimentalCloudReplayImport'});
+            const recording = path.join(root,'data','knmi-replay','2026-12-30.json');
+            await send('DOM.setFileInputFiles',{nodeId:fileInput,files:[recording]});
+            const scene = 'liveSkyController.getCloudReplayScene()';
+            const stamp = Date.parse('2026-12-30T16:20:00Z');
+            const canvas = "document.querySelector('.preview-sky-enhanced-clouds')";
+            await poll(`${canvas}?.dataset.replayFrame==='${stamp}/satellite-hybrid'`);
+            const replayScene = await evaluate(scene);
+            assert.equal(replayScene.beach.latitude,39.17118);
+            assert.equal(replayScene.beach.timeZone,'Europe/Lisbon');
+            assert.equal(replayScene.clock.instantMs,stamp);
+            assert.equal(await evaluate(label(island.placeName)),true);
+            assert.ok(await evaluate("document.getElementById('developerSceneStatus').textContent.includes('Santa Rita Sul')"));
+            assert.equal(replayRequests.filter(url=>url.includes('knmi-replay/')).length,0);
+            const solar = await evaluate('getLiveSkyAppearanceDiagnostics().solarElevation');
+            await evaluate("document.getElementById('atmosphericCloudStandard').click()");
+            await poll(`${canvas}?.dataset.replayFrame==='${stamp}/baseline'`);
+            assert.equal(await evaluate('getLiveSkyAppearanceDiagnostics().solarElevation'),solar);
+            assert.deepEqual(await evaluate(scene),replayScene);
+            await evaluate(`(() => {
+                const input=document.getElementById('experimentalCloudReplayImport');
+                const transfer=new DataTransfer();
+                transfer.items.add(new File(['{}'],'malformed.json',{type:'application/json'}));
+                input.files=transfer.files;
+                input.dispatchEvent(new Event('change'));
+            })()`);
+            await poll("document.getElementById('experimentalCloudStatus').textContent===translate('atmosphericReplayUnavailable')");
+            assert.equal(await evaluate(scene),null);
+            assert.equal(await evaluate(label(island.placeName)),true);
+            await evaluate(`(() => {
+                const replay=document.getElementById('experimentalCloudReplaySelect');
+                replay.selectedIndex=2;
+                replay.dispatchEvent(new Event('change'));
+            })()`);
+            await poll(`${scene}?.clock.instantMs===Date.parse('2026-12-27T11:00:00Z')`);
+            assert.equal(replayRequests.filter(url=>url.includes('knmi-replay/')).length,1);
+            const fixtureDirectory = path.join(root,'research-local','knmi-live-preview');
+            await send('DOM.setFileInputFiles',{nodeId:fileInput,files:[
+                ...['manifest.json','definition.json','frame.gz'].map(file=>path.join(fixtureDirectory,file)),
+                path.join(root,'tests','fixtures','knmi-replay-baseline.json')
+            ]});
+            await poll(`${scene}?.clock.instantMs===${stamp}`);
+            assert.equal(replayRequests.filter(url=>url.includes('knmi-replay/')).length,1);
+            assert.deepEqual(errors.map(error=>error.exception?.description ?? error.text),[]);
+            console.log('HTTPS PWA replay import, on-demand loading, recorded observer, synchronized modes and invalid-file fallback passed');
+            return;
+        }
         if (liveSatellite || productionSatellite) {
             if (liveSatellite) await send('Emulation.setDeviceMetricsOverride',{
                 width:390,height:844,deviceScaleFactor:1,mobile:true
@@ -157,11 +245,41 @@ async function main() {
                 timeZone:'Europe/Lisbon',capturedAt:Date.now()};
             await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(gps))});
                 localStorage.setItem('praiasDePortugalSettings',JSON.stringify({startupBeach:'last',startupPage:'dashboard',
-                    language:'en',skyRenderingEngine:'atmospheric',atmosphericCloudRendering:'reconstructed'}));`);
+                    language:'en',skyRenderingEngine:'atmospheric',atmosphericCloudRendering:'reconstructed',
+                    skyAnimation:${!geometryAudit}}));`);
             await open('/',label(gps.placeName));
             const status = "document.getElementById('experimentalCloudModeStatus').textContent";
             await poll(status+".includes('Live satellite observations in use')");
             const click = id=>evaluate(`document.getElementById('${id}').click()`);
+            if (geometryAudit) {
+                const reports = [];
+                const audit = 'liveSkyController.getCloudGeometryAudit()';
+                for (const [site,index] of [[gps,0],[gps,1],[gps,2],
+                    [{...gps,latitude:39.13865,longitude:-9.37952,placeName:'Praia da Física test point'},1],
+                    [{...gps,latitude:39.13865,longitude:-9.37952,placeName:'Praia da Física test point'},2]]) {
+                    await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(site))})`);
+                    await open('/',label(site.placeName));
+                    if (index) {
+                        await click('developerMode');
+                        await evaluate(`(() => {
+                            const replay=document.getElementById('experimentalCloudReplaySelect');
+                            replay.selectedIndex=${index};
+                            replay.dispatchEvent(new Event('change'));
+                        })()`);
+                    }
+                    await click('atmosphericCloudReconstructed');
+                    await poll(`${audit}.selectedSatellite.length>0 && ${audit}.drawOrder.some(item=>item.source==='satellite')
+                        && ${index ? audit+".observedAtMs===Date.parse('"+[null,'2026-12-30T16:20:00Z','2026-12-27T11:00:00Z'][index]+"')" : "true"}`);
+                    const reconstructed = await evaluate(audit);
+                    await click('atmosphericCloudStandard');
+                    await poll(`${audit}.drawOrder.length && !${audit}.drawOrder.some(item=>item.source==='satellite')`);
+                    const standard = await evaluate(audit);
+                    reports.push({site:site.placeName,...summarizeGeometry(standard,reconstructed)});
+                    if (index) await click('developerMode');
+                }
+                console.log(JSON.stringify(reports,null,2));
+                return;
+            }
             await click('atmosphericCloudStandard');
             await poll(status+".includes('available but not in use')");
             await click('atmosphericCloudReconstructed');

@@ -202,7 +202,9 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
         }
         entry.horizon.setWind(directional.kind==="satellite-hybrid" && directional.mode==="replay" ?
             () => ({e:0,n:0,source:"unavailable"}) : entry.remoteWind);
+        const satelliteCount = directional.kind==="satellite-hybrid" ? directional.diagnostics.satelliteAnchors : 0;
         const anchors = directionalSky.representatives(directional).map(sample => {
+            const geometrySource = directional.samples.indexOf(sample)<satelliteCount ? "satellite" : "directional-forecast";
             const bearing = sample.bearing * Math.PI / 180;
             const height = (sample.topKm + sample.baseKm) / 2;
             const layer = height >= 6 ? 0 : height >= 2.5 ? 1 : 2;
@@ -213,7 +215,7 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
                 size:Math.min(sample.footprintKm * 1.8, sample.distanceKm *
                     2 * Math.tan(sample.angularWidth * Math.PI / 360)),
                 verticalHalfKm:(sample.topKm - sample.baseKm)/2,
-                opacity:sample.cover * .82, flip:variant % 2 === 0, aspect:1, directional:true};
+                opacity:sample.cover * .82, flip:variant % 2 === 0, aspect:1, directional:true,geometrySource};
         });
         entry.horizon.satellite(anchors, directional.validTimeMs, directional.knownAt, !prior, revised);
         entry.directional = directional;
@@ -234,6 +236,9 @@ function createEnhancedSkyClouds(root, onHorizonPaint = () => {}, onRenderingSta
                     draw(now,true);
                 });
             }
+        },
+        getCloudGeometry() {
+            return canvas.hidden || !lastPaint ? [] : renderer.inspectGeometry(canvas,lastPaint.items);
         },
         getCloudDisplayDiagnostics() {
             return {percent:cloudExposureMatching,sceneExposure:cloudDisplay?.exposure ?? null,

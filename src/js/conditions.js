@@ -755,12 +755,14 @@ function renderConditionsCelestial(data, simulationClock = null) {
     if (sceneStatus) {
         const key = useRecorded ? "atmosphericReplayTime" :
             data?.beach && hasCelestialSimulatorParameter() && celestialSimulatorAdjusted ? "developerSimulatedSky" : null;
-        const text = key ? translate(key).replace("{time}",recorded?.clock.civilTime.replace("T"," ") ?? "") : "";
+        const caption = key ? translate(key).replace("{time}",recorded?.clock.civilTime.replace("T"," ") ?? "") : "";
+        const text = useRecorded ? caption + " · " + recorded.beach.name : caption;
         sceneStatus.hidden = !key;
         if (sceneStatus.textContent!==text) sceneStatus.textContent = text;
     }
     const clock = useRecorded ? recorded.clock : usePreview ? preview.clock : simulationClock;
-    const context = environmentContext.create(data?.beach, useRecorded ? recorded.weather : data?.weather, clock?.instantMs);
+    const context = environmentContext.create(useRecorded ? recorded.beach : data?.beach,
+        useRecorded ? recorded.weather : data?.weather, clock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
     const starLayer = document.getElementById("celestialStarLayer")?.firstElementChild;
     if (!context) {
