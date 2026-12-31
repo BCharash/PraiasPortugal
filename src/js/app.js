@@ -104,7 +104,7 @@ window.getLiveSkySunsetDiagnostics = (targetMs = Date.now()) => {
     });
 };
 window.getLiveSkySunsetResearch = (selectedDate,days=1) => {
-    if (!hasCelestialSimulatorParameter()) return null;
+    if (!developerTool("sunset")) return null;
     const {beach,weather,clock} = getApplicationEnvironment();
     if (!beach || !clock) return null;
     const asOfMs = clock.instantMs;
@@ -119,7 +119,7 @@ function publishApplicationEnvironment() {
 }
 function syncLiveSkyRegionalFeed(beach = getDashboardLocation()) {
     if (typeof regionalAtmosphere === "undefined") return;
-    const predictionOpen = new URLSearchParams(location.search).has("dev") &&
+    const predictionOpen = developerTool("sunset") &&
         !!document.querySelector("#celestialPopover:not([hidden]) .sunset-prediction[open]");
     syncRegionalModelFeed(!document.hidden && appState.currentPage === "dashboard" &&
         (predictionOpen || (appState.settings.skyEnabled && appState.settings.skyClouds !== false &&
@@ -135,17 +135,149 @@ function subscribeApplicationEnvironment(listener) {
 
 // Main-app sky options are persisted with existing settings; no lab adapter.
 let liveSkyController = null;
+const developerGroups = ["celestial","sky","cloud","satellite","sunset","weather","performance","research"];
+let developerSessionChoice;
+function developerEnabled() {
+    return developerSessionChoice ??
+        (new URLSearchParams(location.search).has("dev") || appState.settings.developerMode===true);
+}
+function developerTool(group) {
+    return developerEnabled() && appState.settings.developerTools?.[group]!==false;
+}
+
+function exportDeveloperJson(name, report) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report)],{type:"application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function resetDeveloperExperiments({celestial=true, satellite=true, cloud=true} = {}) {
+    if (celestial) {
+        stopCelestialSimulatorRun();
+        celestialSimulatorAdjusted = false;
+        delete window.celestialSimulatorTime;
+        const url = new URL(location.href);
+        if (url.searchParams.has("celestialSim")) {
+            url.searchParams.delete("celestialSim");
+            history.replaceState(null,"",url);
+        }
+        document.getElementById("celestialSimulator")?.querySelector("[data-sky-review-close]")?.click();
+    }
+    if (satellite) {
+        document.getElementById("experimentalCloudReplaySelect").value = "";
+        document.getElementById("experimentalCloudStatus").textContent = "";
+    }
+    liveSkyController?.resetDeveloperExperiments({cloud,satellite});
+}
+function syncDeveloperControls() {
+    const enabled = developerEnabled();
+    document.getElementById("developerMode").checked = enabled;
+    document.getElementById("developerToolGroups").hidden = !enabled;
+    const panel = document.getElementById("developerPanel");
+    panel.hidden = !enabled;
+    if (!enabled) panel.open = false;
+    document.getElementById("developerCapture").hidden = !developerTool("research");
+    const simulator = document.getElementById("celestialSimulator");
+    if (simulator) simulator.hidden = !hasCelestialSimulatorParameter();
+    document.getElementById("celestialPopover").querySelector(".celestial-popover-close")?.click();
+    syncAtmosphericDisplayControls();
+    if (currentDashboardData) renderConditionsCelestial(currentDashboardData);
+    publishApplicationEnvironment();
+}
+function initializeDeveloperControls() {
+    const master = document.getElementById("developerMode");
+    master.addEventListener("change",()=>{
+        developerSessionChoice = appState.settings.developerMode = master.checked;
+        if (!master.checked) resetDeveloperExperiments();
+        saveSettings();
+        syncDeveloperControls();
+    });
+    const groups = document.getElementById("developerToolGroups");
+    for (const group of developerGroups) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = appState.settings.developerTools?.[group]!==false;
+        input.addEventListener("change",()=>{
+            appState.settings.developerTools = {...appState.settings.developerTools,[group]:input.checked};
+            if (!input.checked && ["celestial","satellite","cloud","sky"].includes(group)) {
+                if (group==="sky")
+                    document.getElementById("celestialSimulator")?.querySelector("[data-sky-review-close]")?.click();
+                resetDeveloperExperiments({celestial:group==="celestial",satellite:group==="satellite",cloud:group==="cloud"});
+            }
+            saveSettings();
+            syncDeveloperControls();
+        });
+        const title = document.createElement("span");
+        title.dataset.i18n = "developer-"+group;
+        title.textContent = translate(title.dataset.i18n);
+        label.append(input,title);
+        groups.append(label,document.createElement("br"));
+    }
+    document.getElementById("developerReset").addEventListener("click",()=>{
+        resetDeveloperExperiments();
+        syncDeveloperControls();
+    });
+    document.getElementById("developerCapture").addEventListener("click",()=>{
+        if (!developerTool("research")) return;
+        const {beach,weather,clock} = getApplicationEnvironment();
+        const resources = developerTool("performance") ? performance.getEntriesByType("resource") : null;
+        const report = {schemaVersion:1,capturedAtMs:Date.now(),observer:beach && {
+            latitude:beach.latitude,longitude:beach.longitude,name:beach.name},clock,
+            solar:liveSkyController?.getSolarDiagnostics(),
+            rendering:liveSkyController?.getRenderingStatus(),
+            atmosphericCloudMode:appState.settings.atmosphericCloudRendering,
+            parameters:{cloudExposureMatchingPercent:liveSkyController?.getCloudExposureMatching() || null},
+            satellite:liveSkyController?.getSatelliteDelivery(beach),
+            reconstruction:developerTool("satellite") ? liveSkyController?.getExperimentalCloudDiagnostics() : null,
+            forecast:developerTool("weather") && weather ? {
+                cloudCover:weather.cloudCover,weatherCode:weather.weatherCode
+            } : null,
+            performance:resources ? {resourceEntries:resources.length,
+                reportedTransferBytes:resources.reduce((sum,entry)=>sum+(entry.transferSize || 0),0),
+                javascriptHeapBytes:performance.memory?.usedJSHeapSize ?? null,
+                device:liveSkyController?.getDeviceDiagnostics()} : null};
+        exportDeveloperJson("praias-research-"+report.capturedAtMs+".json",report);
+    });
+    syncDeveloperControls();
+}
 window.configureExperimentalCloud = config => liveSkyController?.configureExperimentalCloud(config) ?? false;
 function updateExperimentalCloudModeStatus() {
     const node = document.getElementById("experimentalCloudModeStatus");
     if (!node) return;
-    const status = liveSkyController?.getExperimentalCloudStatus();
-    const active=appState.settings.skyRenderingEngine==="atmospheric" &&
+    const delivery = liveSkyController?.getSatelliteDelivery(getDashboardLocation()) ?? {};
+    const {status, extent, observedAtMs, receivedAtMs, maxAgeMs, replay, inUse, forecastValidAtMs} = delivery;
+    const age = Number.isFinite(observedAtMs) ? Date.now()-observedAtMs : null;
+    const stale = status==="grid-stale" || !replay && age!==null && age>maxAgeMs;
+    const key = inUse ? replay ? "atmosphericReplayActive" : "satelliteLive" :
+        status==="grid-outside-domain" ? "satelliteOutside" : stale ? "satelliteStale" :
+        age!==null ? "satelliteAvailable" : status==="grid-loading" ? "satelliteLoading" :
+        status==="grid-idle" ? "satelliteUnchecked" :
+        !status || status==="grid-unconfigured" ? "satelliteDisconnected" : "satelliteUnavailable";
+    const active = appState.settings.skyEnabled && appState.settings.skyClouds!==false &&
+        appState.settings.skyRenderingEngine==="atmospheric" &&
         appState.settings.atmosphericCloudRendering==="reconstructed";
-    const key = !active ? null : status==="satellite-replay-active" ? "atmosphericReplayActive" :
-        status==="algorithm-active" ? "atmosphericReconstructionActive" : "atmosphericForecastFallback";
-    const value = key ? translate(key) : "";
+    const value = translate(key) + (active && !inUse ? " " + translate("atmosphericForecastFallback") : "");
     if (node.textContent!==value) node.textContent = value;
+
+    const locale = interfaceLocale(appState.settings.language);
+    const formatDate = time=>new Date(time).toLocaleString(locale,{timeZone:"UTC"})+" UTC";
+    const formatAge = minutes=>new Intl.NumberFormat(locale,
+        {style:"unit",unit:"minute",unitDisplay:"short"}).format(minutes);
+    const report = [];
+    if (extent) report.push(translate("satelliteMainland"));
+    if (age!==null) report.push(translate("satelliteObserved")+" "+formatDate(observedAtMs)+" ("+
+        formatAge(Math.max(0,Math.floor(age/60000)))+")");
+    if (Number.isFinite(receivedAtMs)) report.push(translate("satelliteRetrieved")+" "+formatDate(receivedAtMs));
+    if (replay && Number.isFinite(forecastValidAtMs)) report.push(
+        translate(forecastValidAtMs===observedAtMs ? "satelliteReplayBaseline" : "satelliteReplaySharedBaseline")+
+        " "+formatDate(forecastValidAtMs));
+    const details = document.getElementById("satelliteObservationDetails");
+    const content = report.join(" · ");
+    if (details.textContent!==content) details.textContent = content;
+    document.getElementById("satelliteAttribution").hidden = !extent;
 }
 window.getLiveSkyRenderingDiagnostics = () => liveSkyController?.getRenderingStatus() ?? null;
 window.getLiveSkyAppearanceDiagnostics = () => liveSkyController?.getAppearanceDiagnostics() ?? null;
@@ -291,14 +423,12 @@ function syncAtmosphericDisplayControls() {
         if (radio) radio.checked=(appState.settings.atmosphericCloudRendering??"standard")===value;
     }
     const cloudExposureRow = document.getElementById("cloudExposureMatchingRow");
-    cloudExposureRow.hidden = controls.hidden || !new URLSearchParams(location.search).has("dev");
+    cloudExposureRow.hidden = controls.hidden || !developerTool("cloud");
     const experimentalRow = document.getElementById("experimentalCloudRow");
-    if (experimentalRow) experimentalRow.hidden = cloudExposureRow.hidden;
+    if (experimentalRow) experimentalRow.hidden = controls.hidden || !developerTool("satellite");
     const exportButton = document.getElementById("experimentalCloudExport");
     if (exportButton) exportButton.disabled=appState.settings.atmosphericCloudRendering!=="reconstructed";
-    const cloudExposure = liveSkyController?.getCloudExposureMatching() ?? 0;
-    document.getElementById("cloudExposureMatching").value = cloudExposure;
-    document.getElementById("cloudExposureMatchingValue").value = `${cloudExposure}%`;
+    syncExperimentalParameter(cloudExposureParameter);
     for (const [key,value] of Object.entries(values)) {
         const slider = document.getElementById(key);
         const output = document.getElementById(key+"Value");
@@ -306,6 +436,28 @@ function syncAtmosphericDisplayControls() {
         if (output) output.value = `${value}%`;
     }
     return values;
+}
+const cloudExposureParameter = {
+    id:"cloudExposureMatching", automatic:0,
+    read:()=>liveSkyController?.getCloudExposureMatching() ?? 0,
+    write:value=>liveSkyController?.setCloudExposureMatching(value),
+    format:value=>`${value}%`
+};
+function syncExperimentalParameter({id,automatic,read,format}) {
+    const value = read();
+    document.getElementById(id).value = value;
+    document.getElementById(id+"Number").value = value;
+    document.getElementById(id+"Value").value = value===automatic ? translate("developerAuto") : format(value);
+}
+function bindExperimentalParameter(parameter) {
+    const {id,automatic,write} = parameter;
+    const apply = value=>{
+        write(Number.isFinite(value) ? value : automatic);
+        syncExperimentalParameter(parameter);
+    };
+    document.getElementById(id).addEventListener("input",event=>apply(event.target.valueAsNumber));
+    document.getElementById(id+"Number").addEventListener("change",event=>apply(event.target.valueAsNumber));
+    document.getElementById(id+"Reset").addEventListener("click",()=>apply(automatic));
 }
 function initializeAtmosphericDisplayControls() {
     const apply = () => {
@@ -354,7 +506,7 @@ function initializeAtmosphericDisplayControls() {
             const [{decoder,encoding},replayBaseline]=await Promise.all([
                 import("./knmiSatelliteGrid.mjs"),replayBaselineRequest
             ]);
-            if (value!==replay.value) return;
+            if (value!==replay.value || !developerTool("satellite")) return;
             liveSkyController?.configureExperimentalCloud({replayBaseline,satelliteGrid:{
                 manifestUrl:value,decoders:{[encoding]:decoder},maxAgeMs:1200000,refreshMs:300000,
                 replayAtMs:Date.parse(replay.selectedOptions[0].dataset.time)
@@ -379,10 +531,7 @@ function initializeAtmosphericDisplayControls() {
         link.click();
         setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
-    document.getElementById("cloudExposureMatching").addEventListener("input",event => {
-        liveSkyController?.setCloudExposureMatching(event.target.valueAsNumber);
-        document.getElementById("cloudExposureMatchingValue").value = `${event.target.value}%`;
-    });
+    bindExperimentalParameter(cloudExposureParameter);
 }
 function updateLiveSkyDetails(state,inputs) {
     if (!state && currentDashboardData) state = {weather:currentDashboardData.weather,status:currentDashboardData.weatherStatus};
@@ -440,6 +589,7 @@ function initializeLiveSky() {
     let wasPreviewing = false;
     liveSkyController=createLiveSkyController({
         subscribe:subscribeApplicationEnvironment,
+        onSatelliteStatus:updateExperimentalCloudModeStatus,
         onRenderingStatus:()=>{
             updateLiveSkyRenderingStatus();
             updateExperimentalCloudModeStatus();
@@ -462,6 +612,12 @@ function initializeLiveSky() {
             renderConditionsCelestial(currentDashboardData);
         }
     });
+    liveSkyController.configureLiveGrid({
+        manifestUrl:"https://praias-clouds.devbillec.workers.dev/grid/v1/manifest",
+        extent:{south:37+1/120,north:42-1/120,west:-12+1/120,east:-8-1/120},
+        decoders:{"praias-b5c173-planar-gzip-v1":async args=>(await import("./knmiSatelliteGrid.mjs")).decoder(args)},
+        maxAgeMs:2700000,refreshMs:300000,cacheFrames:true
+    });
     for (const [id,[key,type]] of Object.entries(skyControlMap)) {
         const node=document.getElementById(id);
         if (!node) continue;
@@ -474,6 +630,7 @@ function initializeLiveSky() {
     }
     initializeDashboardAppearance();
     initializeAtmosphericDisplayControls();
+    initializeDeveloperControls();
     const updateRainDiagnostics = () => {
         for (const id of ["rainDiagnosticWindSpeed","rainDiagnosticWindDirection","rainDiagnosticViewAzimuth",
             "rainDiagnosticWindInfluence","rainDiagnosticMaxInclination"]) {

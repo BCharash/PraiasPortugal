@@ -120,10 +120,13 @@ assert.equal((await route(request("manifest"))).status,429);
 permitted=true;
 now+=1200001;
 assert.equal((await route(request("manifest"))).status,503);
-const storedTime=Date.now()-1;
+const storedTime=Date.now()-1000;
 const reads=[];
 let scheduled=0;
-const worker=withKnmiWorkerGrid({fetch:()=>new Response(null,{status:204}),scheduled:()=>scheduled++});
+const worker=withKnmiWorkerGrid({fetch:(_request,env)=>{
+    assert.equal(env.PUBLIC_ENABLED,"false");
+    return new Response(null,{status:204});
+},scheduled:()=>scheduled++});
 const env={PUBLIC_GRID_ENABLED:"true",GRID_ALLOWED_ORIGINS:origin,GRID_MAX_AGE_MS:"1200000",
     GRID_LIMITER:{limit:async ()=>({success:true})},
     DB:{prepare:sql=>({bind:(...args)=>({first:async ()=>{
@@ -138,11 +141,20 @@ const env={PUBLIC_GRID_ENABLED:"true",GRID_ALLOWED_ORIGINS:origin,GRID_MAX_AGE_M
 assert.equal((await worker.fetch(request("manifest"),{})).status,404);
 assert.equal((await worker.fetch(request("manifest"),{...env,GRID_LIMITER:null})).status,503);
 assert.equal(reads.length,0);
-const published=await (await worker.fetch(request("manifest"),env)).json();
+const publicManifest=await worker.fetch(request("manifest"),env);
+assert.equal(publicManifest.headers.get("Cache-Control"),"public, max-age=15");
+assert.equal(publicManifest.headers.get("Access-Control-Allow-Origin"),origin);
+const published=await publicManifest.json();
 assert.equal(published.observation.observedAtMs,storedTime);
-assert.equal((await worker.fetch(request("frame?observedAtMs="+storedTime),env)).status,200);
+const publicFrame=await worker.fetch(request("frame?observedAtMs="+storedTime),env);
+assert.equal(publicFrame.status,200);
+assert.equal(publicFrame.headers.get("Cache-Control"),"public, max-age=300");
+const stale=await worker.fetch(request("manifest"),{...env,GRID_MAX_AGE_MS:"1"});
+assert.equal(stale.status,410);
+assert.equal(stale.headers.get("X-Observed-At-Ms"),String(storedTime));
+assert.equal(stale.headers.get("Cache-Control"),"no-store");
 assert.equal((await worker.fetch(request("frame?observedAtMs="+(storedTime-1)),env)).status,409);
-assert.equal((await worker.fetch(new Request("https://grid.test/diagnostic"),env)).status,204);
+assert.equal((await worker.fetch(new Request("https://grid.test/diagnostic"),{...env,PUBLIC_ENABLED:"true"})).status,204);
 worker.scheduled({},env,{});
 assert.equal(scheduled,1);
 const token="fixture-only-token";

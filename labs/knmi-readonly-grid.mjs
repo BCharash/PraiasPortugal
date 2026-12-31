@@ -13,7 +13,7 @@ const frameLimit=400000;
 // Service adapter only. The caller supplies region-scoped storage reads and
 // a shared limiter. Nothing here acquires data or accesses Worker credentials.
 export function createKnmiReadOnlyGrid({
-    enabled=false,origins=[],limit,readLatestTime,readFrame,maxAgeMs,now=Date.now
+    enabled=false,publicCache=false,origins=[],limit,readLatestTime,readFrame,maxAgeMs,now=Date.now
 }={}) {
     const allowed=new Set(origins);
     if (enabled && (!allowed.size || ![...allowed].every(value=>{
@@ -33,18 +33,34 @@ export function createKnmiReadOnlyGrid({
         if (!allowed.has(origin)) return error(403);
         headers.set("Access-Control-Allow-Origin",origin);
         if (request.method!=="GET") return error(405);
+        const cacheFor=seconds=>{
+            if (publicCache && seconds>0) headers.set("Cache-Control",`public, max-age=${seconds}`);
+        };
+        const frameCacheFor=(time,limitSeconds)=>cacheFor(
+            Math.min(limitSeconds,Math.floor((time+maxAgeMs-now())/1000)));
         const json=value=>Response.json(value,{headers});
         const fresh=time=>Number.isSafeInteger(time) && time>0 && time<=now() && now()-time<=maxAgeMs;
         try {
             if (!await limit(origin)) return error(429);
-            if (url.pathname===paths.definition) return json(definition);
+            if (url.pathname===paths.definition) {
+                cacheFor(3600);
+                return json(definition);
+            }
             if (url.pathname===paths.manifest) {
                 const observedAtMs=await readLatestTime();
-                if (!fresh(observedAtMs)) return error(503);
+                if (!fresh(observedAtMs)) {
+                    if (!publicCache || !Number.isSafeInteger(observedAtMs) || observedAtMs<=0 || observedAtMs>now())
+                        return error(503);
+                    headers.set("X-Observed-At-Ms",String(observedAtMs));
+                    headers.set("Access-Control-Expose-Headers","X-Observed-At-Ms");
+                    return error(410);
+                }
+                frameCacheFor(observedAtMs,15);
                 return json({schemaVersion:1,definitionUrl:paths.definition,observation:{
                     id:String(observedAtMs),observedAtMs,encoding,responseBinding:"praias-grid-v1",
                     url:paths.frame+"?observedAtMs="+observedAtMs,
-                    provenance:{provider:"KNMI",product:"MTG-CPP",cotWavelengthNm:null,
+                    provenance:{provider:"KNMI",product:"MTG-CPP",lineage:"MTG-FCI/EUMETSAT",
+                        retrieval:"NWC SAF GEO (cloud mask and cloud-top height)",cotWavelengthNm:null,
                         sourceUrl:"https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0",
                         licenseUrl:"https://creativecommons.org/licenses/by/4.0/",
                         processing:"Regional subset, quantized height and optical thickness, planar gzip"}
@@ -60,6 +76,7 @@ export function createKnmiReadOnlyGrid({
             headers.set("X-Observed-At-Ms",String(requested));
             headers.set("X-Praias-Grid-Id",definition.id);
             headers.set("Access-Control-Expose-Headers","X-Observed-At-Ms, X-Praias-Grid-Id");
+            frameCacheFor(requested,300);
             return new Response(frame.bytes,{headers});
         } catch {
             return error(503);

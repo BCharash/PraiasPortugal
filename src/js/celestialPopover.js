@@ -333,7 +333,8 @@ function initializeCelestialPopovers() {
     }
 
     let state, observer, active, mode, lastReading, planetPanel, sunsetPanel, sunsetClock;
-    const sunsetDeveloper=new URLSearchParams(location.search).has("dev");
+    const sunsetDeveloper=()=>typeof developerTool==="function" ? developerTool("sunset") :
+        new URLSearchParams(location.search).has("dev");
     let hoverDelay = 0, frame = 0;
     const portuguese = () => appState.settings.language === "pt";
     const text = (en, pt) => portuguese() ? pt : en;
@@ -349,7 +350,7 @@ function initializeCelestialPopovers() {
         panel.hidden = true;
         if (wasOpen) {
             liveSkyController?.onTooltipVisibilityChange();
-            if (sunsetDeveloper) syncLiveSkyRegionalFeed();
+            if (sunsetDeveloper()) syncLiveSkyRegionalFeed();
         }
     };
     const positionPanel = () => {
@@ -399,7 +400,7 @@ function initializeCelestialPopovers() {
                         : getMoonDetails(state.moon, observer, item.fields);
                     if(active==="sun") {
                         if(!sunsetPanel) sunsetPanel={readings:document.createElement("div"),
-                            prediction:createSunsetPredictionView(schedule,null,{compact:!sunsetDeveloper})};
+                            prediction:createSunsetPredictionView(schedule,null,{compact:!sunsetDeveloper()})};
                         const {readings,prediction}=sunsetPanel;
                         if(readings.parentElement!==content) content.replaceChildren(readings,prediction.element);
                         renderCelestialPopoverReadings(readings,details,item.fields,portuguese(),active);

@@ -216,7 +216,8 @@ function createSunsetPredictionView(onResize, reviewRecord=null, {compact=false}
         const readOwnObservations=()=>read(observationKey)??[];
         const readObservations=()=>reviewRecord?.observations??[...(read(baselineKey+"/observations")??[]),...readOwnObservations()];
         const dev = !reviewRecord && prediction && typeof experimentalCloud !== "undefined" &&
-            new URLSearchParams(location.search).has("dev");
+            (typeof developerTool==="function" ? developerTool("sunset") :
+                new URLSearchParams(location.search).has("dev"));
         if (dev) {
             const label = node("label","",details);
             const toggle = node("input","",label);

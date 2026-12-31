@@ -9,7 +9,9 @@ export function withKnmiWorkerGrid(worker) {
     return {
         scheduled:(event,env,ctx)=>worker.scheduled(event,env,ctx),
         async fetch(request,env,ctx) {
-            if (!new URL(request.url).pathname.startsWith(gridPrefix)) return worker.fetch(request,env,ctx);
+            if (!new URL(request.url).pathname.startsWith(gridPrefix)) {
+                return worker.fetch(request,{...env,PUBLIC_ENABLED:"false"},ctx);
+            }
             if (env.PUBLIC_GRID_ENABLED!=="true") {
                 if (env.GRID_DIAGNOSTIC_ENABLED!=="true") return new Response(null,{status:404});
                 if (!env.DIAGNOSTIC_KEY || request.headers.get("Authorization")!==`Bearer ${env.DIAGNOSTIC_KEY}`)
@@ -19,6 +21,7 @@ export function withKnmiWorkerGrid(worker) {
             try {
                 const serve=createKnmiReadOnlyGrid({
                     enabled:true,
+                    publicCache:env.PUBLIC_GRID_ENABLED==="true",
                     origins:(env.GRID_ALLOWED_ORIGINS??"").split(",").map(value=>value.trim()).filter(Boolean),
                     maxAgeMs:Number(env.GRID_MAX_AGE_MS),
                     limit:async origin=>(await env.GRID_LIMITER.limit({key:origin})).success===true,

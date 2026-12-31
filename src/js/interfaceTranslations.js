@@ -512,6 +512,51 @@ beachProfileStorageError|Profile konnten auf diesem Gerät nicht gespeichert wer
             result[language][key] = labels[index];
         });
     }
+    const developerRows = `
+satelliteLive|Live satellite observations in use.|Observações de satélite em tempo quase real em uso.|Aktuelle Satellitenbeobachtungen werden verwendet.|Se usan observaciones satelitales en directo.|Observations satellitaires récentes utilisées.|Osservazioni satellitari in tempo reale in uso.|Actuele satellietwaarnemingen in gebruik.|Używane są bieżące obserwacje satelitarne.
+satelliteOutside|Location outside satellite coverage.|Local fora da cobertura de satélite.|Standort außerhalb der Satellitenabdeckung.|Ubicación fuera de la cobertura satelital.|Lieu hors couverture satellitaire.|Posizione fuori dalla copertura satellitare.|Locatie buiten satellietdekking.|Lokalizacja poza zasięgiem satelity.
+satelliteStale|Satellite observations are outdated.|Observações de satélite desatualizadas.|Satellitenbeobachtungen sind veraltet.|Observaciones satelitales desactualizadas.|Observations satellitaires trop anciennes.|Osservazioni satellitari obsolete.|Satellietwaarnemingen zijn verouderd.|Obserwacje satelitarne są nieaktualne.
+satelliteAvailable|Satellite observations available but not in use.|Observações de satélite disponíveis, sem utilização.|Satellitenbeobachtungen verfügbar, derzeit ungenutzt.|Observaciones satelitales disponibles, sin usar.|Observations satellitaires disponibles, non utilisées.|Osservazioni satellitari disponibili, non utilizzate.|Satellietwaarnemingen beschikbaar, niet in gebruik.|Obserwacje satelitarne są dostępne, ale nieużywane.
+satelliteLoading|Checking satellite observations…|A consultar observações de satélite…|Satellitenbeobachtungen werden geprüft…|Consultando observaciones satelitales…|Vérification des observations satellitaires…|Verifica delle osservazioni satellitari…|Satellietwaarnemingen controleren…|Sprawdzanie obserwacji satelitarnych…
+satelliteUnchecked|Satellite observations have not been checked.|Observações de satélite por consultar.|Satellitenbeobachtungen wurden noch nicht geprüft.|Observaciones satelitales aún sin consultar.|Observations satellitaires non vérifiées.|Osservazioni satellitari ancora da verificare.|Satellietwaarnemingen nog niet gecontroleerd.|Obserwacje satelitarne nie zostały jeszcze sprawdzone.
+satelliteDisconnected|Satellite service not connected.|Serviço de satélite sem ligação.|Satellitendienst nicht verbunden.|Servicio satelital sin conexión.|Service satellitaire non connecté.|Servizio satellitare non connesso.|Satellietdienst niet verbonden.|Usługa satelitarna nie jest połączona.
+satelliteUnavailable|Satellite data temporarily unavailable.|Dados de satélite temporariamente indisponíveis.|Satellitendaten vorübergehend nicht verfügbar.|Datos satelitales temporalmente no disponibles.|Données satellitaires temporairement indisponibles.|Dati satellitari temporaneamente non disponibili.|Satellietgegevens tijdelijk niet beschikbaar.|Dane satelitarne chwilowo niedostępne.
+satelliteMainland|Mainland Portugal coverage|Cobertura de Portugal continental|Abdeckung für Festlandportugal|Cobertura de Portugal continental|Couverture du Portugal continental|Copertura del Portogallo continentale|Dekking van het Portugese vasteland|Zasięg w kontynentalnej Portugalii
+satelliteObserved|Observed|Observação|Beobachtet|Observación|Observation|Osservazione|Waargenomen|Obserwacja
+satelliteReplayBaseline|Replay forecast baseline|Previsão de referência da reprodução|Vorhersagebasis der Wiedergabe|Pronóstico de referencia de la reproducción|Prévision de référence de la relecture|Previsione di riferimento della riproduzione|Voorspellingsbasis van de weergave|Prognoza odniesienia odtwarzania
+satelliteReplaySharedBaseline|Shared replay forecast baseline from a different time|Previsão partilhada da reprodução, de outra hora|Gemeinsame Vorhersagebasis der Wiedergabe von einem anderen Zeitpunkt|Pronóstico compartido de la reproducción de otra hora|Prévision de référence partagée de la relecture à une autre heure|Previsione condivisa della riproduzione di un altro orario|Gedeelde voorspellingsbasis van de weergave uit een ander tijdstip|Wspólna prognoza odniesienia odtwarzania z innego czasu
+satelliteRetrieved|Retrieved|Obtido|Abgerufen|Descarga|Récupération|Scaricamento|Opgehaald|Pobranie
+developerMode|Developer Mode|Modo de programador|Entwicklermodus|Modo desarrollador|Mode développeur|Modalità sviluppatore|Ontwikkelaarsmodus|Tryb deweloperski
+developerTools|Developer tools|Ferramentas de programador|Entwicklerwerkzeuge|Herramientas de desarrollo|Outils de développement|Strumenti per sviluppatori|Ontwikkelaarstools|Narzędzia deweloperskie
+developer-celestial|Celestial simulator|Simulador celeste|Himmelssimulator|Simulador celeste|Simulateur céleste|Simulatore celeste|Hemelsimulator|Symulator nieba
+developer-sky|Sky rendering|Renderização do céu|Himmelsdarstellung|Renderizado del cielo|Rendu du ciel|Rendering del cielo|Hemelweergave|Renderowanie nieba
+developer-cloud|Cloud rendering|Renderização de nuvens|Wolkendarstellung|Renderizado de nubes|Rendu des nuages|Rendering delle nuvole|Wolkenweergave|Renderowanie chmur
+developer-satellite|Satellite observations|Observações de satélite|Satellitenbeobachtungen|Observaciones satelitales|Observations satellitaires|Osservazioni satellitari|Satellietwaarnemingen|Obserwacje satelitarne
+developer-sunset|Sunset prediction|Previsão do pôr do sol|Sonnenuntergangsprognose|Predicción de la puesta del sol|Prévision du coucher du soleil|Previsione del tramonto|Voorspelling zonsondergang|Prognoza zachodu słońca
+developer-weather|Weather diagnostics|Diagnóstico meteorológico|Wetterdiagnose|Diagnóstico meteorológico|Diagnostic météo|Diagnostica meteo|Weerdiagnostiek|Diagnostyka pogody
+developer-performance|Performance diagnostics|Diagnóstico de desempenho|Leistungsdiagnose|Diagnóstico de rendimiento|Diagnostic des performances|Diagnostica delle prestazioni|Prestatiediagnostiek|Diagnostyka wydajności
+developer-research|Research export|Exportação para investigação|Forschungsexport|Exportación para investigación|Export de recherche|Esportazione ricerca|Onderzoeksexport|Eksport badawczy
+developerReset|Reset experiments|Repor experiências|Experimente zurücksetzen|Restablecer experimentos|Réinitialiser les expériences|Ripristina esperimenti|Experimenten herstellen|Zresetuj eksperymenty
+developerCapture|Export research JSON|Exportar investigação em JSON|Forschung als JSON exportieren|Exportar investigación en JSON|Exporter la recherche en JSON|Esporta ricerca in JSON|Onderzoek exporteren als JSON|Eksportuj badanie do JSON
+developerSimulatedSky|Simulated sky|Céu simulado|Simulierter Himmel|Cielo simulado|Ciel simulé|Cielo simulato|Gesimuleerde hemel|Symulowane niebo
+developerSolarEvent|Jump to solar event|Ir para evento solar|Zum Sonnenereignis springen|Ir a evento solar|Aller à un événement solaire|Vai a un evento solare|Naar zonnegebeurtenis|Przejdź do zdarzenia słonecznego
+developerSunrise|Sunrise|Nascer do sol|Sonnenaufgang|Salida del sol|Lever du soleil|Alba|Zonsopgang|Wschód słońca
+developerSolarNoon|Solar noon|Meio-dia solar|Sonnenmittag|Mediodía solar|Midi solaire|Mezzogiorno solare|Zonnemiddag|Południe słoneczne
+developerSunset|Sunset|Pôr do sol|Sonnenuntergang|Puesta del sol|Coucher du soleil|Tramonto|Zonsondergang|Zachód słońca
+developerCivilTwilight|Civil dusk|Fim do crepúsculo civil|Ende der bürgerlichen Dämmerung|Fin del crepúsculo civil|Fin du crépuscule civil|Fine del crepuscolo civile|Einde burgerlijke schemering|Koniec zmierzchu cywilnego
+developerNauticalTwilight|Nautical dusk|Fim do crepúsculo náutico|Ende der nautischen Dämmerung|Fin del crepúsculo náutico|Fin du crépuscule nautique|Fine del crepuscolo nautico|Einde nautische schemering|Koniec zmierzchu żeglarskiego
+developerAstronomicalTwilight|Astronomical dusk|Fim do crepúsculo astronómico|Ende der astronomischen Dämmerung|Fin del crepúsculo astronómico|Fin du crépuscule astronomique|Fine del crepuscolo astronomico|Einde astronomische schemering|Koniec zmierzchu astronomicznego
+developerNoSolarEvent|Solar event unavailable for this date and location.|Evento solar indisponível nesta data e local.|Sonnenereignis für dieses Datum und diesen Ort nicht verfügbar.|Evento solar no disponible para esta fecha y ubicación.|Événement solaire indisponible à cette date et en ce lieu.|Evento solare non disponibile per questa data e posizione.|Zonnegebeurtenis niet beschikbaar voor deze datum en locatie.|Zdarzenie słoneczne niedostępne dla tej daty i lokalizacji.
+developerAuto|Automatic|Automático|Automatisch|Automático|Automatique|Automatico|Automatisch|Automatycznie
+developerPercent|Cloud exposure matching (%)|Correspondência da exposição das nuvens (%)|Belichtungsabgleich für Wolken (%)|Ajuste de exposición de nubes (%)|Ajustement de l’exposition des nuages (%)|Adattamento dell’esposizione delle nuvole (%)|Wolkenbelichting afstemmen (%)|Dopasowanie ekspozycji chmur (%)
+developerReturnLive|Return to live time|Voltar à hora atual|Zur aktuellen Zeit zurückkehren|Volver a la hora actual|Revenir à l’heure actuelle|Torna all’ora attuale|Terug naar de actuele tijd|Wróć do bieżącego czasu
+`;
+    for (const row of developerRows.trim().split(/\r?\n/)) {
+        const [key, ...labels] = row.split("|");
+        ["en","pt",...languages].forEach((language,index)=>{
+            result[language][key] = labels[index];
+        });
+    }
     return result;
 })();
 

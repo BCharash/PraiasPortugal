@@ -83,6 +83,7 @@ function checkSettings() {
     const changes = [];
     const prefs = vm.createContext({atmosphericDisplay:display,document,applyLiveSkySettings:()=>{},
         URLSearchParams,location:{search:""},
+        developerTool:()=>prefs.location.search==="?dev",translate:key=>key,
         appState:{settings:{skyRenderingEngine:"classic",skyClouds:false,skySceneOpacity:35}},
         liveSkyController:{setAtmosphericDisplay:value=>changes.push(plain(value)),
             getCloudExposureMatching:()=>cloudExposure,

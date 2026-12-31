@@ -39,6 +39,8 @@ function hasCelestialSimulatorParameter() {
 
     // Development mode is deliberately easy to remember and type:
     // https://.../?dev
+    if (typeof developerTool==="function")
+        return developerTool("celestial") || (params.has("celestialSim") && !params.has("dev"));
     return params.has("dev") || params.has("celestialSim");
 }
 
@@ -116,7 +118,7 @@ function writeCelestialSimulatorUrl(date) {
 
     // ?dev is a persistent development-mode switch, not a simulation time.
     // Keep it in the URL while the simulated clock lives only in memory.
-    if (url.searchParams.has("dev"))
+    if (url.searchParams.has("dev") || !url.searchParams.has("celestialSim"))
         return;
 
     // Preserve compatibility with the older ?celestialSim mode.
@@ -148,7 +150,8 @@ function setCelestialSimulatorTime(date, updateUrl = true) {
 }
 
 function getCelestialSimulatorClock(baseClock) {
-    if (!hasCelestialSimulatorParameter() || !baseClock) return null;
+    if (!hasCelestialSimulatorParameter() || !baseClock ||
+        (!celestialSimulatorAdjusted && !new URLSearchParams(location.search).has("dev"))) return null;
     const civil = getCelestialSimulationTime(baseClock.civilTime);
     const date = environmentContext.parseCivil(civil);
     if (!date) return null;
@@ -236,6 +239,42 @@ function getCelestialSimulatorContacts(event, date, {latitude, longitude}) {
         ? findCrossing(getMoonTrajectory(set.instantMs + 5000, latitude, longitude)) : null);
 }
 
+function jumpCelestialSimulator(event, status) {
+    const beach = getDashboardLocation();
+    const date = window.celestialSimulatorTime;
+    if (!beach || !(date instanceof Date)) return;
+    const day = formatSimulatorDate(date);
+    const noon = environmentContext.parseCivil(day+"T12:00");
+    const zone = beach.timeZone || environmentContext.timeZone();
+    const offset = environmentContext.clock(noon.getTime(),zone).utcOffsetSeconds;
+    const {latitude,longitude} = beach;
+    const contacts = getSolarHorizonTimes(noon,latitude,longitude,offset);
+    let time = contacts?.[event]?.getTime();
+    const altitudeAt = timeMs=>calculateSolarPosition(environmentContext.civilDate(timeMs),
+        latitude,longitude,offset).altitude;
+    if (event==="noon") {
+        let start = noon.getTime()-4*3600000, end = noon.getTime()+4*3600000;
+        while (end-start>1000) {
+            const third = (end-start)/3;
+            if (altitudeAt(start+third)<altitudeAt(end-third)) start+=third;
+            else end-=third;
+        }
+        time = Math.round((start+end)/2);
+    } else if (event.startsWith("twilight")) {
+        const altitude = Number(event.slice("twilight".length));
+        const start = contacts?.sunset?.getTime();
+        if (Number.isFinite(start))
+            time = findHorizonCrossing(start,start+3*3600000,timeMs=>altitudeAt(timeMs)-altitude);
+    }
+    if (!Number.isFinite(time)) {
+        status.textContent = translate("developerNoSolarEvent");
+        return;
+    }
+    stopCelestialSimulatorRun();
+    status.textContent = "";
+    setCelestialSimulatorTime(environmentContext.civilDate(time));
+}
+
 function playCelestialSimulatorEvent(event, status) {
     stopCelestialSimulatorRun();
     const data = currentDashboardData;
@@ -302,7 +341,7 @@ function updateCelestialSimulatorControls(celestialState = null) {
     const date = replayClock ? environmentContext.parseCivil(replayClock.civilTime) : window.celestialSimulatorTime;
     if (replayClock && celestialSimulatorRunning) stopCelestialSimulatorRun();
     for (const control of root.querySelectorAll(
-        "[data-sim-date],[data-sim-time],[data-sim-run],[data-sim-step],[data-sim-play],[data-sim-back],[data-sim-forward],[data-sim-event]"
+        "[data-sim-date],[data-sim-time],[data-sim-run],[data-sim-step],[data-sim-play],[data-sim-back],[data-sim-forward],[data-sim-event],[data-sim-jump],[data-sim-live]"
     )) control.disabled = !!replayClock;
 
     if (date instanceof Date) {
@@ -354,7 +393,9 @@ function initializeCelestialSimulator(weather = null) {
         root = document.createElement("div");
         root.id = "celestialSimulator";
         root.hidden = true;
-        celestialSky.parentNode.insertBefore(root, celestialSky.nextSibling);
+        const panel = document.getElementById("developerCelestial");
+        if (panel && !new URLSearchParams(location.search).has("dev")) panel.append(root);
+        else celestialSky.parentNode.insertBefore(root, celestialSky.nextSibling);
     }
 
     root.hidden = false;
@@ -362,7 +403,8 @@ function initializeCelestialSimulator(weather = null) {
     if (weather)
         celestialSimulatorWeather = weather;
 
-    if (!(window.celestialSimulatorTime instanceof Date)) {
+    if (!(window.celestialSimulatorTime instanceof Date) ||
+        !celestialSimulatorAdjusted && !new URLSearchParams(location.search).has("dev")) {
         window.celestialSimulatorTime =
             simulatorDateFromWeather(
                 celestialSimulatorWeather || weather
@@ -403,14 +445,24 @@ function initializeCelestialSimulator(weather = null) {
                 </label>
                 <button type="button" data-sim-run aria-pressed="false">▶ Play</button>
             </div>
-            <div class="celestialSimulatorEvents" ${new URLSearchParams(window.location.search).has("dev") ? "" : "hidden"}>
+            <div class="celestialSimulatorEvents">
                 <button type="button" data-sim-event="sunrise">Play sunrise</button>
                 <button type="button" data-sim-event="sunset">Play sunset</button>
                 <button type="button" data-sim-event="moonrise">Play moonrise</button>
                 <button type="button" data-sim-event="moonset">Play moonset</button>
+                <select data-sim-jump data-i18n-aria="developerSolarEvent">
+                    <option value="" data-i18n="developerSolarEvent"></option>
+                    <option value="sunrise" data-i18n="developerSunrise"></option>
+                    <option value="noon" data-i18n="developerSolarNoon"></option>
+                    <option value="sunset" data-i18n="developerSunset"></option>
+                    <option value="twilight-6" data-i18n="developerCivilTwilight"></option>
+                    <option value="twilight-12" data-i18n="developerNauticalTwilight"></option>
+                    <option value="twilight-18" data-i18n="developerAstronomicalTwilight"></option>
+                </select>
+                <button type="button" data-sim-live></button>
                 <span data-sim-event-status role="status"></span>
             </div>
-            <div class="celestialSimulatorEvents">
+            <div class="celestialSimulatorEvents" data-developer-sunset>
                 <label>Research dates <select data-sim-research-days><option value="1">Selected date</option>
                     <option value="2">Selected + 1 day</option><option value="3">Selected + 2 days</option></select></label>
                 <button type="button" data-sim-research-export>Export sunset research JSON</button>
@@ -442,6 +494,22 @@ function initializeCelestialSimulator(weather = null) {
         if (typeof updateLiveSkyRenderingStatus === "function") updateLiveSkyRenderingStatus();
 
         const eventStatus = root.querySelector("[data-sim-event-status]");
+        const jump = root.querySelector("[data-sim-jump]");
+        jump.setAttribute("aria-label",translate("developerSolarEvent"));
+        for (const option of jump.options) option.textContent = translate(option.dataset.i18n);
+        jump.addEventListener("change",()=>{
+            if (jump.value) jumpCelestialSimulator(jump.value,eventStatus);
+            jump.value = "";
+        });
+        const live = root.querySelector("[data-sim-live]");
+        live.dataset.i18n = "developerReturnLive";
+        live.textContent = translate("developerReturnLive");
+        live.addEventListener("click",()=>{
+            resetDeveloperExperiments({cloud:false,satellite:false});
+            eventStatus.textContent = "";
+            renderConditionsCelestial(currentDashboardData);
+            publishApplicationEnvironment();
+        });
         if (typeof installLiveSkyAppearanceReview === "function") installLiveSkyAppearanceReview(root);
         root.querySelector("[data-sim-research-export]").addEventListener("click", () => {
             const date = root.querySelector("[data-sim-date]").value;
@@ -669,6 +737,14 @@ function renderConditionsCelestial(data, simulationClock = null) {
     const recorded=liveSkyController?.getCloudReplayScene?.();
     const useRecorded=recorded && recorded.beach.id===data?.beach?.id;
     const usePreview = !useRecorded && preview && preview.beach.id === data?.beach?.id && !simulationClock;
+    const sceneStatus = document.getElementById("developerSceneStatus");
+    if (sceneStatus) {
+        const key = useRecorded ? "atmosphericReplayTime" :
+            data?.beach && hasCelestialSimulatorParameter() && celestialSimulatorAdjusted ? "developerSimulatedSky" : null;
+        const text = key ? translate(key).replace("{time}",recorded?.clock.civilTime.replace("T"," ") ?? "") : "";
+        sceneStatus.hidden = !key;
+        if (sceneStatus.textContent!==text) sceneStatus.textContent = text;
+    }
     const clock = useRecorded ? recorded.clock : usePreview ? preview.clock : simulationClock;
     const context = environmentContext.create(data?.beach, useRecorded ? recorded.weather : data?.weather, clock?.instantMs);
     latestCelestialWeather = context?.celestialWeather ?? null;
@@ -683,6 +759,12 @@ function renderConditionsCelestial(data, simulationClock = null) {
     }
     const weather = context.celestialWeather;
     if (!usePreview) initializeCelestialSimulator({...weather,currentTime:context.clock.civilTime});
+    const tools = document.getElementById("celestialSimulator");
+    if (tools && typeof developerTool==="function") {
+        tools.querySelector("[data-developer-sunset]").hidden = !developerTool("sunset");
+        tools.querySelector("[data-sim-sky-report]").hidden = !developerTool("sky");
+        tools.querySelector("[data-sim-sky-export]").hidden = !developerTool("research");
+    }
     const celestial = getCelestialState(weather, clock ?? context.clock, !usePreview && !useRecorded);
     if (celestial && (!celestial.sun.isVisible || appState.settings.skyAtmosphere === false) && appState.settings.skyPlanets !== false) {
         celestial.planets = (usePreview && preview.planets) ||

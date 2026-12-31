@@ -285,7 +285,7 @@ function skyStarVisibility(weather, cloudsEnabled) {
     return contrastMath.clampUnit((95 - cover) / 10);
 }
 
-function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {},
+function createLiveSkyController({subscribe, onState = () => {}, onScrub = () => {}, onSatelliteStatus = () => {},
     onHorizonPaint = () => {}, onRenderingStatus = () => {}}) {
     let enhancedClouds;
     let directionalCache;
@@ -299,6 +299,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         experimentalSatelliteGrid.feed(()=>{
             if (!configuringSatelliteGrid && state && renderer) update({...state,clock:environmentContext.clock()});
         }) : null;
+    const liveGridFeed = typeof experimentalSatelliteGrid !== "undefined" ?
+        experimentalSatelliteGrid.feed(()=>{
+            if (state && renderer) update({...state,clock:environmentContext.clock()});
+            onSatelliteStatus();
+        }) : null;
+    let experimentalGridSelected = false;
     const satelliteFeed = typeof experimentalCloudApplication !== "undefined" ?
         experimentalCloudApplication.satelliteFeed(()=>{
             if (state && renderer) update({...state,clock:environmentContext.clock()});
@@ -337,11 +343,12 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         return null;
     }
     let renderer = null, unsubscribe = null, state = null, options = {};
-    const cloudExposureDeveloper = new URLSearchParams(location.search).has("dev");
+    const developerAccess = group=>typeof developerTool==="function" ? developerTool(group) :
+        new URLSearchParams(location.search).has("dev");
     const cloudExposureKey = "praiasDevCloudExposureMatching";
     const normalizeCloudExposure = value => Math.max(0,Math.min(100,Math.round((Number(value)||0)/5)*5));
     let cloudExposureMatching = 0;
-    if (cloudExposureDeveloper) {
+    if (new URLSearchParams(location.search).has("dev")) {
         try { cloudExposureMatching = normalizeCloudExposure(localStorage.getItem(cloudExposureKey)); } catch {}
     }
     let renderingStatus;
@@ -407,7 +414,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 experimentalBaseline = {weather,horizon:directional,wind,
                     mode:replayScene?"replay":preview?"preview":forecast?"simulation":"live"};
                 const pointOptions = satelliteFeed?.read(next.beach);
-                const grid = satelliteGridFeed?.read(next.beach);
+                const grid = experimentalGridSelected ? satelliteGridFeed?.read(next.beach) :
+                    (!preview && !replayScene && next.clock.instantMs===state.clock.instantMs ?
+                        liveGridFeed?.read(next.beach) : null);
                 satelliteOptions = {...pointOptions,gridEvidence:grid?.gridEvidence,gridPolicy:grid?.gridPolicy,
                     gridStatus:grid?.status};
                 const algorithm = experimentalAlgorithm ?? (grid?.gridEvidence ? reconstructSatellite : null);
@@ -418,6 +427,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             } else {
                 satelliteFeed?.clear();
                 satelliteGridFeed?.pause();
+                liveGridFeed?.pause();
             }
             const cloudAod = engine === "atmospheric" && options.skyAtmosphere !== false &&
                 typeof atmosphericSkyAppearance !== "undefined" && typeof atmosphericCloudLight !== "undefined" ?
@@ -437,6 +447,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         }
         satelliteFeed?.clear();
         satelliteGridFeed?.pause();
+        liveGridFeed?.pause();
         enhancedClouds?.destroy();
         enhancedClouds = null;
         reportRendering(reason === "clouds-hidden" ? null : "classic",
@@ -654,7 +665,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
     }
 
     function updateCloudDisplay() {
-        const enabled = cloudExposureDeveloper && options.skyRenderingEngine === "atmospheric";
+        const enabled = developerAccess("cloud") && options.skyRenderingEngine === "atmospheric";
         enhancedClouds?.setCloudDisplay(enabled ? atmosphericAppearance?.getCloudDisplay() : null,
             enabled ? cloudExposureMatching : 0);
     }
@@ -982,6 +993,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             replayScene=null;
             satelliteFeed?.clear();
             satelliteGridFeed?.pause();
+            liveGridFeed?.pause();
             experimentalInput = experimentalBaseline = experimentalPaint = null;
             appearanceState = null;
             atmosphericAppearance?.clear();
@@ -997,6 +1009,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         unsubscribe?.(); unsubscribe = null;
         satelliteFeed?.clear();
         satelliteGridFeed?.pause();
+        liveGridFeed?.pause();
         experimentalInput = experimentalBaseline = experimentalPaint = null;
         appearanceState = null;
         appearanceProjection = null;
@@ -1031,8 +1044,40 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         getCloudReplayScene: () => options.skyEnabled && options.skyRenderingEngine==="atmospheric" ?
             replayScene?.next ?? null : null,
         getRenderingStatus: () => renderingStatus,
+        resetDeveloperExperiments({cloud,satellite}) {
+            if (cloud) {
+                cloudExposureMatching = 0;
+                try { localStorage.removeItem(cloudExposureKey); } catch {}
+                updateCloudDisplay();
+            }
+            if (satellite) {
+                configuringSatelliteGrid = true;
+                try { satelliteGridFeed?.configure(null); }
+                finally { configuringSatelliteGrid = false; }
+                experimentalGridSelected = false;
+                experimentalAlgorithm = replayAtMs = undefined;
+                replayScene = replayBaseline = null;
+                resetPreview();
+                satelliteFeed?.configure(null);
+            }
+        },
+        configureLiveGrid(config) { liveGridFeed?.configure(config); },
+        refreshLiveGrid(beach) {
+            if (!beach || replayAtMs!==undefined) return;
+            liveGridFeed?.recheck();
+            liveGridFeed?.read(beach,{manual:true});
+            onSatelliteStatus();
+        },
+        getSatelliteDelivery(beach) {
+            const active = renderingStatus?.effectiveEngine==="atmospheric" &&
+                experimentalPaint?.directional?.kind==="satellite-hybrid";
+            const replay = experimentalGridSelected && replayAtMs!==undefined;
+            const delivery = replay ? satelliteGridFeed?.inspect(beach) : liveGridFeed?.inspect(beach);
+            return {...delivery,replay,forecastValidAtMs:replay ? replayScene?.forecastValidAtMs : undefined,
+                inUse:active && (replay || !experimentalGridSelected)};
+        },
         configureExperimentalCloud({satelliteEndpoint,satelliteGrid,algorithm,replayBaseline:baseline} = {}) {
-            if (!cloudExposureDeveloper) return false;
+            if (!developerAccess("satellite")) return false;
             if (algorithm!==undefined && algorithm!==null && typeof algorithm!=="function") {
                 throw new TypeError("Expected a synchronous experimental cloud algorithm");
             }
@@ -1041,6 +1086,8 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                 configuringSatelliteGrid=true;
                 try {
                     satelliteGridFeed.configure(satelliteGrid);
+                    experimentalGridSelected=Boolean(satelliteGrid);
+                    if (experimentalGridSelected) liveGridFeed?.pause();
                 } finally {
                     configuringSatelliteGrid=false;
                 }
@@ -1174,7 +1221,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
                     styleReport(solarGraphic),styleReport(document.getElementById("conditionsWidget"))],
                 isolation:document.body.dataset.skyReviewIsolation ?? "",
                 cloudLayout:renderer?.root.dataset.skyLayout,
-                cloudExposure:cloudExposureDeveloper && options.skyRenderingEngine === "atmospheric" ?
+                cloudExposure:developerAccess("cloud") && options.skyRenderingEngine === "atmospheric" ?
                     enhancedClouds?.getCloudDisplayDiagnostics() ?? {percent:cloudExposureMatching} : null,
                 solar:solarLayer?.getDiagnostics() ?? null
             };
@@ -1184,7 +1231,7 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
         onTooltipVisibilityChange: schedulePreviewReset,
         getCloudExposureMatching:() => cloudExposureMatching,
         setCloudExposureMatching(value) {
-            if (!cloudExposureDeveloper) return;
+            if (!developerAccess("cloud")) return;
             cloudExposureMatching = normalizeCloudExposure(value);
             try { localStorage.setItem(cloudExposureKey,String(cloudExposureMatching)); } catch {}
             updateCloudDisplay();
@@ -1243,6 +1290,9 @@ function createLiveSkyController({subscribe, onState = () => {}, onScrub = () =>
             if (!unsubscribe) unsubscribe = subscribe(update);
             else update(state);
         },
-        destroy:stop
+        destroy() {
+            liveGridFeed?.pause(true);
+            stop();
+        }
     };
 }

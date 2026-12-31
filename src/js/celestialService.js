@@ -337,14 +337,14 @@ function getCelestialSimulationTime(defaultTime, sunriseTime) {
         return defaultTime;
 
     const params = new URLSearchParams(window.location.search);
-    const devMode = params.has("dev");
+    const devMode = typeof developerTool==="function" ? developerTool("celestial") : params.has("dev");
     const value = params.get("celestialSim");
 
     // In ?dev mode the simulator keeps the simulated civil time in memory.
     // Use that value as the authoritative clock; the URL itself remains
     // simply ?dev. This also means crossing midnight changes the calendar
     // date used for sunrise/sunset and for both celestial path segments.
-    if (devMode &&
+    if (devMode && (params.has("dev") || typeof celestialSimulatorAdjusted!=="undefined" && celestialSimulatorAdjusted) &&
         typeof window.celestialSimulatorTime !== "undefined" &&
         window.celestialSimulatorTime instanceof Date &&
         !Number.isNaN(window.celestialSimulatorTime.getTime())) {

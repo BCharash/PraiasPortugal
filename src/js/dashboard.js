@@ -29,8 +29,10 @@ function initializeDashboard() {
     document.getElementById("dashboardRefresh").addEventListener("click", async () => {
         void refreshLightning();
         const beachId = getDashboardLocation()?.id;
-        if (beachId != null && !currentDashboardData?.manualRefreshPending)
+        if (beachId != null && !currentDashboardData?.manualRefreshPending) {
+            liveSkyController?.refreshLiveGrid(getDashboardLocation());
             await displayBeach(beachId, {manualRefresh:true});
+        }
     });
 
 }

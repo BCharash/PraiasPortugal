@@ -7,7 +7,7 @@ const http = require('node:http');
 const {spawn} = require('node:child_process');
 const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
 
-function fixture() {
+function fixture(liveSatellite) {
     window.fixtureGpsCalls = 0;
     window.fixturePlaceCalls = 0;
     window.fixtureGpsFix = {latitude:41.153,longitude:-8.62};
@@ -19,6 +19,22 @@ function fixture() {
     window.fetch = (input,options) => {
         const url = new URL(input,location.href);
         if (url.origin === location.origin) return fetchResource(input,options);
+        if (liveSatellite && url.hostname === 'praias-clouds.devbillec.workers.dev') {
+            const stamp = window.fixtureSatelliteTime ??= Date.now()-60000;
+            const base = '/research-local/knmi-live-preview/';
+            if (url.pathname.endsWith('/manifest')) return Promise.resolve(Response.json({
+                schemaVersion:1,definitionUrl:'/grid/v1/definition',observation:{
+                    id:String(stamp),observedAtMs:stamp,url:'/grid/v1/frame',
+                    encoding:'praias-b5c173-planar-gzip-v1',responseBinding:'praias-grid-v1'
+                }
+            }));
+            if (url.pathname.endsWith('/definition')) return fetchResource(base+'definition.json');
+            if (url.pathname.endsWith('/frame')) {
+                window.fixtureGridDownloads = (window.fixtureGridDownloads ?? 0)+1;
+                return fetchResource(base+'frame.gz').then(async response=>new Response(await response.arrayBuffer(),
+                    {headers:{'X-Observed-At-Ms':String(stamp),'X-Praias-Grid-Id':'b5c173-regional-v1'}}));
+            }
+        }
         if (url.hostname === 'nominatim.openstreetmap.org') {
             window.fixturePlaceCalls++;
             return Promise.resolve(new Response(JSON.stringify({address:{neighbourhood:'Cedofeita',city:'Porto'}})));
@@ -87,7 +103,8 @@ async function main() {
                 selected:typeof appState==='undefined'?null:appState.selectedBeachId,
                 location:typeof getDashboardLocation==='undefined'?null:getDashboardLocation()?.id,
                 page:typeof appState==='undefined'?null:appState.currentPage})`);}catch{}
-            throw Error('Condition timed out: '+expression+' '+detail);
+            const exceptions=errors.map(error=>error.exception?.description ?? error.text).join("\n");
+            throw Error('Condition timed out: '+expression+' '+detail+(exceptions ? "\n"+exceptions : ""));
         }
         async function open(route,condition) {
             await send('Page.navigate',{url:origin+route});
@@ -96,8 +113,54 @@ async function main() {
         }
         const label = name => `document.getElementById('dashboardLocationName').textContent === ${JSON.stringify(name)}`;
         await send('Page.enable');await send('Runtime.enable');
-        await send('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture.toString()+')();'});
+        const liveSatellite = process.argv.includes('--knmi-live');
+        await send('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture.toString()+')('+liveSatellite+');'});
         await open('/__fixture');
+        if (liveSatellite) {
+            const gps={version:1,type:'gps',latitude:39.17118,longitude:-9.35859,placeName:'Santa Rita Sul',
+                timeZone:'Europe/Lisbon',capturedAt:Date.now()};
+            await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(gps))});
+                localStorage.setItem('praiasDePortugalSettings',JSON.stringify({startupBeach:'last',startupPage:'dashboard',
+                    language:'en',skyRenderingEngine:'atmospheric',atmosphericCloudRendering:'reconstructed'}));`);
+            await open('/',label(gps.placeName));
+            const status = "document.getElementById('experimentalCloudModeStatus').textContent";
+            await poll(status+".includes('Live satellite observations in use')");
+            const click = id=>evaluate(`document.getElementById('${id}').click()`);
+            await click('atmosphericCloudStandard');
+            await poll(status+".includes('available but not in use')");
+            await click('atmosphericCloudReconstructed');
+            await poll(status+".includes('Live satellite observations in use')");
+            assert.equal(await evaluate('fixtureGridDownloads'),1);
+            assert.equal(await evaluate('developerEnabled()'),false);
+            await click('developerMode');
+            assert.equal(await evaluate('developerEnabled()'),true);
+            await poll("!!document.querySelector('#developerPanel [data-sim-time]')");
+            await evaluate("stepCelestialSimulator(60)");
+            assert.equal(await evaluate("location.search"),'');
+            assert.equal(await evaluate("celestialSimulatorAdjusted"),true);
+            assert.equal(await evaluate("document.getElementById('developerSceneStatus').hidden"),false);
+            await evaluate("jumpCelestialSimulator('twilight-12',document.querySelector('[data-sim-event-status]'))");
+            const elevation = await evaluate(`(() => {
+                const {latitude,longitude}=getDashboardLocation();
+                return calculateSolarPosition(celestialSimulatorTime,latitude,longitude,
+                    getPortugalUtcOffsetSeconds(celestialSimulatorTime)).altitude;
+            })()`);
+            assert.ok(Math.abs(elevation+12)<0.02);
+            await evaluate("document.querySelector('[data-sim-live]').click()");
+            assert.equal(await evaluate("celestialSimulatorAdjusted"),false);
+            await open('/',label(gps.placeName));
+            assert.equal(await evaluate('developerEnabled()'),true);
+            assert.equal(await evaluate("celestialSimulatorAdjusted"),false);
+            await evaluate("stepCelestialSimulator(60)");
+            await click('developerMode');
+            assert.equal(await evaluate('developerEnabled()'),false);
+            assert.equal(await evaluate("celestialSimulatorAdjusted"),false);
+            assert.equal(await evaluate("appState.settings.atmosphericCloudRendering"),'reconstructed');
+            await poll(status+".includes('Live satellite observations in use')");
+            assert.deepEqual(errors.map(error=>error.exception?.description ?? error.text),[]);
+            console.log('Live satellite, regional reuse and persistent Developer Mode passed');
+            return;
+        }
         if (process.argv.includes('--knmi-replay')) {
             const gps={version:1,type:'gps',latitude:39.17118,longitude:-9.35859,placeName:'Santa Rita Sul',
                 timeZone:'Europe/Lisbon',capturedAt:Date.now()};

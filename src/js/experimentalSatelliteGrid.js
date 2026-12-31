@@ -6,8 +6,8 @@ const experimentalSatelliteGrid = (() => {
     const types = Object.freeze({uint8:"Uint8Array",int8:"Int8Array",uint16:"Uint16Array",int16:"Int16Array",
         uint32:"Uint32Array",int32:"Int32Array",float32:"Float32Array",float64:"Float64Array"});
     const tag = value=>Object.prototype.toString.call(value).slice(8,-1);
-    const inside = (bounds,{latitude,longitude})=>latitude>=bounds.south && latitude<=bounds.north &&
-        longitude>=bounds.west && longitude<=bounds.east;
+    const inside = (bounds,point)=>!!point && point.latitude>=bounds.south && point.latitude<=bounds.north &&
+        point.longitude>=bounds.west && point.longitude<=bounds.east;
     const fieldName = name=>typeof name==="string" && /^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(name);
     const label = value=>typeof value==="string" && value.length>0 && value.length<=128;
     const timestamp = value=>Number.isSafeInteger(value) && value>=0;
@@ -164,7 +164,8 @@ const experimentalSatelliteGrid = (() => {
     }
 
     async function readBytes(response, limit) {
-        if (!response.ok) invalid("grid-endpoint-unavailable");
+        if (!response.ok) invalid(response.status===410 ? "grid-stale" :
+            response.status===404 ? "grid-unconfigured" : "grid-endpoint-unavailable");
         const advertised = Number(response.headers.get("content-length"));
         const length = Number.isSafeInteger(advertised) && advertised>=0 ? advertised : 0;
         if (length>limit) invalid("grid-payload-size-limit");
@@ -195,14 +196,17 @@ const experimentalSatelliteGrid = (() => {
 
     function feed(onChange, {request=fetch,now=Date.now} = {}) {
         let config, pending, lastCheck=-Infinity, cached, gridDef, geometry, status="grid-unconfigured";
-        function pause() {
+        let staleObservedAtMs, pendingManual = false;
+        function pause(includeManual=false) {
+            if (pendingManual && !includeManual) return;
             pending?.abort();
             pending = null;
+            pendingManual = false;
         }
         function configure(value) {
             let next = null;
             if (value) {
-                const {manifestUrl,decoders,maxAgeMs,refreshMs,fieldMaxAgeMs={},replayAtMs} = value;
+                const {manifestUrl,decoders,maxAgeMs,refreshMs,fieldMaxAgeMs={},replayAtMs,cacheFrames=false} = value;
                 if ((typeof manifestUrl!=="string" || !manifestUrl.length || manifestUrl.length>2048) ||
                     !finite(maxAgeMs) || maxAgeMs<=0 || !finite(refreshMs) || refreshMs<=0 ||
                     !decoders || typeof decoders!=="object" || !fieldMaxAgeMs || typeof fieldMaxAgeMs!=="object" ||
@@ -214,13 +218,14 @@ const experimentalSatelliteGrid = (() => {
                 if (replayAtMs!==undefined && (!timestamp(replayAtMs) ||
                     !["localhost","127.0.0.1","[::1]"].includes(page.hostname) ||
                     new URL(resolved).origin!==page.origin)) throw new TypeError("Replay requires a local timestamped grid");
-                next = {manifestUrl:resolved,replayAtMs,
+                next = {manifestUrl:resolved,replayAtMs,extent:value.extent,cacheFrames,
                     decoders:new Map(Object.entries(decoders).filter(([,fn])=>typeof fn==="function")),
                     maxAgeMs,refreshMs,fieldMaxAgeMs:{...fieldMaxAgeMs}};
             }
-            pause();
+            pause(true);
             config = next;
             cached = gridDef = geometry = null;
+            staleObservedAtMs = undefined;
             lastCheck = -Infinity;
             status = config?"grid-idle":"grid-unconfigured";
             onChange();
@@ -238,11 +243,21 @@ const experimentalSatelliteGrid = (() => {
             const base = settings.manifestUrl;
             const resolve=path=>{
                 const url=resourceUrl(path,base);
-                if (settings.replayAtMs!==undefined && new URL(url).origin!==new URL(base).origin)
-                    invalid("grid-replay-origin-mismatch");
+                if (new URL(url).origin!==new URL(base).origin)
+                    invalid(settings.replayAtMs!==undefined ? "grid-replay-origin-mismatch" : "grid-resource-origin-mismatch");
                 return url;
             };
-            const manifest = await metadata(base,"no-cache");
+            const manifestResponse = await request(base,{signal,credentials:"omit",redirect:"error",cache:"no-cache"});
+            current();
+            staleObservedAtMs = undefined;
+            if (manifestResponse.status===410) {
+                const time = Number(manifestResponse.headers.get("X-Observed-At-Ms"));
+                if (timestamp(time) && time>0 && time<=now()) staleObservedAtMs = time;
+            }
+            const manifestBytes = await readBytes(manifestResponse,limits.metadataBytes);
+            let manifest;
+            try { manifest = JSON.parse(new TextDecoder().decode(manifestBytes)); }
+            catch { invalid("grid-invalid-metadata"); }
             const frame = manifest?.observation;
             const geometryRef = manifest?.geometry;
             if (manifest?.schemaVersion!==1 || typeof manifest.definitionUrl!=="string" ||
@@ -279,7 +294,7 @@ const experimentalSatelliteGrid = (() => {
                 if (!decoder) invalid("grid-decoder-unavailable");
                 const bindResponse=resource==="observation" && frame.responseBinding==="praias-grid-v1";
                 const response=await request(ref.url,{signal,credentials:"omit",redirect:"error",
-                    cache:bindResponse?"no-store":"default"});
+                    cache:bindResponse && !settings.cacheFrames?"no-store":"default"});
                 if (bindResponse && response.ok &&
                     (response.headers.get("X-Observed-At-Ms")!==String(frame.observedAtMs) ||
                     response.headers.get("X-Praias-Grid-Id")!==def.id ||
@@ -304,15 +319,17 @@ const experimentalSatelliteGrid = (() => {
             const evidence=prepare(def,frame,data,staticData,receivedAtMs);
             gridDef = {url:definitionUrl,def};
             geometry = {key:staticKey,data:staticData};
-            cached = {key,observedAtMs:frame.observedAtMs,evidence};
+            cached = {key,observedAtMs:frame.observedAtMs,receivedAtMs:now(),evidence};
             return true;
         }
-        function read(position) {
+        function read(position,{manual=false} = {}) {
             if (!config) return {status};
-            const inDomain = !gridDef || inside(gridDef.def.extent,position);
+            const extent = gridDef?.def.extent ?? config.extent;
+            const inDomain = !extent || inside(extent,position);
             if (inDomain && !pending && now()-lastCheck>=config.refreshMs) {
                 const controller = new AbortController();
                 pending = controller;
+                pendingManual = manual;
                 status = "grid-loading";
                 const timer = setTimeout(()=>controller.abort(),10000);
                 refresh(config,controller,position).then(insideDomain=>{
@@ -326,13 +343,23 @@ const experimentalSatelliteGrid = (() => {
                     if (pending!==controller) return;
                     lastCheck = status==="grid-outside-domain"?-Infinity:now();
                     pending = null;
+                    pendingManual = false;
                     onChange();
                 });
             }
-            return {status:inDomain?status:"grid-outside-domain",
-                gridEvidence:inDomain?cached?.evidence:null,gridPolicy:config};
+            return {...inspect(position),gridEvidence:inDomain?cached?.evidence:null,gridPolicy:config};
         }
-        return {configure,read,pause};
+        function inspect(position) {
+            const extent = gridDef?.def.extent ?? config?.extent;
+            return {status:extent && !inside(extent,position) ? "grid-outside-domain" : status,
+                extent, observedAtMs:staleObservedAtMs ?? cached?.observedAtMs,
+                receivedAtMs:staleObservedAtMs===undefined ? cached?.receivedAtMs : undefined,
+                maxAgeMs:config?.maxAgeMs};
+        }
+        function recheck() {
+            if (!pending && now()-lastCheck>=15000) lastCheck = -Infinity;
+        }
+        return {configure,read,pause,inspect,recheck};
     }
 
     return Object.freeze({feed,limits});
