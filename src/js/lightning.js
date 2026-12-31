@@ -366,13 +366,12 @@ function updateDashboardLightning() {
     else if (lightningLocalEnabled) status.push(translate(current ? "lightningLocalUpdated" : "lightningLocalStale")
         .replace("{time}", format.format(snapshot.updated)));
     else {
-        status.push(translate(current ? "lightningCurrent" : liveEvents ? "lightningDelayed" : "lightningStale"));
         status.push(translate("lightningTimestamps")
             .replace("{source}", format.format(snapshot.updated))
-            .replace("{provider}", format.format(snapshot.checked))
-            .replace("{app}", format.format(snapshot.received)));
+            .replace("{provider}", format.format(snapshot.checked)));
         if (Number.isFinite(snapshot.latest)) status.push(translate("lightningLatestInSnapshot").replace("{time}", format.format(snapshot.latest)));
         else if (liveEvents) status.push(translate("lightningEmptySnapshot"));
+        status.push(translate(current ? "lightningCurrent" : liveEvents ? "lightningDelayed" : "lightningStale"));
         if (liveEvents && snapshot.coverage==="unknown") status.push(translate("lightningCoverageUnknown"));
     }
     if (lightningError) status.push(translate("lightningLastFailure")

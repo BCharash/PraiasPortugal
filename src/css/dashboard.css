@@ -600,8 +600,8 @@
 #refreshDetails > summary { cursor: pointer; }
 #refreshReport { grid-column: 1 / -1; display: none; font-size: .72rem; line-height: 1.4; }
 #dashboardSkyControls:has(> #refreshDetails[open]) > #refreshReport { display: block; }
-#dashboardRefreshStatus, #warningCheckStatus, #lightningRefreshStatus { margin: 2px 0; }
-#warningCheckStatus:empty { display: none; }
+#refreshReport > p { margin: 2px 0; }
+#refreshReport > p:empty { display: none; }
 #dashboardLightning {
     margin: 6px 0;
     padding: 6px 8px;
