@@ -108,7 +108,11 @@
     margin-inline-start: auto;
 }
 
-#mainNavigation #developerModeSwitch[aria-checked="true"] {
+#mainNavigation #developerModeSwitch[hidden] {
+    display: none;
+}
+
+#mainNavigation #developerModeSwitch[aria-expanded="true"] {
     color: #bdf5ff;
     background: #204761;
     border-color: #35c7e8;

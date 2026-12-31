@@ -137,6 +137,7 @@ function subscribeApplicationEnvironment(listener) {
 let liveSkyController = null;
 const developerGroups = ["celestial","sky","cloud","satellite","sunset","weather","performance","research"];
 let developerSessionChoice, replaySelectionVersion=0;
+let developerPanelOpen = true;
 function developerEnabled() {
     return developerSessionChoice ??
         (new URLSearchParams(location.search).has("dev") || appState.settings.developerMode===true);
@@ -179,13 +180,19 @@ function syncDeveloperGroups(root) {
         if (section.hidden) section.open = false;
     }
 }
+function syncDeveloperPanel(enabled) {
+    const toggle = document.getElementById("developerModeSwitch");
+    const expanded = enabled && developerPanelOpen;
+    toggle.hidden = !enabled;
+    toggle.setAttribute("aria-expanded", String(expanded));
+    document.getElementById("developerPanel").hidden = !expanded;
+}
 function syncDeveloperControls() {
     const enabled = developerEnabled();
     document.getElementById("developerMode").checked = enabled;
     document.getElementById("developerToolGroups").hidden = !enabled;
     const panel = document.getElementById("developerPanel");
-    panel.hidden = !enabled;
-    document.getElementById("developerModeSwitch").setAttribute("aria-checked", String(enabled));
+    syncDeveloperPanel(enabled);
     const simulator = document.getElementById("celestialSimulator");
     if (simulator) {
         const container = document.getElementById("developerCelestial");
@@ -205,6 +212,7 @@ function initializeDeveloperControls() {
     document.getElementById("developerSatellite").append(document.getElementById("experimentalCloudRow"));
     function setDeveloperMode(enabled) {
         developerSessionChoice = appState.settings.developerMode = enabled;
+        if (enabled) developerPanelOpen = true;
         if (!enabled) resetDeveloperExperiments();
         saveSettings();
         syncDeveloperControls();
@@ -212,7 +220,8 @@ function initializeDeveloperControls() {
 
     master.addEventListener("change", () => setDeveloperMode(master.checked));
     document.getElementById("developerModeSwitch").addEventListener("click", () => {
-        setDeveloperMode(!developerEnabled());
+        developerPanelOpen = !developerPanelOpen;
+        syncDeveloperPanel(developerEnabled());
     });
     const groups = document.getElementById("developerToolGroups");
     for (const group of developerGroups) {
