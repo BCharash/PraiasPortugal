@@ -519,6 +519,62 @@
    CELESTIAL DEVELOPMENT SIMULATOR
    ========================================================== */
 
+#developerPanel,
+#celestialSimulator {
+    color-scheme: light;
+    color: #172738;
+    background: #f5f8fc;
+}
+#developerPanel {
+    border: 1px solid #879bb0;
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    margin: .5rem 0;
+    font-size: .875rem;
+}
+#developerPanel summary {
+    cursor: pointer;
+    padding: .35rem 0;
+    font-weight: 650;
+}
+#developerPanel details {
+    border-top: 1px solid #c3ceda;
+}
+#developerPanel .developer-actions,
+#developerCloud > div,
+#developerSatellite > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    padding-block: .25rem;
+}
+#developerPanel label,
+#celestialSimulator label {
+    color: #172738;
+}
+#developerPanel :is(input, select, button, textarea),
+#celestialSimulator :is(input, select, button, textarea) {
+    color: #172738;
+    -webkit-text-fill-color: currentColor;
+    background: #fff;
+    border-color: #70869e;
+    max-width: 100%;
+}
+#developerPanel :is(input, select, button, textarea, summary):focus-visible,
+#celestialSimulator :is(input, select, button, textarea, summary):focus-visible {
+    outline: 2px solid #165897;
+    outline-offset: 2px;
+}
+#developerPanel :is(input, select, button):disabled,
+#celestialSimulator :is(input, select, button):disabled {
+    color: #536677;
+    opacity: 1;
+}
+#developerPanel input[type="number"] { width: 5rem; }
+#developerPanel input[type="range"] { width: min(9rem, 100%); }
+#developerPanel [hidden] { display: none; }
+
 #celestialSimulator {
     position: relative;
     z-index: 20;
@@ -527,8 +583,8 @@
     padding: 9px 10px;
     border: 1px solid rgba(120, 120, 120, 0.35);
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.94);
-    color: #222;
+    background: #f5f8fc;
+    color: #172738;
     font-size: 12px;
     line-height: 1.25;
     box-sizing: border-box;
@@ -553,11 +609,6 @@
 
 .celestialSimulatorEvents[hidden] { display: none; }
 
-.celestialSimulatorTitle {
-    align-self: center;
-    margin-right: 4px;
-}
-
 .celestialSimulatorField {
     display: flex;
     flex-direction: column;
@@ -566,7 +617,7 @@
 
 .celestialSimulatorField > span {
     font-size: 10px;
-    opacity: 0.72;
+    font-weight: 650;
 }
 
 #celestialSimulator input,
@@ -578,11 +629,22 @@
     border: 1px solid rgba(100, 100, 100, 0.35);
     border-radius: 5px;
     background: #fff;
-    color: inherit;
+    color: #172738;
 }
 
 #celestialSimulator input[type="date"] {
     min-width: 132px;
+}
+
+#celestialSimulator input[type="date"]::-webkit-datetime-edit {
+    color: #172738;
+    -webkit-text-fill-color: #172738;
+    opacity: 1;
+}
+
+#celestialSimulator [data-developer-sunset] label {
+    color: #172738;
+    font-weight: 650;
 }
 
 #celestialSimulator input[data-sim-time] {
@@ -602,7 +664,7 @@
     border: 1px solid rgba(100, 100, 100, 0.35);
     border-radius: 5px;
     background: #f7f7f7;
-    color: inherit;
+    color: #172738;
 }
 
 #celestialSimulator button:active {
@@ -628,11 +690,6 @@
 
     #celestialSimulatorControls {
         align-items: end;
-    }
-
-    .celestialSimulatorTitle {
-        width: 100%;
-        margin-right: 0;
     }
 
     #celestialSimulatorDiagnostics {

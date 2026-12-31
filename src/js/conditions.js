@@ -377,7 +377,8 @@ function updateCelestialSimulatorControls(celestialState = null) {
 
 function initializeCelestialSimulator(weather = null) {
 
-    if (!hasCelestialSimulatorParameter())
+    if (!hasCelestialSimulatorParameter() &&
+        !(typeof developerTool==="function" && (developerTool("sky") || developerTool("sunset"))))
         return;
 
     // The simulator is development-only and is created dynamically so it does
@@ -394,7 +395,7 @@ function initializeCelestialSimulator(weather = null) {
         root.id = "celestialSimulator";
         root.hidden = true;
         const panel = document.getElementById("developerCelestial");
-        if (panel && !new URLSearchParams(location.search).has("dev")) panel.append(root);
+        if (panel && typeof developerEnabled==="function" && developerEnabled()) panel.append(root);
         else celestialSky.parentNode.insertBefore(root, celestialSky.nextSibling);
     }
 
@@ -415,8 +416,9 @@ function initializeCelestialSimulator(weather = null) {
     if (root.dataset.initialized !== "true") {
 
         root.innerHTML = `
+            <details data-developer-group="celestial">
+                <summary data-i18n="developer-celestial"></summary>
             <div id="celestialSimulatorControls">
-                <div class="celestialSimulatorTitle"><strong>Celestial Simulator</strong> <span>(DEV)</span></div>
                 <label class="celestialSimulatorField">
                     <span>Date</span>
                     <input data-sim-date type="date" aria-label="Simulated date">
@@ -462,15 +464,21 @@ function initializeCelestialSimulator(weather = null) {
                 <button type="button" data-sim-live></button>
                 <span data-sim-event-status role="status"></span>
             </div>
+            <div id="celestialSimulatorDiagnostics" data-sim-diagnostics aria-live="polite">
+                <span>State: <strong>--</strong></span>
+            </div>
+            </details>
+            <details data-developer-group="sunset">
+                <summary data-i18n="developer-sunset"></summary>
             <div class="celestialSimulatorEvents" data-developer-sunset>
-                <label>Research dates <select data-sim-research-days><option value="1">Selected date</option>
+                <label><span data-i18n="developerResearchDates"></span> <select data-sim-research-days><option value="1">Selected date</option>
                     <option value="2">Selected + 1 day</option><option value="3">Selected + 2 days</option></select></label>
                 <button type="button" data-sim-research-export>Export sunset research JSON</button>
                 <span data-sim-research-status role="status"></span>
             </div>
-            <div id="celestialSimulatorDiagnostics" data-sim-diagnostics aria-live="polite">
-                <span>State: <strong>--</strong></span>
-            </div>
+            </details>
+            <details data-developer-group="sky">
+                <summary data-i18n="developer-sky"></summary>
             <p data-sim-rendering-status></p>
             <button type="button" data-sim-sky-report>Show Sky diagnostics</button>
             <button type="button" data-sim-sky-export>Export Sky diagnostics JSON</button>
@@ -490,7 +498,13 @@ function initializeCelestialSimulator(weather = null) {
                 <div data-sky-review-samples></div>
             </section>
             <textarea data-sim-sky-report-output aria-label="Sky diagnostics" rows="8" readonly hidden></textarea>
+            </details>
         `;
+        for (const node of root.querySelectorAll("[data-i18n]")) node.textContent = translate(node.dataset.i18n);
+        if (typeof syncDeveloperGroups==="function" && typeof developerEnabled==="function" && developerEnabled())
+            syncDeveloperGroups(root);
+        if (new URLSearchParams(location.search).has("dev") && hasCelestialSimulatorParameter())
+            root.querySelector('[data-developer-group="celestial"]').open = true;
         if (typeof updateLiveSkyRenderingStatus === "function") updateLiveSkyRenderingStatus();
 
         const eventStatus = root.querySelector("[data-sim-event-status]");

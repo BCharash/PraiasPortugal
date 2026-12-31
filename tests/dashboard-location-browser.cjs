@@ -7,7 +7,7 @@ const http = require('node:http');
 const {spawn} = require('node:child_process');
 const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
 
-function fixture(liveSatellite) {
+function fixture(liveSatellite,productionSatellite) {
     window.fixtureGpsCalls = 0;
     window.fixturePlaceCalls = 0;
     window.fixtureGpsFix = {latitude:41.153,longitude:-8.62};
@@ -18,6 +18,14 @@ function fixture(liveSatellite) {
     const fetchResource = window.fetch;
     window.fetch = (input,options) => {
         const url = new URL(input,location.href);
+        if (productionSatellite) {
+            if (url.hostname==='praias-clouds.devbillec.workers.dev') {
+                window.fixtureGridRequests = (window.fixtureGridRequests ?? 0)+1;
+                if (sessionStorage.getItem('blockProductionSatellite'))
+                    return Promise.reject(new TypeError('Satellite endpoint unavailable for fallback test'));
+            }
+            return fetchResource(input,options);
+        }
         if (url.origin === location.origin) return fetchResource(input,options);
         if (liveSatellite && url.hostname === 'praias-clouds.devbillec.workers.dev') {
             const stamp = window.fixtureSatelliteTime ??= Date.now()-60000;
@@ -60,7 +68,10 @@ async function main() {
         } catch {res.writeHead(404);res.end();}
     });
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
-    const origin = 'http://127.0.0.1:' + server.address().port;
+    const localOrigin = 'http://127.0.0.1:' + server.address().port;
+    const published = process.argv.includes('--knmi-published');
+    const productionSatellite = published || process.argv.includes('--knmi-production');
+    const origin = productionSatellite ? 'https://bcharash.github.io/PraiasPortugal' : localOrigin;
     const profile = await fs.mkdtemp(path.join(os.tmpdir(),'praias-location-browser-'));
     const env = {...process.env};delete env.ELECTRON_RUN_AS_NODE;
     const browser = spawn(browserPath,['--headless=new','--disable-gpu','--no-first-run',
@@ -81,6 +92,25 @@ async function main() {
             const message=JSON.parse(event.data);
             if(message.id) pending.get(message.id)?.(message);
             if(message.method==='Runtime.exceptionThrown') errors.push(message.params.exceptionDetails);
+            if(message.method==='Fetch.requestPaused') {
+                const {requestId,request:{url}} = message.params;
+                const route=url.slice(origin.length);
+                void (async()=>{
+                    try {
+                        if (published && route!=='/__fixture') {
+                            await send('Fetch.continueRequest',{requestId});
+                            return;
+                        }
+                        const asset=await fetch(localOrigin+route);
+                        await send('Fetch.fulfillRequest',{requestId,responseCode:asset.status,
+                            responseHeaders:[{name:'Content-Type',value:asset.headers.get('content-type') || 'text/html'}],
+                            body:Buffer.from(await asset.arrayBuffer()).toString('base64')});
+                    } catch (error) {
+                        errors.push({text:error.message});
+                        await send('Fetch.failRequest',{requestId,errorReason:'Failed'}).catch(()=>{});
+                    }
+                })();
+            }
         };
         function send(method,params={}) {
             return new Promise((resolve,reject)=>{
@@ -114,9 +144,15 @@ async function main() {
         const label = name => `document.getElementById('dashboardLocationName').textContent === ${JSON.stringify(name)}`;
         await send('Page.enable');await send('Runtime.enable');
         const liveSatellite = process.argv.includes('--knmi-live');
-        await send('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture.toString()+')('+liveSatellite+');'});
+        if (productionSatellite) await send('Fetch.enable',{patterns:[{urlPattern:origin+'/*'}]});
+        await send('Page.addScriptToEvaluateOnNewDocument',{
+            source:'('+fixture.toString()+')('+liveSatellite+','+productionSatellite+');'
+        });
         await open('/__fixture');
-        if (liveSatellite) {
+        if (liveSatellite || productionSatellite) {
+            if (liveSatellite) await send('Emulation.setDeviceMetricsOverride',{
+                width:390,height:844,deviceScaleFactor:1,mobile:true
+            });
             const gps={version:1,type:'gps',latitude:39.17118,longitude:-9.35859,placeName:'Santa Rita Sul',
                 timeZone:'Europe/Lisbon',capturedAt:Date.now()};
             await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(gps))});
@@ -130,11 +166,53 @@ async function main() {
             await poll(status+".includes('available but not in use')");
             await click('atmosphericCloudReconstructed');
             await poll(status+".includes('Live satellite observations in use')");
+            if (productionSatellite) {
+                const delivery = await evaluate('liveSkyController.getSatelliteDelivery(getDashboardLocation())');
+                assert.equal(delivery.replay,false);
+                assert.ok(delivery.receivedAtMs>=delivery.observedAtMs);
+                assert.ok(Date.now()-delivery.observedAtMs<=2700000);
+                assert.equal(delivery.extent.south,37+1/120);
+                assert.equal(delivery.extent.north,42-1/120);
+                assert.equal(delivery.extent.west,-12+1/120);
+                assert.equal(delivery.extent.east,-8-1/120);
+                await evaluate("document.querySelector('#refreshDetails summary').click()");
+                const details=await evaluate("document.getElementById('satelliteObservationDetails').textContent");
+                assert.match(details,/Mainland Portugal coverage.*Observed.*UTC.*Retrieved.*UTC/);
+                await evaluate("sessionStorage.setItem('blockProductionSatellite','true')");
+                await open('/',label(gps.placeName));
+                await poll(status+".includes('temporarily unavailable') && "+status+".includes('Forecast clouds in use')");
+                await evaluate("sessionStorage.removeItem('blockProductionSatellite')");
+                const island = {...gps,latitude:37.74,longitude:-25.67,placeName:'Ponta Delgada',timeZone:'Atlantic/Azores'};
+                await evaluate(`localStorage.setItem('praiasDePortugalDashboardOrigin',${JSON.stringify(JSON.stringify(island))})`);
+                await open('/',label(island.placeName));
+                await poll(status+".includes('outside satellite coverage')");
+                assert.equal(await evaluate('window.fixtureGridRequests ?? 0'),0);
+                assert.equal(await evaluate('developerEnabled()'),false);
+                console.log(JSON.stringify({productionSatellite:true,published,delivery,details,
+                    forecastFallback:true,outsideCoverageWithoutRequest:true}));
+                return;
+            }
             assert.equal(await evaluate('fixtureGridDownloads'),1);
             assert.equal(await evaluate('developerEnabled()'),false);
             await click('developerMode');
             assert.equal(await evaluate('developerEnabled()'),true);
             await poll("!!document.querySelector('#developerPanel [data-sim-time]')");
+            await evaluate(`(() => {
+                const panel=document.getElementById('developerPanel');
+                panel.open=true;
+                const celestial=panel.querySelector('[data-developer-group="celestial"]');
+                const sunset=panel.querySelector('[data-developer-group="sunset"]');
+                celestial.querySelector('summary').click();
+                sunset.querySelector('summary').click();
+                if (!celestial.open || !sunset.open) throw Error('Developer groups must open independently');
+                celestial.querySelector('summary').click();
+                if (celestial.open || !sunset.open) throw Error('Closing Celestial must preserve Sunset');
+                celestial.open=true;
+            })()`);
+            const controls = await evaluate(`['[data-sim-date]','[data-sim-time]','[data-sim-jump]',
+                '[data-sim-research-days]','[data-i18n="developerResearchDates"]'].map(selector=>
+                    getComputedStyle(document.querySelector(selector)).color)`);
+            assert.ok(controls.every(ink=>ink==='rgb(23, 39, 56)'),JSON.stringify(controls));
             await evaluate("stepCelestialSimulator(60)");
             assert.equal(await evaluate("location.search"),'');
             assert.equal(await evaluate("celestialSimulatorAdjusted"),true);

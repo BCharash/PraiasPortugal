@@ -171,6 +171,12 @@ function resetDeveloperExperiments({celestial=true, satellite=true, cloud=true} 
     }
     liveSkyController?.resetDeveloperExperiments({cloud,satellite});
 }
+function syncDeveloperGroups(root) {
+    for (const section of root.querySelectorAll("[data-developer-group]")) {
+        section.hidden = !developerTool(section.dataset.developerGroup);
+        if (section.hidden) section.open = false;
+    }
+}
 function syncDeveloperControls() {
     const enabled = developerEnabled();
     document.getElementById("developerMode").checked = enabled;
@@ -178,9 +184,9 @@ function syncDeveloperControls() {
     const panel = document.getElementById("developerPanel");
     panel.hidden = !enabled;
     if (!enabled) panel.open = false;
-    document.getElementById("developerCapture").hidden = !developerTool("research");
+    syncDeveloperGroups(panel);
     const simulator = document.getElementById("celestialSimulator");
-    if (simulator) simulator.hidden = !hasCelestialSimulatorParameter();
+    if (simulator) simulator.hidden = !developerEnabled() && !hasCelestialSimulatorParameter();
     document.getElementById("celestialPopover").querySelector(".celestial-popover-close")?.click();
     syncAtmosphericDisplayControls();
     if (currentDashboardData) renderConditionsCelestial(currentDashboardData);
@@ -188,6 +194,10 @@ function syncDeveloperControls() {
 }
 function initializeDeveloperControls() {
     const master = document.getElementById("developerMode");
+    const panel = document.getElementById("developerPanel");
+    panel.open = new URLSearchParams(location.search).has("dev");
+    document.getElementById("developerCloud").append(document.getElementById("cloudExposureMatchingRow"));
+    document.getElementById("developerSatellite").append(document.getElementById("experimentalCloudRow"));
     master.addEventListener("change",()=>{
         developerSessionChoice = appState.settings.developerMode = master.checked;
         if (!master.checked) resetDeveloperExperiments();
@@ -220,10 +230,11 @@ function initializeDeveloperControls() {
         resetDeveloperExperiments();
         syncDeveloperControls();
     });
-    document.getElementById("developerCapture").addEventListener("click",()=>{
-        if (!developerTool("research")) return;
+    for (const button of panel.querySelectorAll("[data-developer-export]")) button.addEventListener("click",()=>{
+        const group = button.dataset.developerExport;
+        if (!developerTool(group)) return;
         const {beach,weather,clock} = getApplicationEnvironment();
-        const resources = developerTool("performance") ? performance.getEntriesByType("resource") : null;
+        const resources = group!=="weather" && developerTool("performance") ? performance.getEntriesByType("resource") : null;
         const report = {schemaVersion:1,capturedAtMs:Date.now(),observer:beach && {
             latitude:beach.latitude,longitude:beach.longitude,name:beach.name},clock,
             solar:liveSkyController?.getSolarDiagnostics(),
@@ -231,7 +242,8 @@ function initializeDeveloperControls() {
             atmosphericCloudMode:appState.settings.atmosphericCloudRendering,
             parameters:{cloudExposureMatchingPercent:liveSkyController?.getCloudExposureMatching() || null},
             satellite:liveSkyController?.getSatelliteDelivery(beach),
-            reconstruction:developerTool("satellite") ? liveSkyController?.getExperimentalCloudDiagnostics() : null,
+            reconstruction:group==="research" && developerTool("satellite") ?
+                liveSkyController?.getExperimentalCloudDiagnostics() : null,
             forecast:developerTool("weather") && weather ? {
                 cloudCover:weather.cloudCover,weatherCode:weather.weatherCode
             } : null,
@@ -239,7 +251,12 @@ function initializeDeveloperControls() {
                 reportedTransferBytes:resources.reduce((sum,entry)=>sum+(entry.transferSize || 0),0),
                 javascriptHeapBytes:performance.memory?.usedJSHeapSize ?? null,
                 device:liveSkyController?.getDeviceDiagnostics()} : null};
-        exportDeveloperJson("praias-research-"+report.capturedAtMs+".json",report);
+        const selection = group==="research" ? report : {
+            schemaVersion:report.schemaVersion,capturedAtMs:report.capturedAtMs,observer:report.observer,
+            clock:report.clock,...(group==="weather" ? {forecast:report.forecast,satellite:report.satellite} :
+                {performance:report.performance})
+        };
+        exportDeveloperJson("praias-"+group+"-"+report.capturedAtMs+".json",selection);
     });
     syncDeveloperControls();
 }
