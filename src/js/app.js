@@ -137,7 +137,7 @@ function subscribeApplicationEnvironment(listener) {
 let liveSkyController = null;
 const developerGroups = ["celestial","sky","cloud","satellite","sunset","weather","performance","research"];
 let developerSessionChoice, replaySelectionVersion=0;
-let developerPanelOpen = true;
+let developerPanelOpen = false;
 function developerEnabled() {
     return developerSessionChoice ??
         (new URLSearchParams(location.search).has("dev") || appState.settings.developerMode===true);
@@ -212,7 +212,7 @@ function initializeDeveloperControls() {
     document.getElementById("developerSatellite").append(document.getElementById("experimentalCloudRow"));
     function setDeveloperMode(enabled) {
         developerSessionChoice = appState.settings.developerMode = enabled;
-        if (enabled) developerPanelOpen = true;
+        if (enabled) developerPanelOpen = false;
         if (!enabled) resetDeveloperExperiments();
         saveSettings();
         syncDeveloperControls();
