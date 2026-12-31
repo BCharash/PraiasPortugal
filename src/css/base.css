@@ -112,6 +112,15 @@
 }
 
 
+/* Allow pinch zoom while suppressing double-tap zoom on tap controls. */
+button,
+summary,
+[role="button"],
+input:is([type="button"], [type="submit"], [type="reset"], [type="image"]) {
+    touch-action: manipulation;
+}
+
+
 body {
 
     margin:
