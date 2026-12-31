@@ -236,6 +236,7 @@ skyComposite|Zusammengesetzt|Compuesto|Composite|Composito|Samengesteld|Złożon
 skyPatches|Einzelne Wolkenfelder|Grupos separados|Nuages séparés|Gruppi separati|Afzonderlijke wolkenvelden|Oddzielne pola chmur
 opacitySettings|Deckkraft|Opacidad|Opacité|Opacità|Dekking|Krycie
 skyOpacity|Deckkraft der Karten|Opacidad de las tarjetas|Opacité des cartes|Opacità delle schede|Dekking van kaarten|Krycie kart
+topBarOpacity|Deckkraft der oberen Leiste|Opacidad de la barra superior|Opacité de la barre supérieure|Opacità della barra superiore|Dekking van de bovenbalk|Krycie górnego paska
 skySceneOpacity|Deckkraft der Himmelsansicht|Opacidad del panel del cielo|Opacité du panneau du ciel|Opacità del pannello del cielo|Dekking van het hemelpaneel|Krycie panelu nieba
 skyGraphOpacity|Deckkraft der Diagramme|Opacidad de los gráficos|Opacité des graphiques|Opacità dei grafici|Dekking van grafieken|Krycie wykresów
 skyCloudTotal|Gesamtbewölkung|Nubosidad total|Couverture nuageuse totale|Nuvolosità totale|Totale bewolking|Zachmurzenie całkowite

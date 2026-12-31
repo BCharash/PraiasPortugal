@@ -10,6 +10,12 @@
 
 #applicationHeader {
 
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: rgb(11 21 48 / max(var(--top-bar-opacity, .45), var(--top-bar-opacity-min, 0)));
+    border-radius: 5px;
+
     max-width:
         1000px;
 
@@ -22,6 +28,10 @@
     border-bottom:
         1px solid #30405f;
 
+}
+
+#applicationHeader[data-scrolled] {
+    --top-bar-opacity-min: .4;
 }
 
 
@@ -104,8 +114,8 @@
     object-fit: contain;
 }
 
-#mainNavigation #developerModeSwitch {
-    margin-inline-start: auto;
+#mainNavigation #settingsNavButton {
+    margin-inline-end: auto;
 }
 
 #mainNavigation #developerModeSwitch[hidden] {

@@ -362,6 +362,7 @@ const skyControlMap = {
     skyStarsToggle:["skyStars","checked"],skyStarDensitySelect:["skyStarMagnitude","value"],
     skyConstellationsToggle:["skyConstellations","checked"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
+    topBarOpacitySlider:["topBarOpacity","number"],
     skyGraphOpacitySlider:["skyGraphOpacity","number"],
     skySceneOpacitySlider:["skySceneOpacity","number"],
     skyRenderingSelect:["skyRendering","value"],
@@ -438,6 +439,9 @@ function normalizeSkySettings() {
     settings.skyAnimation=typeof settings.skyAnimation === "boolean" ? settings.skyAnimation : true;
     settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
     settings.skyPanelOpacity=Number.isFinite(settings.skyPanelOpacity) ? Math.max(0,Math.min(100,settings.skyPanelOpacity)) : 45;
+    settings.topBarOpacity = Number.isFinite(settings.topBarOpacity)
+        ? Math.round(Math.max(0, Math.min(100, settings.topBarOpacity)))
+        : Math.round(settings.skyPanelOpacity);
     settings.skyGraphOpacity=Number.isFinite(settings.skyGraphOpacity) ? Math.max(0,Math.min(100,settings.skyGraphOpacity)) : 85;
     settings.skySceneOpacity=Number.isFinite(settings.skySceneOpacity) ? Math.max(0,Math.min(100,settings.skySceneOpacity)) : 0;
     if (!["revised","baseline"].includes(settings.skyRendering)) settings.skyRendering="revised";
@@ -463,6 +467,10 @@ function syncSkyControls() {
     const sceneOpacity=document.getElementById("skySceneOpacityValue");
     if (sceneOpacity) sceneOpacity.value=`${appState.settings.skySceneOpacity}%`;
     if (opacity) opacity.value=`${appState.settings.skyPanelOpacity}%`;
+    const topBarOpacity = document.getElementById("topBarOpacityValue");
+    if (topBarOpacity) topBarOpacity.value = `${appState.settings.topBarOpacity}%`;
+    document.getElementById("applicationHeader")?.style.setProperty(
+        "--top-bar-opacity", String(appState.settings.topBarOpacity / 100));
 }
 function syncAtmosphericDisplayControls() {
     const values = atmosphericDisplay.normalize(appState.settings);
@@ -918,6 +926,7 @@ const translations = {
         dashboardRestoreHaloDefaults: "Restore halo defaults",
         opacitySettings: "Opacity",
         skyOpacity: "Panel opacity",
+        topBarOpacity: "Top bar opacity",
         skySceneOpacity: "Sky panel opacity",
         skyGraphOpacity: "Graph opacity",
         skyStyle: "Cloud style",
@@ -1546,6 +1555,7 @@ const translations = {
         dashboardRestoreHaloDefaults: "Repor valores do halo",
         opacitySettings: "Opacidade",
         skyOpacity: "Opacidade dos painéis",
+        topBarOpacity: "Opacidade da barra superior",
         skySceneOpacity: "Opacidade do painel do céu",
         skyGraphOpacity: "Opacidade dos gráficos",
         skyStyle: "Estilo das nuvens",
@@ -3440,6 +3450,10 @@ async function initializeApplication() {
     //--------------------------------------------------
 
     applyLanguage();
+    const applicationHeader = document.getElementById("applicationHeader");
+    const syncHeaderScroll = () => applicationHeader.toggleAttribute("data-scrolled", window.scrollY > 0);
+    window.addEventListener("scroll", syncHeaderScroll, {passive:true});
+    syncHeaderScroll();
     initializeLiveSky();
     syncAtmosphericDisplayControls();
 
