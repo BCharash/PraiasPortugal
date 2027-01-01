@@ -31,16 +31,28 @@ function getPlanetTelescopeGeometry(body, instantMs, {latitude, longitude}) {
     const pole = telescopeVector(axis.north);
     const equator = telescopeUnit(telescopeCross([0, 0, 1], pole));
     const sun = telescopeUnit(telescopeVector(Astronomy.HelioVector(body, emission)).map(value => -value));
+    const light = project(sun);
     const moons = body === "Jupiter" ? Astronomy.JupiterMoons(emission) : null;
     return {
         pole:project(pole), equator:project(equator), meridian:project(telescopeCross(pole, equator)),
-        light:project(sun), spin:axis.spin / 360,
+        light, spin:axis.spin / 360,
         ringOpening:Math.asin(Math.max(-1, Math.min(1, telescopeDot(towardViewer, pole)))) * 180 / Math.PI,
         illuminated:(1 + telescopeDot(towardViewer, sun)) / 2,
         moons:moons ? TELESCOPE_MOONS.map(([id, en, pt, color]) => {
             const [x, y, depth] = project(telescopeVector(moons[id])).map(value => value * Astronomy.KM_PER_AU / 71492);
-            return {en, pt, color, x, y, hidden:depth < 0 && Math.hypot(x, y) < 1};
-        }) : []
+            const position = [x, y, depth];
+            const sunward = telescopeDot(position, light);
+            // Intersect the ray away from the Sun with Jupiter's spherical surface.
+            const discriminant = 1 - telescopeDot(position, position) + sunward ** 2;
+            let shadow = null;
+            if (sunward > 0 && discriminant >= 0) {
+                const distance = sunward - Math.sqrt(discriminant);
+                const hit = position.map((value, i) => value - distance * light[i]);
+                if (hit[2] > 0) shadow = hit;
+            }
+            const overlapsDisc = Math.hypot(x, y) < 1;
+            return {en, pt, color, x, y, shadow, hidden:depth < 0 && overlapsDisc, transit:depth > 0 && overlapsDisc};
+        }).sort((a, b) => a.x - b.x) : []
     };
 }
 
@@ -147,12 +159,49 @@ function drawPlanetGlobe(canvas, body, geometry, texture, color, ringTexture) {
     context.putImageData(pixels, 0, 0);
 }
 
-function drawJupiterMoons(canvas, moons) {
+function drawJupiterTransits(canvas, moons) {
+    const context = canvas.getContext("2d");
+    const radius = canvas.height * .44;
+    const centerX = canvas.width / 2, centerY = canvas.height / 2;
+    context.save();
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+    context.clip();
+    for (const moon of moons) {
+        if (!moon.transit) continue;
+        context.beginPath();
+        context.arc(centerX + moon.x * radius, centerY - moon.y * radius, 5, 0, 2 * Math.PI);
+        context.fillStyle = "#fff";
+        context.fill();
+    }
+    // Draw the shadow cross over the moon dot when their positions overlap.
+    for (const moon of moons) {
+        if (!moon.shadow) continue;
+        const [x, y] = moon.shadow;
+        const px = centerX + x * radius, py = centerY - y * radius;
+        const arm = 5;
+        context.beginPath();
+        context.moveTo(px - arm, py);
+        context.lineTo(px + arm, py);
+        context.moveTo(px, py - arm);
+        context.lineTo(px, py + arm);
+        context.strokeStyle = "#fff";
+        context.lineWidth = 6;
+        context.stroke();
+        context.strokeStyle = "#151218";
+        context.lineWidth = 3.5;
+        context.stroke();
+    }
+    context.restore();
+}
+
+function drawJupiterMoons(canvas, moons, globe) {
     const context = canvas.getContext("2d");
     const {width, height} = canvas;
     const scale = Math.min(
         (width / 2 - 12) / Math.max(8, ...moons.map(moon => Math.abs(moon.x) + 1)),
-        (height / 2 - 6) / Math.max(1, ...moons.map(moon => Math.abs(moon.y)))
+        (height / 2 - 6) / Math.max(1, ...moons.map(moon => Math.abs(moon.y) + 1)),
+        (height / 2 - 13) / Math.max(1, ...moons.map(moon => Math.abs(moon.y)))
     );
     const dot = (x, y, radius, color) => {
         context.beginPath();
@@ -161,9 +210,25 @@ function drawJupiterMoons(canvas, moons) {
         context.fill();
     };
     context.clearRect(0, 0, width, height);
-    dot(0, 0, Math.max(2, scale), "#e8c99e");
+    const globeRadius = globe.height * .44;
+    const planetRadius = Math.min(height / 2 - 3, Math.max(5, scale) * 2);
+    context.drawImage(globe, globe.width / 2 - globeRadius, globe.height / 2 - globeRadius,
+        2 * globeRadius, 2 * globeRadius, width / 2 - planetRadius, height / 2 - planetRadius,
+        2 * planetRadius, 2 * planetRadius);
+    const markers = [];
     for (const moon of moons) {
-        if (!moon.hidden) dot(moon.x, moon.y, 3, moon.color);
+        if (moon.hidden) continue;
+        const distance = Math.hypot(moon.x, moon.y);
+        // Keep moons outside the physical limb outside the enlarged disc.
+        const displayScale = scale + (planetRadius - scale) / Math.max(1, distance);
+        const x = moon.x * displayScale;
+        const y = moon.y * displayScale;
+        // Separate overlapping dots vertically without changing their left-to-right order.
+        const offsets = [0, 5, -5, 10, -10, 15, -15];
+        const offset = offsets.find(offset => Math.abs(y + offset) <= height / 2 - 3 &&
+            markers.every(marker => Math.hypot(x - marker.x, y + offset - marker.y) >= 5)) ?? 0;
+        markers.push({x, y:y + offset});
+        dot(x / scale, (y + offset) / scale, 1.8, moon.color);
     }
 }
 
@@ -215,12 +280,21 @@ function createPlanetTelescope(planet, onResize) {
         caption.textContent = orientation + detail;
         globe.setAttribute("aria-label", `${planet.titles[Number(portuguese)]} · ${caption.textContent}`);
         if (geometry.moons.length) {
-            drawJupiterMoons(moonView, geometry.moons);
+            drawJupiterMoons(moonView, geometry.moons, globe);
+            drawJupiterTransits(globe, geometry.moons);
             moonView.setAttribute("aria-label", text("Positions of the Galilean moons", "Posições das luas galileanas"));
             legend.replaceChildren(...geometry.moons.map(moon => {
                 const label = document.createElement("span");
-                label.style.color = moon.color;
-                label.textContent = text(moon.en, moon.pt) + (moon.hidden ? text(" (behind Jupiter)", " (atrás de Júpiter)") : "");
+                const events = [];
+                if (moon.hidden) {
+                    label.style.opacity = ".7";
+                    label.style.fontStyle = "italic";
+                    events.push(text("behind Jupiter", "atrás de Júpiter"));
+                }
+                if (moon.transit) events.push(text("moon transit", "trânsito da lua"));
+                if (moon.shadow) events.push(text("shadow transit", "trânsito da sombra"));
+                label.textContent = text(moon.en, moon.pt) +
+                    (events.length ? ` (${events.join(", ")})` : "");
                 return label;
             }));
         }
