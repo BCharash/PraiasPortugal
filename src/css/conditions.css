@@ -131,10 +131,20 @@
 }
 .celestial-popover > header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .celestial-popover[data-sky-object-mode] {
+    width: max-content;
+    padding: .2rem .4rem;
     background: transparent;
     border-color: transparent;
     box-shadow: none;
+    font-size: .73rem;
     text-shadow: 0 1px 3px #000, 0 0 5px #000;
+}
+.celestial-popover[data-sky-object-mode] h2 { font-size: .85rem; }
+.celestial-popover[data-sky-object-mode="pinned"] { cursor: pointer; }
+.celestial-popover[data-sky-object-mode="pinned"] > header > button {
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 1rem;
 }
 .celestial-popover[data-sky-object-mode="preview"],
 .celestial-popover[data-sky-object-mode="preview"] * { pointer-events: none; }
@@ -164,7 +174,6 @@
         width: min(14rem, 65vw);
         padding: .3rem .5rem;
     }
-    .celestial-popover[data-sky-object-mode] { width: min(11rem, 55vw); }
     .celestial-popover-picker > button { flex: 1 1 4.5rem; }
 }
 .celestial-popover dl, .celestial-popover dd, .celestial-popover-content > p { margin: 0; }

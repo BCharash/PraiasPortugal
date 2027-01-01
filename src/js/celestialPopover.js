@@ -399,19 +399,27 @@ function initializeCelestialPopovers() {
             if (sunsetDeveloper()) syncLiveSkyRegionalFeed();
         }
     };
-    const positionPanel = (trigger = bodies[active]?.trigger, anchor) => {
+    const positionPanel = (trigger = bodies[active]?.trigger, anchor, boundary) => {
         const rect = anchor ?? trigger.getBoundingClientRect();
         const viewport = window.visualViewport;
-        const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
-        const right = left + (viewport?.width ?? window.innerWidth);
-        const bottom = top + (viewport?.height ?? window.innerHeight);
+        const viewportLeft = viewport?.offsetLeft ?? 0, viewportTop = viewport?.offsetTop ?? 0;
         const inset = 12;
-        panel.style.maxWidth = `${Math.max(1, right - left - 2 * inset)}px`;
-        panel.style.maxHeight = `${Math.max(1, bottom - top - 2 * inset)}px`;
+        let left = viewportLeft + inset, top = viewportTop + inset;
+        let right = viewportLeft + (viewport?.width ?? window.innerWidth) - inset;
+        let bottom = viewportTop + (viewport?.height ?? window.innerHeight) - inset;
+        if (boundary) {
+            left = Math.max(left, boundary.left + 4);
+            top = Math.max(top, boundary.top + 4);
+            right = Math.min(right, boundary.right - 4);
+            bottom = Math.min(bottom, boundary.bottom - 4);
+            if (right <= left || bottom <= top) { dismiss(); return; }
+        }
+        panel.style.maxWidth = `${Math.max(1, right - left)}px`;
+        panel.style.maxHeight = `${Math.max(1, bottom - top)}px`;
         const width = panel.offsetWidth, height = panel.offsetHeight;
-        const x = Math.max(left + inset, Math.min(rect.left + rect.width / 2 - width / 2, right - width - inset));
-        const preferredY = rect.bottom + 5 + height <= bottom - inset ? rect.bottom + 5 : rect.top - height - 5;
-        const y = Math.max(top + inset, Math.min(preferredY, bottom - height - inset));
+        const x = Math.max(left, Math.min(rect.left + rect.width / 2 - width / 2, right - width));
+        const preferredY = rect.bottom + 5 + height <= bottom ? rect.bottom + 5 : rect.top - height - 5;
+        const y = Math.max(top, Math.min(preferredY, bottom - height));
         panel.style.left = `${x}px`;
         panel.style.top = `${y}px`;
     };
@@ -468,7 +476,7 @@ function initializeCelestialPopovers() {
         const rect = sky.getBoundingClientRect();
         const anchor = type === "figure" && skyObjectAnchor
             ? new DOMRect(rect.left + skyObjectAnchor.x, rect.top + skyObjectAnchor.y, 0, 0) : undefined;
-        positionPanel(trigger, anchor);
+        positionPanel(trigger, anchor, rect);
     };
     const render = () => {
         const item = bodies[active];
@@ -700,6 +708,9 @@ function initializeCelestialPopovers() {
 
     panel.addEventListener("pointerenter", clearHover);
     panel.addEventListener("pointerleave", leave);
+    panel.addEventListener("click", () => {
+        if (panel.dataset.skyObjectMode === "pinned") dismiss();
+    });
     close.addEventListener("click", () => dismiss(true));
     document.addEventListener("pointerdown", event => {
         if (mode && !insideTrigger(event.target) && !panel.contains(event.target)) dismiss();
