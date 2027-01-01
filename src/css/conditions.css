@@ -109,7 +109,10 @@
 .celestial-popover-trigger > span { visibility: hidden; }
 .celestial-popover-trigger.celestial-popover-fallback > span { visibility: visible; font-size: 1.4rem; }
 .celestial-popover-trigger:focus-visible { outline: 2px solid #e0edff; outline-offset: -2px; }
-.sky-object-target { cursor: pointer; }
+.sky-object-target { cursor: pointer; touch-action: manipulation; }
+@media (any-pointer: coarse) {
+    .sky-object-target[data-sky-object^="figure-"] { stroke-width: 28px; }
+}
 .sky-object-target:focus-visible { outline: none; stroke: #e0edff; stroke-width: 2; }
 #sunPopoverTrigger { color: #ffdd76; }
 #sunPopoverTrigger:focus-visible { outline-color: #ffdd76; }

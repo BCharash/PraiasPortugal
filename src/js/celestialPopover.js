@@ -379,6 +379,27 @@ function initializeCelestialPopovers() {
     const clearHover = () => clearTimeout(hoverDelay);
     const skyObjectTarget = node => node?.closest?.("[data-sky-object]");
     const skyTargetFor = key => graphic.querySelector(`[data-sky-object="${key}"]`);
+    const skyTargetsAt = (x, y, touch) => {
+        const targets = new Set(document.elementsFromPoint(x, y).map(skyObjectTarget)
+            .filter(target => target && graphic.contains(target)));
+        const clip = touch && graphic.querySelector("#celestialAboveHorizonClip rect");
+        if (clip) {
+            // Confirm touch hits even when the browser targets the SVG instead of the transparent stroke.
+            const point = new DOMPoint(x, y);
+            for (const target of graphic.querySelectorAll('path[data-sky-object^="figure-"]')) {
+                if (targets.has(target)) continue;
+                const matrix = target.getScreenCTM();
+                if (!matrix) continue;
+                const local = point.matrixTransform(matrix.inverse());
+                if (local.x >= 0 && local.x <= clip.width.baseVal.value &&
+                    local.y >= 0 && local.y <= clip.height.baseVal.value &&
+                    target.isPointInStroke?.(local)) targets.add(target);
+            }
+        }
+        return targets;
+    };
+    const isTouchClick = event => event.pointerType === "touch" ||
+        (!event.pointerType && window.matchMedia("(pointer: coarse)").matches);
     const activeSkyTarget = () => active && !bodies[active] ? skyTargetFor(active) : null;
     const constellationChoicesEnabled = () => appState.settings.skyConstellationTooltips &&
         Array.isArray(state?.constellationSegments);
@@ -592,10 +613,8 @@ function initializeCelestialPopovers() {
         const rect = sky.getBoundingClientRect();
         const anchor = {x:x - rect.left, y:y - rect.top};
         const keys = new Map();
-        for (const element of document.elementsFromPoint(x, y)) {
-            const target = skyObjectTarget(element);
-            if (target && graphic.contains(target)) keys.set(target.dataset.skyObject, false);
-        }
+        for (const target of skyTargetsAt(x, y, event.detail > 0 && isTouchClick(event)))
+            keys.set(target.dataset.skyObject, false);
         if (nearbyBodies.length > 1 && constellationChoicesEnabled() && observer) {
             const date = new Date(state.moon.instantMs);
             for (const id of nearbyBodies.filter(id => bodies[id].id)) {
@@ -698,7 +717,11 @@ function initializeCelestialPopovers() {
         clearHover();
         if (mode === "preview" && activeSkyTarget()) leave(event);
     });
-    graphic.addEventListener("click", event => selectSkyObject(skyObjectTarget(event.target), event));
+    graphic.addEventListener("click", event => {
+        const target = skyObjectTarget(event.target) ??
+            (isTouchClick(event) ? skyTargetsAt(event.clientX, event.clientY, true).values().next().value : null);
+        selectSkyObject(target, event);
+    });
     graphic.addEventListener("keydown", event => {
         const target = skyObjectTarget(event.target);
         if (!target || (event.key !== "Enter" && event.key !== " ")) return;
@@ -708,8 +731,8 @@ function initializeCelestialPopovers() {
 
     panel.addEventListener("pointerenter", clearHover);
     panel.addEventListener("pointerleave", leave);
-    panel.addEventListener("click", () => {
-        if (panel.dataset.skyObjectMode === "pinned") dismiss();
+    panel.addEventListener("click", event => {
+        if (panel.dataset.skyObjectMode === "pinned" && !picker.contains(event.target)) dismiss();
     });
     close.addEventListener("click", () => dismiss(true));
     document.addEventListener("pointerdown", event => {
