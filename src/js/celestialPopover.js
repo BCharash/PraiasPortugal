@@ -369,6 +369,8 @@ function initializeCelestialPopovers() {
 
     let state, observer, active, mode, lastReading, planetPanel, sunsetPanel, sunsetClock;
     let skyObjectAnchor;
+    let hostFigureSelected = false;
+    const extraChoices = new Map();
     const sunsetDeveloper=()=>typeof developerTool==="function" ? developerTool("sunset") :
         new URLSearchParams(location.search).has("dev");
     let hoverDelay = 0, frame = 0;
@@ -376,8 +378,10 @@ function initializeCelestialPopovers() {
     const text = (en, pt) => portuguese() ? pt : en;
     const clearHover = () => clearTimeout(hoverDelay);
     const skyObjectTarget = node => node?.closest?.("[data-sky-object]");
-    const activeSkyTarget = () => active && !bodies[active]
-        ? graphic.querySelector(`[data-sky-object="${active}"]`) : null;
+    const skyTargetFor = key => graphic.querySelector(`[data-sky-object="${key}"]`);
+    const activeSkyTarget = () => active && !bodies[active] ? skyTargetFor(active) : null;
+    const constellationChoicesEnabled = () => appState.settings.skyConstellationTooltips &&
+        Array.isArray(state?.constellationSegments);
     const insideTrigger = node => skyObjectTarget(node) || Object.values(bodies).some(item => item.trigger.contains(node));
     const dismiss = (restoreFocus = false) => {
         clearHover();
@@ -387,6 +391,7 @@ function initializeCelestialPopovers() {
         trigger?.setAttribute("aria-expanded", "false");
         active = mode = null;
         skyObjectAnchor = undefined;
+        hostFigureSelected = false;
         delete panel.dataset.skyObjectMode;
         panel.hidden = true;
         if (wasOpen) {
@@ -394,7 +399,7 @@ function initializeCelestialPopovers() {
             if (sunsetDeveloper()) syncLiveSkyRegionalFeed();
         }
     };
-    const positionPanel = (trigger = bodies[active].trigger, anchor) => {
+    const positionPanel = (trigger = bodies[active]?.trigger, anchor) => {
         const rect = anchor ?? trigger.getBoundingClientRect();
         const viewport = window.visualViewport;
         const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
@@ -412,9 +417,10 @@ function initializeCelestialPopovers() {
     };
     const renderSkyObject = () => {
         const trigger = activeSkyTarget();
-        if (!trigger || appState.settings.skyEnabled === false) { dismiss(); return; }
+        const hostAvailable = hostFigureSelected && constellationChoicesEnabled();
+        if ((!trigger && !hostAvailable) || appState.settings.skyEnabled === false) { dismiss(); return; }
         panel.dataset.skyObjectMode = mode;
-        trigger.setAttribute("aria-expanded", "true");
+        trigger?.setAttribute("aria-expanded", "true");
         picker.hidden = true;
         content.hidden = false;
         const [type, id] = active.split("-");
@@ -475,6 +481,9 @@ function initializeCelestialPopovers() {
         if (picking) {
             const choices = overlappingBodies(active);
             for (const [body, entry] of Object.entries(bodies)) entry.choice.hidden = !choices.includes(body);
+            for (const [key, {button, host}] of extraChoices) {
+                button.hidden = !skyTargetFor(key) && !(host && constellationChoicesEnabled());
+            }
         }
         if (!picking) {
             const instantMs = state.moon.instantMs;
@@ -536,7 +545,8 @@ function initializeCelestialPopovers() {
         if (!mode) return;
         if (!bodies[active]) { renderSkyObject(); return; }
         if (bodies[active].trigger.hidden) { dismiss(); return; }
-        if (mode === "choose" && overlappingBodies(active).length < 2) mode = "pinned";
+        if (mode === "choose" && overlappingBodies(active).length < 2 &&
+            ![...extraChoices].some(([key, {host}]) => skyTargetFor(key) || (host && constellationChoicesEnabled()))) mode = "pinned";
         render();
     };
     const schedule = () => {
@@ -548,6 +558,7 @@ function initializeCelestialPopovers() {
         clearHover();
         (bodies[active]?.trigger ?? activeSkyTarget())?.setAttribute("aria-expanded", "false");
         skyObjectAnchor = undefined;
+        hostFigureSelected = false;
         active = body;
         mode = requestedMode;
         panel.hidden = false;
@@ -563,6 +574,42 @@ function initializeCelestialPopovers() {
             const b = trigger.getBoundingClientRect();
             return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         });
+    };
+    const buildExtraChoices = (body, nearbyBodies, event) => {
+        for (const {button} of extraChoices.values()) button.remove();
+        extraChoices.clear();
+        const triggerRect = bodies[body].trigger.getBoundingClientRect();
+        const x = event.detail ? event.clientX : triggerRect.left + triggerRect.width / 2;
+        const y = event.detail ? event.clientY : triggerRect.top + triggerRect.height / 2;
+        const rect = sky.getBoundingClientRect();
+        const anchor = {x:x - rect.left, y:y - rect.top};
+        const keys = new Map();
+        for (const element of document.elementsFromPoint(x, y)) {
+            const target = skyObjectTarget(element);
+            if (target && graphic.contains(target)) keys.set(target.dataset.skyObject, false);
+        }
+        if (nearbyBodies.length > 1 && constellationChoicesEnabled() && observer) {
+            const date = new Date(state.moon.instantMs);
+            for (const id of nearbyBodies.filter(id => bodies[id].id)) {
+                const {symbol} = getPlanetConstellation(id, date, observer);
+                const figure = SKY_CONSTELLATION_FIGURES.findIndex(([code]) => code === symbol);
+                if (figure >= 0) keys.set(`figure-${figure}`, true);
+            }
+        }
+        for (const [key, host] of keys) {
+            const target = skyTargetFor(key);
+            const figure = key.startsWith("figure-") ? SKY_CONSTELLATION_FIGURES[Number(key.slice(7))] : null;
+            if (!target && !figure) continue;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = target?.getAttribute("aria-label") ?? text(figure[1], constellationNamesPt[figure[0]] ?? figure[1]);
+            button.addEventListener("click", event => {
+                openSkyObject(key, anchor, "pinned", host);
+                if (event.detail === 0) close.focus({preventScroll:true});
+            });
+            extraChoices.set(key, {button, host});
+            picker.append(button);
+        }
     };
     const leave = event => {
         if (event.pointerType !== "mouse" || mode !== "preview") return;
@@ -583,8 +630,10 @@ function initializeCelestialPopovers() {
                 dismiss();
         });
         trigger.addEventListener("click", event => {
-            if ((mode === "pinned" || mode === "choose") && active === body) dismiss();
-            else if (overlappingBodies(body).length > 1) {
+            if ((mode === "pinned" || mode === "choose") && active === body) { dismiss(); return; }
+            const nearbyBodies = overlappingBodies(body);
+            buildExtraChoices(body, nearbyBodies, event);
+            if (nearbyBodies.length + extraChoices.size > 1) {
                 show(body, "choose");
                 if (event.detail === 0) item.choice.focus({preventScroll:true});
             } else show(body, "pinned");
@@ -604,20 +653,25 @@ function initializeCelestialPopovers() {
         });
     }
 
-    const selectSkyObject = (target, event, requestedMode = "pinned") => {
-        if (!target || !state) return;
-        const key = target.dataset.skyObject;
+    const openSkyObject = (key, anchor, requestedMode, host = false) => {
+        if (!state) return;
         if (active === key && mode === "pinned" && requestedMode === "pinned") { dismiss(); return; }
         const wasClosed = panel.hidden;
         clearHover();
         (bodies[active]?.trigger ?? activeSkyTarget())?.setAttribute("aria-expanded", "false");
-        const rect = sky.getBoundingClientRect();
-        skyObjectAnchor = event.type === "keydown" ? undefined : {x:event.clientX - rect.left, y:event.clientY - rect.top};
+        skyObjectAnchor = anchor;
+        hostFigureSelected = host;
         active = key;
         mode = requestedMode;
         panel.hidden = false;
         if (wasClosed) liveSkyController?.onTooltipVisibilityChange();
         renderSkyObject();
+    };
+    const selectSkyObject = (target, event, requestedMode = "pinned") => {
+        if (!target) return;
+        const rect = sky.getBoundingClientRect();
+        const anchor = event.type === "keydown" ? undefined : {x:event.clientX - rect.left, y:event.clientY - rect.top};
+        openSkyObject(target.dataset.skyObject, anchor, requestedMode);
         if (event.type === "keydown") close.focus({preventScroll:true});
     };
     graphic.addEventListener("pointerover", event => {

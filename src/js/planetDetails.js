@@ -26,6 +26,12 @@ function getPlanetMarkerStyle(magnitude) {
     return {radius:2.4 + brightness * .9, opacity:.65 + brightness * .35};
 }
 
+function getPlanetConstellation(body, date, {latitude, longitude}) {
+    const observer = new Astronomy.Observer(latitude, longitude, 0);
+    const equator = Astronomy.Equator(body, date, observer, false, true);
+    return Astronomy.Constellation(equator.ra, equator.dec);
+}
+
 const planetRiseSetCache = new Map();
 
 function getPlanetRiseSet(body, instantMs, {latitude, longitude}) {
@@ -179,8 +185,7 @@ function renderPlanetReadings(container, planet, instantMs, observer, portuguese
     }
     if (fields.has("distance")) row(text("Earth distance", "Distância à Terra"), `${number(info.geo_dist, 3)} AU`);
     if (fields.has("constellation")) {
-        const equator = Astronomy.Equator(body, date, new Astronomy.Observer(observer.latitude, observer.longitude, 0), false, true);
-        const constellation = Astronomy.Constellation(equator.ra, equator.dec);
+        const constellation = getPlanetConstellation(body, date, observer);
         row(text("Constellation", "Constelação"), portuguese ? PORTUGUESE_CONSTELLATIONS[constellation.symbol] ?? constellation.name : constellation.name);
     }
     if (inferior && fields.has("illumination")) row(text("Illuminated fraction", "Fração iluminada"), `${number(info.phase_fraction * 100)}%`);

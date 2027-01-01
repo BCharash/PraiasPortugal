@@ -159,6 +159,14 @@
     color: inherit;
     cursor: pointer;
 }
+@media (max-width: 600px) {
+    .celestial-popover {
+        width: min(14rem, 65vw);
+        padding: .3rem .5rem;
+    }
+    .celestial-popover[data-sky-object-mode] { width: min(11rem, 55vw); }
+    .celestial-popover-picker > button { flex: 1 1 4.5rem; }
+}
 .celestial-popover dl, .celestial-popover dd, .celestial-popover-content > p { margin: 0; }
 .celestial-popover .planet-retrograde { color: #ffe36b; }
 .celestial-popover .planet-direct { color: #8ce99a; }
