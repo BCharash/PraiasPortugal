@@ -791,7 +791,8 @@ function renderConditionsCelestial(data, simulationClock = null) {
         celestial.stars = getBrightSkyStars(celestial.moon.instantMs, weather.latitude, weather.longitude,
             appState.settings.skyAtmosphere === false ? -18 : sun.altitude, Number(appState.settings.skyStarMagnitude ?? 3.5));
     }
-    if ((sun?.altitude < -3 || appState.settings.skyAtmosphere === false) && appState.settings.skyConstellations === true) {
+    if (sun && appState.settings.skyStars !== false && appState.settings.skyConstellations === true &&
+        (sun.altitude < -3 || appState.settings.skyAtmosphere === false)) {
         celestial.constellationSegments = getSkyConstellationSegments(
             celestial.moon.instantMs, weather.latitude, weather.longitude);
     }

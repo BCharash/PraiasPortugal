@@ -43,6 +43,13 @@ foreach ($figure in $figures) {
     }
 }
 $output += '];'
+$output += 'const SKY_CONSTELLATION_FIGURES = ['
+foreach ($figure in $figures) {
+    $code = ($figure.id -split ' ')[-1]
+    $info = @($code, $figure.common_name.native, $figure.common_name.english, $figure.lines.Count)
+    $output += '    ' + (ConvertTo-Json -InputObject $info -Compress) + ','
+}
+$output += '];'
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'constellation-lines.js'),
     ($output -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
 Write-Output ("Wrote {0} figures with {1} vertices." -f $figures.Count, $indices.Count)

@@ -45,7 +45,7 @@
       href="src/css/components.css?release=8470da615647b6b6608b9959380a71804604051a3a075e45027f71edf04f0ea8">
 
     <link rel="stylesheet"
-      href="src/css/conditions.css?release=76d96532c82d09ff2a73c54345a6a1c75679a68da47553e39b4ec21780c9738c">
+      href="src/css/conditions.css?release=939d7d78f70a824c29534ae1bf08bc6d2b8831216b2b8d14e6cf5eab10b9f2ff">
 
     <link rel="stylesheet"
       href="src/css/dashboard.css?release=06f1ea138fcdea959cec9e06285162dd725d2e3800f02f747debca211ae4d70b">
@@ -55,7 +55,7 @@
           href="src/css/styles.css?release=cd2d5897707ebf997ddfe8e0a60357169859862cd581ecbea0666920c9728cae">
 
     <link rel="stylesheet" href="src/css/sky-background.css?release=4e3f63197810f19f9af65af811bfff38872b26e25ca7044b16917bb4570b31d4">
-    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=7f148258a60b30f96d3efbc45f90797abe3c9a7269b1807220e73f836a52c857">
+    <link rel="stylesheet" href="src/css/live-sky.css?v=2026-12-13.6&amp;release=b9f0cb26c9080007ac5aefeb4c9deb756b7b72bae48fb31fa8fc123c04bfd578">
 </head>
 
 
@@ -636,7 +636,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2027-01-01.11</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2027-01-01.17</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1110,19 +1110,20 @@
             <div id="celestialReadingSettings"></div>
             <label class="sky-toggle-row"><span data-i18n="showPlanets">Show planets</span>
                 <input id="skyPlanetsToggle" type="checkbox"></label>
-            <hr>
             <label class="sky-toggle-row"><span data-i18n="showStars">Show stars</span>
-                <input id="skyStarsToggle" type="checkbox"></label>
-            <label class="sky-toggle-row"><span data-i18n="starDensity">Star density</span>
-                <select id="skyStarDensitySelect">
-                    <option value="2.5" data-i18n="starDensitySparse">Sparse</option>
-                    <option value="3.5" data-i18n="starDensityNormal">Normal</option>
-                    <option value="4.5" data-i18n="starDensityDense">Dense</option>
-                    <option value="5" data-i18n="starDensityVeryDense">Very dense</option>
-                </select>
-            </label>
-            <label class="sky-toggle-row"><span data-i18n="showConstellations">Show constellation lines</span>
-                <input id="skyConstellationsToggle" type="checkbox"></label>
+                <input id="skyStarsToggle" type="checkbox" aria-controls="skyStarDisplayOptions"></label>
+            <div id="skyStarDisplayOptions">
+                <label class="sky-toggle-row"><span data-i18n="starDensity">Star density</span>
+                    <select id="skyStarDensitySelect">
+                        <option value="2.5" data-i18n="starDensitySparse">Sparse</option>
+                        <option value="3.5" data-i18n="starDensityNormal">Normal</option>
+                        <option value="4.5" data-i18n="starDensityDense">Dense</option>
+                        <option value="5" data-i18n="starDensityVeryDense">Very dense</option>
+                    </select>
+                </label>
+                <label class="sky-toggle-row"><span data-i18n="showConstellations">Show constellation lines</span>
+                    <input id="skyConstellationsToggle" type="checkbox"></label>
+            </div>
             <hr class="sky-major-separator">
             <h4 data-i18n="atmospheric">Atmospheric</h4>
             <label class="sky-toggle-row"><span data-i18n="atmosphericBackground">Daylight and twilight background</span><input id="skyAtmosphereToggle" type="checkbox"></label>
@@ -1275,15 +1276,33 @@
 
         <details class="settings-section settings-disclosure" aria-labelledby="sunPopoverSettingsHeading">
             <summary><h3 id="sunPopoverSettingsHeading" data-i18n="sunPopoverSettings">Sun details</h3></summary>
+            <label><input id="skySunTooltipsToggle" type="checkbox" checked>
+                <span data-i18n="showCelestialTooltip">Show tooltip</span></label>
             <div id="sunPopoverReadings" class="celestial-popover-settings"></div>
         </details>
         <details class="settings-section settings-disclosure" aria-labelledby="moonPopoverSettingsHeading">
             <summary><h3 id="moonPopoverSettingsHeading" data-i18n="moonPopoverSettings">Moon details</h3></summary>
+            <label><input id="skyMoonTooltipsToggle" type="checkbox" checked>
+                <span data-i18n="showCelestialTooltip">Show tooltip</span></label>
             <div id="moonPopoverReadings" class="celestial-popover-settings"></div>
         </details>
         <details class="settings-section settings-disclosure" aria-labelledby="planetPopoverSettingsHeading">
             <summary><h3 id="planetPopoverSettingsHeading" data-i18n="planetPopoverSettings">Planet details</h3></summary>
+            <label><input id="skyPlanetTooltipsToggle" type="checkbox" checked>
+                <span data-i18n="showCelestialTooltip">Show tooltip</span></label>
             <div id="planetPopoverReadings" class="celestial-popover-settings"></div>
+        </details>
+        <details class="settings-section settings-disclosure" aria-labelledby="starPopoverSettingsHeading">
+            <summary><h3 id="starPopoverSettingsHeading" data-i18n="starPopoverSettings">Star details</h3></summary>
+            <label><input id="skyStarTooltipsToggle" type="checkbox">
+                <span data-i18n="showCelestialTooltip">Show tooltip</span></label>
+            <div id="starPopoverReadings" class="celestial-popover-settings"></div>
+        </details>
+        <details class="settings-section settings-disclosure" aria-labelledby="constellationPopoverSettingsHeading">
+            <summary><h3 id="constellationPopoverSettingsHeading" data-i18n="constellationPopoverSettings">Constellation details</h3></summary>
+            <label><input id="skyConstellationTooltipsToggle" type="checkbox">
+                <span data-i18n="showCelestialTooltip">Show tooltip</span></label>
+            <div id="constellationPopoverReadings" class="celestial-popover-settings"></div>
         </details>
         <section class="settings-section" aria-labelledby="lightningSettingsHeading">
             <h3 id="lightningSettingsHeading" data-i18n="lightning">Lightning</h3>
@@ -1522,11 +1541,11 @@
     <script src="src/js/moonDetails.js?release=8e3dc2c332dfc87fb4ce0dc82fc9599253417d3f612a3e10ca1d3dfc09d47cf8"></script>
     <script src="src/js/sunDetails.js?release=1617ecb6bd2fc259b4613e5c908ed1494c54d2c30f09ca883952910cd8f81d2c"></script>
     <script src="src/js/planetDetails.js?release=6271b173157715dab1b140fce6e69ddc32e771a8fe604215d6b5aef9d702f570"></script>
-    <script src="src/js/planetTelescope.js?release=8d619057db0c638e59e9326e75bf5c157f380b8091a4b931f180769f1359f6fa"></script>
-    <script src="data/astronomy/bright-stars.js?release=10876089de7c02a03fced8eb62b0b55ca62387b7ccce8206fe90447c4001ae30"></script>
-    <script src="src/js/brightStarField.js?release=b4a80b13959a461a1bef8791605bc11b121faa3044658c53983b92488cd04faf"></script>
-    <script src="data/astronomy/constellation-lines.js?release=97e5515f4cb8e3d1a04cbec86d5271afff589d560a09d22ede5bfce54646c796"></script>
-    <script src="src/js/constellationLines.js?release=53cd235b61a3e6657093724dc6e776c6bd77b34065881bdc141d7a0c07bd3ea1"></script>
+    <script src="src/js/planetTelescope.js?release=dc66b5a1341d6e0185beee172e7547531ff0d60f02ac582b4a1d9eff2447cd70"></script>
+    <script src="data/astronomy/bright-stars.js?release=dfa239fb34020662ad7e7313f0a4fe04fcdfa9ad57cb81f162e00f15554526b9"></script>
+    <script src="src/js/brightStarField.js?release=ca2edc6cd92785c086d13738a2ac25b3991bbc95147c2e720e9dbd7c6e709d37"></script>
+    <script src="data/astronomy/constellation-lines.js?release=b946bd3f3b8a772c6b884a9b7d9952d00ac56883e0b594bc55f5604e88cc28bb"></script>
+    <script src="src/js/constellationLines.js?release=33dcf5e25bb21f526c0f210e299d530f4ce3895ddc2ae8d9c98af80271d173e7"></script>
 
     <script src="src/js/coastalConditions.js?release=bddd5379cc95e1665625376f088a2b33d22afe11efcabcb6e22c5d461cc33f95"></script>
 
@@ -1537,8 +1556,8 @@
 
     <!-- Formatters -->
 
-    <script src="src/js/celestialFormatter.js?release=abe1b0a92bea49e31ea7f136725ab4253d337862542150e05c49d5016b0cc332"></script>
-    <script src="src/js/celestialPopover.js?v=2026-12-11.1&amp;release=7fcd3fbe5e2859ed4d58697135de73f7c046b2b913c49d8f08624381e3c2db69"></script>
+    <script src="src/js/celestialFormatter.js?release=3aaad7ff02623667abd02bdf4a3b5b00d439197830772cd7f101a678952d1d8f"></script>
+    <script src="src/js/celestialPopover.js?v=2026-12-11.1&amp;release=adfd0d441c9dad81f33c9985c4eb0f9b2d05667f9b42446af4b35766eba97904"></script>
 
     <script src="src/js/weatherFormatter.js?release=7e0082a4eb9f5d0c51c86f814c531ad5723b5c9b352236e1fe0422b22d476a2c"></script>
 
@@ -1573,7 +1592,7 @@
 
     <script src="src/js/alerts.js?release=3051cf08aa14ec1ac59b42981e559ddb39af9449b43a16afc17137dd8fc06f82"></script>
 
-    <script src="src/js/conditions.js?release=b222fc4fdb42fb7dafb10bd72b897e36a0f68621d3f6c9c949c528f27d2a0884"></script>
+    <script src="src/js/conditions.js?release=a74e7010418dd4e4e9e6d4316b2a0c5a0b299d1b38c9290d29befd261f45a45b"></script>
 
     <script src="src/js/dashboardCharts.js?release=3fa99988bf734c3fa9e80d3e8c807f57fe6fa192dba3d62c0ccc69654ba9a470"></script>
     <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
@@ -1616,8 +1635,8 @@
     <script src="src/js/atmosphericSolarDisk.js?release=70ef636471932b07f09d6a9e381b717c33a8a382ca5e4e99fc5d33079ef0b12b"></script>
     <script src="src/js/liveSkyAppearanceReview.js?release=c8d094c71c02b05276d9e6af5872bf474eb480e7f794ea3736bde40f239511ca"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=af9e10e5a5eba0b815009e69e60cd5b39ce563064991a561b82b93db13947124"></script>
-    <script src="src/js/interfaceTranslations.js?release=059ad0d0d5082a434564a8d186939811239e8ece935e8389ca1a531f8b024f11"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=13e3e2ce6e4475bb896b889aea14544c17f981281ead0ccd6a019e947b4c83f0"></script>
+    <script src="src/js/interfaceTranslations.js?release=2aca0ed02fa921c377949edd62991a54b928696ce993ed397ff0ce0660250f3a"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=39e2ccc93ea6bb3fed32182361daa878e34d88a145c6dd63adcb21145b601275"></script>
 
 
 </body>

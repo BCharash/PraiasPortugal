@@ -18,7 +18,8 @@ const interfaceTranslations = (() => {
             pressureUnavailable: "Unavailable", pressureVeryLow: "Very low", pressureLow: "Low", pressureNormal: "Normal",
             pressureHigh: "High", pressureVeryHigh: "Very high",
             pressureForecast: "Forecast", pressurePastModel: "Past model",
-            sunPopoverSettings: "Sun details", moonPopoverSettings: "Moon details", planetPopoverSettings: "Planet details"
+            sunPopoverSettings: "Sun details", moonPopoverSettings: "Moon details", planetPopoverSettings: "Planet details",
+            starPopoverSettings: "Star details", constellationPopoverSettings: "Constellation details"
         },
         pt: {
             atmosphericCloudRendering: "Representação das nuvens no modo Atmosférico",
@@ -36,7 +37,8 @@ const interfaceTranslations = (() => {
             pressureUnavailable: "Indisponível", pressureVeryLow: "Muito baixa", pressureLow: "Baixa", pressureNormal: "Normal",
             pressureHigh: "Alta", pressureVeryHigh: "Muito alta",
             pressureForecast: "Previsão", pressurePastModel: "Modelo passado",
-            sunPopoverSettings: "Detalhes do Sol", moonPopoverSettings: "Detalhes da Lua", planetPopoverSettings: "Detalhes dos planetas"
+            sunPopoverSettings: "Detalhes do Sol", moonPopoverSettings: "Detalhes da Lua", planetPopoverSettings: "Detalhes dos planetas",
+            starPopoverSettings: "Detalhes das estrelas", constellationPopoverSettings: "Detalhes das constelações"
         }
     };
     for (const language of languages) result[language] = {};
@@ -56,6 +58,8 @@ showFewerLanguages|Weniger Sprachen anzeigen…|Mostrar menos idiomas…|Affiche
 sunPopoverSettings|Sonnendetails|Detalles del Sol|Détails du Soleil|Dettagli del Sole|Zonnedetails|Szczegóły Słońca
 moonPopoverSettings|Monddetails|Detalles de la Luna|Détails de la Lune|Dettagli della Luna|Maandetails|Szczegóły Księżyca
 planetPopoverSettings|Planetendetails|Detalles de los planetas|Détails des planètes|Dettagli dei pianeti|Planeetdetails|Szczegóły planet
+starPopoverSettings|Sterndetails|Detalles de las estrellas|Détails des étoiles|Dettagli delle stelle|Sterdetails|Szczegóły gwiazd
+constellationPopoverSettings|Sternbilddetails|Detalles de las constelaciones|Détails des constellations|Dettagli delle costellazioni|Sterrenbeelddetails|Szczegóły gwiazdozbiorów
 dashboard|Übersicht|Panel|Tableau de bord|Panoramica|Dashboard|Panel
 beaches|Strände|Playas|Plages|Spiagge|Stranden|Plaże
 settings|Einstellungen|Ajustes|Paramètres|Impostazioni|Instellingen|Ustawienia
@@ -220,6 +224,7 @@ showMoon|Mond anzeigen|Mostrar la Luna|Afficher la Lune|Mostra la Luna|Maan tone
 showPlanets|Planeten anzeigen|Mostrar planetas|Afficher les planètes|Mostra i pianeti|Planeten tonen|Pokaż planety
 showStars|Sterne anzeigen|Mostrar estrellas|Afficher les étoiles|Mostra le stelle|Sterren tonen|Pokaż gwiazdy
 showConstellations|Sternbildlinien anzeigen|Mostrar líneas de constelaciones|Afficher les lignes des constellations|Mostra le linee delle costellazioni|Sterrenbeeldlijnen tonen|Pokaż linie gwiazdozbiorów
+showCelestialTooltip|Kurzinfo anzeigen|Mostrar información emergente|Afficher l’infobulle|Mostra descrizione|Tooltip tonen|Pokaż podpowiedź
 starDensity|Sterndichte|Densidad de estrellas|Densité d’étoiles|Densità delle stelle|Sterdichtheid|Gęstość gwiazd
 starDensitySparse|Niedrig|Baja|Faible|Bassa|Laag|Mała
 starDensityNormal|Normal|Normal|Normale|Normale|Normaal|Normalna

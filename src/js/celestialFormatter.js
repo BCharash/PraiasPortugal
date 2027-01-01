@@ -331,17 +331,36 @@ function renderCelestialGraphic(
         const horizonY = Math.max(0, graphicHeight - SKY_HORIZON_INSET);
 
         const pixelsPerDegree = getSkyPixelsPerDegree(weather.latitude, horizonY - extraHeight);
-        const constellationPath = (celestialState.constellationSegments ?? []).map(([az1, alt1, az2, alt2]) => {
+        const figurePaths = new Map();
+        const constellationPath = (celestialState.constellationSegments ?? []).map(([az1, alt1, az2, alt2, figure]) => {
             const x1 = width * (.5 + az1 / (2 * CELESTIAL_AZIMUTH_HALF_RANGE));
             const x2 = width * (.5 + az2 / (2 * CELESTIAL_AZIMUTH_HALF_RANGE));
             const y1 = horizonY - alt1 * pixelsPerDegree;
             const y2 = horizonY - alt2 * pixelsPerDegree;
-            return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
+            const path = `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
+            if (appState.settings.skyConstellationTooltips && !(y1 < 0 && y2 < 0)) {
+                figurePaths.set(figure, (figurePaths.get(figure) ?? "") + path);
+            }
+            return path;
         }).join("");
         const constellationOpacity = celestialState.unattenuatedSky ? .28 : .28 * Math.min(1, Math.max(0, (-sun.altitude - 3) / 12));
+        const skyTarget = (key, name) => `class="sky-object-target" data-sky-object="${key}" role="button"
+            tabindex="0" aria-controls="celestialPopover" aria-expanded="false"
+            aria-label="${name.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;")}"`;
+        const constellationTargets = [...figurePaths].map(([figure, path]) => {
+            const [code, name] = SKY_CONSTELLATION_FIGURES[figure];
+            const label = appState.settings.language === "pt" ? constellationNamesPt[code] ?? name : name;
+            return `<path ${skyTarget(`figure-${figure}`, label)}
+                d="${path}" fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke"/>`;
+        }).join("");
+        const starTargets = [];
         const starMarkers = (celestialState.stars ?? []).map(star => {
             const x = width * getAzimuthGraphicPosition(star.azimuth) / 100;
             const y = horizonY - star.altitude * pixelsPerDegree;
+            if (appState.settings.skyStarTooltips && star.name && y >= 0 && star.opacity >= .01) {
+                starTargets.push(`<circle ${skyTarget(`star-${star.id}`, star.name)}
+                    cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="13" fill="transparent"/>`);
+            }
             return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${star.radius.toFixed(2)}"
                 fill="${star.color}" opacity="${star.opacity.toFixed(2)}"/>`;
         }).join("");
@@ -474,6 +493,8 @@ function renderCelestialGraphic(
                     fill="none" aria-hidden="true" pointer-events="none" clip-path="url(#celestialAboveHorizonClip)"/>` : ""}
                 ${starMarkers ? `<g class="bright-star-field" aria-hidden="true" pointer-events="none"
                     clip-path="url(#celestialAboveHorizonClip)">${starMarkers}</g>` : ""}
+                ${constellationTargets || starTargets.length
+                    ? `<g clip-path="url(#celestialAboveHorizonClip)">${constellationTargets}${starTargets.join("")}</g>` : ""}
 
                 <g class="atmospheric-solar-trajectory">
                     <path

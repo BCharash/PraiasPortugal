@@ -109,6 +109,8 @@
 .celestial-popover-trigger > span { visibility: hidden; }
 .celestial-popover-trigger.celestial-popover-fallback > span { visibility: visible; font-size: 1.4rem; }
 .celestial-popover-trigger:focus-visible { outline: 2px solid #e0edff; outline-offset: -2px; }
+.sky-object-target { cursor: pointer; }
+.sky-object-target:focus-visible { outline: none; stroke: #e0edff; stroke-width: 2; }
 #sunPopoverTrigger { color: #ffdd76; }
 #sunPopoverTrigger:focus-visible { outline-color: #ffdd76; }
 .celestial-popover {
@@ -124,10 +126,20 @@
     background: #10233d;
     color: #f0f6ff;
     box-shadow: 0 .4rem 1.3rem #0007;
-    font-size: .85rem;
+    font-size: .8rem;
+    line-height: 1.25;
 }
 .celestial-popover > header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.celestial-popover h2 { font-size: 1rem; margin: 0; }
+.celestial-popover[data-sky-object-mode] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    text-shadow: 0 1px 3px #000, 0 0 5px #000;
+}
+.celestial-popover[data-sky-object-mode="preview"],
+.celestial-popover[data-sky-object-mode="preview"] * { pointer-events: none; }
+.celestial-popover[data-sky-object-mode="preview"] > header > button { display: none; }
+.celestial-popover h2 { font-size: .95rem; margin: 0; }
 .celestial-popover > header > button {
     min-width: 44px;
     min-height: 44px;
@@ -147,7 +159,7 @@
     color: inherit;
     cursor: pointer;
 }
-.celestial-popover dl, .celestial-popover dd { margin: 0; }
+.celestial-popover dl, .celestial-popover dd, .celestial-popover-content > p { margin: 0; }
 .celestial-popover .planet-retrograde { color: #ffe36b; }
 .celestial-popover .planet-direct { color: #8ce99a; }
 .planet-telescope {

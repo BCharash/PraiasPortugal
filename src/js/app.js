@@ -43,6 +43,11 @@ const appState = {
         skyPlanets: true,
         skyStars: true,
         skyConstellations: false,
+        skySunTooltips: true,
+        skyMoonTooltips: true,
+        skyPlanetTooltips: true,
+        skyStarTooltips: false,
+        skyConstellationTooltips: false,
         skyStarMagnitude: "3.5",
         skyAnimation: true,
         skyAnimationSpeed: .2,
@@ -361,6 +366,11 @@ const skyControlMap = {
     skyAtmosphereToggle:["skyAtmosphere","checked"],skyCloudsToggle:["skyClouds","checked"],
     skyStarsToggle:["skyStars","checked"],skyStarDensitySelect:["skyStarMagnitude","value"],
     skyConstellationsToggle:["skyConstellations","checked"],
+    skySunTooltipsToggle:["skySunTooltips","checked"],
+    skyMoonTooltipsToggle:["skyMoonTooltips","checked"],
+    skyPlanetTooltipsToggle:["skyPlanetTooltips","checked"],
+    skyStarTooltipsToggle:["skyStarTooltips","checked"],
+    skyConstellationTooltipsToggle:["skyConstellationTooltips","checked"],
     skySpeedSlider:["skyAnimationSpeed","number"],skyOpacitySlider:["skyPanelOpacity","number"],
     topBarOpacitySlider:["topBarOpacity","number"],
     skyGraphOpacitySlider:["skyGraphOpacity","number"],
@@ -435,6 +445,11 @@ function normalizeSkySettings() {
     settings.skyPlanets=settings.skyPlanets !== false;
     settings.skyStars=settings.skyStars !== false;
     settings.skyConstellations=settings.skyConstellations === true;
+    settings.skySunTooltips=settings.skySunTooltips !== false;
+    settings.skyMoonTooltips=settings.skyMoonTooltips !== false;
+    settings.skyPlanetTooltips=settings.skyPlanetTooltips !== false;
+    settings.skyStarTooltips=settings.skyStarTooltips === true;
+    settings.skyConstellationTooltips=settings.skyConstellationTooltips === true;
     if (!["2.5","3.5","4.5","5"].includes(settings.skyStarMagnitude)) settings.skyStarMagnitude="3.5";
     settings.skyAnimation=typeof settings.skyAnimation === "boolean" ? settings.skyAnimation : true;
     settings.skyAnimationSpeed=Number.isFinite(settings.skyAnimationSpeed) ? Math.max(0,Math.min(2,settings.skyAnimationSpeed)) : .2;
@@ -455,6 +470,8 @@ function syncSkyControls() {
     if (classic) classic.hidden = appState.settings.skyRenderingEngine !== "classic";
     const positionRow = document.getElementById("skySunPositionRow");
     if (positionRow) positionRow.hidden = appState.settings.skyRenderingEngine !== "atmospheric";
+    const starOptions = document.getElementById("skyStarDisplayOptions");
+    if (starOptions) starOptions.hidden = !appState.settings.skyStars;
     syncAtmosphericDisplayControls();
     for (const [id,[key,type]] of Object.entries(skyControlMap)) {
         const node=document.getElementById(id);
@@ -686,7 +703,8 @@ function initializeLiveSky() {
         node.addEventListener(node.type === "range" ? "input" : "change",()=>{
             appState.settings[key]=type === "checked" ? node.checked : type === "number" ? Number(node.value) : node.value;
             normalizeSkySettings();saveSettings();applyLiveSkySettings();
-            if (["skyEnabled","skySun","skyMoon","skyAtmosphere","skyPlanets","skyStars","skyStarMagnitude","skyConstellations","skyRenderingEngine"].includes(key) && currentDashboardData)
+            if (["skyEnabled","skySun","skyMoon","skyAtmosphere","skyPlanets","skyStars","skyStarMagnitude","skyConstellations",
+                "skySunTooltips","skyMoonTooltips","skyPlanetTooltips","skyStarTooltips","skyConstellationTooltips","skyRenderingEngine"].includes(key) && currentDashboardData)
                 renderConditionsCelestial(currentDashboardData);
         });
     }
@@ -890,6 +908,7 @@ const translations = {
         showPlanets: "Show planets",
         showStars: "Show stars",
         showConstellations: "Show constellation lines",
+        showCelestialTooltip: "Show tooltip",
         starDensity: "Star density",
         starDensitySparse: "Sparse",
         starDensityNormal: "Normal",
@@ -1519,6 +1538,7 @@ const translations = {
         showPlanets: "Mostrar planetas",
         showStars: "Mostrar estrelas",
         showConstellations: "Mostrar linhas das constelações",
+        showCelestialTooltip: "Mostrar informação",
         starDensity: "Densidade de estrelas",
         starDensitySparse: "Baixa",
         starDensityNormal: "Normal",

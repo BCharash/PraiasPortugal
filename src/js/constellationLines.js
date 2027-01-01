@@ -19,6 +19,29 @@ function constellationEdgePoints(start, end) {
 }
 
 let lastConstellationSegments;
+const constellationLineFigures = SKY_CONSTELLATION_FIGURES.flatMap(([, , , count], index) =>
+    Array(count).fill(index));
+const constellationNamesPt = {
+    Aql:"Águia", And:"Andrómeda", Scl:"Escultor", Ara:"Altar", Lib:"Balança",
+    Cet:"Baleia", Ari:"Carneiro", Sct:"Escudo", Pyx:"Bússola", Boo:"Boieiro",
+    Cae:"Buril", Cha:"Camaleão", Cnc:"Caranguejo", Cap:"Capricórnio", Car:"Quilha",
+    Cas:"Cassiopeia", Cen:"Centauro", Cep:"Cefeu", Com:"Cabeleira de Berenice",
+    CVn:"Cães de Caça", Aur:"Cocheiro", Col:"Pomba", Cir:"Compasso", Crt:"Taça",
+    CrA:"Coroa Austral", CrB:"Coroa Boreal", Crv:"Corvo", Cru:"Cruzeiro do Sul",
+    Cyg:"Cisne", Del:"Golfinho", Dor:"Dourado", Dra:"Dragão", Nor:"Esquadro",
+    Eri:"Erídano", Sge:"Flecha", For:"Fornalha", Gem:"Gémeos", Cam:"Girafa",
+    CMa:"Cão Maior", UMa:"Ursa Maior", Gru:"Grou", Her:"Hércules", Hor:"Relógio",
+    Hya:"Hidra", Hyi:"Hidra Macho", Ind:"Índio", Lac:"Lagarto", Mon:"Unicórnio",
+    Lep:"Lebre", Leo:"Leão", Lup:"Lobo", Lyn:"Lince", Lyr:"Lira", Ant:"Máquina Pneumática",
+    Mic:"Microscópio", Mus:"Mosca", Oct:"Oitante", Aps:"Ave-do-Paraíso",
+    Oph:"Ofiúco", Ori:"Orionte", Pav:"Pavão", Peg:"Pégaso", Pic:"Cavalete do Pintor",
+    Per:"Perseu", Equ:"Cavalo Menor", CMi:"Cão Menor", LMi:"Leão Menor",
+    Vul:"Raposa", UMi:"Ursa Menor", Phe:"Fénix", Psc:"Peixes", PsA:"Peixe Austral",
+    Vol:"Peixe Voador", Pup:"Popa", Ret:"Retículo", Sgr:"Sagitário", Sco:"Escorpião",
+    Ser:"Serpente", Sex:"Sextante", Men:"Montanha da Mesa", Tau:"Touro",
+    Tel:"Telescópio", Tuc:"Tucano", Tri:"Triângulo", TrA:"Triângulo Austral",
+    Aqr:"Aquário", Vir:"Virgem", Vel:"Vela"
+};
 
 function getSkyConstellationSegments(instantMs, latitude, longitude) {
     if (![instantMs, latitude, longitude].every(Number.isFinite)) return [];
@@ -27,7 +50,7 @@ function getSkyConstellationSegments(instantMs, latitude, longitude) {
     const vertices = SKY_CONSTELLATION_VERTICES.map(([ra, dec, pmRa, pmDec]) =>
         horizontalStarVector(projection, ra * 15, dec, pmRa, pmDec));
     const segments = [];
-    for (const line of SKY_CONSTELLATION_LINES) {
+    for (const [index, line] of SKY_CONSTELLATION_LINES.entries()) {
         for (let i = 1; i < line.length; i++) {
             const points = constellationEdgePoints(vertices[line[i - 1]], vertices[line[i]]);
             for (let j = 1; j < points.length; j++) {
@@ -36,7 +59,7 @@ function getSkyConstellationSegments(instantMs, latitude, longitude) {
                 const limit = CELESTIAL_AZIMUTH_HALF_RANGE;
                 if (Math.abs(x1 - x2) > 180 || (x1 < -limit && x2 < -limit) || (x1 > limit && x2 > limit) ||
                     (from.lat <= 0 && to.lat <= 0)) continue;
-                segments.push([x1, from.lat, x2, to.lat]);
+                segments.push([x1, from.lat, x2, to.lat, constellationLineFigures[index]]);
             }
         }
     }

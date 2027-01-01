@@ -18,8 +18,8 @@ function brightStarColor(index) {
     return `rgb(${from.map((value, i) => Math.round(value + fraction * (to[i] - value))).join(",")})`;
 }
 
-const brightStarCatalogue = SKY_BRIGHT_STARS.map(([, ra, dec, magnitude, index, pmRa, pmDec]) => ({
-    ra:ra * 15, dec, magnitude, pmRa, pmDec,
+const brightStarCatalogue = SKY_BRIGHT_STARS.map(([id, ra, dec, magnitude, index, pmRa, pmDec, name, constellation]) => ({
+    id, name, constellation, ra:ra * 15, dec, magnitude, pmRa, pmDec,
     color:brightStarColor(index),
     radius:Math.min(1.9, Math.max(.65, 1.65 - magnitude * .19))
 }));
@@ -65,7 +65,8 @@ function getBrightSkyStars(instantMs, latitude, longitude, solarAltitude, magnit
         const vector = horizontalStarVector(projection, star.ra, star.dec, star.pmRa, star.pmDec);
         const horizontal = Astronomy.HorizonFromVector(vector, "normal");
         if (horizontal.lat <= 0 || !isSkyAzimuthInFrame(horizontal.lon)) continue;
-        stars.push({altitude:horizontal.lat, azimuth:horizontal.lon, radius:star.radius, color:star.color, opacity});
+        stars.push({id:star.id, name:star.name, constellation:star.constellation, magnitude:star.magnitude,
+            altitude:horizontal.lat, azimuth:horizontal.lon, radius:star.radius, color:star.color, opacity});
     }
     lastBrightStarField = {key, stars};
     return stars;

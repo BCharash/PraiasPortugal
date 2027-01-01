@@ -281,8 +281,8 @@ function initializeCelestialPopovers() {
     const picker = panel.querySelector(".celestial-popover-picker");
     const title = document.getElementById("celestialPopoverTitle");
     const bodies = {
-        moon:{readings:MOON_READINGS, selector:".moon-position image", titles:["Moon", "Lua"]},
-        sun:{readings:SUN_READINGS, selector:".sun-position", titles:["Sun", "Sol"]}
+        moon:{readings:MOON_READINGS, selector:".moon-position image", titles:["Moon", "Lua"], tooltipSetting:"skyMoonTooltips"},
+        sun:{readings:SUN_READINGS, selector:".sun-position", titles:["Sun", "Sol"], tooltipSetting:"skySunTooltips"}
     };
     for (const [body, item] of Object.entries(bodies)) {
         item.trigger = document.getElementById(`${body}PopoverTrigger`);
@@ -318,6 +318,41 @@ function initializeCelestialPopovers() {
         appState.settings.planetPopoverReadings = [...fields];
         saveSettings(); schedule();
     });
+    const skyReadingGroups = {
+        star:[
+            ["magnitude", "Apparent magnitude", "Magnitude aparente"],
+            ["altitude", "Altitude", "Altura"],
+            ["azimuth", "Azimuth", "Azimute"],
+            ["constellation", "Host constellation", "Constelação"]
+        ],
+        constellation:[
+            ["abbreviation", "Abbreviation", "Abreviatura"],
+            ["figure", "Figure", "Figura"]
+        ]
+    };
+    const skyReadings = Object.entries(skyReadingGroups).map(([group, definitions]) => {
+        const key = `${group}PopoverReadings`;
+        const saved = appState.settings[key];
+        const settings = document.getElementById(key);
+        const fields = definitions.map(([id, en, pt]) => {
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = !Array.isArray(saved) || saved.includes(id);
+            const caption = document.createElement("span");
+            label.append(input, caption);
+            settings?.append(label);
+            return {id, en, pt, input, caption};
+        });
+        settings?.addEventListener("change", () => {
+            appState.settings[key] = fields.filter(field => field.input.checked).map(field => field.id);
+            lastReading = undefined;
+            saveSettings();
+            schedule();
+        });
+        return [group, fields];
+    });
+    const skyReadingFields = Object.fromEntries(skyReadings);
     for (const planet of SKY_PLANETS) {
         const trigger = document.createElement("button");
         trigger.type = "button";
@@ -329,32 +364,38 @@ function initializeCelestialPopovers() {
         const choice = document.createElement("button");
         choice.type = "button";
         picker.append(choice);
-        bodies[planet.id] = {...planet, trigger, choice, selector:`.planet-position-${planet.id}`};
+        bodies[planet.id] = {...planet, trigger, choice, selector:`.planet-position-${planet.id}`, tooltipSetting:"skyPlanetTooltips"};
     }
 
     let state, observer, active, mode, lastReading, planetPanel, sunsetPanel, sunsetClock;
+    let skyObjectAnchor;
     const sunsetDeveloper=()=>typeof developerTool==="function" ? developerTool("sunset") :
         new URLSearchParams(location.search).has("dev");
     let hoverDelay = 0, frame = 0;
     const portuguese = () => appState.settings.language === "pt";
     const text = (en, pt) => portuguese() ? pt : en;
     const clearHover = () => clearTimeout(hoverDelay);
-    const insideTrigger = node => Object.values(bodies).some(item => item.trigger.contains(node));
+    const skyObjectTarget = node => node?.closest?.("[data-sky-object]");
+    const activeSkyTarget = () => active && !bodies[active]
+        ? graphic.querySelector(`[data-sky-object="${active}"]`) : null;
+    const insideTrigger = node => skyObjectTarget(node) || Object.values(bodies).some(item => item.trigger.contains(node));
     const dismiss = (restoreFocus = false) => {
         clearHover();
         const wasOpen = !panel.hidden;
-        const trigger = bodies[active]?.trigger;
+        const trigger = bodies[active]?.trigger ?? activeSkyTarget();
         if (restoreFocus && trigger && !trigger.hidden) trigger.focus({preventScroll:true});
         trigger?.setAttribute("aria-expanded", "false");
         active = mode = null;
+        skyObjectAnchor = undefined;
+        delete panel.dataset.skyObjectMode;
         panel.hidden = true;
         if (wasOpen) {
             liveSkyController?.onTooltipVisibilityChange();
             if (sunsetDeveloper()) syncLiveSkyRegionalFeed();
         }
     };
-    const positionPanel = () => {
-        const rect = bodies[active].trigger.getBoundingClientRect();
+    const positionPanel = (trigger = bodies[active].trigger, anchor) => {
+        const rect = anchor ?? trigger.getBoundingClientRect();
         const viewport = window.visualViewport;
         const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
         const right = left + (viewport?.width ?? window.innerWidth);
@@ -369,8 +410,64 @@ function initializeCelestialPopovers() {
         panel.style.left = `${x}px`;
         panel.style.top = `${y}px`;
     };
+    const renderSkyObject = () => {
+        const trigger = activeSkyTarget();
+        if (!trigger || appState.settings.skyEnabled === false) { dismiss(); return; }
+        panel.dataset.skyObjectMode = mode;
+        trigger.setAttribute("aria-expanded", "true");
+        picker.hidden = true;
+        content.hidden = false;
+        const [type, id] = active.split("-");
+        const star = type === "star" ? state?.stars?.find(star => star.id === Number(id)) : null;
+        if (type === "star" && !star) { dismiss(); return; }
+        const key = `${active}:${state?.moon?.instantMs}:${appState.settings.language}`;
+        if (key !== lastReading) {
+            const number = new Intl.NumberFormat(portuguese() ? "pt-PT" : "en-GB", {maximumFractionDigits:2});
+            let values;
+            if (star) {
+                title.textContent = star.name;
+                const host = SKY_CONSTELLATION_FIGURES.find(([code]) => code === star.constellation);
+                const hostName = host ? text(host[1], constellationNamesPt[host[0]] ?? host[1]) : star.constellation;
+                values = {
+                    magnitude:number.format(star.magnitude),
+                    altitude:`${number.format(star.altitude)}°`,
+                    azimuth:`${number.format(star.azimuth)}°`,
+                    constellation:hostName ? `${hostName} (${star.constellation})` : undefined
+                };
+            } else {
+                const [code, name, english] = SKY_CONSTELLATION_FIGURES[Number(id)];
+                title.textContent = name;
+                const figure = text(english, constellationNamesPt[code] ?? name);
+                values = {abbreviation:code, figure:figure !== name ? figure : undefined};
+            }
+            const readings = document.createElement("dl");
+            const plainDetails = [];
+            for (const {id, en, pt, input} of skyReadingFields[star ? "star" : "constellation"]) {
+                if (!input.checked || !values[id]) continue;
+                if (!star || id === "constellation") {
+                    const detail = document.createElement("p");
+                    detail.textContent = values[id];
+                    plainDetails.push(detail);
+                    continue;
+                }
+                const term = document.createElement("dt"), detail = document.createElement("dd");
+                term.textContent = text(en, pt);
+                detail.textContent = values[id];
+                readings.append(term, detail);
+            }
+            content.replaceChildren(...(readings.childElementCount ? [readings] : []), ...plainDetails);
+            planetPanel = undefined;
+            lastReading = key;
+        }
+        const rect = sky.getBoundingClientRect();
+        const anchor = type === "figure" && skyObjectAnchor
+            ? new DOMRect(rect.left + skyObjectAnchor.x, rect.top + skyObjectAnchor.y, 0, 0) : undefined;
+        positionPanel(trigger, anchor);
+    };
     const render = () => {
         const item = bodies[active];
+        if (!item) { renderSkyObject(); return; }
+        delete panel.dataset.skyObjectMode;
         const picking = mode === "choose";
         picker.hidden = !picking;
         content.hidden = picking;
@@ -421,7 +518,8 @@ function initializeCelestialPopovers() {
             const trigger = item.trigger;
             const imageRect = graphic.querySelector(item.selector)?.getBoundingClientRect();
             const visible = Boolean(imageRect?.width && imageRect.height);
-            const enabled = appState.settings.skyEnabled !== false && (body !== "sun" || appState.settings.skySun !== false) && (body !== "moon" || appState.settings.skyMoon !== false);
+            const enabled = appState.settings.skyEnabled !== false && appState.settings[item.tooltipSetting] !== false &&
+                (body !== "sun" || appState.settings.skySun !== false) && (body !== "moon" || appState.settings.skyMoon !== false);
             const available = !enabled ? false : item.id ? visible && state?.planets?.some(planet => planet.id === body)
                 : state?.[body]?.position && Number.isFinite(state.moon?.instantMs) &&
                     (item.fields.size || body === "sun") &&
@@ -436,6 +534,7 @@ function initializeCelestialPopovers() {
             trigger.style.top = `${Math.max(22, Math.min(rect.height - 22, y))}px`;
         }
         if (!mode) return;
+        if (!bodies[active]) { renderSkyObject(); return; }
         if (bodies[active].trigger.hidden) { dismiss(); return; }
         if (mode === "choose" && overlappingBodies(active).length < 2) mode = "pinned";
         render();
@@ -447,7 +546,8 @@ function initializeCelestialPopovers() {
         if (bodies[body].trigger.hidden || !state) return;
         const wasClosed = panel.hidden;
         clearHover();
-        bodies[active]?.trigger.setAttribute("aria-expanded", "false");
+        (bodies[active]?.trigger ?? activeSkyTarget())?.setAttribute("aria-expanded", "false");
+        skyObjectAnchor = undefined;
         active = body;
         mode = requestedMode;
         panel.hidden = false;
@@ -504,6 +604,46 @@ function initializeCelestialPopovers() {
         });
     }
 
+    const selectSkyObject = (target, event, requestedMode = "pinned") => {
+        if (!target || !state) return;
+        const key = target.dataset.skyObject;
+        if (active === key && mode === "pinned" && requestedMode === "pinned") { dismiss(); return; }
+        const wasClosed = panel.hidden;
+        clearHover();
+        (bodies[active]?.trigger ?? activeSkyTarget())?.setAttribute("aria-expanded", "false");
+        const rect = sky.getBoundingClientRect();
+        skyObjectAnchor = event.type === "keydown" ? undefined : {x:event.clientX - rect.left, y:event.clientY - rect.top};
+        active = key;
+        mode = requestedMode;
+        panel.hidden = false;
+        if (wasClosed) liveSkyController?.onTooltipVisibilityChange();
+        renderSkyObject();
+        if (event.type === "keydown") close.focus({preventScroll:true});
+    };
+    graphic.addEventListener("pointerover", event => {
+        const target = skyObjectTarget(event.target);
+        if (!target || event.pointerType !== "mouse" || (mode && mode !== "preview")) return;
+        clearHover();
+        if (target.dataset.skyObject.startsWith("figure-")) {
+            hoverDelay = setTimeout(() => {
+                if (target.matches(":hover") && (!mode || mode === "preview")) selectSkyObject(target, event, "preview");
+            }, 250);
+        } else selectSkyObject(target, event, "preview");
+    });
+    graphic.addEventListener("pointerout", event => {
+        const target = skyObjectTarget(event.target);
+        if (!target || event.pointerType !== "mouse" || (mode && mode !== "preview")) return;
+        clearHover();
+        if (mode === "preview" && activeSkyTarget()) leave(event);
+    });
+    graphic.addEventListener("click", event => selectSkyObject(skyObjectTarget(event.target), event));
+    graphic.addEventListener("keydown", event => {
+        const target = skyObjectTarget(event.target);
+        if (!target || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        selectSkyObject(target, event);
+    });
+
     panel.addEventListener("pointerenter", clearHover);
     panel.addEventListener("pointerleave", leave);
     close.addEventListener("click", () => dismiss(true));
@@ -536,6 +676,9 @@ function initializeCelestialPopovers() {
             for (const [field, en, pt] of PLANET_READINGS) {
                 const {input, caption} = planetControls.get(field);
                 input.checked = planetReadingFields().has(field); caption.textContent = text(en, pt);
+            }
+            for (const [, fields] of skyReadings) {
+                for (const {en, pt, caption} of fields) caption.textContent = text(en, pt);
             }
             close.setAttribute("aria-label", text("Close celestial details", "Fechar detalhes celestes"));
             bodies.sun.trigger.setAttribute("aria-label", text("Sun details", "Detalhes do Sol"));
