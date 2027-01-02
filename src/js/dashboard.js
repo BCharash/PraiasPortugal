@@ -333,8 +333,7 @@ function updateDashboardRefresh(data) {
         stamp.textContent = environmentContext.clock().civilTime.slice(11,16);
     }
     stamp.dataset.wasBusy = String(busy);
-    const text = [weather, marine, airQuality].filter(Boolean).join(" · ");
-    if (report.textContent !== text) report.textContent = text;
+    updateRefreshDiagnosticLines(report, [weather, marine, airQuality].filter(Boolean));
 }
 
 // Keep sunshine beside cloud cover only when both complete readings fit.

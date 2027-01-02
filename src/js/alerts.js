@@ -86,7 +86,7 @@ function renderIpmaWarnings(beach) {
     const status = !beach ? "" : !area ? translate("ipmaWarningsUnmapped")
         : state.failed ? translate(warnings.length ? "ipmaWarningsRetained" : "ipmaWarningsUnavailable")
         : !state.warnings ? translate("ipmaWarningsLoading")
-        : warnings.length ? translate("ipmaWarningsIssued") : "";
+        : warnings.length ? translate("ipmaWarningsIssued") : translate("refreshNoWarnings");
     const key = JSON.stringify([area, areaName, beach?.timeZone, status, appState.settings.language,
         warnings.map(warning => [warning, warning.start <= now])]);
     if (key === state.renderKey) return;

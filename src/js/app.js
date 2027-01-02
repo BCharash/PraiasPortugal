@@ -287,6 +287,25 @@ function initializeDeveloperControls() {
     syncDeveloperControls();
 }
 window.configureExperimentalCloud = config => liveSkyController?.configureExperimentalCloud(config) ?? false;
+function updateRefreshDiagnosticLines(node, lines) {
+    if (node.children.length === lines.length &&
+        lines.every((line, index) => node.children[index].textContent === line)) return;
+    node.replaceChildren(...lines.map(line => {
+        const row = document.createElement("p");
+        row.textContent = line;
+        return row;
+    }));
+}
+
+function satelliteDeliveryFailure(status) {
+    if (status === "grid-observation-unavailable") return "satelliteAcquisitionUnavailable";
+    if (["grid-endpoint-unavailable", "grid-endpoint-timeout", "grid-empty-response"].includes(status))
+        return "satelliteDeliveryFailed";
+    if (status && !["grid-unconfigured", "grid-outside-domain", "grid-stale", "grid-ready",
+        "grid-idle", "grid-loading", "grid-cancelled"].includes(status)) return "satelliteDecodingFailed";
+    return null;
+}
+
 function updateExperimentalCloudModeStatus() {
     const node = document.getElementById("experimentalCloudModeStatus");
     if (!node) return;
@@ -295,13 +314,7 @@ function updateExperimentalCloudModeStatus() {
         maxAgeMs, replay, inUse, forecastValidAtMs} = delivery;
     const age = Number.isFinite(observedAtMs) ? Date.now()-observedAtMs : null;
     const stale = status==="grid-stale" || !replay && age!==null && age>maxAgeMs;
-    const decodingFailure = ["grid-invalid-metadata","grid-invalid-manifest","grid-invalid-definition",
-        "grid-decoder-unavailable","grid-decode-failed","grid-invalid-decoded-fields",
-        "grid-decoded-size-limit"].includes(status);
-    const failure = status==="grid-observation-unavailable" ? "satelliteAcquisitionUnavailable" :
-        decodingFailure ? "satelliteDecodingFailed" :
-        status && !["grid-unconfigured","grid-outside-domain","grid-stale","grid-ready",
-            "grid-idle","grid-loading"].includes(status) ? "satelliteDeliveryFailed" : null;
+    const failure = satelliteDeliveryFailure(status);
     const key = inUse ? replay ? "atmosphericReplayActive" : "satelliteLive" : failure ?? (
         status==="grid-outside-domain" ? "satelliteOutside" : stale ? "satelliteStale" :
         replay && (status==="grid-ready" || status==="grid-idle") ? "satelliteReplayAvailable" :
@@ -311,8 +324,11 @@ function updateExperimentalCloudModeStatus() {
     const active = appState.settings.skyEnabled && appState.settings.skyClouds!==false &&
         appState.settings.skyRenderingEngine==="atmospheric" &&
         appState.settings.atmosphericCloudRendering==="reconstructed";
-    const value = translate(key) + (active && !inUse ? " " + translate("atmosphericForecastFallback") : "");
+    const value = translate(key) + (active && !inUse ? " " + translate("refreshForecastClouds") : "");
     if (node.textContent!==value) node.textContent = value;
+
+    document.getElementById("satelliteGeometryStatus").textContent =
+        active && !inUse && status === "grid-ready" && !stale ? translate("refreshSatelliteGeometryUnavailable") : "";
 
     const locale = interfaceLocale(appState.settings.language);
     const formatDate = time=>new Date(time).toLocaleString(locale,{timeZone:"UTC"})+" UTC";
@@ -332,9 +348,7 @@ function updateExperimentalCloudModeStatus() {
     if (replay && Number.isFinite(forecastValidAtMs)) report.push(
         translate(forecastValidAtMs===observedAtMs ? "satelliteReplayBaseline" : "satelliteReplaySharedBaseline")+
         " "+formatDate(forecastValidAtMs));
-    const details = document.getElementById("satelliteObservationDetails");
-    const content = report.join(" · ");
-    if (details.textContent!==content) details.textContent = content;
+    updateRefreshDiagnosticLines(document.getElementById("satelliteObservationDetails"), report);
     document.getElementById("satelliteAttribution").hidden = !extent;
 }
 window.getLiveSkyRenderingDiagnostics = () => liveSkyController?.getRenderingStatus() ?? null;
@@ -1087,7 +1101,7 @@ const translations = {
         lightningCurrent: "Current lightning data",
         lightningDelayed: "Delayed lightning data",
         lightningStale: "Stale lightning data",
-        lightningTimestamps: "{source} · Fetched {provider}",
+        lightningTimestamps: "Published {source} · Retrieved {provider}",
         lightningLatestInSnapshot: "Latest detection {time}",
         lightningEmptySnapshot: "Snapshot contains no detections",
         lightningCoverageUnknown: "Coverage unknown",
@@ -1717,7 +1731,7 @@ const translations = {
         lightningCurrent: "Dados de descargas atualizados",
         lightningDelayed: "Dados de descargas atrasados",
         lightningStale: "Dados de descargas desatualizados",
-        lightningTimestamps: "{source} · Recolhido {provider}",
+        lightningTimestamps: "Publicado {source} · Recolhido {provider}",
         lightningLatestInSnapshot: "Última deteção {time}",
         lightningEmptySnapshot: "O registo recebido não contém deteções",
         lightningCoverageUnknown: "Cobertura desconhecida",

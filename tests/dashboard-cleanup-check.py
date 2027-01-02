@@ -300,7 +300,7 @@ def check_refresh_layout(client):
     assert client.evaluate("getComputedStyle(document.getElementById('refreshReport')).display==='block'")
     assert client.evaluate("parseFloat(getComputedStyle(document.getElementById('dashboardRefreshStatus')).fontSize)<parseFloat(getComputedStyle(document.getElementById('dashboardRefreshTime')).fontSize)")
     client.evaluate("ipmaWarningsState.warnings=[];ipmaWarningsState.failed=false;renderIpmaWarnings(findBeach(appState.selectedBeachId))")
-    assert client.evaluate("document.getElementById('warningCheckStatus').textContent==='' && document.getElementById('alertsWidget').hidden")
+    assert client.evaluate("document.getElementById('warningCheckStatus').textContent===translate('refreshNoWarnings') && document.getElementById('alertsWidget').hidden")
     client.evaluate("document.getElementById('refreshDetails').open=false")
 
 def check_pressure_panel(client):

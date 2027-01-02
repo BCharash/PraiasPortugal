@@ -48,7 +48,7 @@
       href="src/css/conditions.css?release=abf4ec39bcf6adeac777d8a611d96c647393615e141d3255d2ad24f604edb34d">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=06f1ea138fcdea959cec9e06285162dd725d2e3800f02f747debca211ae4d70b">
+      href="src/css/dashboard.css?release=02e0b0291f35546f1053f7073cc80c3ef599c22248e5d716c716334e92e668d8">
 
 
     <link rel="stylesheet"
@@ -204,8 +204,33 @@
                 </button>
                 <time id="dashboardRefreshTime"></time>
                 <details id="refreshDetails"><summary data-i18n="airQualityDetails" aria-controls="refreshReport">Details</summary></details>
-                <div id="refreshReport"><p id="dashboardRefreshStatus" role="status"></p><p id="warningCheckStatus"></p><p id="lightningRefreshStatus"></p><p id="experimentalCloudModeStatus"></p><p id="satelliteObservationDetails"></p>
-                    <p id="satelliteAttribution" hidden><a href="https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0">KNMI MTG-CPP / EUMETSAT</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div>
+                <div id="refreshReport">
+                    <section aria-labelledby="refreshWeatherHeading">
+                        <h3 id="refreshWeatherHeading" data-i18n="refreshWeather">Weather</h3>
+                        <div id="dashboardRefreshStatus" role="status"></div>
+                    </section>
+                    <section aria-labelledby="refreshWarningsHeading">
+                        <h3 id="refreshWarningsHeading" data-i18n="refreshWarnings">Weather warnings</h3>
+                        <p id="warningCheckStatus"></p>
+                    </section>
+                    <section aria-labelledby="refreshLightningHeading">
+                        <h3 id="refreshLightningHeading" data-i18n="lightning">Lightning</h3>
+                        <p id="lightningRefreshProvider"></p>
+                        <p id="lightningRefreshStatus"></p>
+                        <p id="lightningRefreshDetections"></p>
+                        <p id="lightningRefreshCoverage"></p>
+                        <p id="lightningRefreshTimestamps"></p>
+                        <p id="lightningRefreshCheck"></p>
+                        <div id="lightningRefreshDiagnostics" class="refresh-secondary"></div>
+                    </section>
+                    <section aria-labelledby="refreshSatelliteHeading">
+                        <h3 id="refreshSatelliteHeading" data-i18n="refreshSatellite">Satellite observations</h3>
+                        <p id="experimentalCloudModeStatus"></p>
+                        <p id="satelliteGeometryStatus"></p>
+                        <div id="satelliteObservationDetails" class="refresh-secondary"></div>
+                        <p id="satelliteAttribution" hidden><a href="https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0">KNMI MTG-CPP / EUMETSAT</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+                    </section>
+                </div>
 
             </div>
 
@@ -636,7 +661,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2027-01-02.1</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2027-01-02.2</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1315,7 +1340,7 @@
                 <select id="lightningWindow"></select>
                 <label for="lightningFeed" data-i18n="lightningFeed">Lightning source</label>
                 <select id="lightningFeed">
-                    <option value="cloudflare">IPMA via Cloudflare → Luso Meteo</option>
+                    <option value="cloudflare">IPMA via Cloudflare</option>
                     <option value="luso-only">Luso Meteo</option>
                 </select>
             </div>
@@ -1590,16 +1615,16 @@
 
     <script src="src/js/beachHeader.js?release=8a236aaee3ce181ea935ede94a2bdcc08a3337e618c3f6e2c861459a61bbee54"></script>
 
-    <script src="src/js/alerts.js?release=3051cf08aa14ec1ac59b42981e559ddb39af9449b43a16afc17137dd8fc06f82"></script>
+    <script src="src/js/alerts.js?release=58666dc2d9d80d1995d39b090591ab12cdb57d1bafbac537f11ed2d067e9b0c4"></script>
 
     <script src="src/js/conditions.js?release=a74e7010418dd4e4e9e6d4316b2a0c5a0b299d1b38c9290d29befd261f45a45b"></script>
 
     <script src="src/js/dashboardCharts.js?release=3fa99988bf734c3fa9e80d3e8c807f57fe6fa192dba3d62c0ccc69654ba9a470"></script>
     <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
-    <script src="src/js/lightning.js?release=475573863e2d5314ce69b5f1071f4aecad534dd64fb6c14830ce464002fa1640"></script>
+    <script src="src/js/lightning.js?release=c27fa07b7648fd8e87d142c13c67f9fbb2e4659e20fc4e8043fed4dca3415ae9"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
     <script src="src/js/dashboardSolar.js?release=d699ae1505c1b5e00b8d6e5a37887f9e0bd5d0c0d9aba3477edb5d41b55bb776"></script>
-    <script src="src/js/dashboard.js?release=8ee378ba95d584f23363db4f3c3cb4ab146fd5a62ce446e788cd01708fd238aa"></script>
+    <script src="src/js/dashboard.js?release=d13b4c4188664ba7be753f5792e6a5bfb5ade58d8cca65dfde6250be76014480"></script>
 
 
     <!-- Application -->
@@ -1635,8 +1660,8 @@
     <script src="src/js/atmosphericSolarDisk.js?release=70ef636471932b07f09d6a9e381b717c33a8a382ca5e4e99fc5d33079ef0b12b"></script>
     <script src="src/js/liveSkyAppearanceReview.js?release=c8d094c71c02b05276d9e6af5872bf474eb480e7f794ea3736bde40f239511ca"></script>
     <script src="src/js/liveSky.js?v=2026-12-13.7&amp;release=af9e10e5a5eba0b815009e69e60cd5b39ce563064991a561b82b93db13947124"></script>
-    <script src="src/js/interfaceTranslations.js?release=2aca0ed02fa921c377949edd62991a54b928696ce993ed397ff0ce0660250f3a"></script>
-    <script src="src/js/app.js?v=2026-12-13.2&amp;release=39e2ccc93ea6bb3fed32182361daa878e34d88a145c6dd63adcb21145b601275"></script>
+    <script src="src/js/interfaceTranslations.js?release=a5d24ddf2b97e619065d37eeda8c0037fb5a43bc407feb4bddec99f3afe06fb6"></script>
+    <script src="src/js/app.js?v=2026-12-13.2&amp;release=f7a408dd9200f4dabf4867c2203d38760f81b90c4429e60f8b9d405dd2be0e0b"></script>
 
 
 </body>

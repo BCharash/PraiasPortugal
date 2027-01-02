@@ -432,33 +432,41 @@ function updateDashboardLightning() {
         timeZone:beach?.timeZone || environmentContext.timeZone(), month:"short", day:"numeric",
         hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
     });
-    const status = [lightningFeedName(snapshot)];
-    if (!snapshot) status.push(translate(lightningLocalEnabled && !lightningFeeds.local.error ? "lightningLocalWaiting" : "lightningUnavailable"));
-    else if (lightningLocalEnabled) status.push(translate(current ? "lightningLocalUpdated" : "lightningLocalStale")
-        .replace("{time}", format.format(snapshot.updated)));
-    else {
-        status.push(translate("lightningTimestamps")
-            .replace("{source}", format.format(snapshot.updated))
-            .replace("{provider}", format.format(snapshot.checked)));
-        if (Number.isFinite(snapshot.latest)) status.push(translate("lightningLatestInSnapshot").replace("{time}", format.format(snapshot.latest)));
-        else if (liveEvents) status.push(translate("lightningEmptySnapshot"));
-        status.push(translate(current ? "lightningCurrent" : liveEvents ? "lightningDelayed" : "lightningStale"));
-        if (liveEvents && snapshot.coverage==="unknown") status.push(translate("lightningCoverageUnknown"));
-    }
     const preferred = preferredLightningFeed();
+    const lines = {
+        Provider: snapshot ? translate(snapshot.feed === preferred ? "lightningSelectedProvider" : "lightningFallbackProvider")
+            .replace("{provider}", source.name) : "",
+        Status: snapshot ? translate(current ? "lightningCurrent" : liveEvents ? "lightningDelayed" : "lightningStale") :
+            translate(lightningLocalEnabled && !lightningFeeds.local.error ? "lightningLocalWaiting" : "lightningUnavailable"),
+        Detections: Number.isFinite(snapshot?.latest) ?
+            translate("lightningLatestInSnapshot").replace("{time}", format.format(snapshot.latest)) :
+            snapshot ? translate("lightningEmptySnapshot") : "",
+        Coverage: snapshot ? translate("lightningCoverageUnknown") : "",
+        Timestamps: snapshot ? translate("lightningTimestamps")
+            .replace("{source}", format.format(snapshot.updated))
+            .replace("{provider}", format.format(snapshot.checked)) : "",
+        Check: lightningRequest ? translate("lightningChecking") : ""
+    };
+    for (const [field, value] of Object.entries(lines)) {
+        const node = document.getElementById("lightningRefresh" + field);
+        if (node.textContent !== value) node.textContent = value;
+    }
+
+    const secondary = [];
     const diagnostics = preferred === "cloudflare" && needsLightningFallback(now) ? ["cloudflare", "luso"] : [preferred];
     for (const feed of diagnostics) {
         const state = lightningFeeds[feed];
-        if (state.error) status.push(state.name + " · " + translate("lightningLastFailure")
+        const provider = translate(feed === preferred ? "lightningSelectedProvider" : "lightningFallbackProvider")
+            .replace("{provider}", state.name);
+        if (state.error) secondary.push(provider + " · " + translate("lightningLastFailure")
             .replace("{time}", format.format(state.attempt))
             .replace("{error}", translate(state.error.key).replace("{status}", state.error.status)));
-        else if (feed === "cloudflare" && snapshot?.feed !== feed && state.snapshot) {
+        else if (feed === preferred && snapshot?.feed !== feed && state.snapshot) {
             const health = lightningFreshness(state.snapshot, now);
-            status.push(state.name + " · " + translate(health === "delayed" ? "lightningDelayed" : "lightningStale"));
+            secondary.push(provider + " · " + translate(health === "delayed" ? "lightningDelayed" : "lightningStale"));
         }
     }
-    if (lightningRequest) status.push(translate("lightningChecking"));
-    document.getElementById("lightningRefreshStatus").textContent = status.join(" · ");
+    updateRefreshDiagnosticLines(document.getElementById("lightningRefreshDiagnostics"), secondary);
     const nextFreshness = liveEvents ? lightningSourceTime(snapshot) + (current ? source.currentMs : source.freshMs) + 1 : Infinity;
     const events = lightningSampleEvents ?? liveEvents;
     document.getElementById("lightningSampleLabel").hidden = !lightningSampleEvents;

@@ -600,8 +600,12 @@
 #refreshDetails > summary { cursor: pointer; }
 #refreshReport { grid-column: 1 / -1; display: none; font-size: .72rem; line-height: 1.4; }
 #dashboardSkyControls:has(> #refreshDetails[open]) > #refreshReport { display: block; }
-#refreshReport > p { margin: 2px 0; }
-#refreshReport > p:empty { display: none; }
+#refreshReport section { padding-block: 5px; overflow-wrap: anywhere; }
+#refreshReport section + section { border-top: 1px solid currentColor; }
+#refreshReport h3 { margin: 0 0 2px; font-size: 1.12em; }
+#refreshReport p { margin: 1px 0; }
+#refreshReport p:empty, #refreshReport .refresh-secondary:empty { display: none; }
+#refreshReport .refresh-secondary { margin-top: 4px; font-size: .94em; }
 #dashboardLightning {
     margin: 6px 0;
     padding: 6px 8px;
