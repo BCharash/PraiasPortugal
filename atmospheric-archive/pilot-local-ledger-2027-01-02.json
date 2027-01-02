@@ -1,1 +1,1 @@
-[{"kind":"local-weather","charged":2,"status":"reserved","reservedAtMs":1798892310056},{"kind":"local-aerosol","charged":2,"status":"reserved","reservedAtMs":1798892310056}]
+[{"kind":"local-weather","charged":2,"status":"received","reservedAtMs":1798892310056,"receivedAtMs":1798892311901,"responseBytes":3002,"uniqueReturned":1},{"kind":"local-aerosol","charged":2,"status":"received","reservedAtMs":1798892310056,"receivedAtMs":1798892312317,"responseBytes":1970,"uniqueReturned":2}]
