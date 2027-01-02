@@ -48,7 +48,7 @@
       href="src/css/conditions.css?release=abf4ec39bcf6adeac777d8a611d96c647393615e141d3255d2ad24f604edb34d">
 
     <link rel="stylesheet"
-      href="src/css/dashboard.css?release=02e0b0291f35546f1053f7073cc80c3ef599c22248e5d716c716334e92e668d8">
+      href="src/css/dashboard.css?release=2bc394afe35d10c85d7ae0b248eb15bd708c829c5320dbf3f95d5b44d8886f41">
 
 
     <link rel="stylesheet"
@@ -207,7 +207,7 @@
                 <div id="refreshReport">
                     <section aria-labelledby="refreshWeatherHeading">
                         <h3 id="refreshWeatherHeading" data-i18n="refreshWeather">Weather</h3>
-                        <div id="dashboardRefreshStatus" role="status"></div>
+                        <div id="dashboardRefreshStatus" class="refresh-flow" role="status"></div>
                     </section>
                     <section aria-labelledby="refreshWarningsHeading">
                         <h3 id="refreshWarningsHeading" data-i18n="refreshWarnings">Weather warnings</h3>
@@ -215,19 +215,21 @@
                     </section>
                     <section aria-labelledby="refreshLightningHeading">
                         <h3 id="refreshLightningHeading" data-i18n="lightning">Lightning</h3>
-                        <p id="lightningRefreshProvider"></p>
-                        <p id="lightningRefreshStatus"></p>
-                        <p id="lightningRefreshDetections"></p>
-                        <p id="lightningRefreshCoverage"></p>
-                        <p id="lightningRefreshTimestamps"></p>
-                        <p id="lightningRefreshCheck"></p>
+                        <div class="refresh-flow">
+                            <p id="lightningRefreshProvider"></p>
+                            <p id="lightningRefreshStatus"></p>
+                            <p id="lightningRefreshDetections"></p>
+                            <p id="lightningRefreshCoverage"></p>
+                            <p id="lightningRefreshTimestamps"></p>
+                            <p id="lightningRefreshCheck"></p>
+                        </div>
                         <div id="lightningRefreshDiagnostics" class="refresh-secondary"></div>
                     </section>
                     <section aria-labelledby="refreshSatelliteHeading">
                         <h3 id="refreshSatelliteHeading" data-i18n="refreshSatellite">Satellite observations</h3>
                         <p id="experimentalCloudModeStatus"></p>
                         <p id="satelliteGeometryStatus"></p>
-                        <div id="satelliteObservationDetails" class="refresh-secondary"></div>
+                        <div id="satelliteObservationDetails" class="refresh-secondary refresh-flow"></div>
                         <p id="satelliteAttribution" hidden><a href="https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0">KNMI MTG-CPP / EUMETSAT</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
                     </section>
                 </div>
@@ -661,7 +663,7 @@
         </div>          <!-- dashboard -->
 
         <footer class="app-build">
-            <p data-sky-adaptive-text>Praias de Portugal build 2027-01-02.2</p>
+            <p data-sky-adaptive-text>Praias de Portugal build 2027-01-02.3</p>
             <div class="dashboard-attributions" data-sky-adaptive-text>
                 <p id="dashboardLocationCredit" hidden>Location data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
                 <div id="liveSkyAttribution"></div>
@@ -1621,7 +1623,7 @@
 
     <script src="src/js/dashboardCharts.js?release=3fa99988bf734c3fa9e80d3e8c807f57fe6fa192dba3d62c0ccc69654ba9a470"></script>
     <script src="src/js/dashboardPreferences.js?release=20db9fbf2a126fc89f64bef2e936f9401af3e334daf69ce92cffdca798e4fd78"></script>
-    <script src="src/js/lightning.js?release=c27fa07b7648fd8e87d142c13c67f9fbb2e4659e20fc4e8043fed4dca3415ae9"></script>
+    <script src="src/js/lightning.js?release=dbe1d207dc6d7388fd3e7338be02c2f089fa5cd7c1d649bc5c92d2d8faa158da"></script>
     <script src="src/js/pressurePanel.js?release=e68ff747898901c691dcb97d7bc699ead5bc55d2ffc4a26d86e1a3e2002d166f"></script>
     <script src="src/js/dashboardSolar.js?release=d699ae1505c1b5e00b8d6e5a37887f9e0bd5d0c0d9aba3477edb5d41b55bb776"></script>
     <script src="src/js/dashboard.js?release=d13b4c4188664ba7be753f5792e6a5bfb5ade58d8cca65dfde6250be76014480"></script>

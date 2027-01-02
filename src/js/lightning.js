@@ -436,7 +436,7 @@ function updateDashboardLightning() {
     const lines = {
         Provider: snapshot ? translate(snapshot.feed === preferred ? "lightningSelectedProvider" : "lightningFallbackProvider")
             .replace("{provider}", source.name) : "",
-        Status: snapshot ? translate(current ? "lightningCurrent" : liveEvents ? "lightningDelayed" : "lightningStale") :
+        Status: snapshot ? (current ? "" : translate(liveEvents ? "lightningDelayed" : "lightningStale")) :
             translate(lightningLocalEnabled && !lightningFeeds.local.error ? "lightningLocalWaiting" : "lightningUnavailable"),
         Detections: Number.isFinite(snapshot?.latest) ?
             translate("lightningLatestInSnapshot").replace("{time}", format.format(snapshot.latest)) :

@@ -606,6 +606,13 @@
 #refreshReport p { margin: 1px 0; }
 #refreshReport p:empty, #refreshReport .refresh-secondary:empty { display: none; }
 #refreshReport .refresh-secondary { margin-top: 4px; font-size: .94em; }
+#refreshReport .refresh-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 .85rem;
+}
+#refreshReport .refresh-flow > p { min-width: 0; max-width: 100%; }
 #dashboardLightning {
     margin: 6px 0;
     padding: 6px 8px;
