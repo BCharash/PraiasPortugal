@@ -23,7 +23,7 @@ const appState = {
         pressureUnit: "hPa",
         lightningRadiusKm: 20,
         lightningWindowMinutes: 30,
-        lightningFeed: "luso",
+        lightningFeed: "cloudflare",
 
         startupPage: "dashboard",
         startupBeach: "last",

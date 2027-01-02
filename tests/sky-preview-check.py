@@ -597,15 +597,16 @@ try:
         document.querySelectorAll('#lightningMap .lightning-map-strike svg path').length===1 &&
         lightningMapStatus.textContent===translate('lightningSample')""")
     assert client.evaluate('''(() => {
-        const saved = lightningSnapshot;
+        const feed = lightningFeeds[preferredLightningFeed()];
+        const saved = feed.snapshot;
         try {
-            lightningSnapshot = {updated:Date.now(),events:lightningSampleEvents};
+            feed.snapshot = {feed:preferredLightningFeed(),updated:Date.now(),checked:Date.now(),events:lightningSampleEvents};
             lightningSampleEvents = null;
             updateDashboardLightning(currentDashboardData.beach);
             return lightningMapStatus.textContent === lightningFeedName() &&
                 document.querySelectorAll('#lightningMap .lightning-map-strike').length === 1;
         } finally {
-            lightningSnapshot = saved;
+            feed.snapshot = saved;
             lightningMapDialog.close();
             updateDashboardLightning(currentDashboardData.beach);
         }

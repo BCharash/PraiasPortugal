@@ -43,3 +43,114 @@ assert.equal(north.nearest.bearing,180);
 assert.ok(south.nearest.distanceKm>5 && south.nearest.distanceKm<6);
 assert.equal(shared[0].distanceKm,undefined);
 console.log("PASS IPMA wire contract, unknown coverage and LusoMeteo origin/minute bucket");
+
+async function verifyRefresh() {
+    let clock = now;
+    let pending;
+    let worker = "not-found";
+    let fallback = "current";
+    const requests = [];
+    const timers = new Map();
+    const document = {hidden:false};
+    const settings = {lightningFeed:"cloudflare"};
+    const fixture = vm.createContext({
+        URL, AbortController, TextDecoder, document,
+        window:{location:{origin}}, appState:{settings},
+        Date:class extends Date { static now() { return clock; } },
+        setTimeout(callback, delay) {
+            const id = Symbol();
+            timers.set(id, {callback, delay});
+            return id;
+        },
+        clearTimeout(id) { timers.delete(id); },
+        async fetch(url, options) {
+            assert.equal(options.credentials,"omit");
+            assert.equal(options.cache,"no-store");
+            requests.push(url);
+            if (url.includes("workers.dev")) {
+                if (worker === "pending") return new Promise(resolve => { pending = resolve; });
+                if (worker === "not-found") return new Response(null,{status:404});
+                if (worker === "rate-limit") return new Response(null,{status:429,headers:{"Retry-After":"240"}});
+                const published = new Date(clock - (worker === "stale" ? 360000 : 60000)).toISOString();
+                const time = new Date(clock-120000).toISOString();
+                const point = {latitude:39,longitude:-9,time};
+                return Response.json({...response, refresh_in_seconds:90, snapshot:{...snapshot,
+                    source_updated_utc:published, retrieved_utc:new Date(clock).toISOString(),
+                    event_count:2, events:[point,point]}});
+            }
+            if (fallback === "failed") throw new TypeError("Network error");
+            return Response.json({schema:"lm-descargas-ipma-v1", source:"IPMA", collector:{ok:true},
+                source_updated_utc:new Date(clock-120000).toISOString(), fetched_utc:new Date(clock).toISOString(),
+                events:[{id:"luso",lat:39,lon:-9,t:(clock-180000)/1000}]});
+        }
+    });
+    vm.runInContext(fs.readFileSync("src/js/lightning.js","utf8"),fixture);
+    const run = script => vm.runInContext(script,fixture);
+    run("updateDashboardLightning = () => {}");
+    const refresh = () => run("refreshLightning()");
+    const active = () => run("activeLightningSnapshot()");
+    await refresh();
+    assert.equal(requests.length,2);
+    assert.equal(active().feed,"luso");
+    assert.equal(run("lightningFeeds.cloudflare.error.status"),404);
+
+    clock += 60000;
+    await refresh();
+    assert.equal(requests.length,3);
+    assert.ok(requests.at(-1).includes("lusometeo"));
+    clock += 60000;
+    worker = "current";
+    await refresh();
+    assert.equal(requests.length,4);
+    assert.equal(active().feed,"cloudflare");
+    assert.equal(active().events.length,1);
+    assert.equal(run("lightningFeeds.cloudflare.error"),null);
+    await refresh();
+    assert.equal(requests.length,4);
+
+    clock += 60000;
+    worker = "rate-limit";
+    await refresh();
+    assert.equal(requests.length,6);
+    assert.equal(active().feed,"luso");
+    assert.equal(run("lightningDue('cloudflare')"),clock+240000);
+
+    document.hidden = true;
+    clock += 240000;
+    await refresh();
+    assert.equal(requests.length,6);
+    document.hidden = false;
+    worker = "pending";
+    const inFlight = refresh();
+    await refresh();
+    assert.equal(requests.length,7);
+    pending(new Response(null,{status:503}));
+    fallback = "failed";
+    await inFlight;
+    assert.equal(requests.length,8);
+    assert.equal(active().feed,"luso");
+    assert.equal(run("lightningFeeds.luso.error.key"),"lightningFetchFailed");
+    assert.equal(timers.size,1);
+
+    clock += 240000;
+    worker = "stale";
+    fallback = "current";
+    await refresh();
+    assert.equal(active().feed,"luso");
+    assert.equal(run("lightningFreshness(lightningFeeds.cloudflare.snapshot, Date.now())"),"stale");
+    assert.equal(run("lightningDue('cloudflare')"),clock+90000);
+    settings.lightningFeed = "luso-only";
+    clock += 60000;
+    const before = requests.length;
+    await refresh();
+    assert.equal(requests.length,before+1);
+    assert.ok(requests.at(-1).includes("lusometeo"));
+
+    await assert.rejects(run("readLightningJson")(new Response(" ".repeat(2_000_001))),/too large/);
+    console.log("PASS fallback, recovery, duplicate suppression, backoff, visibility and payload bounds");
+}
+
+verifyRefresh().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});
